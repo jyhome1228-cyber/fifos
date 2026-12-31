@@ -110,7 +110,7 @@ for(let i=0;i<500;i++){
 }
 assert.equal(totals.at(-1),500);
 totals.forEach((n,i)=>assert.ok(Math.abs(n/5-R.bidChance(q.price,minimum,amounts[i]))<6));
-const tracked=D.shortlist(D.shortlist(funded,seller,target.id),foreign,recruit.id);
+const tracked=D.scout(D.scout(D.shortlist(D.shortlist(funded,seller,target.id),foreign,recruit.id),seller,target.id),foreign,recruit.id);
 const discounted=Array.from({length:50},(_,i)=>submit({...tracked,id:'bid-window-'+i},"70")).find(c=>c.bids[target.id].amount===c.bids[target.id].fee);
 assert.ok(discounted);
 assert.equal(discounted.bids[target.id].fee,amounts[2]);
@@ -121,3 +121,15 @@ assert.equal(E.ledger(purchase).balance,E.ledger(tracked).balance-discounted.bid
 const legacy={...purchase,development:tracked.development};
 assert.deepEqual(D.read(legacy).shortlist,[recruit.id]);
 assert.deepEqual(legacy.development.shortlist,[target.id,recruit.id]);
+
+assert.equal(purchase.development.reports[target.id],undefined);
+assert.equal(purchase.development.reports[recruit.id].status,"pending");
+assert.equal(D.read(legacy).reports[target.id],undefined);
+assert.equal(legacy.development.reports[target.id].status,"pending");
+assert.throws(()=>D.scout(legacy,seller,target.id));
+assert.throws(()=>D.shortlist(legacy,seller,target.id));
+const restored=C.read({getItem:()=>C.encode([purchase])})[0];
+assert.equal(restored.signings.at(-1).fee,amounts[2]);
+assert.equal(E.ledger(restored).balance,E.ledger(purchase).balance);
+assert.deepEqual(D.read(restored).shortlist,[recruit.id]);
+assert.deepEqual(Object.keys(D.read(restored).reports),[recruit.id]);

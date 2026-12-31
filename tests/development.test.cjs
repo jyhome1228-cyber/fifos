@@ -13,7 +13,8 @@ const orig=JSON.stringify(legacy),old=G.info(legacy,'Y');
 assert.equal(old.spent,1);assert.equal(old.points,0);assert.equal(D.bonus(legacy,'Y'),0);assert.equal(JSON.stringify(legacy),orig);
 assert.ok(D.potential(youth)>youth.overall);assert.ok(D.potential(foreign)>foreign.overall);assert.ok(D.potential(veteran)-veteran.overall<=1);
 let c=D.focus(legacy,own,'Y');c=D.focus(c,own,'B');c=D.shortlist(c,other,'X');c=D.scout(c,other,'X');
-assert.deepEqual(D.assessment(c,foreign),{status:'pending',progress:0});
+const pending=D.assessment(c,foreign);
+assert.deepEqual(pending,{status:'pending',stage:1,progress:0,goal:2,low:undefined,high:undefined,confidence:undefined,observations:0,refine:false});
 assert.throws(()=>D.scout(c,other,'X'));
 c={...c,fixtures:[...c.fixtures,fixture(4)]};c=D.settle(c,fixture(4),'2026/27|league|4',own);
 assert.equal(D.assessment(c,foreign).progress,1);assert.equal(D.settle(c,fixture(4),'2026/27|league|4',own),c);
@@ -24,6 +25,6 @@ const restored=JSON.parse(JSON.stringify(c));assert.deepEqual(D.read(restored),D
 const upgraded=G.spend(restored,own,'Y','passing');assert.equal(G.apply(upgraded,youth).stats.passing,67);assert.equal(G.info(upgraded,'Y').points,1);
 assert.equal(JSON.stringify(legacy),orig);
 const ned=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../data/netherlands-division-1.json'),'utf8'));assert.equal(ned.teams.length,16);
-const mer=ned.teams.find(t=>t.id==='NED1-P');assert.equal(mer.players.length,18);
+const mer=ned.teams.find(t=>t.id==='NED1-P');assert.equal(mer.players.length,27);
 for(const p of mer.players){assert.ok(p.portrait.path.includes('/ned1/'));assert.ok(fs.existsSync(require('node:path').join(__dirname,'..',p.portrait.path)));}
-console.log('PASS: legacy PT, stable potential, actual minutes vs unused bench, training, report completion, duplicate prevention, reload, allocation, 18 portraits');
+console.log('PASS: legacy PT, stable potential, actual minutes vs unused bench, training, report completion, duplicate prevention, reload, allocation, 27 portraits');

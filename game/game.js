@@ -2286,9 +2286,9 @@ function developmentCard(c,t,p){
 function developmentScouting(c){
  const D=window.FIFOSDevelopment,d=D.read(c),reports=Object.values(d.reports),pending=reports.filter(r=>r.status==="pending"),completed=reports.filter(r=>r.status==="complete");
 
- const discoveries=completed.length&&window.FORZAPlayerValue?.marketDesk(c,reports,id=>byClub(id),(t,p)=>window.FIFOSRoster.quote(c,t,p),transferBudget(c).balance)||"";
+ const discoveries=completed.length&&window.FORZAPlayerValue?.marketDesk(c,reports,marketTeam,(t,p)=>window.FIFOSRoster.quote(c,t,p),transferBudget(c).balance)||"";
  const rows=reports.slice().sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending")).slice(0,10).map(r=>{
-  const t=byClub(r.clubId),p=t?.players.find(x=>x.id===r.id),status=r.status==="complete"?(r.stage===2?"정밀 보고서":"관찰 완료"):r.status==="pending"?(r.stage===2?"정밀 관찰 중":"관찰 중"):"확인 불가",value=r.status==="complete"?r.low+"–"+r.high:r.status==="pending"?r.progress+" / "+D.reportGoal(r)+"경기":"—";
+  const t=marketTeam(r.clubId),p=t?.players.find(x=>x.id===r.id),status=r.status==="complete"?(r.stage===2?"정밀 보고서":"관찰 완료"):r.status==="pending"?(r.stage===2?"정밀 관찰 중":"관찰 중"):"확인 불가",value=r.status==="complete"?r.low+"–"+r.high:r.status==="pending"?r.progress+" / "+D.reportGoal(r)+"경기":"—";
   return '<button type="button" data-scout="'+esc(r.clubId)+'" data-pid="'+esc(r.id)+'" class="development-report tm-scout-report" '+(!p?'disabled':'')+'>'+(p?squadPortrait(p):'<span></span>')+'<span class="tm-report-name"><strong>'+esc(r.name)+'</strong><small>'+esc(t?.nameKo||"이전 구단")+' · '+esc(r.position)+(p?' · OVR '+p.overall:'')+'</small></span><span class="tm-report-status"><small>'+status+'</small><b>'+value+'</b>'+(r.status==="pending"?'<i aria-hidden="true" style="--report:'+Math.min(100,r.progress/D.reportGoal(r)*100)+'%"></i>':'')+'</span></button>';
  }).join("");
  return '<section class="development-desk tm-scout-desk" aria-label="스카우팅 센터"><header><div><h2 tabindex="-1">스카우팅 센터</h2><p>선수 상세에서 관찰을 의뢰하면 잠재력을 확인할 수 있습니다.</p></div><button type="button" data-market-scout-back="1">선수 검색으로</button></header><div class="development-kpis"><div><span>관찰 중</span><strong>'+pending.length+' / '+D.SCOUT_LIMIT+'</strong></div><div><span>완료 보고서</span><strong>'+completed.length+'</strong></div><div><span>관심 선수</span><strong data-watch-count>'+d.shortlist.length+'</strong><button type="button" data-market-interest="1">명단 보기</button></div></div>'+(rows?'<div class="development-reports">'+rows+'</div>':'<p class="tm-empty">아직 관찰 중인 선수가 없습니다.</p>')+discoveries+'</section>';
@@ -2296,10 +2296,21 @@ function developmentScouting(c){
 function handleDevelopment(b){
  const kind=b.dataset.developmentAction;if(!kind)return false;
  if(state.page!=="dashboard"||!state.career)return true;
- const c=state.career,t=byClub(b.dataset.developmentTeam),id=b.dataset.developmentPlayer,D=window.FIFOSDevelopment;
+ const c=state.career,id=b.dataset.developmentPlayer,D=window.FIFOSDevelopment;
+ const inMarket=state.tab==="market"&&b.closest(".record-profile-dialog .scout-precision");
+ const t=inMarket?marketTeam(b.dataset.developmentTeam):byClub(b.dataset.developmentTeam);
  try{
   if(!["focus","shortlist","scout"].includes(kind)&&!kind.startsWith("plan:"))return true;
   const next=kind.startsWith("plan:")?D.setPlan(c,t,id,kind.slice(5)):D[kind](c,t,id),dialog=b.closest("dialog.squad-dialog");
+  if(inMarket&&(kind==="shortlist"||kind==="scout")){
+   const player=t.players.find(p=>p.id===id);
+   const card=developmentCard(next,t,player);
+   refreshMarketScouting(c,next);
+   // Keep the open profile, fee, contract, selected tab and scroll position.
+   inMarket.outerHTML=card;
+   dialog.querySelector('.scout-precision [data-development-action="'+kind+'"]:enabled')?.focus({preventScroll:true});
+   return true;
+  }
   core.update(careerStorage(),c,next);state.career=next;readSaves();
   if(dialog?.open)dialog.close();
   render();if(dialog)openRecord(t.id,id);
@@ -2336,6 +2347,13 @@ function saveMarketEdit(previous,next){
  // Signing a player still remounts the market with a fresh index.
  if(index?.career===previous)index.career=next;
  return panel;
+}
+function refreshMarketScouting(c,next){
+ const panel=saveMarketEdit(c,next);
+ if(!panel)return;
+ searchPlayers(panel,Number(panel.dataset.page||0));
+ const desk=panel.nextElementSibling;
+ if(desk?.matches(".development-desk"))desk.outerHTML=developmentScouting(next);
 }
 function marketTeam(id){
  const index=scoutIndexes.get(el.querySelector(".menu-market .scout"));
@@ -2449,7 +2467,7 @@ function openMarketLegend(id){
  showPlayerTransaction({player:p,team,destination:byClub(c.clubId),kicker:"LEGEND SIGNING",title:"레전드 특별 영입",successTitle:"레전드 영입 완료",moneyLabel:"이적료 지급",amount:-offer.fee,balance:balance-offer.fee,facts:[["영입 조건","고정 이적료"],["계약 기간","3시즌"],["시즌 연봉",num(ClubDesk.terms(c,p).wage)+" EP"]],copy:affordable?"선수 영입을 확정하면 이적료가 차감되고 예비 명단에 등록됩니다.":"보유 EP가 "+num(offer.fee-balance)+" EP 부족합니다.",successCopy:"레전드 선수가 예비 명단에 등록되었습니다.",action:affordable?"영입 확정":"EP 부족",disabled:!affordable,receipt:()=>({team:byClub(c.clubId),player:byClub(c.clubId).players.find(x=>x.id===id)||p})},()=>{
   if(state.lineupDirty)throw Error("선발 명단의 변경 사항을 먼저 저장하세요.");
   const next=api.signMarketLegend(c,packPlayers||[],team,id,offer.key,offer.fee);
-  core.update(careerStorage(),c,next);transferToSquad(next,id,p.nameKo||p.name);return next;
+  saveCareerEdit(c,next);transferToSquad(next,id,p.nameKo||p.name,true);return next;
  });
 }
 function pendingBidRows(c,budget=transferBudget(c)){
@@ -2463,7 +2481,7 @@ function pendingBidRows(c,budget=transferBudget(c)){
 function scouting(c){
  const l=seasonLeagues(c).find(x=>x.id===c.leagueId);
  if(!l)return "";
- const history=(c.signings||[]).slice(-4).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo)+'</strong><span>'+esc(x.seller===window.FIFOSRoster.LEGEND_MARKET?"레전드 특별 영입":byClub(x.seller)?.nameKo||x.seller)+' 영입 완료</span><b>−'+num(x.fee)+' EP</b></div>').join("");
+ const history=(c.signings||[]).slice(-4).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo)+'</strong><span>'+esc(x.seller===window.FIFOSRoster.LEGEND_MARKET?"레전드 특별":byClub(x.seller)?.nameKo||x.seller)+' 영입 완료</span><b>−'+num(x.fee)+' EP</b></div>').join("");
  const budget=transferBudget(c);
  return '<div class="market-budget"><span>보유 <b>'+num(budget.balance)+' EP</b></span><button type="button" data-tab="finance">구단 재정</button></div>'+scoutSearch(c)+
  '<div class="tm-pending-bids">'+pendingBidRows(c,budget)+'</div>' +(history?'<h3>최근 영입</h3>'+history:"");
@@ -3818,9 +3836,9 @@ function showPlayerTransaction(x,commit){
  });
  dialog.showModal();dialog.querySelector(done?"[data-tx-ack]":"[data-tx-cancel]")?.focus({preventScroll:true});
 }
-function transferToSquad(next,id,name){
+function transferToSquad(next,id,name,savesCurrent=false){
  state.career=next;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadSelected=id;state.squadFilter="all";state.squadQuery="";state.squadReady=false;state.squadGroup="all";state.squadNotice=name+" · 예비 명단 등록 완료";
- state.error="";resetPackUI();state.tab="squad";readSaves();
+ state.error="";resetPackUI();state.tab="squad";if(!savesCurrent)readSaves();
 }
 function clubCardPanel(s){
  const cards=window.FIFOSRoster.clubCards(s),t=rawClub(s.clubId);
@@ -7067,7 +7085,7 @@ el.addEventListener("click",async e=>{if(careerLoading||missionSaving)return;
  }
  const b=e.target.closest("button");if(!b||b.disabled)return;
  if(state.page==="live")return handleLive(b);
- if(handlePlayerPlan(b)||handleCompare(b))return;if(b.dataset.leagueGuide){window.FIFOSCoachDialog?.closeForGuide(b);const c=state.page==="dashboard"?state.career:null,code=c?(state.tab==="world"&&state.worldLeague?state.worldLeague.slice(0,3):state.tab==="cups"&&state.cupCode?state.cupCode:c.leagueId.slice(0,3)):state.country||state.league?.slice(0,3)||"ENG";const previous=b.closest("dialog.career-map");if(previous?.open)previous.close();window.FIFOSLeagueGuide?.open({world:c?seasonLeagues(c):leagues,career:c,code,section:b.dataset.leagueGuide,leagueLogo,cupLogo,countryFlag,onContinue:c&&state.tab==="overview"&&FIFOSOnboardingMissions.tourStep(c)===0?()=>el.querySelector('[data-onboard-tour="club"]')?.click():null});return;}if(b.dataset.journeyOffer)return acceptJourney(b);if(b.dataset.legacyInvest)return legacyInvest(b);if(handleCareer9(b)||handleSquadDevelopment(b)||handleDevelopment(b))return;if(b.matches?.("[data-card-trade-open],[data-card-trade-confirm],[data-pack-open],[data-pack-repeat],[data-ten-confirm],[data-ten-review],[data-market-legend]")&&!(b.dataset.packOpen==="starter"&&state.tab==="packs"&&window.FIFOSOperationsGuide?.packAllowed(state.career))&&!(state.page==="dashboard"&&state.tab==="cards"&&((b.dataset.packOpen&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.packOpen)>0)||((b.dataset.tenReview||b.dataset.tenConfirm)&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.tenReview||b.dataset.tenConfirm)>=10))))return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hsFilter)return window.ForzaHidden.filter(b);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(b.dataset.weekTrain&&state.page==="dashboard"&&state.tab==="training"&&state.career){
+ if(handlePlayerPlan(b)||handleCompare(b))return;if(b.dataset.leagueGuide){window.FIFOSCoachDialog?.closeForGuide(b);const c=state.page==="dashboard"?state.career:null,code=c?(state.tab==="world"&&state.worldLeague?state.worldLeague.slice(0,3):state.tab==="cups"&&state.cupCode?state.cupCode:c.leagueId.slice(0,3)):state.country||state.league?.slice(0,3)||"ENG";const previous=b.closest("dialog.career-map");if(previous?.open)previous.close();window.FIFOSLeagueGuide?.open({world:c?seasonLeagues(c):leagues,career:c,code,section:b.dataset.leagueGuide,leagueLogo,cupLogo,countryFlag,onContinue:c&&state.tab==="overview"&&FIFOSOnboardingMissions.tourStep(c)===0?()=>el.querySelector('[data-onboard-tour="club"]')?.click():null});return;}if(b.dataset.journeyOffer)return acceptJourney(b);if(b.dataset.legacyInvest)return legacyInvest(b);if(handleCareer9(b)||handleSquadDevelopment(b)||handleDevelopment(b))return;if(b.matches?.("[data-card-trade-open],[data-card-trade-confirm],[data-pack-open],[data-pack-repeat],[data-ten-confirm],[data-ten-review]")&&!(b.dataset.packOpen==="starter"&&state.tab==="packs"&&window.FIFOSOperationsGuide?.packAllowed(state.career))&&!(state.page==="dashboard"&&state.tab==="cards"&&((b.dataset.packOpen&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.packOpen)>0)||((b.dataset.tenReview||b.dataset.tenConfirm)&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.tenReview||b.dataset.tenConfirm)>=10))))return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hsFilter)return window.ForzaHidden.filter(b);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(b.dataset.weekTrain&&state.page==="dashboard"&&state.tab==="training"&&state.career){
   if(b.disabled)return;let feedback;
   try{const c=state.career,t=byClub(c.clubId);if(state.lineupDirty)throw Error("선발 명단을 먼저 저장하세요.");const plan=savedLineup(c,t),before=details.context(c,plan,state.tactic,detailPlan(c)),trained=details.train(c,t,plan,state.tactic,detailPlan(c),b.dataset.weekTrain);
    persistTeam({weeklyTraining:trained.weeklyTraining,tacticalProgress:trained.tacticalProgress,rolePractice:trained.rolePractice,fitness:trained.fitness});
@@ -7211,7 +7229,7 @@ el.addEventListener("click",async e=>{if(careerLoading||missionSaving)return;
  }
  if(b.dataset.marketScout&&state.page==="dashboard"){
   const c=state.career,D=window.FIFOSDevelopment,t=marketTeam(b.dataset.marketTeam),id=b.dataset.marketScoutId;
-  try{const next=D.scout(c,t,id),panel=saveMarketEdit(c,next);b.disabled=true;b.textContent="관찰 중 0/"+D.reportGoal(D.read(next).reports[id]);if(panel){searchPlayers(panel,Number(panel.dataset.page||0));const desk=panel.nextElementSibling;if(desk?.matches(".development-desk"))desk.outerHTML=developmentScouting(next);}}catch(err){FIFOSDialogs.notice({title:"스카우팅 의뢰",kind:"error",copy:err.message});}return;
+  try{const next=D.scout(c,t,id);refreshMarketScouting(c,next);b.disabled=true;b.textContent="관찰 중 0/"+D.reportGoal(D.read(next).reports[id]);}catch(err){FIFOSDialogs.notice({title:"스카우팅 의뢰",kind:"error",copy:err.message});}return;
  }
  if(b.dataset.marketShortlist&&state.page==="dashboard")return toggleMarketShortlist(b);
  if(b.dataset.marketProfile&&state.page==="dashboard")return expandMarketProfile(b);
@@ -7843,7 +7861,10 @@ function expandMarketProfile(button){
   // Build off-screen and swap the contents of the already open modal. A
   // failed profile or missing optional data must not dismiss the offer.
   const staging=document.createElement("div");
-  staging.innerHTML=squadDetail(c,league,t,p,lineup.defaultPlan(t),true);
+  // This display only needs membership, not an optimal assignment to 11 slots.
+  const ids=t.startingXI;
+  const plan={ids,bench:lineup.fillBench(t,ids)};
+  staging.innerHTML=squadDetail(c,league,t,p,plan,true);
   window.FORZAPlayerStories?.hydrate(staging);
   const title=staging.querySelector("#squad-player-name");
   title.id=dialog.id+"-name";

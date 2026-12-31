@@ -15,15 +15,30 @@
   if(age<=22&&r<8)gap+=5;
   return Math.max(base,Math.min(98,base+gap));
  }
+ // The same immutable signings list is reused while searching and scouting.
+ const signedIds=new WeakMap();
+ function signed(c){
+  const rows=c?.signings;
+  if(!rows?.length)return null;
+  if(!signedIds.has(rows))signedIds.set(rows,new Set(rows.map(x=>x.player.id)));
+  return signedIds.get(rows);
+ }
  function read(c){
   const d=c?.development;
-  // Legacy careers could keep a signed player in the watch list. Filter the
-  // read model without mutating the stored snapshot used for conflict checks.
-  const watched=d?.shortlist||[];
-  const shortlist=watched.length&&c.signings?.length?watched.filter(id=>!c.signings.some(x=>x.player.id===id)):watched;
-  return d?.version===VERSION?{...d,points:d.points||{},minutes:d.minutes||{},sessions:d.sessions||{},focus:d.focus||[],shortlist,reports:d.reports||{},receipts:d.receipts||{},plans:d.plans||{},practice:d.practice||{},history:d.history||{}}:{version:VERSION,points:{},minutes:{},sessions:{},focus:[],shortlist:[],reports:{},receipts:{},plans:{},practice:{},history:{}};
+  // Older saves retain watch entries and pending assignments for purchases.
+  // Keep completed reports and the original snapshot used for conflict checks.
+  const watched=d?.shortlist||[],owned=signed(c);
+  const shortlist=owned&&watched.length?watched.filter(id=>!owned.has(id)):watched;
+  let reports=d?.reports||{};
+  if(owned&&d?.reports){
+   for(const id of owned)if(reports[id]?.status==="pending"){
+    if(reports===d.reports)reports={...reports};
+    delete reports[id];
+   }
+  }
+  return d?.version===VERSION?{...d,points:d.points||{},minutes:d.minutes||{},sessions:d.sessions||{},focus:d.focus||[],shortlist,reports,receipts:d.receipts||{},plans:d.plans||{},practice:d.practice||{},history:d.history||{}}:{version:VERSION,points:{},minutes:{},sessions:{},focus:[],shortlist:[],reports:{},receipts:{},plans:{},practice:{},history:{}};
  }
- function bonus(c,id){const n=read(c).points[id];return Number.isSafeInteger(n)&&n>=0?n:0;}
+ function bonus(c,id){const d=c?.development,n=d?.version===VERSION?d.points?.[id]:0;return Number.isSafeInteger(n)&&n>=0?n:0;}
  function focus(c,team,id){
   if(team?.id!==c.clubId||!team.players?.some(p=>p.id===id))throw Error("등록 선수만 집중 훈련할 수 있습니다.");
   const d=read(c),on=d.focus.includes(id);
@@ -56,7 +71,7 @@
   return {rows,rate,threshold,remainder:Math.round(d.minutes[p.id]||0),practice:Math.round((d.practice[p.id]??(d.sessions[p.id]||0)/2)*100),plan:d.focus.includes(p.id)?d.plans[p.id]||"manual":"off",pt:bonus(c,p.id)};
  }
  function shortlist(c,team,id){
-  if(!team||team.id===c.clubId||!team.players?.some(p=>p.id===id))throw Error("다른 구단의 선수만 관심 명단에 추가할 수 있습니다.");
+  if(!team||team.id===c.clubId||signed(c)?.has(id)||!team.players?.some(p=>p.id===id))throw Error("다른 구단의 선수만 관심 명단에 추가할 수 있습니다.");
   const d=read(c),on=d.shortlist.includes(id);
   if(!on&&d.shortlist.length>=SHORTLIST_LIMIT)throw Error("관심 명단은 최대 "+SHORTLIST_LIMIT+"명입니다.");
   return {...c,development:{...d,shortlist:on?d.shortlist.filter(x=>x!==id):[...d.shortlist,id]}};
@@ -64,7 +79,7 @@
  function reportGoal(r){return r?.stage===2?DEEP_GAMES:REPORT_GAMES;}
  function scout(c,team,id){
   const p=team?.players?.find(p=>p.id===id);
-  if(!p||team.id===c.clubId)throw Error("다른 구단의 선수만 스카우팅할 수 있습니다.");
+  if(!p||team.id===c.clubId||signed(c)?.has(id))throw Error("다른 구단의 선수만 스카우팅할 수 있습니다.");
   const d=read(c),old=d.reports[id];
   if(old?.status==="pending"||old?.status==="complete"&&old.stage===2)throw Error("이미 관찰 중이거나 정밀 보고서를 완료한 선수입니다.");
   if(Object.values(d.reports).filter(r=>r.status==="pending").length>=SCOUT_LIMIT)throw Error("동시 관찰 최대 "+SCOUT_LIMIT+"명입니다.");
