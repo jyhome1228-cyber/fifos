@@ -2972,7 +2972,7 @@ function careerNav(tab,t){
  const visible=active.sub?[...active.sub]:[];
  const current=active.all?.find(([key])=>key===route);
  if(current&&!visible.some(([key])=>key===route))visible.push(current);
- const sub=visible.length?'<nav class="career-subnav hub-subnav focus-subnav" data-area="'+active.id+'" aria-label="'+active.label+' 메뉴">'+visible.map(([key,name])=>item(key,name,route===key)).join("")+'</nav>':"";
+ const sub=(visible.length>1||(visible.length===1&&visible[0][0]!==route))?'<nav class="career-subnav hub-subnav focus-subnav" data-area="'+active.id+'" aria-label="'+active.label+' 메뉴">'+visible.map(([key,name])=>item(key,name,route===key)).join("")+'</nav>':"";
  return '<div class="career-bar focus-career-bar"><nav class="career-nav hub-nav" aria-label="커리어 메뉴">'+tabs+'</nav></div>'+sub;
 }
 function openCareerMenu(){
@@ -3035,8 +3035,9 @@ if(typeof ResizeObserver==="function"){
 }
 function menuIntro(tab,s,l,fixtures){
  // Sections with a title in the panel itself don't need a second heading.
- const title={match:"경기",schedule:"경기 일정",cups:"국내 컵대회",europe:"유럽 대항전"}[tab];
+ const title={match:"경기",schedule:"경기 일정",cups:"국내 컵대회",europe:"유럽 대항전",squad:"선수 명단"}[tab];
  if(!title)return "";
+ if(tab==="squad")return '<header class="menu-intro squad-menu-intro"><h1>선수 명단</h1></header>';
  const note=tab==="schedule"?fixtures.filter(match.played).length+" / "+fixtures.length+"경기 완료":"";
  return '<header class="menu-intro'+(tab==="match"?" match-menu-intro":"")+'"><h1 data-motion-text="title">'+title+'</h1>'+
   (note?'<p data-motion-text="body">'+note+'</p>':"")+
