@@ -68,3 +68,18 @@ for(const style of ['badge','clap','ear','fists','jump','knees','punch','sky','w
  assert.ok(bones.every((b,k)=>b.quaternion.equals(backup[k])));
 }
 assert.equal(signatures.size,10);
+
+// The supporting shin pivot is one knee radius above the grass, while
+// the heels trail behind. Check this before either foot starts to plant.
+for(const t of [.86,1.03,1.24,1.32]){
+ celebratePose(slot,t,true,{celebrationStyle:'knees',knees:1,cheerVariant:0});
+ slot.root.updateMatrixWorld(true);
+ for(const side of ['L','R']){
+  const knee=slot.avatar.getObjectByName('shin'+side).matrixWorld.elements;
+  const boot=slot.avatar.getObjectByName('foot'+side).matrixWorld.elements;
+  assert.ok(knee[13]>.038&&knee[13]<.081,'grounded knee at '+t+': '+knee[13]);
+  assert.ok(boot[14]<knee[14]-.28,'boot trails the planted knee');
+  assert.ok(boot[13]+boot[5]*.225+boot[9]*.012>=0,'toe stays above turf');
+ }
+ resetCelebration(slot);
+}

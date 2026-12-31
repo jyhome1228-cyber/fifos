@@ -290,8 +290,10 @@ function kneeSlide(slot,bones,t,w){
  for(const i of [10,13]){
   const lead=i===10?plant:0;
   const thigh=Math.PI-.09-lead*1.03;
-  const knee=1.58+lead*.48;
-  pitch(i,thigh-arch);pitch(i+1,knee);pitch(i+2,2.86-.74*lead-thigh-knee);
+  // Fold the calves up and point the toes behind the runner. A
+  // vertical boot would support the entire body above both knees.
+  const knee=2.04+lead*.02;
+  pitch(i,thigh-arch);pitch(i+1,knee);pitch(i+2,3.82-1.70*lead-thigh-knee);
   bones[i].rotateZ((i===10?1:-1)*.105*w);
  }
  bones[8].rotateX(.12*w);
