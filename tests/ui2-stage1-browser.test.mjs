@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {writeFileSync} from 'node:fs';
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});
-const result=[],errors=[];
+const result=[],components=[],errors=[];
 page.on('pageerror',e=>errors.push(String(e)));
 const button=name=>page.getByRole('button',{name,exact:true});
 try{
@@ -32,6 +32,23 @@ try{
   });
   assert.equal(geometry.token,'4px');assert.equal(geometry.rowRadius,'0px');assert.equal(geometry.watchRadius,'4px');
   assert.ok(geometry.form.left>=-1 && geometry.form.right<=width+1,'Search form outside viewport');
+  const inspect=async(selector)=>page.locator(selector).first().evaluate(e=>{
+   const s=getComputedStyle(e),r=e.getBoundingClientRect();
+   return {radius:s.borderRadius,font:s.fontSize,height:r.height,background:s.backgroundColor,border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],left:r.left,right:r.right};
+  });
+  const search=await inspect('.tm-search-submit'),select=await inspect('.scout-query select'),field=await inspect('.scout-query input[type=search]');
+  const tab=await inspect('.hub-nav button.active');
+  for(const c of [search,select,field]){assert.equal(c.radius,'4px');assert.equal(new Set(c.border).size,1);assert.ok(c.height>=(width<761?43:39));assert.ok(c.left>=-1&&c.right<=width+1);}
+  assert.equal(search.background,'rgb(23, 56, 84)');assert.equal(search.font,'14px');
+  assert.equal(select.font,width<761?'16px':'14px');assert.equal(tab.radius,'4px');
+  await button('상세 검색').click();
+  await page.locator('#tm-limits').waitFor({state:'visible'});
+  const advanced=await inspect('#tm-limits');
+  assert.equal(advanced.radius,'4px');assert.equal(new Set(advanced.border).size,1);
+  assert.ok(advanced.left>=-1&&advanced.right<=width+1);
+  await page.screenshot({path:'ui2-stage1-components-'+width+'.png'});
+  await button('상세 검색').click();
+  components.push({width,search,select,field,tab,advanced});
   let mode=null;
   const candidates=page.locator('.scout-result:not(.scout-legend)');
   for(let n=0;n<Math.min(await candidates.count(),12);n++){
@@ -69,10 +86,26 @@ try{
   await marketDialog.getByRole('button',{name:'닫기',exact:true}).click();
   result.push({width,mode,geometry,modal,balance});
  }
+ // Real league table screen; avoid altering any career state.
+ await button('홈').click();
+ await page.locator('[data-tab="standings"]').filter({hasText:'리그 순위'}).first().click();
+ await page.locator('table.standing-table').first().waitFor();
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  const table=await page.locator('table.standing-table').first().evaluate(e=>{
+   const th=e.querySelector('th'),td=e.querySelector('td');
+   return {headerFont:getComputedStyle(th).fontSize,bodyFont:getComputedStyle(td).fontSize,radius:getComputedStyle(td).borderRadius,container:e.parentElement.getBoundingClientRect().toJSON()};
+  });
+  assert.equal(table.headerFont,'12px');assert.equal(table.bodyFont,width<761?'12px':'14px');assert.equal(table.radius,'0px');
+  assert.ok(table.container.left>=-1&&table.container.right<=width+1);
+  components.find(c=>c.width===width).table=table;
+  await page.screenshot({path:'ui2-stage1-table-'+width+'.png'});
+ }
  assert.deepEqual(errors,[]);
+ console.log('UI 2.0 component QA',JSON.stringify(components));
  console.log('UI 2.0 responsive QA',JSON.stringify(result));
 }finally{
- writeFileSync('ui2-stage1-qa.json',JSON.stringify({result,errors},null,2));
+ writeFileSync('ui2-stage1-qa.json',JSON.stringify({result,components,errors},null,2));
  if(result.length!==3)await page.screenshot({path:'ui2-stage1-failed.png'}).catch(()=>{});
  await browser.close();
 }
