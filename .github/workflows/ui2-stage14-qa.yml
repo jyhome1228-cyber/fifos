@@ -1,6 +1,7 @@
 name: Stage 14 responsive game experience QA
 on:
   push:
+    branches: [main]
     paths:
       - 'game/game.js'
       - 'game/index.html'
@@ -9,9 +10,11 @@ on:
       - 'tests/ui2-stage14-browser.test.mjs'
       - '.github/workflows/ui2-stage14-qa.yml'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   experience:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
       fail-fast: false
@@ -22,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1.55.0
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
       - run: npx playwright install --with-deps chromium
       - name: Run browser interactions and transfer regression
         run: |
