@@ -4237,7 +4237,10 @@ function paintDashboard(){
  const l=ownOnly&&rawLeague?{...rawLeague,teams:rawLeague.teams.map(x=>x.id===s.clubId?(window.FIFOSRoster?.withTeam(s,x)||x):x)}:careerLeague(s);
  const t=l?.teams.find(x=>x.id===s.clubId);if(!t){state.error="현재 데이터에서 구단을 찾을 수 없습니다.";state.page="saves";return saveList()}
  if(dashboardTeams){if(ownOnly)dashboardTeams.set(t.id,t);else for(const team of l.teams)dashboardTeams.set(team.id,team);}
- const fixtures=s.fixtures.filter(f=>f.home===t.id||f.away===t.id), next=nextExtra(s)||fixtures.find(f=>f.round>=s.round);let current;try{current=savedLineup(s,t)}catch{current=lineup.defaultPlan(t)}
+ const fixtures=["overview","schedule","match"].includes(state.tab)?s.fixtures.filter(f=>f.home===t.id||f.away===t.id):[];
+ // Cup draw and eligible-XI calculations are not needed by office/search tabs.
+ const next=["overview","match"].includes(state.tab)?(nextExtra(s)||fixtures.find(f=>f.round>=s.round)):null;
+ let current;if(["overview","club","training","hidden-skills","match"].includes(state.tab)){try{current=savedLineup(s,t)}catch{current=lineup.defaultPlan(t)}}
 
  const guide=window.FIFOSOperationsGuide?.view(s,state.tab,state.trainingSection,t,state.lineupDirty,state.squadNotice)||window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"";
  let body="";
@@ -4281,6 +4284,18 @@ function paintDashboard(){
   for(const img of freshView.querySelectorAll("img")){const prior=photos.get(img.outerHTML)?.shift();if(prior)img.replaceWith(prior);}
   for(const part of [".career-bar",".career-subnav"]){const a=old.querySelector(part),b=fresh.querySelector(part);if(a&&b&&!a.isEqualNode(b))a.replaceWith(b);}
   oldView.replaceWith(freshView);
+ }else if(old?.dataset.careerView===String(s.id)&&old.querySelector(".career-content")&&!old.querySelector("dialog[open]")){
+  // Keep the shell and unchanged navigation mounted across normal route changes.
+  // This avoids resetting the sticky bar and re-laying out unrelated controls.
+  const template=document.createElement("template");template.innerHTML=shell;
+  const fresh=template.content.firstElementChild;
+  const content=old.querySelector(".career-content");
+  for(const selector of [".career-bar",".career-subnav"]){
+   const prior=old.querySelector(selector),replacement=fresh.querySelector(selector);
+   if(prior&&replacement){if(!prior.isEqualNode(replacement))prior.replaceWith(replacement);}
+   else if(prior)prior.remove();else if(replacement)old.insertBefore(replacement,content);
+  }
+  content.replaceWith(fresh.querySelector(".career-content"));
  }else el.innerHTML=shell;
  // Measure after all panels have mounted, once per browser frame.
  if(navAlignFrame==null)navAlignFrame=requestAnimationFrame(()=>{
@@ -4291,7 +4306,7 @@ function paintDashboard(){
  if(state.tab==="legend-catalog"&&packPlayers){const {ui,status}=legendCatalogContext(s,t);FIFOSLegendCatalog.mount(el.querySelector(".legend-catalog"),packPlayers,status,base,ui);}
  if(state.tab==="training"){
   const list=el.querySelector(".growth-roster-list"),active=list?.querySelector?.(".growth-player.active");
-  if(active&&list.scrollWidth>list.clientWidth)list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2;
+  if(active)requestAnimationFrame(()=>{if(list.isConnected&&list.scrollWidth>list.clientWidth)list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2;});
  }
  if(state.tab==="packs")preparePackStadium();
  if(["packs","cards"].includes(state.tab))mountPackDialog();

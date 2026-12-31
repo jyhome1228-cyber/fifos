@@ -36,19 +36,19 @@ async function run(baseline){
   await click('[data-action="new"]');await page.locator('#manager').fill('UI QA '+width);
   await btn('프로필 선택').click();await page.getByRole('button',{name:/마커스 휘트필드/}).click();await click('.onboarding-step-1 [data-action=next]');
   await page.getByRole('button',{name:/애슈본 FC/}).click({timeout:60000});await btn('이 구단 선택').click();await btn('커리어 시작').click();await page.locator('.focus-home').waitFor({timeout:45000});
-  for(const route of (baseline?repeat:routes))await tab(route,!baseline);
-  if(!baseline){
+  for(const route of routes)await tab(route,!baseline);
+  {
    await tab('market',false);
    const form=page.locator('.scout-query');await form.waitFor();const select=form.locator('[name="pos"]');await select.selectOption('ST');await fits('market-filter');await form.locator('[data-scout-more]').click();await shot('advanced-filter');await fits('advanced-filter');
    const row=page.locator('.tm-result-row:has(.scout-result:not(.scout-legend))').first();await row.locator('.scout-result').waitFor();if(width>760){await row.locator('.scout-result').hover();await shot('market-hover');}
    await row.locator('.scout-result').click();const dm=page.locator('dialog.tm-market-dialog[open]');await dm.waitFor();await fits('player-popup');await shot('player-popup');
-   assert.equal(await dm.evaluate(x=>getComputedStyle(x,'::backdrop').backdropFilter),'none');await dm.getByRole('button',{name:'닫기',exact:true}).click();
+   if(!baseline)assert.equal(await dm.evaluate(x=>getComputedStyle(x,'::backdrop').backdropFilter),'none');await dm.getByRole('button',{name:'닫기',exact:true}).click();
    await click('.career-nav [data-open-menu]');await shot('menu');await click('dialog.career-map [data-office-settings]');const settings=page.locator('#game-settings[open]');await settings.waitFor();await fits('settings');await shot('settings');await settings.getByRole('button',{name:'확인',exact:true}).click();
    await tab('standings',false);await click('.rank-board .cb-link');const club=page.locator('dialog.cb-dialog[open]');await club.waitFor();await fits('club-popup');await shot('club-popup');await club.locator('form button').first().click();
    await tab('finance',false);const button=page.locator('.fin-filter button[aria-pressed=false]').first();await button.focus();await shot('focus');await button.click();await fits('finance-filter');
   }
   // Same common route sequence, measured after initial code/data/asset warmup.
-  const warm=[];for(const route of repeat){await tab(route,false);warm.push(metrics.at(-1));}
+  const warm=[];for(let pass=0;pass<3;pass++)for(const route of repeat){await tab(route,false);warm.push(metrics.at(-1));}
   assert.deepEqual(errors,[]);
   console.log('STAGE13_RUN',JSON.stringify({width,baseline,routes:metrics.length,syncMedian:median(warm.map(x=>x.sync)),paintMedian:median(warm.map(x=>x.paint)),warm,errors}));
   if(!baseline){const fs=await import('node:fs/promises');await fs.writeFile('stage13-styles-'+width+'.json',JSON.stringify(styles,null,2));}
