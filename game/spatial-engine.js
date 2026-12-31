@@ -1263,6 +1263,16 @@
   if(kind==="clearance")breakFromSet(w,p);
   const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):extra.header?clamp(14+p.physical*.08,16,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
   Object.assign(b,{...origin,z:extra.header||extra.volley?clamp(extra.startHeight??1.4,.2,2.5):.12,vx:dx/d*speed,vy:dy/d*speed,vz:extra.cross?clamp(d/speed*4.9+1.1,4.8,10):kind==="shot"?(extra.restart==="freekick"?4.8:extra.header?.7:2.6):kind==="clearance"?6.4:extra.loft?4.4:.8,owner:null,side:p.side,flight:{kind,side:p.side,playerId:p.id,playerName:p.name,origin,point,age:0,dir:p.dir,...extra}});
+  if(extra.restart==="penalty"&&kind==="shot"){
+   // Commit to a lane once, before the ball reaches the glove plane.
+   // Use separate deterministic reads so replays don't consume another AI roll.
+   const key=p.id+"|"+extra.decisionId+"|"+point.y;
+   const lane=Math.sign(dy)||p.dir;
+   b.flight.pkSide=hash(key+"|read")<.55?lane:-lane;
+   const lift=hash(key+"|lift"),target=.19+1.95*lift*lift;
+   const travel=d/speed*1.008;
+   b.vz=4.9*travel+(target-b.z)/travel;
+  }
   if(extra.through&&extra.loft){
    // Meet the runner's stride after clearing the first defender.
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
@@ -2078,9 +2088,13 @@
  function secureSave(w,p,e,time){
   const c=e.contact;
   const stretch=clamp(Math.abs(e.end.y-c.y)*H/2.65,0,1);
-  const down=c.claim?.34:c.gather?(c.height<.55?.38:.18):1.08+.21*stretch+.10*clamp(c.height/2.4,0,1);
-  const hold=c.claim?1.5:c.gather?1.4:down+.98;
-  const hit={id:p.id,time,x:e.end.x*W,y:e.end.y*H,z:c.height,down,hold,dive:!c.gather&&!c.claim};
+  // A low head-on catch carries the chest past the knees. A sideways
+  // reach and a standing collection retain their own recovery clocks.
+  const smother=c.gather&&!c.parry&&c.height<.58&&(c.rush||c.pace>21&&c.height<.35);
+  if(smother)c.smother=1.34;
+  const down=smother?1.04:c.claim?.34:c.gather?(c.height<.55?.38:.18):1.08+.21*stretch+.10*clamp(c.height/2.4,0,1);
+  const hold=smother?1.72:c.claim?1.5:c.gather?1.4:down+.98;
+  const hit={id:p.id,time,x:e.end.x*W,y:e.end.y*H,z:c.height,down,hold,smother:!!smother,dive:!c.gather&&!c.claim};
   w.secure=hit;
   if(!c.scoop){
    c.hold=hold;
@@ -2092,11 +2106,12 @@
  function cradleSave(w,p,hit){
   const b=w.ball,t=Math.max(0,w.time-hit.time),boot=foot(p);
   const pull=ease(t/(hit.dive?.54:.39));
-  const rise=hit.dive?ease((t-hit.down+.43)/.7):1;
+  const rise=hit.smother?ease((t-.64)/.64):hit.dive?ease((t-hit.down+.43)/.7):1;
   const release=ease((t-hit.hold+.39)/.34);
   // The lower shoulder cushions a dive. Draw the ball up only after
   // the supporting knee is under the body.
-  b.x=lerp(lerp(hit.x,p.x+p.dir*.42,pull),boot.x,release);
+  const reach=hit.smother?.52*(1-rise):0;
+  b.x=lerp(lerp(hit.x,p.x+p.dir*(.42+reach),pull),boot.x,release);
   b.y=lerp(lerp(hit.y,p.y,pull),boot.y,release);
   b.z=lerp(hit.z,lerp(.35,1.28,rise),pull)*(1-release);
  }
@@ -3145,6 +3160,7 @@
   // Keep it in that minute's open-left interval for the live event cursor.
   const at=clamp(substep/STEPS,1e-6,1);
   const e={minute,side:flight.side,type,playerId:flight.playerId,playerName:flight.playerName,keeperId:keeper?.id||flight.keeperId,xg:flight.xg,assistId:type==="goal"?flight.assistId||null:null,curl:flight.curl||0,chance:flight.chance||"open-play",origin:{x:flight.origin.x/W,y:flight.origin.y/H},end:{x:point.x/W,y:point.y/H},at};
+  if(flight.pkSide)e.pkSide=flight.pkSide;
   if(flight.foot&&flight.curl)e.foot=flight.foot;
   if(flight.side==="home"&&(type==="save"||type==="goal"))w.homeChance=w.time;
   if(type==="goal"){
@@ -3614,6 +3630,17 @@
   const victim=q.id===hit.victim;
   const angle=victim?hit.victimYaw:hit.yaw;
   const speed=victim?hit.carry*Math.max(0,1-age/.44):hit.lunge*Math.max(0,1-age/.38);
+  if(hit.kind==="keeper"&&hit.penalty){
+   // The keeper brakes on his arms while the runner's momentum carries
+   // him over the gloves, away from the side of contact.
+   const side=(hit.crossHit<0?-1:1)*(1.05+.45*Math.abs(hit.crossHit||0));
+   const slip=(victim?-1:1)*side*ease(age/.16)*(1-ease((age-.18)/.33));
+   const stride=victim?speed*1.24:Math.min(2.3,speed)*.72;
+   q.vx=Math.sin(angle)*stride+Math.cos(hit.victimYaw)*slip;
+   q.vy=Math.cos(angle)*stride-Math.sin(hit.victimYaw)*slip;
+   q.x=clamp(q.x+q.vx*DT,.65,W-.65);q.y=clamp(q.y+q.vy*DT,.65,H-.65);
+   return;
+  }
   q.vx=Math.sin(angle)*speed;q.vy=Math.cos(angle)*speed;
   q.x=clamp(q.x+q.vx*DT,.65,W-.65);q.y=clamp(q.y+q.vy*DT,.65,H-.65);
  }
@@ -3797,6 +3824,13 @@
  const insideGoal=(y,z)=>y>30.34&&y<37.66&&z<2.44;
  // Use the same read for the interception envelope and the replay. A
  // reflex block can still hit the body before a keeper can push off.
+ function penaltyReach(p,f,y,height){
+  if(!f.pkSide)return .95+p.keeper*.011;
+  // A keeper committed the wrong way can still block a central shot with a boot.
+  if((y-p.y)*f.pkSide<0)return height<.68?.77:.48;
+  const reach=clamp(2.46+skillDelta(p.keeper)*.011,2.14,2.76);
+  return reach-.24*clamp((height-1.55)/.70,0,1);
+ }
  function keeperRead(p,flight){
   // A keeper who has squared up can shift weight at the wind-up.
   // Lateral shuffling spends that lead. Breakaways, penalties, chips,
@@ -4608,7 +4642,7 @@
    const receive=nearPass&&!f.loft&&!(f.cross&&height>1.05)&&p.side===f.side&&p.id===f.receiver&&f.origin&&(distance(f.origin,p)>=18||distance(f.origin,p)>=12&&Math.hypot(b.vx,b.vy)>13)&&dist<=1.50+skillDelta(p.dribble+2)*.016?proc(w,p,"touch",2):0;
    const readBoost=nearPass&&f.origin&&distance(f.origin,p)<12?2:3;
    const read=nearPass&&!keeper&&!(f.cross&&height>1.05)&&p.side!==f.side&&dist<=1.83+skillDelta(p.def+readBoost)*.022?proc(w,p,"read",readBoost):0;
-   const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?.95+p.keeper*.011:f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble+receive)*.016:1.83+skillDelta(p.def+read)*.022+affinity(p,"read")*.10):1.35+p.def*.005;
+   const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?penaltyReach(p,f,py,height):f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble+receive)*.016:1.83+skillDelta(p.def+read)*.022+affinity(p,"read")*.10):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:
     keeper&&f?.kind==="pass"&&!f.loft?(f.side===p.side?1.16:1.18):
     aerial&&!keeper?clamp(1.12+skillDelta(p.physical+(dist<1.4&&height<=2.55?proc(w,p,"aerial",4):0))*.009,.86,1.34):radius;

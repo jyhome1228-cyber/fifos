@@ -87,7 +87,7 @@ export function resetFieldBalance(slot){
 }
 export function hasFieldBalance(slot){return !!fieldRigs.get(slot)?.continuous;}
 export function clearFieldBalance(slot){resetFieldBalance(slot);const rig=fieldRigs.get(slot);if(rig)rig.continuous=false;}
-export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,leftFoot=false,weight=1,dt,fresh=false}={}){
+export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,chaseTouch=0,fastCarry=0,cut=0,bank=0,quick=false,placed=false,leftFoot=false,weight=1,dt,fresh=false}={}){
  resetFieldBalance(slot);
  const strike=mode==='pass'||mode==='shot',receive=mode==='receive';
  const valid=strike||receive||mode==='dribble';
@@ -129,7 +129,13 @@ export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,
    x=.08+.12*turn+.04*lean;
    y=-.32-.05*clamp(-drive,0,1)+.035*wave;
    z=.19+wave*(.10+.09*run)*(1-.40*turn)+.04*clamp(drive,-1,1);
-   twist=.24+.12*turn;
+   // Short elbow strokes in traffic, a longer opposing arm drive
+   // when the player runs onto a ball that has already been pushed.
+   const swing=.14*chaseTouch+.052*fastCarry;
+   x+=.029*fastCarry-.018*chaseTouch;
+   y+=.048*chaseTouch+.035*wave*fastCarry;
+   z+=wave*swing+.028*chaseTouch;
+   twist=.24+.12*turn+.10*chaseTouch;
   }
   if(motion>=.015)arm(bones,i,side,motion*(strike?.88:receive?.78:.60),x,y,z,twist);
  }

@@ -49,11 +49,39 @@ const trip=[
  [.63,1.28,-.50, -.90,1.08,2.86, -.38,1.31,.45, -.89,1.00,2.86, -.47,1.28,-.51],
  tuck,kneel,plant,stand
 ];
+// The trailing shin catches a glove. The free foot tries to clear the
+// obstacle before the runner reaches for the ground with both palms.
+const penaltyTrip=[
+ [.045,.18,-.09, -.26,1.12,2.2, .10,.71,.65, .63,.85,2.0,-.33,.68,-.59],
+ [.18,.56,-.19, -.73,1.28,2.56, .59,.50,.70, .85,1.44,2.32,.45,.53,-.55],
+ [.33,1.13,-.40, -1.21,.71,2.94, .38,.46,.46, -.16,1.71,2.67,.44,.37,-.37],
+ trip[2],trip[3],tuck,kneel,plant,stand
+];
+// On a lost header the outside knee buckles on touchdown. Absorb the
+// second impact on a hip and forearm before rolling onto the front knee.
+const airDrop=[
+ [.03,.09,-.16, .54,1.13,1.76, .10,.73,.85,.23,.74,1.88,.54,.82,-.77],
+ [.18,-.18,.02, .94,1.46,1.51,-.43,.38,.67,1.21,1.89,1.81,.62,.85,-.54],
+ [.37,-.49,.24, 1.16,.63,1.17,-.57,.31,.38,1.99,2.05,1.74,.29,.91,-.40],
+ [.55,-.32,.18, 1.32,.62,1.6,-.46,.35,.46,1.87,2.38,1.88,.52,.88,-.28],
+ [.73,.36,-.15, .72,.83,1.97,-.48,.7,.35,1.63,2.35,2.1,.21,.86,-.32],
+ kneel,plant,stand
+];
 const dive=[
  [.12,.75,-.31, -.52,.39,2.29, .80,.46,.34, .48,1.19,1.92, .87,.36,-.28],
  [.37,1.34,-.46, -1.28,.49,2.91, .89,.25,.33, -1.18,.65,2.96, .88,.20,-.28],
  [.59,1.29,-.5, -.96,1.04,2.94, .17,.99,.30, -.93,1.01,2.94, .12,1.04,-.26],
  tuck,kneel,plant,stand
+];
+// An advancing keeper cups the ball, lands on the forearms and draws
+// one knee under the hip without ever using the ball as a support point.
+const smother=[
+ [.04,.39,-.19, .26,.74,1.87,.32,.45,.27,.54,1.18,2.2,.37,.46,-.28],
+ [.22,1.02,-.19, -.50,1.38,2.66,.54,.36,.25,.45,1.86,2.71,.56,.32,-.26],
+ [.36,1.32,-.40, -1.17,.57,2.86,.47,.69,.35,-.85,1.09,2.86,.45,.68,-.34],
+ [.61,1.36,-.37, -1.28,.36,2.92,.31,.85,.34,-1.02,.79,2.95,.32,.84,-.34],
+ [.75,1.19,-.38, -.83,1.06,2.86,.17,1.03,.30,-.53,1.76,2.85,.19,.98,-.32],
+ kneel,plant,stand
 ];
 // The tackler leads with one leg. His trailing arm braces behind the
 // body as the opposite foot folds underneath for the push off.
@@ -117,7 +145,8 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  const keeper=!falling&&challenge.kind==='keeper';
  const clean=challenge.kind==="tackle"&&!challenge.foul;
  const flying=!!challenge.flying,blocking=!!challenge.bodyBlock;
- const keys=flying?fly:blocking?block:falling?trip:sliding?slide:keeper?dive:reach;
+ const air=falling&&challenge.kind==='landing',penalty=falling&&challenge.penalty;
+ const keys=challenge.smother?smother:flying?fly:blocking?block:air?airDrop:penalty?penaltyTrip:falling?trip:keeper?dive:sliding?slide:reach;
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
  const age=challenge.age;
  // A standing poke peaks on contact, a miss takes longer to pull back.
@@ -128,7 +157,8 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // The leading boot is extended at ball contact. Get back over the
  // planted knee sooner when the tackler wins the ball.
  // Blend through the palm plant rather than pausing at each key.
- const t=flying?.32+age:blocking?.25+age*1.27:clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?1.02:1.01+.21*speed):
+ const t=challenge.smother?.22+age*(age<0?.22/challenge.windup:.78):
+  keeper&&challenge.penalty?age+.085*(1-smooth(.40,.94,age)):flying?.32+age:blocking?.25+age*1.27:clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?1.02:1.01+.21*speed):
   missed?.075+age*(age<0?.91:1-.21*speed+.12*smooth(.18,.46,age)):
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  // A short poke keeps the support knee loaded. Keep more follow-through
@@ -149,14 +179,16 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  const u=sliding&&!falling&&(clean||missed)?linear*(.68+.32*linear*(3-2*linear)):linear*linear*(3-2*linear);
  const pitch=a[1]+(b[1]-a[1])*u;
  const lateral=falling?(challenge.crossHit||0):0;
- const mirror=falling?lateral<0:!keeper&&challenge.leadLeft;
+ const mirror=falling?lateral<0:keeper?(challenge.crossHit||0)<0:challenge.leadLeft;
  const side=mirror?-1:1;
  // Roll away from the challenge. The near palm meets the pitch first,
  // then the opposite knee comes underneath the hips.
  const roll=lateral*(.12+.17*force)*smooth(.06,.34,t)*(1-smooth(.44,.82,t));
- const bank=sliding&&!falling?smooth(.025,.28,t)*(1-smooth(.55,.90,t)):0;
+ const bank=sliding&&!keeper&&!falling?smooth(.025,.28,t)*(1-smooth(.55,.90,t)):0;
  const flank=blocking?smooth(0,.38,t)*(1-smooth(.49,.88,t)):0;
- const brace=roll+side*(.96*bank+1.15*flank+(keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(.21,.41,t)));
+ const buckle=air?smooth(.04,.33,t)*(1-smooth(.51,.84,t)):0;
+ const spill=keeper&&challenge.penalty?smooth(.08,.33,t)*(1-smooth(.43,.77,t)):0;
+ const brace=roll+side*(.80*buckle+.35*spill+.96*bank+1.15*flank+(keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(.21,.41,t)));
  bend(rig.pelvis,pitch,w,brace);
  bend(rig.spine,0,w,-brace*(blocking?.17:bank?.26:.5));
  bend(rig.chest,0,w,-roll*.25);
@@ -172,6 +204,17 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   rig.chest.rotateX(.07*tuck);
   rig.left[3].rotateX(-.14*hands);rig.right[3].rotateX(-.14*hands);
   rig.left[4].rotateX(.12*hands);rig.right[4].rotateX(.12*hands);
+ }
+ if(air||penalty||spill){
+  const twist=side*w*(.39*buckle+.22*spill+.30*roll*side);
+  rig.chest.rotateY(twist);rig.head.rotateY(-.61*twist);
+  if(air)rig.head.rotateZ(-side*.29*buckle*w);
+  if(penalty){
+   const snag=w*smooth(.01,.14,t)*(1-smooth(.18,.39,t));
+   const leg=mirror?rig.left:rig.right;
+   leg[1].rotateX(.37*snag);leg[2].rotateX(-.19*snag);
+   rig.chest.rotateX(.14*snag);
+  }
  }
  if(bank||flank){
   // Hips meet the turf ahead of the upper body. The tucked shoulder

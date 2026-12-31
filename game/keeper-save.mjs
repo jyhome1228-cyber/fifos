@@ -62,7 +62,7 @@ function bindClaim(avatar){
 // Use the live carry height to release both palms, not the clip duration.
 export function supportCatch(slot,ball,radius,pose){
  if(pose?.parry||pose?.claim||pose?.attempt)return;
- const weight=ease(.42,1.02,ball.y)*(pose?ease(.06,.35,pose.seconds):1);
+ const weight=pose?.smother?pose.weight:ease(.42,1.02,ball.y)*(pose?ease(.06,.35,pose.seconds):1);
  if(!weight)return;
  const {avatar}=slot;
  const rig=slot.claimRig??=bindClaim(avatar);
@@ -100,7 +100,18 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  const snap=parry?ease(0,.09,t)*(1-ease(.09,.32,t)):0;
  // Wind up for the punch, then pull the elbows in around a catch.
  const wind=pose.corner&&parry?ease(-.29,-.14,t)*(1-ease(-.14,0,t)):0;
- const cradle=pose.corner&&!parry?ease(.04,.39,t)*(1-ease(.56,.96,t)):0;
+ const cradle=parry?0:ease(.015,.34,t)*(1-ease(.53,.94,t));
+ const absorb=parry?0:ease(0,.085,t)*(1-ease(.10,.33,t));
+ // Lead with the knee, give at the elbows, turn the free shoulder away
+ // from pressure, then accept the landing over the trailing boot.
+ if(!parry){
+  const turn=pose.lead?1:-1;
+  legs[pose.lead][0].rotateX(-.22*up);
+  legs[pose.lead][1].rotateX(.27*up);
+  spine.rotateY(turn*(.09*up+.13*cradle));
+  spine.rotateX(-.14*absorb+.13*pose.step);
+  head.rotateY(-.09*turn*cradle);
+ }
  spine.rotateX(-.12*wind+.085*cradle);
  head.rotateX(.07*wind-.04*cradle);
  spine.rotateX(.45*bend+.14*snap+.055*up-.23*pose.rock);
@@ -121,8 +132,11 @@ export function claimGloves(slot,pose,ball,radius,carrier){
   target.z+=.20*snap-.115-.075*wind;
   if(pose.corner)target.y+=.065*snap-.12*wind;
  }else if(cradle){
-  target.z-=.057*cradle;target.y+=.05*cradle;
- }else if(pose.release){
+  target.z-=.068*cradle+.043*absorb;
+  target.y+=.046*cradle-.085*absorb;
+  target.x+=(pose.lead?1:-1)*.055*cradle;
+ }
+ if(!parry&&pose.release){
   avatar.localToWorld(target);
   avatar.worldToLocal(target.lerp(ball,pose.release));
  }
@@ -166,19 +180,20 @@ function landingClock(seconds,rise,end,limit=Infinity){
 export function attemptPose(save,p,scale,elapsed=0){
  const pk=save.event.restart==='penalty';
  const a=save.event.attempt;
- const side=a?.side||(Math.sign(save.event.end.y-.5)||p.dir);
+ const side=(pk&&save.event.pkSide)||a?.side||(Math.sign(save.event.end.y-.5)||p.dir);
  const lead=pk?.34:a.lead,past=a?.elapsed||0;
  // Narrow misses call for a late hand or a knee, not a full dive
  // through the path of a ball that has already beaten the keeper.
  const width=pk?1:ease(.48,2.62,(a.width??2.62)/scale);
- const high=pk?0:ease(.34,1.92,(a.height??.47)/scale);
+ const wrong=pk&&side*(save.event.end.y-.5)<0;
+ const high=pk?ease(.30,1.98,(save.event.end.height??1.6)/4)*(wrong?.37:1):ease(.34,1.92,(a.height??.47)/scale);
  const reach=pk?1:a.reach*(a.late?.95:.32+.68*width);
  const timeAtPlane=save.seconds+past+elapsed;
  const t=landingClock(timeAtPlane,a?.rise,1.42);
  // On a point-blank finish the ball may have crossed before the leg
  // pushes off. Let the effort continue into the goal reaction.
  const live=!!a?.rise&&!pk;
- const peak=a?.late?.19:pk?.005:live?.045+.10*high:.075;
+ const peak=pk?.021+.065*high:a?.late?.19:live?.045+.10*high:.075;
  // Load the outside leg, drive across the face of goal and let
  // the shoulder land before the body starts pushing back up.
  const start=pk?-lead:-lead+Math.min(.075,.19*lead);
@@ -193,23 +208,33 @@ export function attemptPose(save,p,scale,elapsed=0){
  // Drive off the outside foot. A high save stays airborne longer,
  // a low one skids along the turf before the free knee folds underneath.
  const glide=live?ease(.03,.39,t)*(1-ease(.51,1.13,t)):0;
- const travel=pk?1.24+.26*land-side*(p.worldZ??0):
+ const travel=pk?1.03+.23*high+.38*land-side*(p.worldZ??0):
   .32+.54*width+.24*land+glide*width*(.21+.18*(1-high));
  const air=live?Math.sin(Math.PI*ease(-lead*.38,.35+.13*high,t)):0;
- const look=live?ease(.13,.49,t)*(1-ease(.74,1.32,t)):0;
+ const look=live||pk?ease(.13,.49,t)*(1-ease(.74,1.32,t)):0;
  const cushion=(a?.rise||pk)?.44*ease(.11,.43,t)*(1-ease(.62,1.04,t)):0;
- const roll=p.dir*side*power*((pk?1.01-.05*land:.87-.52*high+(.09+.52*high)*land)+cushion);
- return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2-p.dir*side*(a?.turn?.66:.23)*look,roll,high,
+ const roll=p.dir*side*power*((pk?1.08-.39*high*(1-land)-.08*land:.87-.52*high+(.09+.52*high)*land)+cushion);
+ return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2-p.dir*side*(wrong?.66:a?.turn?.66:.23)*look,roll,high,
   weight:ease(-lead,a?.late?.18:0,t)*(1-recover)*effort,
-  drive:pk?0:plant,side:-side*p.dir,push:ease(.54,.82,t)*(1-ease(.82,1.39,t)),
-  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.07+.28*high)*power*(1-land)+.23*high*air*effort-.045*plant),
-  offsetX:p.dir*(pk?.22:a.turn?-.38:a.late?.29:live?.16*glide:0)*power,offsetZ:side*power*travel,
+  drive:plant,side:-side*p.dir,push:ease(.54,.82,t)*(1-ease(.82,1.39,t)),
+  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.105+.44*high:.07+.28*high)*power*(1-land)+.23*high*air*effort-.045*plant),
+  offsetX:p.dir*(pk?.14+.19*land:a.turn?-.38:a.late?.29:live?.16*glide:0)*power,offsetZ:side*power*travel,
   time:.333*launch+.179*land+.58*recover,seconds:t};
 }
 
 export function savePose(save,p,scale){
  const {event:e,seconds}=save,hit=e.contact||p;
  if(hit.claim)return claimPose(save,p,scale);
+ if(hit.smother){
+  if(seconds>=hit.smother)return null;
+  const windup=save.windup||hit.reaction||.22;
+  const weight=ease(-windup,-.012,seconds)*(1-ease(1.12,hit.smother,seconds));
+  const pitch=p.dir*Math.PI/2;
+  const yaw=Math.atan2((e.end.x-hit.x)*105,(e.end.y-hit.y)*68);
+  return {smother:true,gather:true,kind:2,roll:0,lift:0,weight,time:0,age:seconds,seconds,windup,
+   yaw:pitch+clamp(turn(pitch,yaw),-.64,.64)*weight*(1-ease(.22,.74,seconds)),
+   point:{x:(e.end.x-.5)*105,y:hit.height,z:(e.end.y-.5)*68}};
+ }
  // Compress the wind-up for breakaways without moving the glove contact.
  // A parry frees the hands earlier than a catch. The keeper can plant
  // and face the second shot before a full catch animation would finish.
@@ -259,7 +284,8 @@ export function savePose(save,p,scale){
  }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
  const yaw=pitch+track+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
- const fullStretch=e.restart==='penalty'?.32*ease(.32,1.4,Math.abs(dz)):0;
+ const penalty=e.restart==='penalty';
+ const fullStretch=penalty?.23*ease(.32,1.4,Math.abs(dz))*(1-ease(.6,1.84,height)):0;
  const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53+fullStretch,.05,1.0);
  // Settle on the side, not on a single straight leg. Keep the
  // collision roll untouched until the glove has taken the load.
@@ -276,7 +302,7 @@ export function savePose(save,p,scale){
  const lift=scale*(clearance+jump*reach*(1-land)+arc*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)));
  const time=t<=0?.333*ease(-.76,0,t):.333+.179*land+.58*ease(.41,regain+.1,t);
  // Let the shoulder travel through the contact, then brake on the turf.
- const slide=clamp(distance*.11,.04,.28)*ease(0,.29,t)*(1-ease(.32,regain,t));
+ const slide=clamp(distance*(penalty?.17:.11),.04,penalty?.40:.28)*ease(0,.29,t)*(1-ease(.32,regain,t));
  // Move the body by the remainder beyond the outstretched arm. Keep the
  // glove aligned on the exact frame of impact even between coarse samples.
  const x=(e.end.x-.5)*105,z=(e.end.y-.5)*68;

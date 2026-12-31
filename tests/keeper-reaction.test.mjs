@@ -1,4 +1,4 @@
-import {settleKeeper} from '../game/match-3d.mjs';
+import {settleKeeper,carryStride} from '../game/match-3d.mjs';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
 import {refineGaits} from '../game/gait-pose.mjs';
@@ -254,4 +254,38 @@ test('a shorter second-shot window smoothly retimes the landing without moving t
    assert.equal(rest.weight,0);assert.equal(Math.abs(rest.offsetZ),0);
   }
  }
+});
+
+test('penalty misses keep the committed side, land and recover without pulling the ball',()=>{
+ for(const dir of [-1,1])for(const pkSide of [-1,1]){
+  const pose=(height,seconds,y=.5+pkSide*.04)=>attemptPose({
+   event:{restart:'penalty',pkSide,end:{y,height:height*4}},seconds
+  },{dir,worldZ:0},1);
+  const low=pose(.25,.05),high=pose(2,.05),wrong=pose(2,.05,.5-pkSide*.04);
+  assert.ok(high.lift>low.lift&&wrong.lift<high.lift);
+  for(const dive of [low,high,wrong]){
+   assert.equal(Math.sign(dive.offsetZ),pkSide);
+   assert.equal(dive.point,undefined);
+  }
+  assert.ok(pose(2,.75).push>0);
+  assert.equal(pose(2,1.5).weight,0);
+ }
+});
+
+test('compact dribbling opens into a longer stride between touches only at speed',()=>{
+ const duel={knockDuration:.82,knockAge:.35};
+ assert.ok(carryStride(6.5,null)<0&&carryStride(6.5,duel)>0);
+ assert.equal(carryStride(6.5,{...duel,knockAge:.82}),carryStride(6.5,null));
+ assert.equal(carryStride(2,duel),0);
+ assert.equal(carryStride(6.5,duel,1),0);
+ assert.equal(carryStride(6.5,{...duel,kind:'shield'}),0);
+});
+
+test('a forward catch hands the ball back to the standing carry after recovery',()=>{
+ const event={end:{x:.08,y:.5},contact:{x:.072,y:.5,height:.14,reaction:.19,smother:1.34}};
+ const pose=seconds=>savePose({event,seconds},{dir:1},1);
+ assert.equal(pose(0).smother,true);
+ assert.equal(pose(.5).weight,1);
+ assert.ok(pose(1.3).weight<.15);
+ assert.equal(pose(1.34),null);
 });

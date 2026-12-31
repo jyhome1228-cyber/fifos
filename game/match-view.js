@@ -791,7 +791,7 @@
    }
    // The keeper can hold the ball after standing up. End glove tracking
    // with the same recovery window as the 3D keeperContact pose.
-   const recovery=event.contact.lunge?1.12:.87;
+   const recovery=event.contact.smother||(event.contact.lunge?1.12:.87);
    if(age>=-.4&&age<recovery&&(age<0||ball.carrierId===event.keeperId))
     ball.scoop={event,seconds:Math.abs(age)<1e-6?0:age};
   }

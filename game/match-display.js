@@ -83,7 +83,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=motion7-gk8b-gk7-motion6-skills50r2-motion5b-steady4-drive4-duel3-play21-fit2-weight2-roll1-flow18-run17-guard16-duel15-first14-read13-wing12-footwork11-feint7-realism6-faces50a-perf13b-book11-perf13-perf12-flow10b-perf11c-mark9-perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71-fence72-anatomy73-surface74-flowhuman1-identity3b-motionface7b-faceuv1-headwrap2-roundhead2-approved-head1b-fra-lower-live1-ita34live2-ger34live1-nedreserve8",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=motion9-motion7-gk8b-gk7-motion6-skills50r2-motion5b-steady4-drive4-duel3-play21-fit2-weight2-roll1-flow18-run17-guard16-duel15-first14-read13-wing12-footwork11-feint7-realism6-faces50a-perf13b-book11-perf13-perf12-flow10b-perf11c-mark9-perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71-fence72-anatomy73-surface74-flowhuman1-identity3b-motionface7b-faceuv1-headwrap2-roundhead2-approved-head1b-fra-lower-live1-ita34live2-ger34live1-nedreserve8",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  async function preload(s){
   if(!await canPreload())return;
   return rendererModule().then(m=>{
@@ -103,7 +103,7 @@
   return minute-1+(minute>45?span(45)-1:0)+progress*(minute===45||minute===90?span(minute):1);
  }
  function keeperContact(s,minute,clock,scoop=null,claim=null){
-  if(scoop?.seconds>=0)return scoop.seconds<(scoop.event.contact?.lunge?1.12:.87)?scoop:null;
+  if(scoop?.seconds>=0)return scoop.seconds<(scoop.event.contact?.smother||(scoop.event.contact?.lunge?1.12:.87))?scoop:null;
   let last=claim?.seconds>=0?claim:null,next=scoop||(claim?.seconds<0?claim:null);
   for(const e of s.fixture.report.timeline){
    // Missed lob. The jump peaks at the keeper plane, not at the goal line.

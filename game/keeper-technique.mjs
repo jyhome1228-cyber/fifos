@@ -104,6 +104,18 @@ export function applyTechnique(slot,pose,save){
    rear.rotateX(-.21*land);hip.rotateX(.23*chase);break;
   }
  }
+ if(save.event.restart==='penalty'){
+  const kick=w*ease(-.32,-.085,t)*(1-ease(-.05,.28,t));
+  const scissor=w*ease(-.17,.08,t)*(1-ease(.10,.52,t));
+  hip.rotateX(-.22*kick);knee.rotateX(.41*kick);
+  rear.rotateX(.19*scissor);fold.rotateX(.34*scissor);
+  if(!pose.gather){
+   const top=pose.high??ease(.55,1.85,pose.point?.y??.4);
+   wing.rotateX(-(.12+.27*top)*scissor);
+   chest.rotateY(side*.12*kick);
+   head.rotateX(-.13*top*scissor);
+  }
+ }
  if(!pose.claim&&!pose.gather){
   // Cushion the outer shoulder, plant the free arm and step out of the
   // kneel. Keep both arms around the ball when the keeper retained it.

@@ -78,6 +78,12 @@ test("a late collision starts the penalty chain, while a clean gather or near mi
   assert.ok(hit.timeline.some(e=>e.restart==="penalty"&&e.decisionId===decision.decisionId));
   const clean=breakaway(opts),frame=clean.frames[1],scoop=frame.scoop?.event;
   assert.ok(scoop?.contact.rush&&scoop.contact.gather&&frame.ball.carrierId===clean.keeper.id);
+  assert.ok(scoop.contact.smother>1);
+  const prone=clean.frames.find(f=>f.scoop?.seconds>=.42);
+  const rising=clean.frames.find(f=>f.scoop?.seconds>=1.14);
+  assert.ok(prone.ball.height<1.6&&rising.ball.height>4.4);
+  assert.equal(prone.ball.carrierId,clean.keeper.id);
+  assert.equal(rising.ball.carrierId,clean.keeper.id);
   assert.ok(Math.hypot((scoop.contact.x-scoop.end.x)*S.W,(scoop.contact.y-scoop.end.y)*S.H)<.55);
   assert.ok(clean.timeline.every(e=>e.at>.18),"gather is not an extra shot or save");
   for(const r of [clean,breakaway({...opts,offset:1.1})]){
