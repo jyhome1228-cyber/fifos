@@ -1,0 +1,169 @@
+/* UI 2.0 stage 10 — match analytics, season records, and archives.
+   Scoped to the relevant surfaces; player artwork and match rendering remain untouched. */
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell,.menu-records,.world-season,.career-history,.menu-achievements,.menu-standings,.record-profile-dialog){
+ --s10-ink:#17334c;--s10-navy:#17334c;--s10-line:#d7e1e8;--s10-soft:#edf3f7;--s10-muted:#4e6578;
+ font-variant-numeric:tabular-nums;
+}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-analysis,
+#game-app :is(.menu-match,.postmatch-shell) :is(.match-lazy,.result-match-details>.dash-card,.result-rating-panel,.result-fulltime,.tl-recap),
+#game-app :is(.menu-records,.menu-standings,.world-season,.menu-achievements) :is(.dash-card,.club-book,.career9-panel,.mb-panel,.campaign),
+#game-app .career-history{
+ min-width:0;border:1px solid var(--s10-line);border-radius:4px;box-shadow:none;background:#fff;color:var(--s10-ink);
+}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-analysis{padding:16px;margin:12px 0}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-analysis>header{gap:10px;padding-bottom:12px;margin-bottom:12px;align-items:center}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-analysis h3{font-size:17px;line-height:1.35;color:var(--s10-ink);margin:0 0 4px}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-analysis header>span{color:var(--s10-muted);font-size:12px;white-space:normal;text-align:right}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-grid>div{min-width:0;border:1px solid var(--s10-line);border-radius:4px;padding:12px;background:#f8fafb}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-grid .opposition-notes{background:#fff}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-meter{grid-template-columns:30px minmax(0,1fr) 65px minmax(0,1fr) 30px;gap:5px;margin:10px 0}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-meter>span{height:6px;border-radius:2px;overflow:hidden}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-notes li{padding:7px 8px;background:var(--s10-soft);border-radius:4px}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-notes .button{min-height:40px;border:1px solid var(--s10-navy);border-radius:4px;background:var(--s10-navy);color:#fff;box-shadow:none}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .tactical-progress{padding:12px;margin:12px 0;border:1px solid var(--s10-line);border-radius:4px;background:var(--s10-soft)}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-orders{border:1px solid var(--s10-line);border-radius:4px;overflow:hidden;margin:10px 0;background:#fff}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-order-list{padding:8px;gap:6px}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-order-row{border:1px solid var(--s10-line);border-radius:4px;padding:8px;margin:0;min-width:0}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-order-options button{border:1px solid var(--s10-line);border-radius:4px;min-height:36px;background:white;color:var(--s10-ink);box-shadow:none}
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-order-options button[aria-pressed=true]{background:var(--s10-navy);border-color:var(--s10-navy);color:white}
+#game-app :is(.menu-match,.postmatch-shell) :is(.match-lazy,.tl-recap){padding:0;overflow:hidden;margin:8px 0}
+#game-app :is(.menu-match,.postmatch-shell) .match-lazy-body{display:grid;gap:10px;padding:12px;min-width:0;background:#f4f7f9}
+#game-app :is(.menu-match,.postmatch-shell) .match-lazy:not([open]) .match-lazy-body{display:none}
+#game-app :is(.menu-match,.postmatch-shell,.pm-shell) :is(.match-lazy,.tl-recap,.opposition-orders,.referee-foul-log)>summary,
+#game-app .career-history>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;padding:12px 14px;min-height:46px;
+ font-size:14px;font-weight:750;line-height:1.4;color:var(--s10-ink);background:#f5f7f9;cursor:pointer;
+}
+#game-app :is(.menu-match,.postmatch-shell,.pm-shell) :is(.match-lazy,.tl-recap,.opposition-orders,.referee-foul-log)>summary::-webkit-details-marker,#game-app .career-history>summary::-webkit-details-marker{display:none}
+#game-app :is(.menu-match,.postmatch-shell,.pm-shell) :is(.match-lazy,.tl-recap,.opposition-orders,.referee-foul-log)>summary::after,#game-app .career-history>summary::after{
+ content:"";width:7px;height:7px;border-right:2px solid #526b81;border-bottom:2px solid #526b81;transform:rotate(45deg);flex:none;margin:0 2px 4px;
+}
+#game-app :is(.menu-match,.postmatch-shell,.pm-shell) :is(.match-lazy,.tl-recap,.opposition-orders,.referee-foul-log)[open]>summary,#game-app .career-history[open]>summary{background:#e5edf4;border-bottom:1px solid var(--s10-line)}
+#game-app :is(.menu-match,.postmatch-shell,.pm-shell) :is(.match-lazy,.tl-recap,.opposition-orders,.referee-foul-log)[open]>summary::after,#game-app .career-history[open]>summary::after{transform:rotate(225deg);margin-top:6px}
+#game-app :is(.menu-match,.postmatch-shell,.pm-shell) :is(.match-lazy,.tl-recap,.opposition-orders,.referee-foul-log)>summary:hover,#game-app .career-history>summary:hover{background:#e3edf4}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details{display:grid;gap:12px;min-width:0;padding:0;border:0;background:transparent}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details>.dash-card{padding:14px}
+#game-app :is(.menu-match,.postmatch-shell) .result-stat-teams{background:#edf3f7;border:1px solid var(--s10-line);border-radius:4px;padding:12px;margin:12px 0 8px}
+#game-app :is(.menu-match,.postmatch-shell) .result-stat-team strong{color:var(--s10-ink);font-size:14px}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details :is(.report-tactics,.report-detail){gap:8px;margin:8px 0;color:var(--s10-muted)}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .match-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .match-stat{padding:9px 10px;border:1px solid var(--s10-line);border-radius:4px;min-width:0;background:white}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .match-stat>div:first-child{grid-template-columns:35px minmax(0,1fr) 35px}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .match-stat>div:first-child span{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .match-bar{border-radius:2px;overflow:hidden}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details :is(.report-roles,.match-changes){border:1px solid var(--s10-line);border-radius:4px;padding:10px;margin:10px 0;min-width:0}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .referee-foul-log{padding:0;overflow:hidden}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .result-highlight-list{gap:6px}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .result-highlight-item:is(.is-own-event,.is-rival-event){border:1px solid var(--s10-line);border-radius:4px;box-shadow:none;min-width:0;background:#fff}
+#game-app :is(.menu-match,.postmatch-shell) .result-match-details .result-highlight-item.is-goal{border-color:#97afc2;background:#eaf2f8}
+#game-app :is(.menu-match,.postmatch-shell) .tl-recap ol{padding:0 12px 10px}
+#game-app :is(.menu-match,.postmatch-shell) .result-section-head{align-items:center;gap:8px}
+#game-app :is(.menu-match,.postmatch-shell) .result-section-head h2{font-size:16px;color:var(--s10-ink);font-weight:750}
+#game-app :is(.menu-match,.postmatch-shell) .result-section-head>span{color:var(--s10-muted);font-size:12px}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-panel{padding:14px;gap:10px}
+#game-app :is(.menu-match,.postmatch-shell) .rating-tools{margin:0;gap:8px}
+#game-app :is(.menu-match,.postmatch-shell) .rating-tools>div{gap:4px}
+#game-app :is(.menu-match,.postmatch-shell) .rating-tools button{min-height:40px;border:1px solid var(--s10-line);border-radius:4px;background:white;color:var(--s10-ink);box-shadow:none}
+#game-app :is(.menu-match,.postmatch-shell) .rating-tools button[aria-pressed=true]{background:var(--s10-navy);border-color:var(--s10-navy);color:white}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-team{border:1px solid var(--s10-line);border-radius:4px;overflow:hidden}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-team>header{border:0;background:var(--s10-navy);color:white;padding:12px}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-team>header :is(h3,b,strong){color:#fff}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-team>header :is(span,small){color:#c6d6e3}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-labels{background:#edf3f7;color:#526779;font-size:11px}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-row{padding:8px 10px}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-player strong{font-size:13px;line-height:1.35}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-player small{font-size:11px;line-height:1.35}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-row.is-mom{background:#eaf2f8;box-shadow:none}
+#game-app :is(.menu-match,.postmatch-shell) .result-rating-row .player-rating{border-radius:4px;font-size:16px}
+#game-app :is(.menu-match,.postmatch-shell) .match-analysis-report.fa-report{padding:14px;border:1px solid var(--s10-line);border-radius:4px;--fa-blue:#2f6388;--fa-gold:#ba8742}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-kpis{background:transparent;padding:0;gap:8px}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-kpis>div{background:#edf3f7;border:1px solid var(--s10-line);border-radius:4px;padding:12px;gap:6px}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-kpis b{font-size:24px;color:var(--s10-navy)}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-section{border:1px solid var(--s10-line);border-radius:4px;padding:12px;margin-top:12px}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-section-head h4{font-size:14px}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-pitch{border-radius:4px}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-heat-controls select{min-height:38px;border:1px solid var(--s10-line);border-radius:4px;color:var(--s10-ink)}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report :is(.fa-coach-item,.fa-orders>div,.fa-momentum,.fa-empty){border:1px solid var(--s10-line);border-radius:4px;padding:10px}
+#game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-coach-item h4{color:var(--s10-ink);font-size:14px}
+#game-app :is(.menu-match,.postmatch-shell) .goal-cause-report :is(.cause-team,.cause-coach,.cause-events){border:1px solid var(--s10-line);border-radius:4px;padding:10px;min-width:0}
+#game-app .menu-records :is(.season-header,.season-ranking,.season-round,.season-xi,.club-book){padding:14px}
+#game-app .menu-records .season-header .competition-head{margin:0 0 12px;gap:10px}
+#game-app .menu-records .season-header h1{font-size:18px;line-height:1.35;margin:0 0 4px}
+#game-app .menu-records .season-header .competition-status{padding:6px 9px;border:1px solid var(--s10-line);border-radius:4px;background:#edf3f7;color:var(--s10-muted)}
+#game-app .career-shell .menu-records :is(.season-tabs,.season-filter){gap:6px;flex-wrap:wrap}
+#game-app .career-shell .menu-records .season-header .season-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#game-app .career-shell .menu-records .dash-card :is(.season-tabs,.season-filter)>button,
+#game-app .world-season .world-season-tabs>button{
+ border:1px solid var(--s10-line);border-radius:4px;background:#fff;color:var(--s10-ink);box-shadow:none;min-height:40px;font-size:13px;padding:7px 10px;white-space:normal;line-height:1.3;
+}
+#game-app .career-shell .menu-records .dash-card :is(.season-tabs,.season-filter)>button.active,
+#game-app .world-season .world-season-tabs>button.active{background:var(--s10-navy);border-color:var(--s10-navy);color:white;box-shadow:none}
+#game-app .menu-records .record-leader{border:1px solid #294764;border-radius:4px;background:linear-gradient(110deg,#142d46,#1f425e);min-width:0;box-shadow:none}
+#game-app .menu-records .record-leader>strong{color:#fff;font-size:25px}
+#game-app .menu-records .record-leader:hover{border-color:#7b9ab4;background:#244660}
+#game-app :is(.menu-records,.menu-standings,.world-season) .table-scroll{border:1px solid var(--s10-line);border-radius:4px;max-width:100%;overflow:auto}
+#game-app :is(.menu-records,.menu-standings,.world-season) :is(.season-table,.standing-table) th{background:#edf3f7;color:var(--s10-muted);font-size:12px;font-weight:700}
+#game-app :is(.menu-records,.menu-standings,.world-season) :is(.season-table,.standing-table) td{font-size:13px}
+#game-app :is(.menu-records,.menu-standings,.world-season) :is(.season-table,.standing-table) tr.my-club{background:#e9f1f7;box-shadow:none}
+#game-app :is(.menu-records,.menu-standings,.world-season) :is(.season-table,.standing-table) tr.my-club td{box-shadow:none;border-left:0;border-right:0}
+#game-app :is(.menu-records,.menu-standings,.world-season) .stats-columns{border:1px solid var(--s10-line);border-radius:4px;min-height:38px;background:white;color:var(--s10-ink)}
+#game-app :is(.menu-records,.world-season,.career-history) :is(select,.season-more button,.stage-replay,.archive-actions button){border-radius:4px;min-height:40px}
+#game-app .menu-records .season-awards{gap:10px}
+#game-app .menu-records :is(.season-award,.season-award-player){border:1px solid var(--s10-line);border-radius:4px;box-shadow:none;min-width:0}
+#game-app .menu-records .season-award{padding:10px;background:#f6f9fb}
+#game-app .menu-records .season-award h3{font-size:14px;color:var(--s10-ink)}
+#game-app .menu-records .season-award-player{background:#fff;padding:8px;gap:8px;margin:5px 0}
+#game-app .menu-records .season-award-player:hover{border-color:#7894a9;background:#edf3f7}
+#game-app .menu-records .season-xi h2{font-size:17px;margin-bottom:10px}
+#game-app .menu-records .legend-leaders{gap:8px;margin:12px 0 18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#game-app .menu-records .legend-leaders article{border:1px solid #45627c;border-radius:4px;background:#17334c;padding:14px;min-width:0}
+#game-app .menu-records .boot-list{border:1px solid var(--s10-line);border-radius:4px;background:#f5f8fa}
+#game-app .menu-records .club-book>details{border:1px solid var(--s10-line);border-radius:4px;overflow:hidden;margin:6px 0}
+#game-app .menu-records .club-book>details>summary{border:0;background:#f6f8fa;padding:10px;min-width:0}
+#game-app .menu-records .club-book>details[open]>summary{background:#e5edf4}
+#game-app .menu-records .alltime-detail{padding:12px;background:#fff;border-top:1px solid var(--s10-line)}
+#game-app .menu-records .legacy-tactics article,#game-app .menu-achievements :is(.mb-head,.mb-stats>div,.mb-route-step,.mb-medal,.mb-trophies article){border:1px solid var(--s10-line);border-radius:4px;box-shadow:none}
+#game-app .menu-achievements .mb-head{border-color:#17334c}
+#game-app .world-season .world-head,#game-app .world-season .world-final{border:1px solid #274660;border-radius:4px}
+#game-app .world-season .world-leagues{gap:8px}
+#game-app .world-season .world-leagues>button{border:1px solid var(--s10-line);border-radius:4px;box-shadow:none;min-width:0}
+#game-app .world-season .world-leagues>button.active{border-color:#52748f;background:#e7eff5;box-shadow:none}
+#game-app .career-history{overflow:hidden;margin:12px 0}
+#game-app .career-history>summary span{margin:0 0 0 auto;color:var(--s10-muted);font-size:12px;text-align:right}
+#game-app .career-history>button[data-open-career]{margin:10px 14px;width:calc(100% - 28px);padding:10px 12px;border:1px solid var(--s10-navy);border-radius:4px;background:var(--s10-navy);color:#fff;text-align:center;min-height:40px}
+#game-app .career-history .history-ledger{margin:10px 14px;border:1px solid #34536e;border-radius:4px;background:#17334c;padding:12px}
+#game-app .career-history button[data-results]{margin:6px 14px;width:calc(100% - 28px);padding:12px;border:1px solid var(--s10-line);border-radius:4px;background:#fff;min-width:0}
+#game-app .career-history button[data-results]:hover{border-color:#8ca6bc;background:#eaf1f7;outline:none}
+#game-app .career-history .honour-years button{border:1px solid var(--s10-line);border-radius:4px;box-shadow:none}
+#game-app .career-history .honour-grid article{border:1px solid var(--s10-line);border-radius:4px}
+#game-app .record-profile-dialog{border-radius:4px;max-width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;min-width:0}
+#game-app .record-profile-dialog :is(.profile-tabs button,.profile-head button){border-radius:4px;box-shadow:none}
+@media(max-width:760px){
+ #game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-analysis{padding:10px}
+ #game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ #game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-grid>div{padding:9px}
+ #game-app :is(.menu-match,.postmatch-shell) .match-lazy-body{padding:6px;gap:8px}
+ #game-app :is(.menu-match,.postmatch-shell) :is(.result-match-details>.dash-card,.result-rating-panel,.match-analysis-report.fa-report){padding:10px}
+ #game-app :is(.menu-match,.postmatch-shell) .result-match-details .match-stats{grid-template-columns:minmax(0,1fr);gap:5px}
+ #game-app :is(.menu-match,.postmatch-shell) .result-stat-teams{padding:8px}
+ #game-app :is(.menu-match,.postmatch-shell) .result-stat-team strong{font-size:12px}
+ #game-app :is(.menu-match,.postmatch-shell) .rating-tools button{font-size:12px;padding:6px 8px}
+ #game-app :is(.menu-match,.postmatch-shell) .result-rating-row{padding:6px}
+ #game-app :is(.menu-match,.postmatch-shell) .result-rating-player strong{font-size:12px}
+ #game-app :is(.menu-match,.postmatch-shell) .result-rating-player small{font-size:10px}
+ #game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-section{padding:8px}
+ #game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-kpis>div{padding:9px}
+ #game-app :is(.menu-match,.postmatch-shell) .fa-report .fa-kpis b{font-size:21px}
+ #game-app .menu-records :is(.season-header,.season-ranking,.season-round,.season-xi,.club-book){padding:10px}
+ #game-app .career-shell .menu-records .season-header .season-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .career-shell .menu-records .dash-card :is(.season-tabs,.season-filter)>button{font-size:12px;padding:6px}
+ #game-app .menu-records .season-header h1{font-size:16px}
+ #game-app .menu-records .legend-leaders{grid-template-columns:minmax(0,1fr)}
+ #game-app .menu-records .legend-leaders article{padding:10px}
+ #game-app .menu-records .record-leader>strong{font-size:20px}
+ #game-app .career-history>summary{font-size:13px;padding:12px 10px}
+ #game-app .career-history>summary span{font-size:11px}
+ #game-app .career-history button[data-results]{margin:5px 10px;width:calc(100% - 20px);padding:10px}
+ #game-app .record-profile-dialog{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+}
