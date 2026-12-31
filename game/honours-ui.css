@@ -1,0 +1,108 @@
+/* Career honours: shared four-category overview and achievement cabinet. */
+#game-app .manager-hall {
+  --hof-navy:#142e47; --hof-ink:#17334c; --hof-line:#d7e0e8; --hof-muted:#50667a;
+  display:grid; gap:12px; min-width:0; background:none; color:var(--hof-ink); margin:0 0 16px;
+}
+#game-app .manager-hall .hall-overview {
+  min-width:0; border:1px solid #274861; border-radius:4px; overflow:hidden;
+  background:linear-gradient(115deg,#11283e,#1c3c57); color:#fff; padding:20px;
+}
+#game-app .manager-hall .hall-top {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0; margin:0;
+}
+#game-app .manager-hall .hall-top h2 {font-size:19px; line-height:1.35; color:#fff; margin:0; font-weight:750}
+#game-app .manager-hall .hall-top>b {font-size:14px; line-height:1.4; color:#e1edf6; font-weight:700; font-variant-numeric:tabular-nums}
+#game-app .manager-hall .hall-coach {padding:7px 0 17px; gap:8px; color:#c4d3e1; font-size:13px}
+#game-app .manager-hall .hall-badge:not(:empty) {border:1px solid #718a9f; border-radius:4px; padding:3px 8px; color:#fff; font-size:12px}
+#game-app .manager-hall .hall-podium {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:0; align-items:stretch}
+#game-app .manager-hall .hall-podium>.hall-category {
+  display:grid; grid-template-rows:70px auto auto 5px auto; justify-items:center; align-content:start;
+  gap:7px; padding:14px 12px; min-width:0; min-height:178px; box-sizing:border-box;
+  border:1px solid #446078; border-radius:4px; background:#ffffff08; color:#dce8f1; text-align:center;
+}
+#game-app .manager-hall .hall-podium>.hall-category.earned {background:#ffffff10; border-color:#7390a6}
+#game-app .manager-hall .hall-trophy {width:100%; height:70px; display:grid; place-items:center; gap:0; border:0}
+#game-app .manager-hall .hall-trophy svg,#game-app .manager-hall .hall-trophy .hall-cup {width:62px; height:66px; object-fit:contain; margin:0}
+#game-app .manager-hall .hall-trophy svg {width:46px; height:46px; stroke:#a0b5c6}
+#game-app .manager-hall .hall-category>b {font-size:13px; line-height:1.3; color:#e5eff7; overflow-wrap:anywhere}
+#game-app .manager-hall .hall-category>strong {font-size:26px; font-weight:750; line-height:1.05; color:#fff; font-variant-numeric:tabular-nums}
+#game-app .manager-hall .hall-category>strong small {font-size:13px; font-weight:600; margin-left:3px; color:#c7d9e7}
+#game-app .manager-hall .hall-category>small {font-size:12px; line-height:1.4; color:#c7d9e7; overflow-wrap:anywhere}
+#game-app .manager-hall .hall-category>progress {
+  display:block; appearance:none; width:min(100%,110px); height:5px; margin:0; border:0;
+  background:#425e75; border-radius:2px; overflow:hidden; accent-color:#c4d8e8;
+}
+#game-app .manager-hall .hall-category>progress::-webkit-progress-bar {background:#425e75}
+#game-app .manager-hall .hall-category>progress::-webkit-progress-value {background:#c4d8e8}
+#game-app .manager-hall .hall-category>progress::-moz-progress-bar {background:#c4d8e8}
+#game-app .manager-hall>.league-cabinet {
+  margin:0; border:1px solid var(--hof-line); border-radius:4px; overflow:hidden; background:#fff; color:var(--hof-ink); min-width:0;
+}
+#game-app .manager-hall>.league-cabinet>summary {
+  display:flex; align-items:center; gap:12px; justify-content:space-between; padding:13px 16px;
+  min-height:48px; box-sizing:border-box; color:var(--hof-ink); background:#f5f7f9;
+  list-style:none; font-size:15px; font-weight:750; line-height:1.4;
+}
+#game-app .manager-hall>.league-cabinet>summary::-webkit-details-marker {display:none}
+#game-app .manager-hall>.league-cabinet>summary>b {margin:0 0 0 auto; color:#4a6277; font-size:12px; font-weight:650; text-align:right; line-height:1.35}
+#game-app .manager-hall>.league-cabinet>summary::after {content:""; flex:none; width:7px; height:7px; border-right:2px solid #526b81; border-bottom:2px solid #526b81; transform:rotate(45deg); margin:0 2px 4px 2px}
+#game-app .manager-hall>.league-cabinet[open]>summary {background:#eaf0f5; border-bottom:1px solid var(--hof-line)}
+#game-app .manager-hall>.league-cabinet[open]>summary::after {transform:rotate(225deg); margin-top:6px}
+#game-app .manager-hall>.league-cabinet>summary:hover {background:#e2ebf2}
+#game-app .manager-hall>.league-cabinet>summary:focus-visible {outline:2px solid #526f88; outline-offset:-3px}
+#game-app .manager-hall>.league-cabinet>p {margin:0; padding:14px 16px; color:var(--hof-muted); font-size:13px; line-height:1.55}
+#game-app .manager-hall .award-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:0 16px 16px}
+#game-app .manager-hall .award-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px;
+  min-width:0; min-height:108px; border:1px solid var(--hof-line); border-radius:4px; background:#fff; box-sizing:border-box;
+}
+#game-app .manager-hall .award-row.is-earned {background:#f0f5f8; border-color:#a4b8c9}
+#game-app .manager-hall .award-copy {min-width:0; flex:1; display:grid; gap:5px}
+#game-app .manager-hall .award-copy strong {font-size:15px; font-weight:750; color:var(--hof-ink); line-height:1.3; overflow-wrap:anywhere}
+#game-app .manager-hall .award-copy p {font-size:13px; color:#4a6074; line-height:1.45; margin:0; overflow-wrap:anywhere}
+#game-app .manager-hall .award-copy small {font-size:12px; line-height:1.5; color:#284f6f; font-weight:650; margin:0; overflow-wrap:anywhere}
+#game-app .manager-hall .award-row>span,#game-app .manager-hall .award-row>button {
+  flex:none; width:88px; min-height:36px; box-sizing:border-box; display:grid; place-items:center; padding:7px 6px;
+  text-align:center; font-size:12px; line-height:1.35; border:1px solid #d7e0e8; border-radius:4px; color:#50667a;
+  background:#f4f6f8; white-space:normal;
+}
+#game-app .manager-hall .award-row>button {min-height:40px; border-color:#17334c; color:white; background:#17334c; font-weight:700}
+#game-app .manager-hall .award-row>button:hover {background:#244b6b; border-color:#244b6b; color:#fff}
+#game-app .manager-hall .award-row>button[aria-pressed=true] {background:#e1ebf3; border-color:#7895ac; color:#17334c}
+#game-app .manager-hall .award-panel>.collect-prizes {margin:0 16px 12px; min-height:40px; border:1px solid #17334c; border-radius:4px; background:#17334c; color:#fff}
+#game-app .manager-hall .title-grid {gap:12px; padding:0 16px 16px}
+#game-app .manager-hall .title-grid>section {min-width:0; border:1px solid var(--hof-line); border-radius:4px; padding:10px; box-sizing:border-box}
+#game-app .manager-hall .title-grid h3 {font-size:14px; margin:0 0 8px; padding:2px 2px 4px; gap:6px}
+#game-app .manager-hall .title-grid :is(.title-empty,summary) {min-width:0; display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:8px; border:1px solid var(--hof-line); border-radius:4px; padding:8px; margin:4px 0; min-height:54px; font-size:12px; line-height:1.4}
+#game-app .manager-hall .title-grid .title-empty {background:#f8fafb}
+#game-app .manager-hall .title-grid .title-won>summary {background:#eaf1f6}
+#game-app .manager-hall .title-grid .title-won>summary:hover {background:#dce8f2}
+#game-app .manager-hall .title-grid :is(.league-cabinet-art,.cup-cabinet-art) {width:34px;height:38px;object-fit:contain}
+#game-app .manager-hall .title-grid :is(.title-empty,summary)>span {min-width:0; overflow-wrap:anywhere}
+#game-app .manager-hall .title-grid :is(.title-empty,summary)>b {white-space:nowrap; font-size:12px}
+#game-app .manager-hall .title-won li {font-size:12px}
+@media(max-width:900px){
+ #game-app .manager-hall .award-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:680px){
+ #game-app .manager-hall {gap:10px}
+ #game-app .manager-hall .hall-overview {padding:12px}
+ #game-app .manager-hall .hall-top h2 {font-size:16px}
+ #game-app .manager-hall .hall-top>b {font-size:12px}
+ #game-app .manager-hall .hall-coach {padding:6px 0 12px}
+ #game-app .manager-hall .hall-podium {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #game-app .manager-hall .hall-podium>.hall-category {grid-template-rows:52px auto auto 5px auto;gap:5px;padding:10px 6px;min-height:144px}
+ #game-app .manager-hall .hall-trophy {height:52px}
+ #game-app .manager-hall .hall-trophy .hall-cup {width:46px;height:50px}
+ #game-app .manager-hall .hall-trophy svg {width:38px;height:38px}
+ #game-app .manager-hall .hall-category>strong {font-size:23px}
+ #game-app .manager-hall>.league-cabinet>summary {padding:11px 12px;font-size:13px;gap:7px}
+ #game-app .manager-hall>.league-cabinet>summary>b {font-size:11px}
+ #game-app .manager-hall>.league-cabinet>p {padding:12px;font-size:12px}
+ #game-app .manager-hall .award-grid,#game-app .manager-hall .title-grid {grid-template-columns:minmax(0,1fr);padding:0 10px 10px;gap:8px}
+ #game-app .manager-hall .award-row {padding:11px;min-height:100px;gap:8px}
+ #game-app .manager-hall .award-copy strong {font-size:14px}
+ #game-app .manager-hall .award-copy p {font-size:12px}
+ #game-app .manager-hall .award-copy small {font-size:11px}
+ #game-app .manager-hall .award-row>span,#game-app .manager-hall .award-row>button {width:72px;font-size:11px}
+}

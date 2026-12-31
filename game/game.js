@@ -777,10 +777,10 @@ function awardPanel(c,awards){
  const claim=count?'<button type="button" class="collect-prizes" data-collect-prizes>업적 보상 '+count+'건 받기</button>':"";
  const rows=rewards.map(a=>{
   const on=a.id===c.managerBadge;
-  return '<div class="award-row"><div><strong>'+a.name+'</strong><p>'+a.goal+'</p><small>'+a.prize+(a.paid?' · 수령 완료':'')+'</small></div>'+
+  return '<div class="award-row'+(a.done||on?' is-earned':'')+'"><div class="award-copy"><strong>'+a.name+'</strong><p>'+a.goal+'</p><small>'+a.prize+(a.paid?' · 수령 완료':'')+'</small></div>'+
    (a.done||on?'<button type="button" data-manager-award="'+a.id+'" aria-label="'+a.name+' 칭호" aria-pressed="'+on+'">'+(on?'장착 해제':'칭호 장착')+'</button>':'<span>'+(a.progress||'미달성')+'</span>')+'</div>';
  }).join("");
- return '<details class="league-cabinet award-panel"><summary>감독 업적 <b>'+awards.filter(a=>a.done).length+' / '+awards.length+' 달성'+(managerBadge(c)?' · '+managerBadge(c):'')+'</b></summary><p>달성한 칭호를 커리어마다 하나씩 선택하세요. 칭호를 선택하면 지금까지 달성한 칭호가 이 커리어에 저장됩니다.</p>'+claim+rows+'</details>';
+ return '<details class="league-cabinet award-panel"><summary>감독 업적 <b>'+awards.filter(a=>a.done).length+' / '+awards.length+' 달성'+(managerBadge(c)?' · '+managerBadge(c):'')+'</b></summary><p>달성한 칭호 중 하나를 이 커리어에 장착할 수 있습니다.</p>'+claim+'<div class="award-grid">'+rows+'</div></details>';
 }
 function equipAward(b){
  const c=state.career,id=b.dataset.managerAward;
@@ -816,7 +816,7 @@ function honourHall(c){
   const latest=rows.reduce((prev,r)=>!prev||r.season>=prev.season?r:prev,null);
   const trophy=latest&&competitionTrophy(latest.cup||latest.league,"hall-cup");
   const empty='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+(paths[i]||paths[2])+'"/></svg>';
-  return '<div class="'+(rows.length?'earned':'')+'">'+(trophy||empty)+'<b>'+label+'</b><strong>'+rows.length+'회</strong><small>'+(count===ids.length?'모두 제패':count+' / '+ids.length+'개 제패')+'</small></div>';
+  return '<div class="hall-category'+(rows.length?' earned':'')+'"><div class="hall-trophy">'+(trophy||empty)+'</div><b>'+label+'</b><strong>'+rows.length+'<small>회</small></strong><progress value="'+count+'" max="'+ids.length+'" aria-label="'+label+' 제패 진행률"></progress><small>'+(count===ids.length?'모두 제패':count+' / '+ids.length+'개 제패')+'</small></div>';
  }).join("");
  const tile=key=>{
   const rows=cups.filter(r=>r.cup===key).sort((a,b)=>a.season.localeCompare(b.season));
@@ -825,7 +825,7 @@ function honourHall(c){
   return '<details class="title-won"><summary>'+head+'</summary><ol>'+rows.map((r,i)=>'<li><span>'+(i?'':'첫 우승 · ')+esc(r.season)+'</span><strong>'+esc(rawClub(r.club)?.nameKo||r.club)+'</strong></li>').join("")+'</ol></details>';
  };
  const shelf=groups.slice(1).map(([name,ids])=>'<section><h3>'+name+'</h3>'+ids.map(tile).join("")+'</section>').join("");
- return '<section class="manager-hall"><div class="hall-top"><h2>감독 명예의 전당</h2><b>통산 '+total+'회 우승</b></div><div class="hall-coach">'+esc(c.manager||"감독")+' <span class="hall-badge" role="status">'+managerBadge(c)+'</span></div><div class="hall-podium">'+podium+'</div>'+
+ return '<section class="manager-hall" aria-label="감독 명예의 전당"><div class="hall-overview"><div class="hall-top"><h2>감독 명예의 전당</h2><b>통산 '+total+'회 우승</b></div><div class="hall-coach">'+esc(c.manager||"감독")+' <span class="hall-badge" role="status">'+managerBadge(c)+'</span></div><div class="hall-podium">'+podium+'</div></div>'+
  awardPanel(c,awards)+leagueCabinet(c,leagues)+'<details class="league-cabinet cup-cabinet"><summary>컵 대회 제패 이력 <b>'+new Set(cups.map(r=>r.cup)).size+' / '+groups.slice(1).reduce((n,g)=>n+g[1].length,0)+'대회 · 통산 '+cups.length+'회 우승</b></summary><p>저장된 커리어에서 우승한 대회를 누르면 시즌과 구단이 표시됩니다.'+(kept.length?' 이 브라우저에 남긴 우승 '+kept.length+'회 포함.':'')+'</p><div class="title-grid">'+shelf+'</div></details></section>';
 }
 function leagueCabinet(c,records){
