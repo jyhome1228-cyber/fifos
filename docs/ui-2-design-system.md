@@ -43,3 +43,12 @@ Scope: original game UI, PC and mobile. Preserve game rules, career saves, playe
 - Test interactions with keyboard and pointer/touch, including disabled, selected, empty and error states.
 - Verify actual gameplay/transfer actions and persistence in a test career; never alter existing saved careers without authorization. Verify cloud persistence when available.
 - Check current branch/deployment, syntax and relevant QA workflows. Record evidence and limitations; do not claim production or mobile verification when not performed.
+
+## Stage 2 component ownership
+- `game/frame.css`: primitive design tokens; no per-screen token forks.
+- `game/controls.css`: standard career menu buttons, native inputs/selects, tabs, market action controls, table typography and responsive touch sizing. `fe-controls` layer protects the shared contract from older page-specific resets. Keep one canonical full-border rule; no U-shaped or hover edge stripes.
+- `game/control-surfaces.css`: legacy visual cleanup and special presentation exceptions. Cards, logos, portraits, pitch markers and pack artwork are not standard button primitives.
+- `game/ui-dialogs10.css`: standard popup viewport/typography/decision footer (44px). `game/market-review.css`: market layout, result rows and modal content; shared colors and geometry belong to controls.
+- Table header: 12px, body 14px (12px compact mobile), square cells. Retain promotion/relegation and own-team semantics; allow deliberate horizontal table scrolling where necessary.
+- Stage 2 QA extends the actual local-career Chromium browser test at 1440/390/320: visible search submit, input/select type and height, expanded filters, tab radius, real league table and 80% transfer rejection/counteroffer without EP deduction. Results/artifacts are in the existing foundation QA workflow. A successful source commit is not proof of a successful deployment or browser test.
+- Subsequent stage: migrate shell/navigation and account screens, then player profile; do not impose the management-button contract on collectible cards, pitch indicators or match graphics.
