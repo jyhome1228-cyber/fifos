@@ -91,3 +91,13 @@
  #game-app .player-transaction:has(.tx-route) .tx-info h3{font-size:18px}
  #game-app .player-transaction:has(.tx-route) .tx-balance:last-child b{font-size:16px}
 }
+
+/* Keep the quick negotiation distinct from the expanded scouting profile. */
+body.game #game-app dialog.tm-market-dialog:has(.tm-quick-profile){width:min(760px,calc(100% - 16px));max-width:760px}
+#game-app .squad-player-profile .negotiation .bid-terms dd{text-align:left}
+@media(min-width:761px){
+ #game-app .tm-quick-profile .negotiation .bid-terms{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body.game #game-app dialog.tm-market-dialog:has(.tm-quick-profile){max-width:calc(100% - 16px)}
+}
