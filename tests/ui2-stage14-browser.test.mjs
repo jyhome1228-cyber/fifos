@@ -6,7 +6,7 @@ const errors=[],timings={};p.on('pageerror',e=>errors.push(String(e)));p.on('res
 const click=s=>p.locator(s).first().click({timeout:45000});
 const fit=async name=>{const g=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);assert.ok(g[1]<=g[0]+1,name+' '+g);};
 const screenshot=name=>p.screenshot({path:'stage14-'+name+'-'+width+'.png'});
-const go=async tab=>{await click('[data-open-menu]');await click('dialog.career-map[open] [data-tab="'+tab+'"]');await p.locator('.menu-'+tab).waitFor();await fit(tab);};
+const go=async tab=>{if(await p.locator('dialog.office-popup[open]').count())await click('[data-office-popup-close]');await click('[data-open-menu]');await click('dialog.career-map[open] [data-tab="'+tab+'"]');await p.locator('.menu-'+tab).waitFor();await fit(tab);};
 const ep=()=>p.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance);
 const toast=kind=>p.locator('.experience-signal[data-kind="'+kind+'"]');
 const ack=()=>click('dialog.fe-decision[open] [data-decision=confirm]');
@@ -19,11 +19,12 @@ try{
  await screenshot('missions');
  for(const group of ['daily','season','debut']){
   const t=await p.evaluate(async group=>{const b=document.querySelector('[data-office-mission="'+group+'"]'),shell=document.querySelector('.career-shell'),start=performance.now();b.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {ms:Math.round(performance.now()-start),same:shell===document.querySelector('.career-shell')};},group);
-  assert.equal(t.same,true);timings[group]=t.ms;await p.locator('#om-body-'+group).waitFor();await fit(group);await screenshot(group);
+  assert.equal(t.same,true);timings[group]=t.ms;await p.locator('#office-om-body-'+group).waitFor();await fit(group);await screenshot(group);
  }
  const titleStyle=await p.locator('.quest-card .quest-copy strong').first().evaluate(e=>({color:getComputedStyle(e).color,opacity:getComputedStyle(e).opacity,size:getComputedStyle(e).fontSize}));assert.equal(titleStyle.opacity,'1');assert.equal(titleStyle.color,'rgb(20, 46, 71)');
- await click('.career-subnav [data-tab=rewards]');await p.locator('.reward-vault').waitFor();await screenshot('rewards');
+ await click('.office-popup-bar [data-tab=rewards]');await p.locator('.reward-vault').waitFor();await screenshot('rewards');
  const before=await ep();await click('.reward-prize [data-onboard-claim=appointment]');await p.locator('dialog.fe-mission-reward[open]').waitFor();assert.match(await p.locator('dialog.fe-mission-reward').innerText(),/500\s*EP/);await screenshot('reward-pop');await ack();assert.equal(await ep(),before+500);assert.equal(await p.locator('.reward-prize [data-onboard-claim=appointment]').count(),0);
+ await click("[data-office-popup-close]");
  // Boundary fixture: existing game save is used to put a real player just above a PT threshold.
  const player=await p.evaluate(()=>{const c=state.career,t=byClub(c.clubId),q=t.players.find(p=>p.stats?.pace<90),n={...c,seasonCarry:{...c.seasonCarry,appearances:{...c.seasonCarry?.appearances,[q.id]:28}}};core.update(careerStorage(),c,n);state.career=n;readSaves();render();return q.id;});
  await go('training');await click('[data-growth-player="'+player+'"]');

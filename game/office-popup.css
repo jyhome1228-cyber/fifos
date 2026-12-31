@@ -1,0 +1,77 @@
+/* More workspace: one full-width content rail. Other career areas are unchanged. */
+body.game #game-app .career-shell.brand-shell:has(>.career-subnav[data-area="menu"]){
+ --fe-shell-gutter:24px;
+ --fe-shell-gap:16px;
+}
+body.game #game-app .career-shell.brand-shell .career-content:has(>:is(.menu-news,.menu-club,.menu-finance,.menu-contracts,.menu-achievements)){
+ padding:var(--fe-shell-gap) var(--fe-shell-gutter) 24px!important;
+}
+body.game #game-app .career-content>:is(.menu-news,.menu-club,.menu-finance,.menu-contracts,.menu-achievements){
+ width:100%;max-width:none;min-width:0;margin:0;gap:var(--fe-shell-gap)!important;
+}
+body.game #game-app .career-content>:is(.menu-news,.menu-club,.menu-finance,.menu-contracts,.menu-achievements)>*{
+ width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-inline:0;
+}
+body.game #game-app .career-content .menu-achievements .manager-book{margin-block:0;gap:var(--fe-shell-gap)}
+body.game #game-app .career-content .menu-achievements .manager-hall{margin-block:0}
+body.game #game-app .career-content :is(.news-editorial,.office-club,.fin,.desk-contract){gap:var(--fe-shell-gap)}
+body.game #game-app .career-shell .focus-subnav[data-area="menu"] .office-popup-trigger{
+ position:relative;display:flex;justify-content:center;align-items:center;gap:5px;border:1px solid #c4d2df!important;
+ color:#17334c;background:#f3f6f9;border-radius:4px;box-shadow:none!important;
+}
+body.game #game-app .career-shell .focus-subnav[data-area="menu"] .office-popup-trigger[data-tab="missions"]{margin-inline-start:auto}
+#game-app .office-pending-count{
+ display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+ color:#19374e;background:#f4dca5;border:1px solid #d3b875;border-radius:4px;padding:0 3px;font-size:11px;font-weight:750;line-height:1;
+}
+/* Native modal: focus containment, Escape, no route/scroll reset. */
+body:has(dialog.office-popup[open]){overflow:hidden}
+body.game #game-app .career-shell dialog.office-popup{
+ position:fixed;inset:0;margin:auto;padding:0;border:1px solid #a6b8c7;border-radius:6px;
+ width:min(960px,calc(100% - 48px));max-width:none;height:min(820px,calc(100dvh - 48px));max-height:none;
+ background:#edf2f5;color:#142e47;box-shadow:0 14px 56px #0d233b40;overflow:hidden;
+}
+body.game #game-app .career-shell dialog.office-popup[open]{display:flex;flex-direction:column}
+body.game #game-app .career-shell dialog.office-popup::backdrop{background:rgba(9,26,44,.64)}
+#game-app .office-popup-bar{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;background:#153348;color:white;
+ padding:10px 16px;min-height:58px;flex:none;border-bottom:1px solid #39586e;
+}
+#game-app .office-popup-bar nav{display:flex;gap:6px}
+#game-app .office-popup-bar button{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 20px;
+ background:transparent;color:#dbe7ef;border:1px solid #4c697d;border-radius:4px;font-size:14px;font-weight:700;box-shadow:none;
+}
+#game-app .office-popup-bar button[aria-pressed="true"]{background:#fff;color:#17334c;border-color:#fff}
+#game-app .office-popup-bar button[data-office-popup-close]{font-size:26px;width:40px;padding:0;line-height:1}
+#game-app .office-popup-body{
+ flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px;scrollbar-gutter:stable;
+}
+#game-app .career-shell .office-popup-body .experience-office{width:100%;max-width:none;margin:0;gap:12px}
+#game-app .career-shell .office-popup .quest-hero{min-height:68px;padding:12px 16px}
+#game-app .career-shell .office-popup .quest-hero h1{font-size:19px}
+#game-app .career-shell .office-popup .quest-hero-stat strong{font-size:23px}
+#game-app .career-shell .office-popup .quest-board{padding:14px;gap:12px}
+#game-app .career-shell .office-popup .quest-card{gap:9px;padding:12px}
+#game-app .office-popup .quest-top{grid-template-columns:32px minmax(0,1fr) auto}
+#game-app .office-popup .quest-symbol{width:32px;height:32px}
+#game-app .office-popup .reward-history-list{max-height:none;overflow:visible}
+#game-app .office-popup :is(button,summary):focus-visible{outline:2px solid #6e9cc1;outline-offset:2px}
+@media(max-width:760px){
+ body.game #game-app .career-shell.brand-shell:has(>.career-subnav[data-area="menu"]){--fe-shell-gutter:12px;--fe-shell-gap:12px}
+ body.game #game-app .career-shell .focus-subnav[data-area="menu"]{gap:3px!important}
+ body.game #game-app .career-shell .focus-subnav[data-area="menu"] button{font-size:11px;min-width:0}
+ body.game #game-app .career-shell .focus-subnav[data-area="menu"] .office-popup-trigger{gap:1px}
+ body.game #game-app .career-shell .focus-subnav[data-area="menu"] .office-popup-trigger[data-tab="missions"]{margin-inline-start:0}
+ #game-app .career-subnav .office-pending-count{min-width:13px;height:15px;font-size:10px;padding:0 2px}
+ body.game #game-app .career-shell dialog.office-popup{
+  width:100%;height:100dvh;margin:0;border:0;border-radius:0;
+ }
+ #game-app .office-popup-bar{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+ #game-app .office-popup-bar button{min-height:44px}
+ #game-app .office-popup-body{padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));scrollbar-gutter:auto}
+ #game-app .career-shell .office-popup .quest-board{padding:10px}
+ #game-app .career-shell .office-popup .quest-grid,#game-app .office-popup .reward-prize-grid{grid-template-columns:minmax(0,1fr)}
+ #game-app .career-shell .office-popup .quest-card{padding:10px}
+ #game-app .office-popup .quest-hero-stat strong{font-size:20px}
+}

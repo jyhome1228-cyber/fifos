@@ -7,6 +7,8 @@ on:
       - 'game/index.html'
       - 'game/game-dialog.js'
       - 'game/experience-ui.css'
+      - 'game/office-popup.css'
+      - 'tests/office-popup-browser.test.cjs'
       - 'tests/ui2-stage14-browser.test.mjs'
       - '.github/workflows/ui2-stage14-qa.yml'
   workflow_dispatch:
@@ -31,6 +33,7 @@ jobs:
         run: |
           python3 -m http.server 8765 > /tmp/stage14-server.log 2>&1 &
           sleep 1
+          node tests/office-popup-browser.test.cjs ${{ matrix.width }}
           node tests/ui2-stage14-browser.test.mjs ${{ matrix.width }}
           node tests/ui2-stage7-browser.test.mjs ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
@@ -38,6 +41,7 @@ jobs:
         with:
           name: stage14-${{ matrix.width }}
           path: |
+            office-*.png
             stage14-*.png
             ui2-stage1-transfer-*.png
             stage7-*.png
