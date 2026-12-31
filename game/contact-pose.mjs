@@ -141,6 +141,23 @@ function poseSide(chain,k,a,b,t,pitch,w,spread,side){
  bend(elbow,-flex,w);
  bend(hand,-.12,w);
 }
+// An upright player checks the running step, recoils and balances with
+// both arms after a glancing foul. No fall, teleport or root movement.
+export function uprightFoulReaction(slot,challenge){
+ const age=challenge.age,load=challenge.victimCheck||0;
+ const w=load*smooth(0,.12,age)*(1-smooth(.18,.46,age));
+ resetContact(slot);
+ if(w<=0)return;
+ const rig=rigs.get(slot)||bind(slot);
+ rig.x=slot.root.position.x;rig.y=slot.root.position.y;rig.z=slot.root.position.z;
+ for(let i=0;i<rig.joints.length;i++)rig.saved[i].copy(rig.joints[i].quaternion);
+ rig.active=true;
+ const side=challenge.crossHit||0;
+ rig.spine.rotateX(-.27*w);rig.spine.rotateZ(-side*.22*w);
+ rig.chest.rotateY(side*.31*w);rig.head.rotateY(-side*.33*w);
+ rig.left[3].rotateZ(-.36*w);rig.right[3].rotateZ(.36*w);
+ rig.left[4].rotateX(.30*w);rig.right[4].rotateX(.30*w);
+}
 export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  const keeper=!falling&&challenge.kind==='keeper';
  const striking=!falling&&challenge.violentConduct;

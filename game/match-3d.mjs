@@ -20,7 +20,7 @@ import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardton
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
@@ -2376,8 +2376,9 @@ function applyConstants(avatar,constants){
     const falling=(challenge?.fall??(challenge?.slide&&!miss&&!challenge.intercept))&&challenge.victim===p.id&&
      !challenge.evade&&(!challenge.violentConduct||challenge.age>=.2)&&
      (challenge.kind!=="landing"||challenge.age>=0);
+    const checkedVictim=challenge?.victim===p.id&&challenge.victimCheck>0&&!falling&&challenge.age>=0&&challenge.age<.46;
     const appeal=protestCue(model,p,challenge);
-    const appealing=appeal&&!scorer&&!release&&!falling&&!sliding&&!options.medical&&!official;
+    const appealing=appeal&&!scorer&&!release&&!falling&&!sliding&&!checkedVictim&&!options.medical&&!official;
     const missed=tackling&&miss;
     // A ball under the defender's planted foot needs a trap, not a lunge.
     const reaching=striking||pulling||tackling&&challenge.bodyBlock&&challenge.age<1.065||
@@ -2781,7 +2782,7 @@ function applyConstants(avatar,constants){
     const breaking=model.offball&&model.offball.runner===p.id&&model.offball.owner===b.carrierId&&tracking&&
      !guard&&!race&&!trap&&!checking&&!model.trail&&!p.knees&&!visibleRegret&&!options.medical;
     const skillCue=!official&&model.motions?.find(m=>m.id===p.id);
-    const featured=model.passCall?.id===p.id||skillCue||recovering||visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const featured=model.passCall?.id===p.id||skillCue||recovering||visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling||checkedVictim;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
@@ -3361,6 +3362,7 @@ function applyConstants(avatar,constants){
       slot.root.position.z+=dz*align;
      }
     }
+    if(checkedVictim&&!keeper&&!scorer)uprightFoulReaction(slot,challenge);
     if(appealing&&!bracing&&!leaping&&!inWall&&model.official)appealPose(slot,appeal,poseHeading,model.official,p);
     if(official)slot.root.userData.prop.visible=!!(assistant||card);
     if(i===PLAYERS&&p.whistle)applyWhistlePose(slot,p.whistle);

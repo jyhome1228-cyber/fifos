@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
-import {contactPose,resetContact} from '../game/contact-pose.mjs';
+import {contactPose,resetContact,uprightFoulReaction} from '../game/contact-pose.mjs';
 import {refineGaits} from '../game/gait-pose.mjs';
 
 // Keep the production geometry and skeleton. Skip image decoding in Node.
@@ -409,4 +409,15 @@ test('a direct red for an arm strike has a distinct impact, no leg lunge and a d
   sample(.68,true);assert.ok(height('head')<.7);
   resetContact(slot);assert.deepEqual(snapshot(),base);
  }
+});
+
+test('a glancing foul checks the torso and arms but leaves the feet and root untouched',()=>{
+ resetContact(slot);root.position.set(8,.004,17);root.rotation.y=1.2;avatar.scale.setScalar(1.16);avatar.rotation.z=0;
+ stride('Idle');const before=snapshot(),location=root.position.toArray();
+ const check={age:.13,victimCheck:.75,crossHit:.65};
+ uprightFoulReaction(slot,check);const changed=snapshot();
+ assert.notDeepEqual(changed,before);assert.deepEqual(root.position.toArray(),location);
+ uprightFoulReaction(slot,check);assert.deepEqual(snapshot(),changed);
+ uprightFoulReaction(slot,{...check,age:.48});assert.deepEqual(snapshot(),before);
+ assert.deepEqual(root.position.toArray(),location);
 });

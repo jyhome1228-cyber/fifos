@@ -7,8 +7,14 @@ function foulScene({keeper=false,fast=false,red=false,x=97}={}){
  const opts={endMinute:0,seed:"foul-test",homeDetails:FIFOSTactics.normalize(),awayDetails:FIFOSTactics.normalize(),homeTactic:"balanced",awayTactic:"balanced"};
  const w=S.run(home,away,opts).world;
  const victim=w.players.find(p=>p.row===1&&p.side==="home"),offender=w.players.find(p=>p.row===(keeper?0:1)&&p.side==="away");
- Object.assign(victim,{x,y:28,vx:2,vy:0,hold:.19});
- Object.assign(offender,{x:x+1.25,y:28,vx:-.25,vy:fast?-5:0});
+ Object.assign(victim,{x,y:28,vx:keeper?2:3.4,vy:0,hold:.22,...(!keeper?{tx:x+5,ty:28,think:1}:{})});
+ if(keeper)Object.assign(offender,{x:x+1.25,y:28,vx:-.25,vy:0});
+ else {
+  // A moving leg hitting from the side or a late trailing grab. The
+  // original no-motion fixture should no longer earn a penalty.
+  const [dx,dy,vx,vy]=red?[-1.2,.8,5,-1]:fast?[.8,.50,-4,-3]:[.8,1.1,-2,-2];
+  Object.assign(offender,{x:x+dx,y:28+dy,vx,vy,tx:x+dx+vx,ty:28+dy+vy,think:1});
+ }
  Object.assign(w.ball,{x:x+.75,y:28,owner:victim.id,side:"home"});w.restart=null;
  const rng=FIFOSMatch.rng;
  try{

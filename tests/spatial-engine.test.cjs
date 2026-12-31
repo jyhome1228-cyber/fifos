@@ -132,7 +132,7 @@ for(let i=0;i<12;i++){
  returnFouls+=r.home.fouls+r.away.fouls;
 }
 const pairedFouls=(totalFouls+returnFouls)/24;
-assert.ok(pairedFouls>=12&&pairedFouls<45,"fouls per game across both legs: "+pairedFouls);
+assert.ok(pairedFouls>=4&&pairedFouls<=13.5,"fouls per game across both legs: "+pairedFouls);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
 s.minute=30;s.paused=true;V.setTactics(s,"attacking",{...s.detail,pressing:"high"});assert.deepEqual(V.snapshot(s.fixture,30),before);assert.equal(JSON.stringify(s.frames.slice(0,30)),prefix);
@@ -181,5 +181,6 @@ assert.ok(leadingGoals/allGoals<.80&&leadingShots/allShots<.70);
 assert.ok(multiScoringSides+multiGoalTeams-singleScorerTeams>=(eligibleScoringSides+multiGoalTeams)*.40);
 assert.ok(singleScorerTeams/multiGoalTeams<.45);
 assert.ok(allCorners/40>=2&&allCorners/40<=12);
-assert.ok(allFouls/40>=15&&allFouls/40<45);
+// A physical-contact gate must prevent the previous whistle-heavy range.
+assert.ok(allFouls/40>=4&&allFouls/40<=13.5);
 console.log("PASS multi-league shot/scorer/corner calibration",{goalsPerGame:allGoals/40,topGoalShare:leadingGoals/allGoals,topShotShare:leadingShots/allShots,soleScorerRate:singleScorerTeams/multiGoalTeams,cornersPerGame:allCorners/40,foulsPerGame:allFouls/40});

@@ -645,13 +645,16 @@
   const dx=105*(c.x-b.x),dz=68*(c.y-b.y),x=105*(b.x-a.x),z=68*(b.y-a.y);
   const speed=hit.stride??Math.hypot(105*a.vx,68*a.vy);
   const approach=Math.hypot(x,z),travel=Math.hypot(dx,dz);
-  if(!(speed>=3.65&&approach>.72&&approach<2.4&&travel>.78&&travel<3.6))return false;
+  // A verified collision brakes earlier than a clean sliding tackle.
+  // Still demand actual cross-lane motion on either side of contact.
+  const checked=hit.foul&&hit.checked;
+  if(!(speed>=3.65&&approach>(checked?.45:.72)&&approach<2.4&&travel>(checked?.42:.78)&&travel<3.6))return false;
   if(!hit.bootBlock&&Number.isFinite(hit.victimYaw)&&
      Math.abs(x*Math.cos(hit.victimYaw)-z*Math.sin(hit.victimYaw))<.42*approach)return false;
   // Project both 200 ms intervals onto the slide. Allow braking on the
   // second interval, but not a stationary pose or a turn back to the ball.
   const progress=(105*(mid.x-b.x)*dx+68*(mid.y-b.y)*dz)/travel;
-  return dx*x+dz*z>.62*approach*travel&&progress>.45&&travel-progress>.135&&
+  return dx*x+dz*z>.62*approach*travel&&progress>(checked?.26:.45)&&travel-progress>(checked?.04:.135)&&
    (hit.dangerous||hit.bootBlock||hit.foul||hit.reach>(hit.intercept?.85:1.04))&&
    (hit.foul||hit.bootBlock||hit.closing>1.6);
  }

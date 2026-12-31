@@ -44,11 +44,14 @@ test("sprinting opponents cannot exchange sides through one another in one step"
  assert.ok(dist(p,pair(frames[0])[0])<.8);
 });
 test("a glancing challenge and a hard trip have different recovery motion",()=>{
- const soft=situation({x:94,vx:0,vy:0},{x:95.26,y:34,vx:1,vy:0},{foul:true});
- const hard=situation({x:94,vx:3,vy:0},{x:95.26,y:34,vx:0,vy:0},{foul:true});
+ const idle=situation({x:94,vx:0,vy:0},{x:95.26,y:34,vx:1,vy:0},{foul:true});
+ assert.ok(!idle.frames[1].challenge?.foul,"standing and moving away are never a foul");
+ const soft=situation({x:45,vx:2,vy:0},{x:45.8,y:35.3,vx:-2,vy:-2},{foul:true,strength:95});
+ const hard=situation({x:94,vx:3.4,vy:0},{x:94.8,y:35.1,vx:-2,vy:-2},{foul:true,strength:95});
  const graze=soft.frames[1].challenge,trip=hard.frames[1].challenge;
  assert.equal(graze.fall,false);
  assert.equal(graze.victimFall,0);
+ assert.ok(graze.victimCheck>0,"upright runner visibly checks their stride");
  assert.ok(trip.fall&&trip.victimFall>=.5);
  assert.equal(trip.offenderFall,0);
  for(const t of hard.frames.filter(t=>t.challenge?.fall&&!t.restart&&t.challenge.age>=.5)){
@@ -62,14 +65,15 @@ test("a glancing challenge and a hard trip have different recovery motion",()=>{
  assert.equal(hard.at(14).restart.kind,"penalty");
 });
 test("a trailing runner cannot slide straight through the carrier",()=>{
- const s=situation({x:94,vx:3,vy:0},{x:92.58,y:34,vx:4.1,vy:0},{foul:true,strength:95});
+ const s=situation({x:94,vx:3,vy:0},{x:92.65,y:34,vx:6.2,vy:0},{foul:true,strength:95});
  const hit=s.frames[1].challenge;
  assert.ok(hit.foul&&hit.standing&&!hit.slide&&!hit.offenderFall);
 });
 test("a reaching slide can ground just the defender; the restart waits for recovery",()=>{
- const s=situation({x:94,vx:3,vy:0},{x:92.7,y:34.6,vx:3.7,vy:-3.5},{foul:true,strength:95});
+ const s=situation({x:94,vx:3.4,vy:0},{x:92.8,y:35.1,vx:4,vy:-3},{foul:true,strength:95});
  const hit=s.frames[1].challenge;
  assert.ok(hit.slide&&hit.offenderFall>=.5);
+ assert.equal(s.at(2).challenge.slide,true,"measured transverse collision is shown as a moving slide");
  assert.equal(hit.victimFall,0);
  assert.equal(hit.fall,false);
  const closing=s.at(13.9),[,o]=s.pair(closing);
