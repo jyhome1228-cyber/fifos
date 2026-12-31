@@ -5,7 +5,7 @@ const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
 const errors=[],httpErrors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=500)httpErrors.push([r.status(),r.url()])});
 const click=async selector=>page.locator(selector).first().click({timeout:60000});
-const tab=async key=>page.locator('.career-nav [data-tab="'+key+'"]').evaluate(b=>b.click());
+const tab=async key=>{await page.getByRole('button',{name:'선수단',exact:true}).click();await page.locator('.focus-subnav [data-tab="'+key+'"]').click();};
 const panels={stats:'.growth-page',team:'.weekly-training',condition:'.training-condition',youth:'[aria-label="유소년 아카데미"]',leadership:'[aria-label="팀 리더십"]'};
 const checks=[];
 async function section(key){
