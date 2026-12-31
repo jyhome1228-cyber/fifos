@@ -84,6 +84,35 @@ export function reachGloves(avatar,arms,point,gap,weight){
  }
 }
 
+// A two-handed cradle becomes a one-handed underarm swing or a drop
+// to the kicking foot. The physics ball is authoritative after release.
+export function keeperOutletPose(slot,cue,release,ball,radius){
+ const rig=rigs.get(slot)||bind(slot),{avatar}=slot;
+ rig.restore();rig.save();
+ const t=release?.age??-cue.left,side=release?.hand||-1;
+ const toss=release?.keeperMethod==="throw",weight=cue?.ready??1;
+ const load=toss?smooth(-.55,-.28,t)*(1-smooth(-.24,.19,t)):0;
+ const follow=toss?smooth(-.14,.14,t)*(1-smooth(.14,.52,t)):0;
+ const look=(cue?.look||0)*weight;
+ rig.head.rotateY(look*.70);
+ rig.chest.rotateY(look*.24+side*(load*.22-follow*.28));
+ rig.spine.rotateX(load*.18+follow*.08);
+ const gap=radius/avatar.scale.x+.032;
+ world.copy(avatar.getWorldQuaternion(local)).invert();
+ for(let i=0;i<2;i++){
+  const sign=i?1:-1,lead=toss&&side===sign;
+  const mix=(1-smooth(lead?.13:toss?-.56:-.45,lead?.50:toss?-.31:-.25,t));
+  if(mix<=.001)continue;
+  if(lead&&t>=0)target.set(.26*side,.96+follow*.67,.67);
+  else{
+   avatar.worldToLocal(target.copy(ball));
+   target.x+=sign*gap*(lead?1-smooth(-.55,-.25,t):1);
+  }
+  pole.set(sign*.76,-.72,-.26);
+  reach(avatar,rig.arms[i],target,mix,sign,.074);
+ }
+}
+
 export function throwPose(slot,release,ball,radius){
  const t=release.age;
  if(t<=-1.6||t>=.56)return false;

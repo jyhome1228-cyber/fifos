@@ -1133,11 +1133,12 @@
   }
   // A light presentation cue avoids unpacking all 22 player poses to
   // detect a shoulder drop or an extended touch on each display frame.
+  const outlet=(w.secure||w.claim)?.cue;
   const action=packet.duel;
   const footwork=action?.kind==="feint"&&action.age<.62?1:
    action?.knockDuration&&action.knockAge<action.knockDuration*.8?.6:0;
   return {...(w.motions?{motions:w.motions,motionClock:w.time}:{}),
-   ...(footwork?{footwork}:{}),...(defense?{defense}:{}),...(offball?{offball}:{}),...(runCue?{runCue}:{}),
+   ...(outlet&&outlet.id===b.owner?{outlet}:{}),...(footwork?{footwork}:{}),...(defense?{defense}:{}),...(offball?{offball}:{}),...(runCue?{runCue}:{}),
    ...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    ...(followThrough?{shoulderRecovery:{...hit,age:w.time-hit.time}}:{}),
    ...(w.secondBall&&!w.restart&&w.time-w.secondBall.time<.46&&
@@ -1208,18 +1209,18 @@
   w.phase=t<.83?exitLabel(a):"골킥 준비";
  }
  // Score open ground lanes separately from the landing space beyond the press.
- function distribute(w,p,mates,opponents,rng,spot){
+ function selectOutlet(w,p,mates,opponents,rng,spot,held=false){
   const origin=spot||foot(p),d=p.dir,last=w.distribution?.[p.side];
   const transition=!spot&&w.counter?.source&&w.counter.side===p.side&&w.counter.until>w.time;
   const repeated=last&&w.time-last.time<18;
   let short,long;
   for(const q of mates){
    if(q===p||!q.row)continue;
-   const lead=transition&&front(q)&&q.vx*d>1?1.18:.55;
+   const lead=held?clamp(distance(p,q)/19+.42,.78,1.65):transition&&front(q)&&q.vx*d>1?1.18:.55;
    const point={x:clamp(q.x+q.vx*lead,3,W-3),y:clamp(q.y+q.vy*lead,5,H-5)};
    const dx=point.x-origin.x,dy=point.y-origin.y,len=Math.hypot(dx,dy);
    const space=clearSpace(point,opponents),same=last?.receiver===q.id;
-   if(dx*d>=5&&len>=10&&len<=27&&space>=5){
+   if(dx*d>=5&&len>=(held?7:10)&&len<=(held?23:27)&&space>=5){
     const open=opponents.every(o=>{
      const u=clamp(((o.x-origin.x)*dx+(o.y-origin.y)*dy)/(len*len),0,1);
      return Math.hypot(o.x-origin.x-u*dx,o.y-origin.y-u*dy)>2.4+u*2;
@@ -1230,7 +1231,7 @@
     }
    }
    if(dx*d>=30&&len<=64){
-    if(transition&&depth(q,d)>Math.max(W/2,secondDefender(w.players,p.side,d)))continue;
+    if((transition||held)&&depth(q,d)>Math.max(W/2,secondDefender(w.players,p.side,d)))continue;
     const score=(transition&&wing(q)&&space>4?5:0)+Math.min(space,10)+q.physical*.06-Math.abs(len-48)*.42-(same?6:0)+rng()*5;
     if(!long||score>long.score)long={q,point,score};
    }
@@ -1238,7 +1239,7 @@
   const risk=p.detail.passing==="direct"?.55:p.detail.passing==="short"?.08:.17;
   const launch=transition&&long&&front(long.q)&&clearSpace(long.point,opponents)>4.5;
   // Repeating a short restart is fine if the other fullback is clear.
-  const deep=!short||!!launch||!transition&&!!long&&rng()<risk*(repeated&&!last.deep?1.35:1);
+  const deep=!short||!!launch||!transition&&!!long&&rng()<risk*(repeated&&!last.deep?1.35:1)*(held?.55:1);
   const target=deep?long:short;
   const point=target?.point||{x:fx(Math.min(83,depth(origin,d)+43),d),y:rng()<.5?14:54};
   if(deep)point.y=clamp(point.y+(rng()-rng())*clamp(5-skillDelta(p.pass+(!spot?proc(w,p,"kick",4):0))*.1,2,8),4,H-4);
@@ -1254,14 +1255,30 @@
    point.y=clamp(point.y+(slice<.5?-1:1)*(deep?7:3.4),.5,H-.5);
    p.errorAt=w.time;
   }
-  w.distribution={...w.distribution,[p.side]:{time:w.time,receiver:target?.q.id,deep,kickMiss}};
-  kick(w,p,point,"pass",rng,{origin,receiver:target?.q.id,restart:spot?"goalkick":undefined,loft:deep,keeperBall:true});
+  return {point,receiver:target?.q.id,deep,kickMiss,transition:!!transition,launch:!!launch};
+ }
+ function distribute(w,p,mates,opponents,rng,spot,held){
+  const {point,receiver,deep,kickMiss,transition,launch}=held?.plan||selectOutlet(w,p,mates,opponents,rng,spot);
+  const origin=held?{x:w.ball.x,y:w.ball.y}:spot||foot(p);
+  const method=held?(deep?"punt":"throw"):null;
+  w.distribution={...w.distribution,[p.side]:{time:w.time,receiver,deep,kickMiss}};
+  kick(w,p,point,"pass",rng,{origin,receiver,restart:spot?"goalkick":undefined,loft:deep,keeperBall:true,
+   ...(method?{keeperMethod:method,startHeight:w.ball.z}:{})});
+  if(method){
+   w.lastStrike.keeperMethod=method;
+   w.lastStrike.hand=held.hand;
+   w.lastStrike.heldFor=w.time-held.time;
+  }
   w.lastStrike.keeperBall=true;
   if(deep&&!spot){
    w.lastStrike.foot=p.preferredFoot==="L"?"L":"R";
    skillMotion(w,p,"kick",.6,w.lastStrike.foot==="L"?-1:1);
   }
-  if(kickMiss){w.lastStrike.kickMiss=true;w.phase="골키퍼 킥 미스";return;}
+  if(kickMiss){w.lastStrike.kickMiss=true;w.phase=method==="throw"?"골키퍼 송구 미스":"골키퍼 킥 미스";return;}
+  if(method==="throw"){
+   if(transition)w.lastStrike.breakFrom=w.counter.source;
+   w.phase=transition?"역습 · 골키퍼 빠른 송구":"골키퍼 언더암 송구";return;
+  }
   if(transition){
    w.lastStrike.breakFrom=w.counter.source;
    w.phase=launch?"역습 · 골키퍼 전진 킥":"골키퍼 빠른 전개";return;
@@ -1478,11 +1495,19 @@
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
    b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*t+((extra.targetHeight??1.60)-b.z)/t;
+  }else if(extra.keeperMethod==="throw"){
+   // A low one-handed throw lands just ahead of the receiver. Use the same
+   // discrete air drag and subsequent turf bounce as any other delivery.
+   const t=clamp(d/17,.57,1.26),decay=Math.pow(.992,DT/.20);
+   const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
+   b.z=extra.startHeight;b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*t+(.18-b.z)/t;
+   b.flight.travelTime=t;
   }else if(extra.keeperBall&&extra.loft){
    // Match the discrete air drag and gravity so the ball drops at the receiver.
    const t=clamp(d/20,1.85,3.1),decay=Math.pow(.992,DT/.20);
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
-   b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*t+.65/t;b.flight.travelTime=t;
+   b.vx=dx*scale;b.vy=dy*scale;if(extra.keeperMethod==="punt")b.z=extra.startHeight;
+   b.vz=4.9*t+(.77-b.z)/t;b.flight.travelTime=t;
   }else if(extra.keeperBall||kind==="pass"&&extra.receiver&&!extra.restart&&!extra.loft&&!extra.cross&&!extra.origin){
    const pace=rollSpeed(d);
    b.vx=dx/d*pace;b.vy=dy/d*pace;b.vz=b.z=0;
@@ -2378,9 +2403,11 @@
   const smother=c.gather&&!c.parry&&c.height<.58&&(c.rush||c.pace>21&&c.height<.35);
   if(smother)c.smother=1.34;
   const down=smother?1.04:c.claim?.34:c.gather?(c.height<.55?.38:.18):1.08+.21*stretch+.10*clamp(c.height/2.4,0,1);
-  const hold=smother?1.72:c.claim?1.5:c.gather?1.4:down+.98;
+  // Recovery and reading the pitch are consecutive, even on a break.
+  const hold=handlingTime(w,p,down,time);
   const hit={id:p.id,time,x:e.end.x*W,y:e.end.y*H,z:c.height,down,hold,smother:!!smother,dive:!c.gather&&!c.claim};
   w.secure=hit;
+  startHandling(w,p,hit);
   if(!c.scoop){
    c.hold=hold;
    if(hit.dive)c.rise=down;
@@ -2388,26 +2415,64 @@
   p.vx=p.vy=0;
   cradleSave(w,p,hit);
  }
+ function handlingTime(w,p,down,time){
+  const fast=w.counter?.source&&w.counter.side===p.side&&w.time<w.counter.until;
+  const scan=w.claim?2.18:w.scoop?2.84:
+   fast?2.55:p.detail.tempo==="slow"?3.85:3.22;
+  return Math.ceil((down+scan)/DT)*DT+(w.time-time);
+ }
+ function startHandling(w,p,hit){
+  hit.hand=p.preferredFoot==="L"?1:-1;
+  hit.startX=p.x;hit.startY=p.y;
+ }
+ // Keep hands, gaze and the eventual release on one simulation clock.
+ function handleCatch(w,p,hit,mates,opponents,rng){
+  const age=w.time-hit.time,left=hit.hold-age;
+  const scan=clamp((age-hit.down-.36)/(hit.hold-hit.down-1.08),0,1);
+  const look=(hit.startY<34?1:-1)*Math.sin(scan*Math.PI*2)*.69;
+  if(!hit.plan&&left<=.65)hit.plan=selectOutlet(w,p,mates,opponents,rng,null,true);
+  const plan=hit.plan,aim=plan?Math.atan2(plan.point.x-p.x,plan.point.y-p.y):p.dir*Math.PI/2;
+  const yaw=lerp(p.dir*Math.PI/2+look*.34,aim,ease((.66-left)/.42));
+  const ready=ease((age-hit.down-.24)/.44);
+  if(hit.contact)carryClaim(w,p);else cradleSave(w,p,hit);
+  if(ready>0){
+   const b=w.ball,wind=ease((.59-left)/.32),swing=ease((.27-left)/.27);
+   const toss=plan&&!plan.deep;
+   const reach=toss?.43-.58*wind+.82*swing:.43+.26*wind;
+   const side=toss?hit.hand*(.38*wind-.14*swing):0;
+   const height=toss?1.28-.55*wind+.23*swing:1.28-.97*Math.pow(clamp((.44-left)/.44,0,1),2);
+   b.x=lerp(b.x,p.x+Math.sin(yaw)*reach+Math.cos(yaw)*side,ready);
+   b.y=lerp(b.y,p.y+Math.cos(yaw)*reach-Math.sin(yaw)*side,ready);
+   b.z=lerp(b.z,height,ready);
+   hit.cue={id:p.id,look,yaw,ready,left};
+  }
+  if(left>1e-6){
+   w.phase=plan?(plan.deep?"골키퍼 킥 준비":"골키퍼 송구 준비"):ready>.5?"골키퍼 전개 방향 확인":hit.contact?"골키퍼 공중볼 확보":"골키퍼 볼 소유";
+   return;
+  }
+  w.claim=w.secure=null;
+  distribute(w,p,mates,opponents,rng,null,hit);
+ }
  function cradleSave(w,p,hit){
-  const b=w.ball,t=Math.max(0,w.time-hit.time),boot=foot(p);
+  const b=w.ball,t=Math.max(0,w.time-hit.time);
   const pull=ease(t/(hit.dive?.54:.39));
   const rise=hit.smother?ease((t-.64)/.64):hit.dive?ease((t-hit.down+.43)/.7):1;
-  const release=ease((t-hit.hold+.39)/.34);
+
   // The lower shoulder cushions a dive. Draw the ball up only after
   // the supporting knee is under the body.
   const reach=hit.smother?.52*(1-rise):0;
-  b.x=lerp(lerp(hit.x,p.x+p.dir*(.42+reach),pull),boot.x,release);
-  b.y=lerp(lerp(hit.y,p.y,pull),boot.y,release);
-  b.z=lerp(hit.z,lerp(.35,1.28,rise),pull)*(1-release);
+  b.x=lerp(hit.x,p.x+p.dir*(.42+reach),pull);
+  b.y=lerp(hit.y,p.y,pull);
+  b.z=lerp(hit.z,lerp(.35,1.28,rise),pull);
  }
  function carryClaim(w,p){
   const hit=w.claim,c=hit.contact,t=w.time-hit.time,b=w.ball;
-  const gather=ease(t/.48),release=ease((t-c.hold+.34)/.26);
+  const gather=ease(t/.48);
   const delta=Math.PI*.5*p.dir-c.yaw;
-  const face=c.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*ease((t-.35)/.55),to=foot(p);
-  b.x=lerp(lerp(hit.end.x*W,p.x+Math.sin(face)*.4,gather),to.x,release);
-  b.y=lerp(lerp(hit.end.y*H,p.y+Math.cos(face)*.4,gather),to.y,release);
-  b.z=lerp(c.height,1.34,gather)*(1-release);
+  const face=c.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*ease((t-.35)/.55);
+  b.x=lerp(hit.end.x*W,p.x+Math.sin(face)*.4,gather);
+  b.y=lerp(hit.end.y*H,p.y+Math.cos(face)*.4,gather);
+  b.z=lerp(c.height,1.34,gather);
  }
  // A crowded area may force a punch without any body contact. Only the
  // runner actually inside the keeper's shoulder line at the drop recoils.
@@ -2452,9 +2517,10 @@
   w.parry=w.scoop=w.lastPass=w.receipt=w.counter=null;
   if(!punch){
    pickUp(w,p);
-   if(w.counter?.source&&!impact&&w.players.some(q=>q.active&&q.side===p.side&&front(q)&&
-      depth(q,p.dir)>28&&clearSpace(q,opponents)>4))
-    w.claim.contact.hold=1.12+offset;
+   const hit=w.claim;
+   hit.down=impact?.82:.55;
+   hit.hold=hit.contact.hold=handlingTime(w,p,hit.down,hit.time);
+   startHandling(w,p,hit);
    carryClaim(w,p);
    w.phase="골키퍼 공중볼 캐치";return;
   }
@@ -2630,7 +2696,12 @@
    // delivery. No instant retreat and no standing still to face a shot
    // at an empty net from the other half.
    if(depth(p,d)>17&&owner!==p)return {x:fx(2.3,d),y:34+clamp((b.y-34)*.08,-2.5,2.5)};
-   if(w.claim?.keeperId===p.id&&w.time-w.claim.time<.4)return {x:p.x,y:p.y};
+   const caught=w.secure||w.claim;
+   if(owner===p&&caught&&!caught.contact?.punch){
+    const advance=ease((w.time-caught.time-caught.down-.34)/1.64);
+    const step=clamp(14.9-depth({x:caught.startX},d),0,2.35);
+    return {x:caught.startX+d*step*advance,y:lerp(caught.startY,34,.13*advance)};
+   }
    const delivery=b.flight;
    if(!own&&delivery?.loft&&delivery.kind==="pass"&&(delivery.cross||delivery.keeperBall)&&!delivery.crossLanded){
     if(delivery.age<.1)return {x:p.x,y:p.y};
@@ -4473,6 +4544,18 @@
      p.tx=lerp(p.tx,ax,weight);p.ty=lerp(p.ty,ay,weight);
     }
     if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
+   // While the ball is protected in the gloves, screen the next pass
+   // instead of chasing the hand. Centre backs split to offer a short throw.
+   if(p.row&&owner?.row===0&&(w.secure||claim&&!claim.contact.punch)){
+    if(p.side!==owner.side){
+     const gap=p.detail.pressing==="high"?5.2:8;
+     p.tx=fx(Math.min(depth({x:p.tx},p.dir),depth(owner,p.dir)-gap),p.dir);
+     if(p===press)p.ty=lerp(owner.y,p.ay,.32);
+    }else if(p.row===1&&Math.abs(p.ay-34)<15&&Math.abs(p.ay-34)>1){
+     p.tx=owner.x+owner.dir*8;
+     p.ty=clamp(owner.y+(p.ay<34?-1:1)*(8+Math.abs(p.ay-34)*.6),5,H-5);
+    }
+   }
    if(w.restart?.protest)approachReferee(w,p,w.restart);
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
@@ -4658,6 +4741,8 @@
     return;
    }
    if(owner.row===0){
+    if(w.secure?.id===owner.id)return handleCatch(w,owner,w.secure,mates,opp,rng);
+    if(w.claim?.keeperId===owner.id&&!w.claim.contact.punch)return handleCatch(w,owner,w.claim,mates,opp,rng);
     if(shotDist>17){
      // The GK may trap a failed delivery with the feet like an outfield
      // player. Do not let the routine handling/distribution path kick in.
@@ -4667,16 +4752,6 @@
       else clearUpfield(w,owner,rng);
      }
      return;
-    }
-    if(w.claim?.keeperId===owner.id&&!w.claim.contact.punch){
-     if(w.time-w.claim.time+1e-7<w.claim.contact.hold){
-      carryClaim(w,owner);w.phase="골키퍼 공중볼 확보";return;
-     }
-     w.claim=null;distribute(w,owner,mates,opp,rng);return;
-    }
-    const secured=w.secure;
-    if(secured&&w.time-secured.time<secured.hold-1e-6){
-     cradleSave(w,owner,secured);w.phase="골키퍼 볼 소유";return;
     }
     const settle=w.scoop?.keeperId===owner.id ? 1.5 :
      w.counter?.source&&w.counter.side===owner.side&&w.time<w.counter.until?1.2:pressure<5 ? 1.1 : 2.15;
@@ -4777,8 +4852,11 @@
       !(w.parry?.id===threat.id&&w.time<w.parry.rise+.74)&&
       (cleanHands||gap<.55||closingHands&&rng()<clamp(.77-.38*(gap-.65)+skillDelta(threat.handling,control)*.01,.32,.88)||lunge&&rng()<clamp(.66-.32*(gap-1)+skillDelta(threat.handling,control)*.008,.25,.84)||gap<1.04&&rng()<rate(clamp(.85-gap*.49+skillDelta(threat.handling,control)*.007,.23,.83)))){
     skillMotion(w,threat,"rush",.57,Math.sign(b.y-threat.y)*threat.dir||1);
+    // The chest leans over the planted knee on a forward smother. Keep
+    // the boots fixed and the ball at its actual interception point.
+    const lean=lunge?0:clamp((gap-.5)/Math.max(.01,gap),0,.22);
     w.scoop={keeperId:threat.id,time:w.time,end:{x:b.x/W,y:b.y/H},
-     contact:{x:threat.x/W,y:threat.y/H,height:.12,reaction:lunge?.3:.19,gather:!lunge,scoop:true,rush:true,lunge}};
+     contact:{x:lerp(threat.x,b.x,lean)/W,y:lerp(threat.y,b.y,lean)/H,height:.12,reaction:lunge?.3:.19,gather:!lunge,scoop:true,rush:true,lunge}};
     w.parry=null;pickUp(w,threat);secureSave(w,threat,w.scoop,w.scoop.time);w.phase="골키퍼 일대일 차단";return;
    }
    const closing=threat?((b.x-threat.x)*threat.vx+(b.y-threat.y)*threat.vy)/Math.max(.1,gap):0;

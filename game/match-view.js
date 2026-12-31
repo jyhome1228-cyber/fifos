@@ -1142,6 +1142,18 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
   const model={minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  // Hold possession through the last fraction of the delivery stride.
+  // Sampling the nearer frame alone can detach the ball 100 ms early.
+  const outlet=a.outlet||b.outlet;
+  if(outlet&&!restart&&!crossing&&!s.goalScene){
+   const start=a.outlet||outlet,end=b.outlet||outlet;
+   const left=outlet.left-(at-(a.outlet?fromStep:toStep))*.1;
+   if(left>1e-6&&from.carrierId===outlet.id){
+    model.outlet={id:outlet.id,look:lerp(start.look,end.look,t),yaw:lerp(start.yaw,end.yaw,t),
+     ready:lerp(a.outlet?start.ready:0,end.ready,t),left};
+    ball.carrierId=outlet.id;model.trail=null;
+   }else if(release?.keeperMethod&&release.age>=0)ball.carrierId=null;
+  }
   if(sample.protest){
    const age=sample.protest.age+(at-sample.step)*.1;
    if(age>=0&&age<sample.protest.duration)model.protest={...sample.protest,age};

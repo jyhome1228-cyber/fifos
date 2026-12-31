@@ -50,12 +50,28 @@ try{
  const tactic=await page.evaluate(()=>Object.keys(FIFOSMatch.TACTICS).find(k=>k!==liveSession.tactic));
  const order=await measure('[data-live-tactic="'+tactic+'"]','tactic');
  assert.equal(await page.evaluate(()=>liveSession.tactic),tactic);
+ if(!await detail.evaluate(e=>e.open))await disclosure.click();
+ const opposition=detail.locator('.opposition-orders > summary');
+ for(const open of [false,true,false]){
+  if(await opposition.evaluate(e=>e.parentElement.open)!==open)await opposition.click();
+  const gaps=await opposition.evaluate(e=>{
+   const title=e.querySelector('span').getBoundingClientRect(),count=e.querySelector('b').getBoundingClientRect();
+   return [count.left-title.right,e.getBoundingClientRect().right-count.right];
+  });
+  assert.ok(gaps[0]>=6&&gaps[1]>=18,JSON.stringify(gaps));
+ }
  await shot('tactics');
  await click('[data-action="live-manage"]');
  await page.locator('#broadcast-manager-panel').waitFor();
  const out=page.locator('[data-live-out]:not(:disabled)').nth(1);
  await out.click();const incoming=page.locator('[data-live-in]:not(:disabled)').first();
  const inId=await incoming.getAttribute('data-live-in');await incoming.click();
+ const cards=page.locator('#broadcast-manager-panel .broadcast-player');
+ assert.ok(await cards.count()>1);
+ assert.ok(await cards.evaluateAll(rows=>rows.every(row=>{
+  const name=row.querySelector('.broadcast-player-info'),rating=row.querySelector(':scope > b');
+  return name.scrollWidth<=name.clientWidth+1&&name.getBoundingClientRect().right<=rating.getBoundingClientRect().left;
+ })));
  await fits('substitution');await shot('substitution');
  const sub=await measure('#broadcast-manager-panel [data-action="live-sub"]','sub');
  assert.equal(await page.evaluate(id=>liveSession.plan.ids.includes(id),inId),true);

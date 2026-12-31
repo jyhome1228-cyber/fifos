@@ -152,3 +152,24 @@ test("a near-post return within 40ms uses the planted hands, not an instant side
   assert.deepEqual(sample(-.05).stance,ready.stance);
  }
 });
+test("secured saves and gathers scan both ways before a continuous throw or punt",()=>{
+ for(const side of ["home","away"])for(const [seed,method] of [["k18-2","throw"],["k18-11","punt"],["k18-0","throw"]]){
+  const r=attempt(seed,.5,false,side),s={frames:r.frames,fixture:{report:r},ownHome:true};
+  const frame=r.frames[0].find(f=>f.release?.keeperMethod);
+  assert.ok(frame,side+" "+seed);
+  const kick=frame.release,at=frame.step*.1-kick.age;
+  assert.equal(kick.keeperMethod,method);
+  assert.ok(kick.heldFor>2&&kick.heldFor<6);
+  const view=dt=>FIFOSPitch.spatialFrame(s,1,(at+dt)/5,{});
+  const first=view(-1.9),second=view(-1.3),before=view(-.001),contact=view(0),after=view(.02);
+  assert.ok(first.outlet.look*second.outlet.look<0);
+  for(const m of [first,second,before])assert.equal(m.ball.carrierId,kick.playerId);
+  assert.ok(second.ball.height/4>1.1);
+  assert.equal(contact.ball.carrierId,null);
+  assert.equal(after.ball.carrierId,null);
+  assert.ok(Math.abs(contact.ball.height/4-(method==="throw"?.96:.31))<.01);
+  assert.ok(Math.hypot((before.ball.x-contact.ball.x)*105,(before.ball.y-contact.ball.y)*68,
+   (before.ball.height-contact.ball.height)/4)<.025);
+  assert.ok(after.ball.height>contact.ball.height);
+ }
+});

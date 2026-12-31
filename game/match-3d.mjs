@@ -21,7 +21,7 @@ import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,express
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact} from './contact-pose.mjs?v=carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
-import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
+import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
@@ -2341,7 +2341,10 @@ function applyConstants(avatar,constants){
     if(fresh){slot.lean=slot.bank=slot.open=0;slot.wasCarrier=false;}
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
     const finishing=scorer===p&&model.release?.kind==="shot"&&!model.release.header&&model.release.age+cheer/1000<.43;
-    const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
+    const strikeCue=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
+    const outlet=model.outlet?.id===p.id?model.outlet:null;
+    const handPass=strikeCue?.keeperMethod==="throw"?strikeCue:null;
+    const release=handPass?null:strikeCue;
     const miss=challenge?.kind==="missed-tackle"||challenge?.kind==="checked-reach";
     const defender=challenge&&challenge.id===p.id;
     const striking=defender&&challenge.violentConduct&&challenge.age<.62;
@@ -2370,7 +2373,7 @@ function applyConstants(avatar,constants){
      (challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
-    if(p.position==='GK'&&save?.event.keeperId===p.id){
+    if(p.position==='GK'&&save?.event.keeperId===p.id&&!outlet&&!strikeCue?.keeperMethod){
      const diving=save.event.attempt||(save.event.restart==="penalty"&&save.event.type!=="save");
      if(diving&&(!scorer||celebration.event===save.event))
       keeper=attemptPose(save,p,scale,cheer/1000);
@@ -2607,14 +2610,14 @@ function applyConstants(avatar,constants){
     else if(!keeper&&!fresh&&!sameClock&&!prior&&carrier&&!trap)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
-    const leftFoot=isLeftCross(release)||!!((release?.kind==='shot'||release?.through||release?.passSkill==="outsidePass")&&release.foot==='L');
+    const leftFoot=release?.keeperMethod==="punt"&&release.foot==="L"||isLeftCross(release)||!!((release?.kind==='shot'||release?.through||release?.passSkill==="outsidePass")&&release.foot==='L');
     if(release&&(!keeper||distributing)&&!release.header&&!leaping){
      const quick=release.kind==="pass"&&release.quick&&!release.restart;
      const age=quick?release.age*(release.age<0?2.05:1.65):release.placed&&!release.farDrive?release.age*(release.age<0?1.55:1.28):release.age;
      if(age>=-.45&&age<.45)slot.action={kind:leftFoot?LEFT_CROSS:0,start:clock-(age+.45)/5,quick};
     }
     // Standing tackles use the contact rig, never a full shooting backswing.
-    if(inWall||scorer&&!finishing||throwing||leaping||sliding||falling||reaching)slot.action=null;
+    if(inWall||scorer&&!finishing||throwing||handPass||leaping||sliding||falling||reaching)slot.action=null;
     if(fresh||!carrier)slot.receivedAt=null;
     else if(instepCue)slot.receivedAt=clock-instepCue.age/5;
     else if(!prior)slot.receivedAt=clock;
@@ -2736,6 +2739,10 @@ function applyConstants(avatar,constants){
      const unlock=smooth(.01,placed?.13:.19,age);
      const lock=plant*(1-unlock)*Math.min(1,(heel?.32:passKick&&!crossingBoot?.135:.38)/Math.max(.001,Math.hypot(dx,dz)));
      slot.root.position.x+=dx*lock;slot.root.position.z+=dz*lock;
+    }
+    if(outlet||handPass){
+     const aim=outlet?.yaw??handPass.yaw;
+     poseHeading+=angleDelta(poseHeading,aim)*(outlet?.ready??(1-smooth(.16,.52,handPass.age)));
     }
     slot.root.rotation.y=poseHeading;
     if(!official)turfFX?.pose(slot,p,physicsDt,yawRate,freeRun&&!carrier&&!duel&&!options.medical,fresh);
@@ -3289,7 +3296,10 @@ function applyConstants(avatar,constants){
      }
     }
     if(keeper)braceLanding(slot,keeper,scale);
-    if((carrier||keeper?.secondBlock&&!keeper.parry&&Math.abs(keeper.seconds)<1e-6)&&p.position==="GK"&&!keeper?.smother&&!model.restart&&!throwing&&!scorer)
+    if((outlet||handPass)&&!model.restart&&!scorer){
+     keeperOutletPose(slot,outlet,handPass||release,displayBall,radius);
+     if(outlet)onGlove=true;
+    }else if((carrier||keeper?.secondBlock&&!keeper.parry&&Math.abs(keeper.seconds)<1e-6)&&p.position==="GK"&&!keeper?.smother&&!model.restart&&!throwing&&!scorer)
      supportCatch(slot,displayBall,radius,keeper);
     else if(spill?.hands>.001)applyReboundStance(slot,spill,scale,radius);
     if((sliding||falling||reaching)&&!keeper&&!scorer){

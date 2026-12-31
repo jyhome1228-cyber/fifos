@@ -108,3 +108,32 @@
 #game-app .pm-shell .pm-top>div>span,#game-app .postmatch-shell .postmatch-header>span,#game-app #live-broadcast .broadcast-topbar .competition-label,#game-app #live-broadcast .broadcast-topbar .competition-label span{color:#526779}
 #game-app #live-broadcast .sub-pair>div,#game-app #live-broadcast .sub-pair strong,#game-app #live-broadcast .sub-review b{color:#172e45}
 #game-app #live-broadcast .sub-pair small,#game-app #live-broadcast .sub-pair span,#game-app #live-broadcast .sub-review p,#game-app #live-broadcast .broadcast-sub-summary span{color:#40596d}
+
+/* Separate the instruction count and disclosure from long player names. */
+#game-app #live-broadcast .opposition-orders>summary{
+ display:grid;grid-template-columns:minmax(0,1fr) auto 12px;align-items:center;
+ column-gap:10px;list-style:none;line-height:1.4
+}
+#game-app #live-broadcast .opposition-orders>summary b{white-space:nowrap}
+#game-app #live-broadcast .opposition-orders>summary b::after{content:none}
+#game-app #live-broadcast .opposition-orders>summary::after{
+ content:"";justify-self:center;width:7px;height:7px;border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)
+}
+#game-app #live-broadcast .opposition-orders[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+#game-app #live-broadcast :is(.broadcast-player-info strong,.sub-pair strong,.sub-review b,.opposition-order-row b){
+ word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;white-space:normal
+}
+#game-app #live-broadcast .broadcast-player>b{min-width:2ch;white-space:nowrap;text-align:right}
+#game-app #live-broadcast .broadcast-sub-summary span{word-break:keep-all;overflow-wrap:anywhere}
+#game-app #live-broadcast .broadcast-sub-grid .broadcast-player-list{scroll-padding-block:6px}
+#game-app #live-broadcast .broadcast-command .opposition-order-row{flex-wrap:wrap;gap:6px 10px}
+#game-app #live-broadcast .broadcast-command .opposition-order-options{max-width:100%;gap:4px;justify-content:start}
+#game-app #live-broadcast .broadcast-command .opposition-order-options button{white-space:nowrap}
+@media(max-width:480px){
+ #game-app #live-broadcast .broadcast-command .broadcast-quick-tactic button{padding-inline:2px;min-width:0;word-break:keep-all}
+ #game-app #live-broadcast .broadcast-command .opposition-order-options{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #game-app #live-broadcast .broadcast-command .opposition-order-options button{min-width:0;padding-inline:2px;white-space:normal;word-break:keep-all}
+ #game-app #live-broadcast .sub-pair>div{align-content:start}
+ #game-app #live-broadcast .broadcast-player-info strong{line-height:1.38}
+}
