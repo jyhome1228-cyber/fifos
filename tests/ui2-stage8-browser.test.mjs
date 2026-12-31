@@ -70,10 +70,11 @@ try{
     assert.equal(await p.evaluate(()=>JSON.stringify(core.read(careerStorage()).find(c=>c.id===state.career.id).lineup)===JSON.stringify(state.career.lineup)),true);
     await fits();
    }
+   console.log('STAGE8_PLACEMENT',JSON.stringify({width,name,initial,samples}));
    await p.screenshot({path:'stage8-roster-'+width+'.png',fullPage:true});
    await btn('되돌리기').click();assert.equal(await role(),'start');
    await btn('전술·선발').click();await p.locator('.tactic-workspace').waitFor();await fits();
-   const oldFormation=await p.evaluate(()=>state.career.lineup.formation);const other=p.locator('[data-formation]:not([aria-pressed="true"])').first();const newFormation=await other.getAttribute('data-formation');await other.click();assert.equal(await p.evaluate(()=>state.career.lineup.formation),newFormation);assert.notEqual(oldFormation,newFormation);await p.locator('[data-restore-formation]').click();assert.equal(await p.evaluate(()=>state.career.lineup.formation),oldFormation);
+   const oldFormation=await p.evaluate(()=>state.career.lineup.formation);const other=p.locator('[data-formation]:not([aria-pressed="true"])').first();const newFormation=await other.getAttribute('data-formation');if(!await other.isVisible())await p.locator('.plan-picker summary').click();await other.click();assert.equal(await p.evaluate(()=>state.career.lineup.formation),newFormation);assert.notEqual(oldFormation,newFormation);await p.locator('[data-restore-formation]').click();assert.equal(await p.evaluate(()=>state.career.lineup.formation),oldFormation);
    await p.screenshot({path:'stage8-lineup-'+width+'.png',fullPage:true});
    await p.reload({waitUntil:'domcontentloaded'});
    const resume=p.locator('.career-slot-open[data-save]').first();
