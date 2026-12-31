@@ -78,6 +78,10 @@ async function match(p){
   assert.equal(await d.locator('.match-lazy-body').locator('*').count(),0,'No hidden detail DOM');
   await d.locator(':scope > summary').click();
   await d.locator('.match-lazy-body').locator('*').first().waitFor({state:'attached'});
+  if(await d.getAttribute('data-lazy-section')==='stats'){
+   for(const side of ['home','away'])await d.locator('.result-stat-team.'+side).waitFor({state:'visible'});
+   await d.locator('.result-highlights').waitFor({state:'visible'});
+  }
   await d.locator(':scope > summary').click();
   // Native <details> dispatches its toggle event asynchronously. Wait for the
   // real cleanup rather than racing the browser's event loop.
@@ -126,10 +130,12 @@ async function run(browser,w){
   assert.ok(Math.abs(home.x-prep.x)<1&&Math.abs(home.width-prep.width)<1,'Home and Match share side margins');
   await p.locator('.career-nav [data-tab="overview"]').click();
   await wait(p,'.focus-home');
-  // Full menu keeps all formerly first-level areas reachable.
+  // Verify all current routes exactly once, including both special competitions.
   await p.locator('[data-open-menu]').click();await wait(p,'dialog.career-map[open]');
   const route=p.locator('dialog.career-map');
-  for(const id of ['news','match','schedule','standings','world','records','cups','europe','club','finance','contracts','achievements','squad','lineup','training','hidden-skills','market','cards','legend-catalog']) assert.ok(await route.locator('[data-tab="'+id+'"]').count(),'Missing old route '+id);
+  const expected=['overview','news','match','schedule','standings','world','records','cups','europe','legendary','challenger','club','finance','contracts','achievements','squad','lineup','training','hidden-skills','market'];
+  const routes=await route.locator('[data-tab]').evaluateAll(links=>links.map(link=>link.dataset.tab));
+  assert.deepEqual(routes.sort(),expected.sort(),'Full menu excludes retired collection links and keeps every current destination');
   await route.locator('[data-menu-close]').click();
   // Optional onboarding should not block first result.
   const result=await match(p);

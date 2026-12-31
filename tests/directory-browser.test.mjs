@@ -5,7 +5,32 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 const errors=[];
 const count=async(page,id)=>Number((await page.locator(id).textContent()).replace(/[^0-9]/g,''));
 const geometry=async(page,w)=>{const m=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.viewport+1,JSON.stringify({w,...m}));};
+// Dutch clubs expand independently. Check the catalogue against the published
+// squads, including every reserve, even while some clubs still have 18 players.
+async function rosters(request){
+ const teams=[];
+ for(const [country,tiers] of Object.entries({england:4,france:4,germany:4,italy:4,spain:2,netherlands:1})){
+  for(let i=1;i<=tiers;i++){
+   const url=base+'/data/'+country+'-division-'+i+'.json';
+   const response=await request.get(url);
+   assert.ok(response.ok(),url);
+   teams.push(...(await response.json()).teams);
+  }
+ }
+ assert.equal(teams.length,338);
+ assert.equal(new Set(teams.map(t=>t.id)).size,teams.length);
+ const players=teams.flatMap(t=>t.players);
+ assert.equal(new Set(players.map(p=>p.id)).size,players.length);
+ const dutch=teams.filter(t=>t.id.startsWith('NED1-'));
+ assert.equal(dutch.length,16);
+ const amstel=dutch.find(t=>t.id==='NED1-A');
+ assert.equal(amstel.players.length,27);
+ return {all:players.length,ned:dutch.flatMap(t=>t.players).length,amstel,ashbourne:teams.find(t=>t.id==='ENG3-A')};
+}
 try{
+ const source=await browser.newContext();
+ const expected=await rosters(source.request);
+ await source.close();
  for(const w of [2048,1440,1280,1200,1024,768,390,320]){
  const page=await browser.newPage({viewport:{width:w,height:920},reducedMotion:'reduce',isMobile:w<=390,hasTouch:w<=390});
  page.on('pageerror',e=>errors.push(String(e)));
@@ -38,7 +63,7 @@ try{
  await page.locator('#player-club').selectOption('ENG3-A');
  assert.equal(await count(page,'#player-count'),27);
  await page.locator('#position').selectOption('GK');
- const t=(await (await page.request.get(base+'/data/england-division-3.json')).json()).teams.find(t=>t.id==='ENG3-A');
+ const t=expected.ashbourne;
  assert.equal(await count(page,'#player-count'),t.players.filter(p=>p.position==='GK').length);
  await page.locator('#player-nationality').selectOption(t.players[0].nationality);
  await page.locator('#player-ovr').selectOption('60');
@@ -49,7 +74,7 @@ try{
  await page.locator('#player-search').evaluate(el=>{el.value='zzzz-no-match';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await count(page,'#player-count'),0);
  await page.locator('.directory-empty [data-reset-directory]').click();
- assert.equal(await count(page,'#player-count'),8982);
+ assert.equal(await count(page,'#player-count'),expected.all);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
  assert.equal(await page.locator('#player-results .player-card').count(),10);
  const columns=await page.locator('#player-results .player-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
@@ -77,7 +102,7 @@ try{
  // Regression: NED1 uses its compact schema without a rivalries array.
  await page.goto(base+'/database/#players/NED');
  await page.locator('#player-results .player-card[data-player]').first().waitFor();
- assert.equal(await count(page,'#player-count'),288);
+ assert.equal(await count(page,'#player-count'),expected.ned);
  await geometry(page,w);
  await page.goto(base+'/database/#clubs/NED');
  await page.locator('.club-card').first().waitFor();
@@ -85,7 +110,8 @@ try{
  assert.equal(await count(page,'#club-count'),16);
  await page.locator('.club-card[href="#club/NED1-A"]').click();
  await page.locator('#club-roster .pitch-node').first().waitFor();
- assert.equal(await page.locator('#roster-results .player-card[data-player]').count(),18);
+ const rosterIDs=await page.locator('#roster-results .player-card[data-player]').evaluateAll(cards=>cards.map(c=>c.dataset.player));
+ assert.deepEqual(rosterIDs.sort(),expected.amstel.players.map(p=>p.id).sort());
  assert.match(await page.locator('.hero-meta').textContent(),/1919/);
  assert.ok((await page.locator('#club-history').textContent()).includes('암스테르담'));
  await page.locator('#roster-results .player-card[data-player]').first().click();
@@ -102,5 +128,5 @@ try{
  await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('Directory: eight widths, 338-club/8982-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
+ console.log('Directory: eight widths, 338 clubs,',expected.all,'players including',expected.ned,'in the Netherlands. Search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
 }finally{await browser.close()}

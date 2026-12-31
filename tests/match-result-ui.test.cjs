@@ -7,7 +7,7 @@ const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementByI
 for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__result={ratingPanel,setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="match"},render:(f,s)=>matchReport(f,s),colors:resultComparisonColors,bar:statBar,highlights:(f,observed,live)=>highlightPanel(f,observed,live)};
+ window.__result={ratingPanel,setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="match"},render:matchReport,panels:matchResultPanels,colors:resultComparisonColors,bar:statBar,highlights:(f,observed,live)=>highlightPanel(f,observed,live)};
 `,ctx);
 const league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(require("../data/england-division-1.json"))])[0];
 const career=ctx.FIFOSCore.createCareer("결과 검수",league,league.teams[0].id,"result-ui-test");
@@ -17,7 +17,11 @@ test("match summary keeps actual officials, MOM, home/away and reverse crests",(
  assert.equal((html.match(/class="referee-official is-chief"/g)||[]).length,1);
  for(const role of ["주심","제1부심","제2부심"])assert.ok(html.includes(role));
  for(const official of ctx.FIFOSReferees.crew(career,f,true))assert.ok(html.includes(official.nameKo));
- assert.match(html,/result-mom/);assert.match(html,/result-stat-team home/);assert.match(html,/result-stat-team away/);
+ assert.match(html,/result-mom/);assert.match(html,/match-summary-stats/);
+ const panels=ctx.__result.panels(f,career),stats=ctx.__result.render(f,career,"stats");
+ assert.deepEqual(Array.from(panels.matchAll(/data-lazy-section="([^"]+)"/g),m=>m[1]),["stats","ratings","analysis"]);
+ assert.doesNotMatch(panels,/result-stat-team |result-highlights/);
+ assert.match(stats,/result-stat-team home/);assert.match(stats,/result-stat-team away/);
  for(const side of ["home","away"]){const team=league.teams.find(t=>t.id===f[side]);assert.ok(html.includes(team.crest.reversePath));assert.ok(html.includes(team.nameKo));}
  const key=career.season+"|league|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
  const rewarded={...career,matchRewards:{[key]:{ticket:1,ep:300,managerLevel:2,managerTickets:5}},finances:{[key]:{tv:137,gate:133,sponsor:0,wages:204,base:300,home:true,attendance:10982}}};
@@ -38,11 +42,13 @@ test("match summary keeps actual officials, MOM, home/away and reverse crests",(
  assert.match(ctx.__result.ratingPanel(f),/data-side="away"/);
  ctx.__result.setup(career,league);
  assert.match(rewardHtml,/경기 순수입/);assert.match(rewardHtml,/\+366 <span>EP/);
- assert.match(rewardHtml,/선수팩 티켓 1장 획득/);assert.match(rewardHtml,/선수팩 티켓 5장 획득/);
+ // Legacy ticket fields must not advertise a fresh grant on a regular result.
+ assert.match(rewardHtml,/감독 레벨업<\/span><strong>LV\. 2<\/strong>/);
+ assert.doesNotMatch(rewardHtml,/선수팩 티켓|class="match-ticket"/);
  assert.match(rewardHtml,/mom-header/);assert.match(rewardHtml,/경기 최우수 선수/);
- assert.match(html,/경기 하이라이트/);
- assert.doesNotMatch(html,/data-replay-|▶ 다시 보기|리플레이/);
- assert.doesNotMatch(html,/<button[^>]*class="result-highlight-item/);
+ assert.match(stats,/경기 하이라이트/);
+ assert.doesNotMatch(html+stats,/data-replay-|▶ 다시 보기|리플레이/);
+ assert.doesNotMatch(html+stats,/<button[^>]*class="result-highlight-item/);
  const header=html.slice(html.indexOf('<div class="ft-stage"'),html.indexOf('<article class="result-mom"'));
  assert.doesNotMatch(header,/match-side-badge|내 구단|상대 구단/);
  assert.match(header,/<span class="ft-side">홈<\/span>/);
