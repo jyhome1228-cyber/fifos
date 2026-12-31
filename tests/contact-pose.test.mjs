@@ -272,6 +272,36 @@ test('a passing call raises one hand, is replayable, and restores the running ga
  }
 });
 
+test('a stationary one-foot reach keeps the hips up on both sides',()=>{
+ for(const leadLeft of [false,true])for(const phase of [1,4,7,9]){
+  root.position.set(0,.004,0);avatar.rotation.set(0,0,0);avatar.scale.setScalar(1.16);
+  stride('Jog',phase);
+  const before=snapshot();
+  for(const age of [0,.05,.13,.18,.26,.31]){
+   contactPose(slot,{kind:'tackle',standing:true,age,leadLeft,closing:6,reach:1.5},false,false,1.16);
+   root.updateMatrixWorld(true);
+   assert.ok(height('pelvis')>.64,'standing hips at '+age);
+   if(age===0)assert.ok(height(leadLeft?'foot.R':'foot.L')<.22);
+   resetContact(slot);assert.deepEqual(snapshot(),before);
+  }
+ }
+});
+test('a driven shot takes longer to recover from and neither side leaves a residual roll',()=>{
+ for(const leadLeft of [false,true]){
+  root.position.set(0,.004,0);avatar.rotation.set(0,0,0);avatar.scale.setScalar(1.16);stride('Jog',4);
+  const before=snapshot();
+  const sample=(age,closing)=>{
+   contactPose(slot,{bodyBlock:true,age,height:1.3,closing,leadLeft},false,false,1.16);
+   root.updateMatrixWorld(true);
+   const y=height('head');
+   resetContact(slot);assert.deepEqual(snapshot(),before);
+   return y;
+  };
+  assert.ok(sample(.45,29)+.15<sample(.45,16));
+  assert.equal(sample(1.06,29),sample(1.06,16));
+ }
+});
+
 test('a standing tackle plants one boot beneath the hips across running strides',()=>{
  for(const leadLeft of [false,true])for(const kind of ['tackle','missed-tackle']){
   for(const clip of ['Idle','Sprint'])for(const step of [0,4,8,12]){

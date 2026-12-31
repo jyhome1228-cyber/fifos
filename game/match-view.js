@@ -617,8 +617,8 @@
     if(rank>score){best=p;score=rank;}
    }
    if(!best)continue;
-   const stop=Math.min(end,start.step+(dead?23:16));
-   const begin=Math.max(start.step,stop-(dead?13:10));
+   const stop=Math.min(end,start.step+(dead?23:17));
+   const begin=Math.max(start.step,stop-(dead?15:12));
    calls.push({id:best.id,owner:id,kind,begin,stop,side:(source.y-best.y)*up>0?-1:1});
   }
   requests.set(frames,calls);
@@ -629,7 +629,8 @@
   for(const call of passingCalls(frames)){
    if(at<=call.begin||at>=call.stop||call.owner!==(model.restart?.takerId||model.ball.carrierId))continue;
    const u=(at-call.begin)/(call.stop-call.begin);
-   const weight=smooth(Math.min(1,u/.29))*smooth(Math.min(1,(1-u)/.37));
+   const raise=call.kind==='carry'?.34:.39;
+   const weight=smooth(Math.min(1,u/raise))*smooth(Math.min(1,(1-u)/.41));
    return {...call,u,weight};
   }
  }
@@ -643,31 +644,40 @@
   const dx=105*(c.x-b.x),dz=68*(c.y-b.y),x=105*(b.x-a.x),z=68*(b.y-a.y);
   const speed=hit.stride??Math.hypot(105*a.vx,68*a.vy);
   const approach=Math.hypot(x,z),travel=Math.hypot(dx,dz);
-  if(!(speed>=3.15&&approach>.52&&travel>.68&&travel<4.5))return false;
+  if(!(speed>=3.65&&approach>.72&&approach<2.4&&travel>.78&&travel<3.6))return false;
   if(!hit.bootBlock&&Number.isFinite(hit.victimYaw)&&
      Math.abs(x*Math.cos(hit.victimYaw)-z*Math.sin(hit.victimYaw))<.42*approach)return false;
   // Project both 200 ms intervals onto the slide. Allow braking on the
   // second interval, but not a stationary pose or a turn back to the ball.
   const progress=(105*(mid.x-b.x)*dx+68*(mid.y-b.y)*dz)/travel;
-  return dx*x+dz*z>.40*approach*travel&&progress>.30&&travel-progress>.065&&
+  return dx*x+dz*z>.62*approach*travel&&progress>.45&&travel-progress>.135&&
    (hit.dangerous||hit.bootBlock||hit.foul||hit.reach>(hit.intercept?.85:1.04))&&
    (hit.foul||hit.bootBlock||hit.closing>1.6);
  }
  // A blocked shot may be recorded as a miss without a save/contact pose.
  // Use only an actual defender hit; a nearby runner cannot turn a goal into a block.
- function shotBlock(events,minute,q,steps,players){
+ function shotBlock(events,minute,q,steps,players,samples,stride=2){
   if(!events)return;
   for(const e of events){
    if(e.minute!==minute||!e.blockerId||e.type==='goal'||e.bootBlock||e.slidingBlock||!e.origin||!e.end)continue;
-   const age=(q-e.at)*steps*.1;
-   if(!Number.isFinite(age)||age<-.19||age>.84)continue;
-   const height=(e.end.height??0)/4;
+   const block=e.blockMotion;
+   const age=(q-(block?.at??e.at))*steps*.1;
+   if(!Number.isFinite(age)||age<-.21||age>1.09)continue;
+   // A controlled stop can be followed by a pass inside the landing
+   // window. Check the receipt at impact even when scrubbing backwards.
+   if(samples){
+    const first=Math.ceil((block?.at??e.at)*steps/stride-1e-6);
+    if(samples[first]?.ball?.carrierId===e.blockerId||
+       samples[first+1]?.ball?.carrierId===e.blockerId)continue;
+   }
+   const height=block?.height??(e.end.height??0)/4;
    if(!e.bodyBlock&&height<.44)continue;
    const p=players.find(p=>p.id===e.blockerId);
    if(!p?.row||p.side===e.side)continue;
    const dx=(e.origin.x-e.end.x)*105,dz=(e.origin.y-e.end.y)*68;
    return {id:p.id,kind:'body-block',bodyBlock:true,fall:false,age,height,
-    leadLeft:(e.end.y-e.origin.y)*p.dir>=0,yaw:Math.atan2(dx,dz),closing:21,foul:false};
+    leadLeft:block?.left??((e.end.y-e.origin.y)*p.dir>=0),yaw:block?.yaw??Math.atan2(dx,dz),
+    closing:block?.speed??21,reach:block?.reach,foul:false};
   }
  }
  function spatialFrame(s,minute,progress=0,appearance=null){
@@ -1083,7 +1093,10 @@
     if(!challenge.foul&&!challenge.bootBlock&&!challenge.intercept&&(challenge.reach<.92||challenge.closing<.8))challenge.poke=false;
    }
   }
-  if(!challenge&&!restart&&!e)challenge=shotBlock(s.fixture?.report?.timeline,minute,q,steps,players);
+  if(!restart&&!e&&(!challenge||!challenge.foul&&!challenge.bodyBlock&&!challenge.bootBlock)){
+   const hit=shotBlock(s.fixture?.report?.timeline,minute,q,steps,players,samples,stride);
+   if(hit&&hit.id!==ball.carrierId&&(!challenge||challenge.id===hit.id&&challenge.kind==='tackle'))challenge=hit;
+  }
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.delivery==="lobThrough"?"로빙 스루패스 · 헤더 슈팅":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase=release.shotSkill==="scissorsKick"?"시저스 킥":release.shotSkill==="bicycle"?"바이시클 킥":"발리 슈팅";

@@ -96,13 +96,23 @@ export function passCallPose(slot,cue,heading,source,runner){
  r.active=true;
  const dx=source.worldX-runner.worldX,dz=source.worldZ-runner.worldZ;
  const turn=Math.atan2(dx,dz)-heading;
- const side=cue.side,w=cue.weight,high=cue.kind!=='carry';
- const pulse=Math.sin(cue.u*Math.PI*3);
+ // First look over the shoulder. The elbow opens before the wrist,
+ // then the hand indicates the run while the head returns to play.
+ const side=cue.side,w=cue.weight,u=cue.u;
+ const set=cue.kind==='corner'||cue.kind==='freekick';
+ const lift=smooth(.10,.44,u),drop=smooth(.57,.98,u);
  const glance=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-1.1,1.1);
- bones[6]?.rotateY(.44*w*glance);
- bones[7]?.rotateY(.13*w*glance);
- arm(bones,side<0?0:3,side,w,(high?.19:.32)+.045*pulse,
-  (high?.54:.43)+.035*pulse,.21,.64+.21*pulse,1);
+ const look=smooth(0,.19,u)*(1-smooth(.49,.94,u));
+ const open=smooth(.04,.36,u)*(1-smooth(.58,.97,u));
+ bones[6]?.rotateY(.46*look*glance);
+ bones[7]?.rotateY(.16*open*glance);
+ bones[7]?.rotateZ(-side*.065*open);
+ const high=set?.565:cue.kind==='cross'?.51:.43;
+ const sweep=Math.sin(Math.PI*smooth(.29,.76,u));
+ const x=(set?.18:.29)+.10*(1-lift)+.075*sweep+.09*drop;
+ const y=high-.24*(1-lift)-.17*drop;
+ const z=(set?.18:.26)+.12*drop+.05*side*glance;
+ arm(bones,side<0?0:3,side,w,x,y,z,.38+.36*lift-.24*drop,.7+.3*lift);
 }
 
 // Open-play poses are layered after the existing kick/feint/stance rigs.

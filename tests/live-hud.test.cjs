@@ -153,3 +153,38 @@ test("in-pitch score uses only confirmed goals, revealed dismissals and both leg
  clubs[1].shortName="WESM";
  assert.match(draw(),/WESH.*WESA/);
 });
+
+test("3D score changes immediately while one list per frame updates, dropping stale callbacks",()=>{
+ const queue=[],log=[],phase={},progress={firstElementChild:{style:{}},setAttribute(){}};
+ const text=data=>({nodeType:3,data});
+ const digits={firstChild:text('0'),lastChild:text('0')},lists=[{},{}];
+ const score={
+  innerHTML:'original crests',
+  querySelector(q){
+   if(q==='.broadcast-score-center > strong')return digits;
+   if(q==='.broadcast-progress')return progress;
+   return phase;
+  },
+  querySelectorAll:()=>lists
+ };
+ const panels={'#broadcast-score':score,'#broadcast-feed':{},'#broadcast-highlights':{}};
+ const s={minute:76,matchViewStatus:'3d',fixture:{report:{timeline:[]}},
+  spatialHTML:{cardKey:'0|0',scoreKey:'0|0|0|0',homeScore:0,awayScore:0,phase:'live'}};
+ s.spatialHighlightFixture=s.fixture;
+ const v={home:{goals:1},away:{goals:0},events:[{type:'goal',side:'home',playerName:'A',minute:76}],incidents:[],decisions:[]};
+ const ctx=vm.createContext({el:{querySelector:q=>panels[q]},liveSession:s,state:{page:'live'},
+  window:{requestAnimationFrame:f=>queue.push(f)},spatialVisible:()=>v,
+  broadcastPhaseKey:()=>'live',broadcastScoreKey:()=>v.home.goals+'|0|0|0',updatePitchScore:()=>log.push('score'),
+  livePhase:()=>'live',broadcastProgress:()=>76,formatLiveClock:()=>'76',setBroadcastText:()=>{},
+  esc:String,eventMinute:e=>e.minute,broadcastTimeline:()=>log.push('feed'),highlightPanel:()=>log.push('clips')});
+ vm.runInContext(section("function spatialRefresh(","// The event dock follows"),ctx);
+ ctx.spatialRefresh(s);
+ assert.deepEqual(log,['score']);
+ assert.equal(score.innerHTML,'original crests');assert.equal(digits.firstChild.data,'1');
+ assert.match(lists[0].innerHTML,/A 76/);
+ queue.shift()();assert.deepEqual(log,['score','feed']);
+ queue.shift()();assert.deepEqual(log,['score','feed','clips']);
+ v.events.push({type:'save'});ctx.spatialRefresh(s);
+ ctx.liveSession=null;
+ queue.shift()();assert.deepEqual(log,['score','feed','clips']);
+});

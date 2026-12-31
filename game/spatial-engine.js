@@ -4988,6 +4988,17 @@
    if(f?.kind==="shot"){
     if(f.review?.marginM>1e-8){flag(w,f.review,minute,index/STEPS,decisions);return;}
     const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,intercept.row===0?index-1+interceptT:index,b);
+    // Record the incoming velocity before the ball is cleared or
+    // deflected. Only a real outfield interception can drive this pose.
+    if(intercept.row){
+     const event=events.at(-1),height=lerp(old.z,b.z,interceptT);
+     const speed=Math.hypot(dx,dy)/DT,reach=distance(intercept,b);
+     if(event?.type==="miss"&&height>=.44&&height<1.79&&speed>14&&reach>.15){
+      event.blockerId=intercept.id;
+      event.blockMotion={height,speed,reach,at:clamp((index-1+interceptT)/STEPS,1e-6,1),
+       yaw:Math.atan2(-dx,-dy),left:(b.x-intercept.x)*dy-(b.y-intercept.y)*dx>0};
+     }
+    }
     if(intercept.row&&depth(b,intercept.dir)<14&&Math.abs(b.y-34)<8){
      const q=intercept,h=lerp(old.z,b.z,interceptT),gap=distance(q,b);
      const line=goalLineAttempt(q,b.x,b.y,b);

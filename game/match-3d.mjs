@@ -20,11 +20,11 @@ import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardton
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=motion7-motion6-skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -698,6 +698,18 @@ export function keepHuddleLOD(pixels,compact,defer){
 }
 // Avoid all distant mixers hitting the same deadline after a long frame.
 // Positions, headings, contacts and the ball are always sampled live.
+// A held skeleton is still translated on every frame. Never reuse it for
+// contact, a receiving run, a signal, a cut or the first view of a new kit.
+export function holdBackgroundPose(slot,p,model,now,frame,i){
+ if(!slot.canHold||slot.id!==p.id||!p.row||p.cheer||p.knees||p.duel||p.regret||p.receiving||
+    !slot.root.visible||now-slot.posedAt>64||((frame+i)&1)===0)return false;
+ const id=p.id,c=model.challenge,t=model.contact;
+ if(model.ball.carrierId===id||model.release?.playerId===id||model.trail?.receiver===id||
+    model.offball?.runner===id||model.passCall?.id===id||model.recovery?.id===id||
+    c?.id===id||c?.victim===id||t?.id===id||t?.otherId===id||model.motions?.some(m=>m.id===id))return false;
+ const dx=p.worldX-slot.x,dz=p.worldZ-slot.z;
+ return dx*dx+dz*dz<.55*.55;
+}
 export function recoveryGaitDue(now,last,frame,index){
  return !Number.isFinite(last)||now-last>=96||((frame+index)&1)===0;
 }
@@ -1997,7 +2009,7 @@ function applyConstants(avatar,constants){
    // A delayed callback may already have missed several frames before
    // entering draw. Don't compound it with a close-up buffer upgrade.
    if(auto&&rendered&&!paused&&!forceFrame&&!sameClock&&!lastInput?.options.paused&&
-      drawStarted>=recoverUntil&&drawStarted-lastDraw>110)backOff(drawStarted);
+      drawStarted>=recoverUntil&&drawStarted-lastDraw>(compact||software?80:110))backOff(drawStarted);
    const recoveringGPU=auto&&drawStarted<recoverUntil;
    // Spend at most one live frame on a new face or jersey during recovery.
    if(pendingLooks.size){
@@ -2139,6 +2151,12 @@ function applyConstants(avatar,constants){
      if(!lead.shownHead&&lead.faceGeometry)faceUploads--;
     }
    }
+   // Pose work is bounded independently of display resolution. A delayed
+   // callback must not queue more head uploads and distant rigs at once.
+   const late=modest&&!paused&&!forceFrame&&rendered&&gapBefore>64;
+   if(late){faceStarts=0;faceUploads=0;}
+   const reuse=(strained||software||guarded)&&!force&&!forceFrame&&!paused&&!cut&&
+    !pk&&!options.medical&&!model.restart&&!model.shoulderSet&&!model.shoulderRecovery&&!sameClock;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
@@ -2164,6 +2182,25 @@ function applyConstants(avatar,constants){
    let active=0,visible=0,queued=false;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById[i];
+    if(reuse&&p&&i<PLAYERS&&holdBackgroundPose(slot,p,model,now,rendered,i)){
+     const dx=p.worldX-b.worldX,dz=p.worldZ-b.worldZ;
+     if(dx*dx+dz*dz>196){
+      // Preserve stride phase, heading and world coordinates. Keep the
+      // last set of local bone rotations until this rig's next turn.
+      const scale=cameraScale*slot.shape.scale;
+      const yaw=slot.heading;
+      advanceRun(slot,p.worldX-slot.x,p.worldZ-slot.z,physicsDt,scale,p.speed,slot.heading,false);
+      slot.root.rotation.y+=slot.heading-yaw;
+      slot.root.position.x+=p.worldX-slot.x;slot.root.position.z+=p.worldZ-slot.z;
+      slot.x=p.worldX;slot.z=p.worldZ;
+      slot.canHold=false;
+      active++;visible++;if(slot.look?.identity)identityPlayers++;
+      shadows.add(slot,scale,true);
+      turfFX?.step(slot,p,scale,false);
+      continue;
+     }
+    }
+    slot.canHold=false;
     // The instep correction is layered over the planted legs. Restore
     // it first so a paused redraw can't bake the turn into the gait.
     resetPassCall(slot);resetStrikePlant(slot);resetKeeperSkills(slot);resetCatch(slot);resetSkillShot(slot);resetFieldSkill(slot);resetStrike(slot);resetSkillDribble(slot);
@@ -2213,7 +2250,7 @@ function applyConstants(avatar,constants){
     // Reject only distant outfield runners, with a wider margin than
     // the final pose bounds. Rebind the gait on re-entry.
     if(!official&&p.row&&!p.cheer&&!options.medical&&
-       (scorer||!model.restart&&!pk&&!challenge&&!contact)&&
+       (scorer||!pk&&challenge?.id!==p.id&&challenge?.victim!==p.id&&contact?.id!==p.id&&contact?.otherId!==p.id)&&
        p.id!==b.carrierId&&p.id!==model.release?.playerId&&p.id!==model.trail?.receiver&&
        (scorer||Math.abs(p.worldX-b.worldX)+Math.abs(p.worldZ-b.worldZ)>16)){
      const pad=(scorer?3.7:3)*scale;
@@ -2236,7 +2273,7 @@ function applyConstants(avatar,constants){
     const glide=defender&&!challenge.pull&&!challenge.standing&&(challenge.slide||challenge.slideWin||challenge.slideMiss);
     const tackleEnd=glide?(miss?.84:challenge.intercept?.66:.57):.55;
     const tackling=pulling||defender&&!challenge.pull&&challenge.poke!==false&&
-     (challenge.stride==null||challenge.age<tackleEnd);
+     (challenge.bodyBlock||challenge.stride==null||challenge.age<tackleEnd);
     // Slide through a missed interception only when the defender had
     // momentum. The runner stays upright and keeps possession.
     const chaseSlide=tackling&&glide&&miss&&challenge.age<tackleEnd&&!release&&p.id!==b.carrierId;
@@ -2251,7 +2288,7 @@ function applyConstants(avatar,constants){
      challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
     const missed=tackling&&miss;
     // A ball under the defender's planted foot needs a trap, not a lunge.
-    const reaching=pulling||tackling&&challenge.bodyBlock&&challenge.age<.82||
+    const reaching=pulling||tackling&&challenge.bodyBlock&&challenge.age<1.065||
      tackling&&challenge.kind!=="handball"&&!sliding&&
      (challenge.poke||challenge.intercept||challenge.bootBlock||challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&
      (challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
@@ -2642,7 +2679,7 @@ function applyConstants(avatar,constants){
     const breaking=model.offball&&model.offball.runner===p.id&&model.offball.owner===b.carrierId&&tracking&&
      !guard&&!race&&!trap&&!checking&&!model.trail&&!p.knees&&!visibleRegret&&!options.medical;
     const skillCue=!official&&model.motions?.find(m=>m.id===p.id);
-    const featured=skillCue||recovering||visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const featured=model.passCall?.id===p.id||skillCue||recovering||visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
@@ -3148,9 +3185,11 @@ function applyConstants(avatar,constants){
       // Push into the lane before impact, carry the hip past it, then
       // recover on the planted knee. Do not drag the deflected ball.
       const age=challenge.age,side=challenge.leadLeft?-1:1;
-      const weight=smooth(-.19,.13,age)*(1-smooth(.34,.81,age));
-      const lateral=side*scale*(.19+.17*smooth(17,31,challenge.closing||0))*weight;
-      const forward=.16*scale*weight;
+      const drive=smooth(15,28,challenge.closing||0)*smooth(.40,.96,challenge.height||0);
+      const weight=smooth(-.20,.105,age)*(1-smooth(.35+.16*drive,.79+.24*drive,age));
+      const lateral=side*scale*Math.min(.19+.19*drive,(challenge.reach??.65)*.78)*weight;
+      // Plant into the line, then yield backwards with the ball.
+      const forward=scale*weight*(.19-drive*.28*smooth(.01,.31,age));
       slot.root.position.x+=Math.cos(challenge.yaw)*lateral+Math.sin(challenge.yaw)*forward;
       slot.root.position.z-=Math.sin(challenge.yaw)*lateral-Math.cos(challenge.yaw)*forward;
      }
@@ -3159,8 +3198,8 @@ function applyConstants(avatar,constants){
       const speed=smooth(.55,5,challenge.closing||0);
       const push=ballSlide?smooth(-.12,.02,t)*(1-smooth(.11,.56,t)):chaseSlide?smooth(-.11,.16,t)*(1-smooth(.25,.83,t)):
        smooth(-.12,.045,t)*(1-smooth(.10,.49,t));
-      const step=reach*push*(ballSlide?.09:chaseSlide?.24:challenge.kind==="checked-reach"?.10:.15+.13*speed);
-      const side=(challenge.leadLeft?1:-1)*reach*push*(chaseSlide?.12:.065);
+      const step=reach*push*(challenge.standing?.048:ballSlide?.09:chaseSlide?.24:challenge.kind==="checked-reach"?.10:.15+.13*speed);
+      const side=(challenge.leadLeft?1:-1)*reach*push*(challenge.standing?.025:chaseSlide?.12:.065);
       const sx=Math.sin(challenge.yaw),sz=Math.cos(challenge.yaw);
       slot.root.position.x+=sx*step+sz*side;
       slot.root.position.z+=sz*step-sx*side;
@@ -3439,6 +3478,11 @@ function applyConstants(avatar,constants){
     if(model.passCall?.id===p.id&&!official&&!scorer&&!options.medical&&!keeper&&!carrier&&!slot.action&&
        !tackling&&!falling&&!bracing&&!inWall&&!leaping&&!throwing&&!preparing&&!release&&!appealing&&!recovering){
      passCallPose(slot,model.passCall,poseHeading,snap.players.find(q=>q.id===model.passCall.owner),p);
+    }
+    if(!official&&modest&&!featured&&!bracing&&!driving&&!breaking&&!checking&&!race&&!trap&&!guard&&
+       !instepCue&&!slot.action&&!slot.groundPose&&!slot.carryPose&&!p.duel&&range>14&&pixels<36&&
+       p.id!==model.passCall?.id&&geo===slot.shapes.low&&!options.medical&&!model.restart){
+     slot.posedAt=now;slot.canHold=true;
     }
     if(!options.medical)shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<(recoveringGPU?48:32));
     if(!official&&!options.medical)turfFX?.step(slot,p,scale,fresh||falling||!!keeper||!!model.restart);

@@ -256,3 +256,49 @@ test('one runner signals during possession and lowers the hand at release',()=>{
   assert.equal(callAt(frames,12,frames[6]),undefined);
  }
 });
+
+test("a last stride and immediate halt never becomes a slide, even with a foul flag",()=>{
+ const {contactTravel}=decisions();
+ const path=xs=>xs.map(x=>({players:[{id:"D",x:x/105,y:.45}]}));
+ const hit={id:"D",stride:5,closing:4,foul:true,slide:true};
+ for(const sign of [-1,1]){
+  const ok=xs=>contactTravel(hit,path(xs.map(x=>x*sign)),1);
+  assert.equal(ok([0,1,2,2.05]),false);
+  assert.equal(ok([0,1,2.2,2]),false);
+  assert.equal(ok([0,1,1.78,2.08]),true);
+ }
+});
+test("only the recorded outfield blocker reacts, using pre-deflection shot velocity",()=>{
+ const {shotBlock}=decisions();
+ const blockMotion={at:.62,speed:27.5,yaw:1.8,height:1.13,left:true,reach:.6};
+ const event={minute:28,at:.66,side:'away',type:'miss',origin:{x:.65,y:.4},end:{x:.75,y:.5},blockerId:'D',blockMotion};
+ const defender={id:'D',row:1,side:'home',dir:1};
+ const check=(changes={},p=defender,q=.62)=>shotBlock([{...event,...changes}],28,q,50,[p]);
+ const frames=Array.from({length:26},()=>({ball:{carrierId:null}}));
+ frames[16].ball.carrierId='D';
+ for(const q of [.60,.64,.76])assert.equal(shotBlock([event],28,q,50,[defender],frames,2),undefined);
+ frames[16].ball.carrierId='other';
+ assert.ok(shotBlock([event],28,.76,50,[defender],frames,2)?.bodyBlock);
+ const hit=check();
+ assert.equal(hit.closing,27.5);assert.equal(hit.age,0);assert.equal(hit.yaw,1.8);
+ assert.equal(hit.height,1.13);assert.equal(hit.leadLeft,true);
+ assert.equal(check({type:'goal'}),undefined);
+ assert.equal(check({bootBlock:{}}),undefined);
+ assert.equal(check({},{...defender,row:0}),undefined);
+ assert.equal(check({},{...defender,side:'away'}),undefined);
+ assert.equal(check({},defender,.91),undefined);
+});
+test("distant poses are never reused during a call for the ball, physical contact or a long frame",async()=>{
+ const {holdBackgroundPose}=await import('../game/match-3d.mjs');
+ const slot={id:'A',x:4,z:2,root:{visible:true},canHold:true,posedAt:1};
+ const p={id:'A',worldX:4.25,worldZ:2,row:3};
+ const ok=(fields={},time=22)=>holdBackgroundPose(slot,p,{ball:{},...fields},time,2,1);
+ assert.equal(ok(),true);
+ for(const key of ['passCall','challenge','recovery'])assert.equal(ok({[key]:{id:'A'}}),false);
+ assert.equal(ok({challenge:{victim:'A'}}),false);
+ assert.equal(ok({trail:{receiver:'A'}}),false);
+ assert.equal(ok({ball:{carrierId:'A'}}),false);
+ assert.equal(ok({},66),false);
+ slot.root.visible=false;
+ assert.equal(ok(),false);
+});

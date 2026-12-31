@@ -155,3 +155,20 @@ test("a shared GPU wait cannot expose the temporary flat pitch at kickoff",async
  assert.deepEqual(pages,["match-loading","live"]);
  assert.equal(timers.size,0);
 });
+
+test('the second whistle keeps the staged 46th minute until the live loop samples it',()=>{
+ const {root,nodes,calls,s,enter}=harness();
+ enter();
+ nodes['live-broadcast']={};s.firstKickoffDeadline=null;
+ let started=0;
+ Object.assign(root,{spatialRefresh(){},scheduleSecondKickoff(){},spatialLoop(){started++;}});
+ s.minute=45;s.spatialProgress=1;s.secondKickoffDeadline=true;s.paused=true;
+ root.renderSpatialLive(s);
+ const draws=calls.at(-1).draw;
+ assert.deepEqual(draws.at(-1),[46,0]);
+ const count=draws.length;
+ s.secondKickoffDeadline=null;s.paused=false;
+ root.renderSpatialLive(s,true);
+ assert.equal(draws.length,count);
+ assert.equal(started,1);
+});

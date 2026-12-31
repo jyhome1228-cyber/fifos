@@ -5054,10 +5054,25 @@ function spatialRefresh(s,controls=false){
  const score=el.querySelector("#broadcast-score"),stats=reset||!panel||panel==="stats"?el.querySelector("#broadcast-stats"):null;
  if(score){
   const key=broadcastScoreKey(s,v),phase=broadcastPhaseKey(s);
+  let mounted=true;
   if(reset||key!==cache.scoreKey){
-   score.innerHTML=broadcastScore(s,v);cache.scoreKey=key;
+   const cardKey=key.split("|").slice(2).join("|");
+   const digits=!reset&&cache.cardKey===cardKey&&!s.fixture.leg&&score.querySelector(".broadcast-score-center > strong");
+   const lists=digits&&score.querySelectorAll?.(".broadcast-goals > div");
+   if(digits?.firstChild?.nodeType===3&&digits.lastChild.nodeType===3&&lists?.length===2){
+    digits.firstChild.data=String(v.home.goals);digits.lastChild.data=String(v.away.goals);
+    for(const [i,side] of ["home","away"].entries()){
+     if(cache[side+"Score"]===v[side].goals)continue;
+     const goals=v.events.filter(e=>e.type==="goal"&&e.side===side);
+     lists[i].innerHTML=goals.map(e=>'<span>'+esc(e.playerName)+' '+eventMinute(e)+'</span>').join("")||'<span class="broadcast-no-goal">—</span>';
+    }
+   }else{
+    score.innerHTML=broadcastScore(s,v);mounted=false;
+   }
+   cache.scoreKey=key;cache.cardKey=cardKey;cache.homeScore=v.home.goals;cache.awayScore=v.away.goals;
    updatePitchScore(s,v);
-  }else{
+  }
+  if(mounted){
    if(cache.phase!==phase){
     score.querySelector(".broadcast-phase").innerHTML=broadcastPhaseMarkup(s);
    }else setBroadcastText(score.querySelector(".broadcast-phase b"),formatLiveClock(s));
@@ -5074,13 +5089,48 @@ function spatialRefresh(s,controls=false){
  // The displayed feed changes only when the visible event prefix or phase
  // changes. Commands can replace the fixture without changing event counts.
  const feedKey=[livePhase(s),v.events.length,v.incidents.length,v.decisions.length,(s.fixture.report.changes||[]).filter(c=>changeRevealed(s,c)).length].join("|");
- if(reset||((!panel||panel==="feed")&&cache.feedKey!==feedKey)){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
  const highlightKey=v.events.length+"|"+s.fixture.report.timeline.length;
- if(reset||((!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey)){
-  update("broadcast-highlights",highlightPanel(s.fixture,shownHighlights,true));s.spatialHighlightKey=highlightKey;s.spatialHighlightFixture=s.fixture;
+ const feed=reset||(!panel||panel==="feed")&&cache.feedKey!==feedKey;
+ const clips=reset||(!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey;
+ const matchup=(controls||el.querySelector("#broadcast-command .tl-detail")?.open)&&
+  (cache.matchupMinute!==s.minute||reset||controls);
+ // Score, clock, alerts and controls are synchronous. The list of recent
+ // highlights and the commentary can be painted after the pitch. Only
+ // commit a revealed snapshot while its fixture and camera are current.
+ const deferred=!reset&&!controls&&!s.paused&&!s.finished&&!s.ruling&&
+  s.matchViewStatus==="3d"&&window.requestAnimationFrame;
+ const fixture=s.fixture,minute=s.minute;
+ const revision=cache.panelRevision=(cache.panelRevision||0)+1;
+ function current(){
+  return cache.panelRevision===revision&&liveSession===s&&s.fixture===fixture&&
+   s.spatialHTML===cache&&s.minute===minute&&state.page==="live";
  }
- if((controls||el.querySelector("#broadcast-command .tl-detail")?.open)&&(cache.matchupMinute!==s.minute||reset||controls)){
-  update("live-matchup",liveMatchupMarkup(s));cache.matchupMinute=s.minute;
+ function paintClips(){
+  if(clips){
+   update("broadcast-highlights",highlightPanel(fixture,v.events,true));
+   s.spatialHighlightKey=highlightKey;s.spatialHighlightFixture=fixture;
+  }
+  if(matchup){
+   if(el.querySelector("#live-matchup"))update("live-matchup",liveMatchupMarkup(s));
+   cache.matchupMinute=minute;
+  }
+ }
+ function paintFeed(){
+  if(feed){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
+ }
+ if(deferred&&(feed||clips||matchup)){
+  // One DOM list per frame. Pausing, changing tactics and full time
+  // all refresh synchronously and invalidate any queued work.
+  window.requestAnimationFrame(()=>{
+   if(!current())return;
+   paintFeed();
+   if(clips||matchup){
+    if(!feed)paintClips();
+    else window.requestAnimationFrame(()=>{if(current())paintClips();});
+   }
+  });
+ }else{
+  paintFeed();paintClips();
  }
  if(controls){
   update("broadcast-controls",broadcastControls(s));update("broadcast-manager",liveManagerPanel(s));
@@ -5327,7 +5377,9 @@ function scheduleKickoff(s,second){
   halftimeTimer=null;if(liveSession!==s||state.page!=="live"||s.finished||!s[key])return;
   const remaining=Math.max(0,s[key]-(window.performance?.now?.()??Date.now()));
   if(remaining>0){halftimeTimer=setTimeout(update,Math.min(200,remaining));return;}
-  s[key]=null;s.paused=false;window.ForzaStadium?.kickoff();renderLive();
+  s[key]=null;s.paused=false;window.ForzaStadium?.kickoff();
+  if(s.frames?.length&&s.matchViewStatus==="3d")renderSpatialLive(s,true);
+  else renderLive();
  };
  update();
 }
@@ -5600,7 +5652,7 @@ function spatialLoop(s){
   if(!s.finished)spatialRAF=window.requestAnimationFrame(step);else {spatialLast=null;beginFulltime(s);}
  };spatialRAF=window.requestAnimationFrame(step);
 }
-function renderSpatialLive(s){
+function renderSpatialLive(s,resumeKickoff=false){
  stopLiveTimer();clearBroadcastIncidents();
  const initial=!el.querySelector("#live-broadcast");
  if(s.spatialProgress===undefined){s.spatialProgress=1;s.spatialRevealed=0;s.spatialDecisions=0;}
@@ -5618,9 +5670,12 @@ function renderSpatialLive(s){
   mountMatchPitch(s,entry);
   if(s.recoveryView)syncMatchView(s,"2d");
   // Import the tactical worker after the first pitch has mounted, before a manager needs it.
-  setTimeout(()=>{if(liveSession===s&&!s.finished&&!s.quick)window.FIFOSAI?.warmOrders?.();},350);
+  if(!s.quick&&window.FIFOSAI?.warmOrders)setTimeout(()=>{if(liveSession===s&&!s.finished&&!s.quick)window.FIFOSAI?.warmOrders?.();},350);
  }
- pitchController?.spatial?.(s,s.secondKickoffDeadline?46:s.minute||1,s.firstKickoffDeadline||s.secondKickoffDeadline?0:s.minute?s.spatialProgress:0,true);
+ // The paused kickoff has already presented minute 1 or 46. On the
+ // whistle keep that frame until the first live sample arrives. Forcing
+ // the old minute here redraws 45 after 46 and triggers a second cut.
+ if(initial||!resumeKickoff)pitchController?.spatial?.(s,s.secondKickoffDeadline?46:s.minute||1,s.firstKickoffDeadline||s.secondKickoffDeadline?0:s.minute?s.spatialProgress:0,true);
  if(initial)pitchController?.setMode?.(s.matchView||"2d");
  else spatialRefresh(s,true);
  if(initial&&s.pitchStartupError){syncMatchView(s,"2d",s.pitchStartupError);delete s.pitchStartupError;}

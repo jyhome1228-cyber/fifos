@@ -162,8 +162,12 @@ export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  // The leading boot is extended at ball contact. Get back over the
  // planted knee sooner when the tackler wins the ball.
  // Blend through the palm plant rather than pausing at each key.
+ // A hard contact takes longer to absorb. Slow the roll on the turf
+ // and keep a separate beat for pushing up off the near forearm.
+ const blockDrive=blocking?smooth(15,28,challenge.closing||0)*smooth(.40,.96,challenge.height||0):0;
+ const blockTime=blocking?.25+age*1.24-.21*blockDrive*smooth(.12,.62,age):0;
  const t=challenge.smother?.22+age*(age<0?.22/challenge.windup:.78):
-  keeper&&challenge.penalty?age+.085*(1-smooth(.40,.94,age)):flying?.32+age:blocking?.25+age*1.27:
+  keeper&&challenge.penalty?age+.085*(1-smooth(.40,.94,age)):flying?.32+age:blocking?blockTime:
   intercept&&sliding?cutTime:clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?(intercept?.75:1.02):1.01+.21*speed):
   missed?.075+age*(age<0?.91:1-.21*speed+.12*smooth(.18,.46,age)):
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
@@ -210,7 +214,7 @@ export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  // then the opposite knee comes underneath the hips.
  const roll=lateral*(.12+.17*force)*smooth(.06,.34,t)*(1-smooth(.44,.82,t));
  const bank=sliding&&!keeper&&!falling?smooth(.025,.28,t)*(1-smooth(.55,.90,t)):0;
- const blockDrive=blocking?smooth(17,28,challenge.closing||0)*smooth(.43,.98,challenge.height||0):0;
+
  const flank=blocking?smooth(0,.38,t)*(1-smooth(.49+.12*blockDrive,.88+.05*blockDrive,t)):0;
  const buckle=air?smooth(.04,.33,t)*(1-smooth(.51,.84,t)):0;
  const spill=keeper&&challenge.penalty?smooth(.08,.33,t)*(1-smooth(.43,.77,t)):0;
@@ -287,6 +291,15 @@ export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
    braceArm[4].rotateX(.40*land);
    rig.head.rotateZ(-side*.21*land);
    rig.spine.rotateX(.19*land);
+   const deflect=w*blockDrive*smooth(.005,.14,age)*(1-smooth(.19,.42,age));
+   const load=w*blockDrive*smooth(.34,.59,t)*(1-smooth(.61,.81,t));
+   const push=w*blockDrive*smooth(.64,.86,t)*(1-smooth(.91,1.13,t));
+   rig.chest.rotateY(side*(.24*deflect-.13*push));
+   rig.head.rotateX(.12*deflect-.16*push);
+   braceArm[4].rotateX(-.29*load+.19*push);
+   braceArm[3].rotateZ(side*.17*push);
+   braceArm[1].rotateX(.20*load-.12*push);
+   rig.spine.rotateY(-side*.15*load);
   }
  }
  const plant=keys===reach?smooth(.015,.075,t)*(1-smooth(.17,.36,t)):0;
