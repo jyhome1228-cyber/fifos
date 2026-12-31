@@ -26,16 +26,71 @@
   }
  }
  body.game .career-setup .onboarding-actions .button.primary:enabled{box-shadow:none!important}
- /* Shared management controls: stable type, height and geometry. Do not target portrait cards, pitch buttons or match graphics. */
- body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) :is(button.button,select,input[type=search],input[type=text],input[type=number]) {
+ /* UI 2.0: common component contract. Excludes custom cards, pitch markers and reveal art.
+    Contextual match controls and club identity keep their existing visual roles. */
+ body.game #game-app .career-menu-view :is(button.button,select,input[type=search],input[type=text],input[type=number],textarea),
+ body.game #game-app :is(.tm-market-dialog,.squad-dialog) :is(button.button,select,input[type=number],input[type=text]),
+ body.game #game-app :is(.focus-subnav,.training-tabs,.squad-filters,.tac-roster-filters,.growth-filters,.season-tabs,.world-season-tabs,.profile-switch,.cup-selector,.pack-filter-group) button{
   font-family:var(--fe-ui-font)!important;font-size:var(--fe-ui-body)!important;letter-spacing:var(--fe-ui-tracking)!important;
  }
- body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button {font-weight:var(--fe-ui-weight-action)!important;min-height:var(--fe-ui-control)}
- body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button.primary:not(:disabled){background:var(--fe-ui-action)!important;color:white!important;border-color:var(--fe-ui-action)!important;box-shadow:none!important}
- @media(hover:hover){body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button.primary:enabled:hover{background:var(--fe-ui-hover)!important;border-color:var(--fe-ui-hover)!important}}
+ body.game #game-app .career-menu-view button.button,
+ body.game #game-app :is(.tm-market-dialog,.squad-dialog) :is(button.button,.tm-dialog-actions button,.tm-dialog-header button,.bid-box button),
+ body.game #game-app .menu-market :is(.tm-watch,.scout-list nav button){
+  font-weight:var(--fe-ui-weight-action)!important;min-height:var(--fe-ui-control)!important;
+  border:1px solid var(--fe-ui-line)!important;box-shadow:none!important;
+  border-radius:var(--fe-ui-radius)!important;
+ }
+ body.game #game-app .career-menu-view button.button:not(.primary,.danger,.destructive,[aria-pressed=true],.active),
+ body.game #game-app .menu-market :is(.tm-watch,.scout-list nav button):not([aria-pressed=true]),
+ body.game #game-app .tm-market-dialog :is(.tm-dialog-actions button,.tm-dialog-header button,.bid-box button):not([aria-pressed=true],[data-bid="100"],[data-bid="sign"],.primary){
+  background-color:var(--fe-ui-paper)!important;color:var(--fe-ui-action)!important;
+ }
+ body.game #game-app .career-menu-view button:is(.button.primary,.tm-search-submit,.button[aria-pressed=true],.button.active):not(:disabled),
+ body.game #game-app .menu-market .tm-watch[aria-pressed=true],
+ body.game #game-app .tm-market-dialog :is(.tm-watch[aria-pressed=true],[data-bid="100"],[data-bid="sign"],.button.primary):not(:disabled){
+  background:var(--fe-ui-action)!important;color:white!important;border-color:var(--fe-ui-action)!important;box-shadow:none!important;
+ }
+ body.game #game-app .career-menu-view :is(select,input[type=search],input[type=text],input[type=number],textarea),
+ body.game #game-app .tm-market-dialog :is(select,input[type=number],input[type=text]){
+  color:var(--fe-ui-ink)!important;background-color:var(--fe-ui-paper)!important;border:1px solid var(--fe-ui-line)!important;
+  border-radius:var(--fe-ui-radius)!important;box-shadow:none!important;min-height:var(--fe-ui-control)!important;min-width:0;
+ }
+ body.game #game-app .career-menu-view :is(.tm-filter-field label,.scout-query legend){font-size:var(--fe-ui-label)!important;font-weight:var(--fe-ui-weight-action)!important}
+ body.game #game-app .career-menu-view .tm-limits:not([hidden]){background:var(--fe-ui-canvas)!important;border:1px solid var(--fe-ui-line)!important;border-radius:var(--fe-ui-radius)!important}
+ /* Tab groups intentionally have no perimeter on individual items; selected state is a complete fill. */
+ body.game #game-app :is(.focus-subnav,.training-tabs,.squad-filters,.tac-roster-filters,.growth-filters,.season-tabs,.world-season-tabs,.profile-switch,.cup-selector,.pack-filter-group) button{
+  min-height:var(--fe-ui-control)!important;border:0!important;box-shadow:none!important;border-radius:var(--fe-ui-radius)!important;
+  font-weight:var(--fe-ui-weight-action)!important;
+ }
+ body.game #game-app :is(.focus-subnav,.training-tabs,.squad-filters,.tac-roster-filters,.growth-filters,.season-tabs,.world-season-tabs,.profile-switch,.cup-selector,.pack-filter-group) button:not(.active,.selected,[aria-pressed=true],[aria-current=page]){
+  background:transparent!important;color:var(--fe-ui-action)!important;
+ }
+ body.game #game-app :is(.focus-subnav,.training-tabs,.squad-filters,.tac-roster-filters,.growth-filters,.season-tabs,.world-season-tabs,.profile-switch,.cup-selector,.pack-filter-group) button:is(.active,.selected,[aria-pressed=true],[aria-current=page]){
+  background:var(--fe-ui-action)!important;color:white!important;
+ }
+ body.game #game-app :is(.focus-career-bar .hub-nav) button{border:0!important;box-shadow:none!important;font-size:var(--fe-ui-body)!important}
+ body.game #game-app :is(.focus-career-bar .hub-nav) button.active{background:var(--fe-ui-hover)!important;color:white!important}
+ body.game #game-app :is(.career-menu-view,.tm-market-dialog) :is(button.button,.tm-watch,.bid-box button,select,input):disabled{opacity:.5!important;cursor:not-allowed}
+ @media(hover:hover){
+  body.game #game-app .career-menu-view button.button:not(.primary,.tm-search-submit,.danger,.destructive,.active,[aria-pressed=true]):enabled:hover,
+  body.game #game-app .menu-market .tm-watch:not([aria-pressed=true]):enabled:hover,
+  body.game #game-app .tm-market-dialog .bid-box button:not([data-bid="100"],[data-bid="sign"]):enabled:hover{background-color:var(--fe-ui-canvas)!important}
+  body.game #game-app .career-menu-view button:is(.button.primary,.tm-search-submit,.button[aria-pressed=true]):enabled:hover{background:var(--fe-ui-hover)!important;border-color:var(--fe-ui-hover)!important}
+ }
+ /* Semantic data tables: consistent hierarchy without changing rank/status semantics. */
+ body.game #game-app :is(table.standing-table,table.season-table,table.training-condition-table){font-family:var(--fe-ui-font);font-variant-numeric:tabular-nums;border-collapse:collapse!important;border-radius:0!important}
+ body.game #game-app :is(table.standing-table,table.season-table,table.training-condition-table) th{font-size:var(--fe-ui-label)!important;font-weight:var(--fe-ui-weight-action)!important;background:var(--fe-ui-canvas)!important;color:var(--fe-ui-muted)!important}
+ body.game #game-app :is(table.standing-table,table.season-table,table.training-condition-table) td{font-size:var(--fe-ui-body)!important;border-left:0!important;border-right:0!important;box-shadow:none!important}
+ body.game #game-app :is(table.standing-table,table.season-table,table.training-condition-table) :is(th,td){border-radius:0!important}
  @media(max-width:760px){
-  body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button{min-height:var(--fe-ui-touch)!important}
-  body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) :is(select,input[type=search],input[type=text],input[type=number]){font-size:16px!important}
+  body.game #game-app .career-menu-view :is(button.button,select,input[type=search],input[type=text],input[type=number],textarea),
+  body.game #game-app :is(.tm-market-dialog,.squad-dialog) :is(button.button,.tm-dialog-actions button,.tm-dialog-header button,.bid-box button,input[type=number],select),
+  body.game #game-app .menu-market :is(.tm-watch,.scout-list nav button),
+  body.game #game-app :is(.focus-subnav,.training-tabs,.squad-filters,.tac-roster-filters,.growth-filters,.season-tabs,.world-season-tabs,.profile-switch,.cup-selector,.pack-filter-group) button{min-height:var(--fe-ui-touch)!important}
+  body.game #game-app .career-menu-view :is(select,input[type=search],input[type=text],input[type=number],textarea),
+  body.game #game-app .tm-market-dialog :is(select,input[type=number],input[type=text]){font-size:16px!important}
+  body.game #game-app :is(.focus-career-bar .hub-nav,.focus-subnav,.squad-filters,.training-tabs) button{font-size:var(--fe-ui-label)!important}
+  body.game #game-app :is(table.standing-table,table.season-table,table.training-condition-table) td{font-size:var(--fe-ui-label)!important}
  }
  /* Split controls share a single border. */
  body.game :is(.career-slot .career-slot-open,.fe-quick .button){border-radius:var(--fe-control-radius) 0 0 var(--fe-control-radius)!important}
