@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
-const paths=['/guide/','/guide/#season','/database/#clubs'];
+const paths=['/guide/','/guide/#season','/guide/#start'];
 const titles=['당신의 선택이','하부 리그에서','첫 시즌,'];
 const errors=[];
 async function open(page){
@@ -27,6 +27,7 @@ async function state(page,i){
   if(index)assert.ok(b.left-controls[index-1].right>=3.9,'Keep adjacent targets separate');
  }
  assert.ok((await page.locator('.hero .story strong').textContent()).startsWith(titles[i]));
+ if(i===2)assert.match(await page.locator('.hero-desc').innerText(),/잉글랜드 3부 18개 구단/);
  const secondary=await page.locator('#hero-secondary').getAttribute('href');
  assert.equal(new URL(secondary,base+'/').href,base+paths[i]);
  const events=await page.locator('.hero-events').getAttribute('href');
