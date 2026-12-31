@@ -24,7 +24,7 @@ try{
  await menu('schedule');await page.locator('.diary').waitFor();assert.equal(await page.locator('.diary').getAttribute('data-diary-layout'),width<=760?'agenda':'calendar');await fits('schedule');await shot('schedule');
  await click('[data-diary-view="agenda"]');await page.locator('.agenda-fixture').first().waitFor();await fits('agenda');await shot('agenda');await club('.agenda-match .cb-link');
  await click('[data-month]:not([disabled]):not([data-month="next"])[aria-pressed="false"]');await fits('month');await click('[data-month="next"]');
- await click('[data-diary-view="calendar"]');await page.locator('.week').waitFor();await fits('calendar');await shot('calendar');await click('[data-diary-view="agenda"]');
+ await click('[data-diary-view="calendar"]');await page.locator('.week').waitFor();await fits('calendar');const upcoming=page.locator('.week .day.upcoming');if(await upcoming.count()){const bg=await upcoming.first().evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgb(23, 51, 76)');}await shot('calendar');await click('[data-diary-view="agenda"]');
  await menu('cups');await page.locator('.ko-tree').waitFor();await fits('domestic-cup');await shot('domestic-cup');
  const others=page.locator('.cup-selector button[aria-pressed=false]');await others.first().click();await page.locator('.ko-toolbar [data-preview]').first().waitFor();await click('.ko-toolbar [data-preview][aria-pressed=false]');await fits('foreign-bracket');await shot('foreign-bracket');
  const bye=page.locator('.bye-list>summary');if(await bye.count()){await bye.first().click();await fits('byes');}
