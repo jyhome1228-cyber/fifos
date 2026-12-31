@@ -1326,6 +1326,10 @@ function europePanel(s=state.career){
  const W=window.FIFOSWorldSeason,active=W.europe(s,leagues),past=(s.seasonHistory||[]).slice().reverse(),picked=past.find(h=>h.season===state.europeSeason),draw=picked?picked.continental||{}:active;
  const opts=!past.length?"":'<div class="five-tools"><button data-europe-season="'+s.season+'" aria-pressed="'+!picked+'">'+s.season+' · 현재</button>'+past.map(h=>'<button data-europe-season="'+h.season+'" aria-pressed="'+(h===picked)+'">'+h.season+'</button>').join("")+'</div>';
  const row=f=>'<div class="extra-fixture '+([f.home,f.away].includes(s.clubId)?"my-club":"")+'"><small>'+esc(f.cup)+'</small>'+bookLabel(f.home)+'<strong>'+cupScore(f)+'</strong>'+bookLabel(f.away)+'</div>';
+ const knockoutCard=f=>{
+  const winner=cupWinner(f),played=match.played(f);
+  return '<article class="euro-knock-card '+([f.home,f.away].includes(s.clubId)?"my-club":"")+'">'+["home","away"].map(side=>'<div class="euro-knock-team '+(winner===f[side]&&f.leg!==1?"advanced":"")+'">'+bookLabel(f[side])+'<strong>'+(played?f[side+"Goals"]:"–")+'</strong></div>').join("")+(f.aggregate||f.shootout?'<small>'+esc((f.aggregate?"합계 "+f.aggregate.join(" : "):"")+(f.shootout?" · PK "+f.shootout:""))+'</small>':'')+'</article>';
+ };
  const due=nextExtra(s),metas=Object.values(comp.EU),selected=metas.find(x=>x.id===state.europeView)||metas[0];
  const switches='<div class="europe-selector" aria-label="유럽 대회 선택">'+metas.map(meta=>'<button data-europe-view="'+meta.id+'" aria-pressed="'+(selected===meta)+'">'+cupLogo(meta.id,"competition-mark")+'<strong>'+esc(meta.nameKo)+'</strong></button>').join("")+'</div>';
  return opts+switches+'<div class="europe-grid">'+[selected].map(meta=>{
@@ -1334,7 +1338,7 @@ function europePanel(s=state.career){
   return start+(t.champion?'<div class="europe-winner"><small>CHAMPIONS</small>'+clubLabel(t.champion)+'</div>':"")+
    (!picked&&due?.competition===meta.id?'<div class="competition-next">'+row(due)+button("경기 시작","simulate","button primary")+'</div>':"")+
    '<div class="europe-groups">'+t.groups.map((g,i)=>'<details class="europe-group europe-group-card" '+(g.teamIds.includes(s.clubId)||(!t.qualified&&i===0)?"open":"")+'><summary><strong>'+esc(g.id)+'조</strong><span>'+g.teamIds.length+'팀'+(g.teamIds.includes(s.clubId)?" · 내 구단":"")+'</span></summary><div class="table-scroll"><table><thead><tr><th>구단</th><th>경기</th><th>득실</th><th>승점</th></tr></thead><tbody>'+comp.standings(g.teamIds,g.fixtures).map(r=>'<tr class="'+(r.id===s.clubId?"my-club":"")+'"><td>'+bookLabel(r.id)+'</td><td>'+r.p+'</td><td>'+r.gd+'</td><td><strong>'+r.points+'</strong></td></tr>').join("")+'</tbody></table></div><details '+(g.teamIds.includes(s.clubId)?"open":"")+'><summary>조별 경기 일정 · 결과</summary>'+g.fixtures.map(row).join("")+'</details></details>').join("")+'</div>'+
-   '<h3>토너먼트</h3>'+(t.rounds.length?t.rounds.map((r,i)=>'<details class="europe-group europe-knockout-round" '+(i===t.rounds.length-1?"open":"")+'><summary><strong>'+esc(r.label)+'</strong><span>'+r.fixtures.length+'경기</span></summary>'+r.fixtures.map(row).join("")+'</details>').join(""):'<p class="comp-note">조별리그 종료 후 대진 확정</p>')+'</article>';
+   '<h3>토너먼트 대진표</h3>'+(t.rounds.length?'<div class="europe-bracket">'+t.rounds.map((r,i)=>'<details class="europe-group europe-knockout-round" '+(i===t.rounds.length-1?"open":"")+'><summary><strong>'+esc(r.label)+'</strong><span>'+r.fixtures.length+'경기</span></summary><div class="euro-knock-grid">'+r.fixtures.map(knockoutCard).join("")+'</div></details>').join("")+'</div>':'<p class="comp-note">조별리그 종료 후 대진 확정</p>')+'</article>';
  }).join("")+'</div>';
 }
 function savedLineup(s,t){return discipline.plan(t,s.lineup,s.discipline,s.fitness);}

@@ -103,3 +103,18 @@ dialog.cb-dialog :is(button,select),dialog.league-guide-dialog :is(button,select
  #game-app .europe-live .extra-fixture .comp-club{font-size:12px}
  #game-app .rank-board .comp-key{font-size:11px}
 }
+
+/* Continental draws are known round by round; never imply a future opponent. */
+#game-app .europe-bracket{display:grid;gap:8px}
+#game-app .europe-bracket .europe-knockout-round{margin:0}
+#game-app .euro-knock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;padding:12px}
+#game-app .euro-knock-card{border:1px solid #c9d8e3;border-radius:4px;background:#fff;overflow:hidden;min-width:0}
+#game-app .euro-knock-card.my-club{border-color:#8ca9c0;background:#e8f1f7}
+#game-app .euro-knock-team{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:8px;padding:9px 10px;min-height:44px}
+#game-app .euro-knock-team+.euro-knock-team{border-top:1px solid #d4dfe7}
+#game-app .euro-knock-team.advanced{background:#e2edf5;color:#153853}
+#game-app .euro-knock-team strong{text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+#game-app .euro-knock-team .cb-link{min-width:0;text-align:left;box-shadow:none;white-space:normal}
+#game-app .euro-knock-team .comp-club{white-space:normal;min-width:0;overflow-wrap:anywhere}
+#game-app .euro-knock-card>small{display:block;padding:7px 10px;background:#f0f4f7;color:#466078;font-size:12px;text-align:center}
+@media(max-width:760px){#game-app .euro-knock-grid{grid-template-columns:minmax(0,1fr);padding:8px}}

@@ -30,8 +30,25 @@ try{
  const bye=page.locator('.bye-list>summary');if(await bye.count()){await bye.first().click();await fits('byes');}
  await menu('europe');await page.locator('.europe-selector').waitFor();await fits('europe');await shot('europe');
  const euOther=page.locator('[data-europe-view][aria-pressed=false]');const key=await euOther.getAttribute('data-europe-view');await euOther.click();assert.equal(await page.locator('[data-europe-view="'+key+'"]').getAttribute('aria-pressed'),'true');await fits('europe-switch');await shot('europe-other');
- let groups=page.locator('.europe-group-card');if(await groups.count()){await groups.first().locator(':scope > summary').click();await fits('europe-groups');}
  await guide();
+ // Exercise populated groups and knockout cards using a separate simulated prior season.
+ // No test fixture is written to career storage or the live account.
+ const scenario=await page.evaluate(()=>{
+  const current=state.career,W=window.FIFOSWorldSeason,top=leagues.filter(l=>l.id.endsWith("1"));
+  const tables=Object.fromEntries(top.map(l=>[l.id,W.table(current,l,true)]));
+  const europe={CEC:top.flatMap(l=>tables[l.id].slice(0,4).map(r=>r.id)),CONF:top.flatMap(l=>tables[l.id].slice(4,8).map(r=>r.id))};
+  const fake={...current,round:38,season:W.yearAfter(current.season),seasonHistory:[{season:current.season,tables,europe}],extraMatches:{}};
+  const data=W.europe(fake,leagues),selected=state.europeView;
+  document.querySelector('.menu-europe').innerHTML=europePanel(fake);
+  return {groups:data[selected]?.groups.length||0,rounds:data[selected]?.rounds.length||0};
+ });
+ assert.ok(scenario.groups>0&&scenario.rounds>0,JSON.stringify(scenario));
+ const groups=page.locator('.europe-group-card');await groups.first().waitFor();
+ if(await groups.first().getAttribute('open')===null)await groups.first().locator(':scope > summary').click();
+ await groups.first().locator(':scope > details > summary').click();await fits('europe-groups');await shot('europe-groups');
+ await page.locator('.europe-knockout-round[open] .euro-knock-card').first().waitFor();await page.locator('.europe-knockout-round[open]').scrollIntoViewIfNeeded();await fits('europe-knockout');await shot('europe-knockout');
+ await club('.euro-knock-card .cb-link:visible');
+ 
  await menu('world');await page.locator('.world-table').waitFor();await fits('world');await click('.world-leagues button:not(.active)');await page.locator('.world-table').waitFor();await fits('world-change');await shot('world');
- assert.deepEqual(errors,[]);console.log('STAGE11_QA',JSON.stringify({width,standings:true,calendar:true,agenda:true,cup:true,foreignBracket:true,europeTabs:true,europeGroups:await groups.count(),world:true,clubPopup:true,guidePopup:true,errors}));
+ assert.deepEqual(errors,[]);console.log('STAGE11_QA',JSON.stringify({width,standings:true,calendar:true,agenda:true,cup:true,foreignBracket:true,europeTabs:true,europeGroups:scenario.groups,europeRounds:scenario.rounds,world:true,clubPopup:true,guidePopup:true,errors}));
 }finally{await browser.close();}
