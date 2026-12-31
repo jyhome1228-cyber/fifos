@@ -8,21 +8,28 @@ const listeners=new Map(),node={setAttribute(){},innerHTML:"",dataset:{},style:{
 }};
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 let clock=0,timerCount=0;const timers=new Map();
-const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,requestAnimationFrame(fn){fn(clock)},setTimeout(fn){timers.set(++timerCount,fn);return timerCount},clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
+const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,requestAnimationFrame(fn){fn(clock)},setTimeout(fn,ms){
+ const id=++timerCount;timers.set(id,fn);
+ // Flush the deferred round setup after first paint, keeping timed UI cues on the fake clock.
+ if(ms===0&&ctx.__pm?.state().page==="match-loading")queueMicrotask(()=>{if(timers.delete(id))fn()});
+ return id;
+},clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
 for(const n of ["referees","engine","competitions","world-season","legendary-league","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),finish:()=>{live.finish(liveSession);beginFulltime(liveSession)},render:()=>render()};
+ window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),finish:()=>{live.finish(liveSession);beginFulltime(liveSession)},render:()=>render()};
 `,ctx);
 const raw=require("../data/france-division-1.json"),league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(raw)])[0],team=league.teams[16],career=ctx.FIFOSCore.createCareer("테스트 감독",league,team.id,"pm-test");
 career.managerProfileId=ctx.FORZACoaches.profiles[0].id;
 ctx.__pm.setup(career,league);
 const click=action=>listeners.get("click")({target:{id:"",closest(){return {dataset:{action},disabled:false}}}});
 const saved=mem.value,startingTimers=timerCount;
-const loadMatch=()=>{
+const loadMatch=async()=>{
  click("prematch-kickoff");
  assert.equal(ctx.__pm.state().page,"match-loading");
  assert.match(node.innerHTML,/id="match-loading".*--length:3600ms/);
+ assert.match(node.innerHTML,/class="md-pair".*HOME.*<i>VS<\/i>.*AWAY/);
+ await ctx.__pm.session().roundReady;
  clock+=3599;timers.get(timerCount)();
  assert.equal(ctx.__pm.state().page,"match-loading");
  clock+=1;timers.get(timerCount)();
@@ -53,16 +60,17 @@ assert.equal(mem.value,saved);
 click("prematch-kickoff");assert.equal(ctx.__pm.state().page,"prematch");assert.equal(timerCount,startingTimers);
 click("prematch-next");
 assert.equal(ctx.__pm.stage(),1);assert.match(node.innerHTML,/선발 라인업/);
-assert.equal(ctx.__pm.side(),session.ownHome?"home":"away");
+assert.match(node.innerHTML,/role="group" aria-label="홈·원정 선발 라인업"/);
 for(const side of ["home","away"]){
  const section=node.innerHTML.split('data-lineup-side="'+side+'"')[1].split("</section>")[0];
+ assert.ok(section.includes((side==="home"?"홈":"원정")+" · "+(side===opponentSide?"상대 구단":"내 구단")));
  const cards=Array.from(section.matchAll(/data-player-id="([^"]+)"/g),m=>m[1]).sort();
  const expected=Array.from(f.report[side+"XI"],x=>x.id).sort();
  assert.deepEqual(cards,expected);assert.equal(cards.length,11);
  assert.match(section,new RegExp(f.report[side+"Formation"]));
 }
 assert.equal((node.innerHTML.match(/class="card-art fe-card"/g)||[]).length,22);
-click("prematch-away");assert.equal(ctx.__pm.side(),"away");assert.match(node.innerHTML,/data-active-side="away"/);
+assert.doesNotMatch(node.innerHTML,/data-action="prematch-(home|away)"/);
 click("prematch-next");
 assert.equal(ctx.__pm.stage(),2);assert.match(node.innerHTML,/경기장 및 심판 안내/);
 assert.match(node.innerHTML,/수용 인원/);assert.match(node.innerHTML,/HOME STADIUM/);
@@ -71,8 +79,10 @@ assert.equal((node.innerHTML.match(/data-referee-id=/g)||[]).length,3);
 assert.equal(ctx.__pm.session(),session);assert.equal(session.minute,0);assert.equal(timerCount,startingTimers);assert.equal(mem.value,saved);
 click("prematch-back");assert.equal(ctx.__pm.stage(),1);click("prematch-next");assert.equal(ctx.__pm.stage(),2);
 click("prematch-cancel");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.session(),null);assert.equal(mem.value,saved);assert.equal(timerCount,startingTimers);
-await simulate();click("prematch-next");click("prematch-next");const started=ctx.__pm.session();loadMatch();
+await simulate();click("prematch-next");click("prematch-next");const started=ctx.__pm.session();await loadMatch();
 assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/id="broadcast-pitch".*data-phase-alert="kickoff".*KICK OFF!/);assert.doesNotMatch(node.innerHTML,/class="pm-kickoff"/);
+assert.equal((node.innerHTML.match(/class="fe-tv"/g)||[]).length,1);
+assert.match(node.innerHTML,/class="fe-tally"><b>0<\/b><svg.*<\/svg><b>0<\/b>.*class="fe-time"><time>00:00<\/time>/);
 const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");click("prematch-kickoff");assert.equal(timers.get(timerCount),curtain);click("prematch-start-now");assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);clock+=2999;curtain();assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);clock+=1;timers.get(timerCount)();
 assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.firstKickoffDeadline,null);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
 assert.match(node.innerHTML,/--broadcast-home:#[0-9a-f]{6};--broadcast-away:#[0-9a-f]{6}/i);
@@ -137,12 +147,12 @@ assert.ok(restart.players.every(p=>p.dir>0?p.x<.5:p.x>.5));
 ctx.__pm.finish();assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);assert.equal(ctx.__pm.state().page,"postmatch");click("postmatch-next");
 await simulate();assert.equal(ctx.__pm.stage(),0);assert.equal(ctx.__pm.session().minute,0);
 const form=ctx.__pm.form(ctx.__pm.session().fixture.home);assert.equal(form.length,1);assert.equal(form[0].round,1);assert.equal((node.innerHTML.match(/class="pm-round"/g)||[]).length,2);assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
-click("prematch-next");assert.equal(ctx.__pm.side(),ctx.__pm.session().ownHome?"home":"away");click("prematch-edit");assert.match(node.innerHTML,/경기 프리뷰로 돌아가기/);assert.equal(ctx.__pm.state().tab,"lineup");assert.equal(ctx.__pm.session(),null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
-await simulate();click("prematch-next");click("prematch-next");loadMatch();
+click("prematch-next");assert.equal((node.innerHTML.match(/data-lineup-side=/g)||[]).length,2);click("prematch-edit");assert.match(node.innerHTML,/경기 프리뷰로 돌아가기/);assert.equal(ctx.__pm.state().tab,"lineup");assert.equal(ctx.__pm.session(),null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
+await simulate();click("prematch-next");click("prematch-next");await loadMatch();
 finishKickoff();assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session().minute,0);
 ctx.__pm.finish();assert.equal(ctx.FIFOSCore.read(mem)[0].round,3);assert.equal(ctx.__pm.state().page,"postmatch");click("postmatch-next");
 await simulate("quick-sim");assert.equal(ctx.FIFOSCore.read(mem)[0].round,4);assert.equal(ctx.__pm.state().page,"postmatch");assert.match(node.innerHTML,/다음으로/);click("postmatch-next");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.state().tab,"overview");
-assert.match(read("game/index.html"),/prematch\.css\?v=2-kickoff-polish2/);
+assert.match(read("game/index.html"),/prematch\.css\?v=[a-z0-9-]+"/);
 assert.match(read("game/prematch.css"),/\.broadcast-crest\{filter:none/);
 console.log("PASS: 3-stage journey, actual 22 starter cards, home/away, history, exact officials, no ticking or saves before kickoff, edit/cancel, kickoff, quick results and crest color.");
 
@@ -154,7 +164,7 @@ const phase={querySelector:()=>null,set innerHTML(html){
 }};
 node.querySelector=sel=>sel==="#match-fulltime"?dialog:sel==="#broadcast-phase-scene"?phase:query(sel);
 async function startEnding(){
- await simulate();click("prematch-next");click("prematch-next");loadMatch();finishKickoff();
+ await simulate();click("prematch-next");click("prematch-next");await loadMatch();finishKickoff();
  const ss=ctx.__pm.session(),prior=ctx.FIFOSCore.read(mem)[0].round;
  assert.equal(ctx.__pm.state().page,"live");ctx.__pm.finish();
  assert.ok(dialog?.open);assert.match(endingHTML,/FULL TIME/);assert.match(endingHTML,/경기 종료/);assert.match(endingHTML,/경기 결과로 이동/);
@@ -172,7 +182,7 @@ manualEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.pri
 console.log("PASS: full-time score and stats, automatic result handoff, non-skippable phase and one save per match.");
 
 // A critical event on the final whistle must be readable before the ending.
-await simulate();click("prematch-next");click("prematch-next");loadMatch();finishKickoff();
+await simulate();click("prematch-next");click("prematch-next");await loadMatch();finishKickoff();
 const finalSession=ctx.__pm.session(),finalRound=ctx.FIFOSCore.read(mem)[0].round;
 finalSession.minute=90;finalSession.spatialAlertItem={startedAt:ctx.playedClock(finalSession),priority:4,e:{type:"red",side:"home",minute:89,playerId:finalSession.fixture.report.homeXI[1].id}};
 ctx.__pm.finish();assert.equal(dialog,null);assert.equal(finalSession.fulltimePending,true);assert.equal(ctx.FIFOSCore.read(mem)[0].round,finalRound);

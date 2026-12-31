@@ -1092,50 +1092,8 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   }else await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)));
  };
  const stopped=()=>disposed||failed||!host.isConnected||cancelled();
- let volleyId=null,volleyAt=-Infinity,volleyLabel="발리슛";
- const badges=[],skillImages=new Map(),reduceMotion=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
- function showSkills(model,snap,labelHeight){
-  let used=0;
-  for(let i=(model.badges?.length||0)-1;i>=0&&used<3;i--){
-   const e=model.badges[i];
-   const p=snap.players.find(p=>p.id===e.id),title=globalThis.ForzaHidden?.skills[e.key]?.[0];
-   if(!p||!title)continue;
-   let el=badges[used];
-   if(!el){
-    el=makeLabel("skill-badge");
-    el.style.cssText+=";background:#08213af5;color:#90eaff;border:1px solid #58cce4;padding:3px 7px 3px 25px;background-size:16px;background-position:5px center;background-repeat:no-repeat;font-size:clamp(10px,1vw,12px);max-width:146px;white-space:nowrap;pointer-events:none;z-index:6";
-    badges.push(el);
-   }
-   label(el,p,labelHeight(p)+.18);
-   if(el.style.visibility==="hidden")continue;
-   el.firstChild.data=title;
-   if(el.skillKey!==e.key){
-    el.skillKey=e.key;
-    if(!skillImages.has(e.key)){
-    const svg=globalThis.ForzaHidden.icon(e.key,"#90eaff").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
-    skillImages.set(e.key,'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
-    }
-    el.style.backgroundImage=skillImages.get(e.key);
-   }
-   const x=clamp((ray.x+1)*width*.5,76,width-76);
-   let y=Math.max(30,(1-ray.y)*height*.5);
-   for(let j=0;j<used;j++){
-    const other=badges[j];
-    if(Math.abs(other.skillX-x)<146&&Math.abs(other.skillY-y)<28){y=other.skillY-28;j=-1;}
-   }
-   if(y<30){label(el,null);continue;}
-   const age=model.badgeClock-e.time;
-   const intro=Number.isFinite(age)?clamp(age/.44,0,1):1;
-   const t=intro*intro*(3-2*intro);
-   const reduced=reduceMotion?.matches||document.documentElement.dataset.forzaReduceMotion==="true";
-   if(!reduced&&Number.isFinite(age))y+=4*(1-t)-2*clamp((age-1.72)/.68,0,1);
-   el.style.opacity=Number.isFinite(age)?String((.52+.48*t)*Math.pow(clamp((2.4-age)/.68,0,1),1.5)):"1";
-   el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
-   el.playerId=e.id;
-   el.skillX=x;el.skillY=y;used++;
-  }
-  for(let i=used;i<badges.length;i++){badges[i].playerId=null;label(badges[i],null);}
- }
+ let volleyId=null,volleyAt=-Infinity;
+ const reduceMotion=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
  const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
  function label(el,p,top=2.28){
   if(!p){if(el.firstChild.data)el.firstChild.data='';if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
@@ -1271,7 +1229,7 @@ function applyConstants(avatar,constants){
  }
  let medics;
  function dispose(){
-  if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame);cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
+  if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame);cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
   stopFitter();faceAbort.abort();library.clear();fitQueue.length=0;
   if(scheduled){
    if(window.cancelIdleCallback)window.cancelIdleCallback(fitHandle);else clearTimeout(fitHandle);
@@ -3341,23 +3299,18 @@ function applyConstants(avatar,constants){
    if(cut||model.restart||scorer||holder||save)volleyId=null;
    if(!scorer&&!model.restart&&model.release?.volley&&model.release.age>=-.24){
     volleyId=model.release.playerId;volleyAt=clock-model.release.age/5;
-    volleyLabel=model.release.shotSkill==="bicycle"?"바이시클 킥":model.release.shotSkill==="scissorsKick"?"시저스 킥":"발리슛";
    }
    const volley=volleyId&&clock-volleyAt<.52&&!holder?snap.players.find(p=>p.id===volleyId):null;
    const shown=duel||airborne?null:scorer||volley||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
    const labelHeight=p=>p?cameraScale*(players[(p.side==='home'?0:11)+p.index]?.shape?.scale??1)*1.87+.08:0;
    label(ownerName,shown,labelHeight(shown)+(scorer ? .58 : 0));
-   if(volley&&shown===volley)ownerName.firstChild.data=volleyLabel+" · "+(volley.name||volley.number);
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
-   showSkills(model,snap,labelHeight);
-   if(shown&&badges.some(e=>e.playerId===shown.id))label(ownerName,null);
-   if(hovered&&badges.some(e=>e.playerId===hovered.id))label(hoverName,null);
    turfFX?.end(displayBall,physicsDt,cut);
    weatherFrame?.(now,paused);
    const before=performance.now();
    if(options.medical){
-    label(ownerName,null);label(hoverName,null);badges.forEach(el=>label(el,null));
+    label(ownerName,null);label(hoverName,null);
     const injured=players.find(p=>p.id===options.medical.event.playerId);
     if(injured){
      injured.skin.material=injured.standardMaterial;

@@ -48,6 +48,17 @@ try{
     let rendered;
     try{
      if(s.frames.length!==90)throw Error('incomplete fixture');
+     // A replay of a previously saved packet must also ignore old callouts.
+     const activations=s.fixture.report.spatialMetrics.flatMap(m=>m.activations||[]).length;
+     const motions=s.frames.flat().filter(q=>q.motions?.length).length;
+     if(s.frames.some(a=>a.some(q=>q.badges||q.badgeClock!=null)))throw Error('badge-only payload');
+     const model=FIFOSPitch.spatialFrame(s,1,0),view=FIFOSPitch.mount(flat);
+     const ctx=flat.getContext('2d'),text=ctx.fillText,labels=[];
+     ctx.fillText=function(t,...args){labels.push(t);return text.call(this,t,...args);};
+     try{
+      view.drawModel(s,{...model,badgeClock:.1,badges:[{id:model.players[0].id,key:'header',time:0}]},true);
+      if(!labels.length||labels.includes(ForzaHidden.skills.header[0]))throw Error('unexpected flat labels');
+     }finally{ctx.fillText=text;view.destroy();}
      D.preload(s).catch(e=>console.warn(e));pitch.spatial(s,1,0);pitch.setMode('3d');
      const start=performance.now();
      while(!pitch.metrics()?.rendered){
@@ -72,12 +83,13 @@ try{
         pitch.spatial(s,minute,t);
        }while(Math.abs(pitch.metrics().clock-clock)>1e-6);
       }
+      if(host.querySelector('.skill-badge'))throw Error('skill label over pitch');
       FIFOSLive.tick(s);
      }
      if(!s.finished||!s.halftime)throw Error('clock incomplete');
      window.qaCareer=FIFOSLive.forStorage(s);
      const m=pitch.metrics();
-     rendered={round:c.round,minutes:s.minute,clock:m.clock,frames:m.rendered,players:m.players,
+     rendered={activations,motions,round:c.round,minutes:s.minute,clock:m.clock,frames:m.rendered,players:m.players,
       shots:s.fixture.report.timeline.length,score:[s.fixture.homeGoals,s.fixture.awayGoals],states,losses:window.qaLosses};
     }finally{pitch.destroy();box.remove();}
     if(host.querySelector('canvas'))throw Error('retained WebGL surface');
@@ -86,6 +98,7 @@ try{
    console.log(name,JSON.stringify(result));
    assert.equal(result.minutes,90);
    assert.ok(result.frames>=270&&result.clock>=90&&result.players>=18);
+   assert.ok(result.activations>0&&result.motions>0);
    assert.equal(result.losses,0);
    assert.deepEqual(errors,[]);
   }

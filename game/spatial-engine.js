@@ -643,7 +643,6 @@
    (w.metrics.activations??=[]).push([p.id,key,w.addedMinute||0]);
    p.lastSkill=key;
    p.skillAt=w.time;
-   w.skillEvents=[...(w.skillEvents||[]).filter(e=>e.id!==p.id&&w.time-e.time<2.4),{id:p.id,key,time:w.time}];
   }
   return points;
  }
@@ -917,9 +916,6 @@
   // Keep only the impulse after the shoulders separate. It can affect the
   // recovery stride, but must never count as a second collision.
   const followThrough=hit&&!contact&&!w.restart&&hit.impulse>0&&w.time-hit.time<.6;
-  // Retain immutable event lists between changes, without allocating a filtered list per sample.
-  if(w.skillEvents?.length&&w.time-w.skillEvents[0].time>=2.4)
-   w.skillEvents=w.skillEvents.filter(e=>w.time-e.time<2.4);
   // The first sample of a minute can follow a substitution/red card.
   // Drop assignments from the previous XI instead of moving the new player.
   let defense=!w.restart&&w.defense?.runner===b.owner?w.defense:null;
@@ -946,8 +942,6 @@
    const live=w.motions.filter(m=>m.time+m.duration>w.time);
    w.motions=live.length?live:null;
   }
-  const badges=w.skillEvents;
-  if(!badges?.length)w.skillEvents=null;
   // A light presentation cue avoids unpacking all 22 player poses to
   // detect a shoulder drop or an extended touch on each display frame.
   const action=packet.duel;
@@ -955,7 +949,7 @@
    action?.knockDuration&&action.knockAge<action.knockDuration*.8?.6:0;
   return {...(w.motions?{motions:w.motions,motionClock:w.time}:{}),
    ...(footwork?{footwork}:{}),...(defense?{defense}:{}),...(offball?{offball}:{}),
-   ...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+   ...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    ...(followThrough?{shoulderRecovery:{...hit,age:w.time-hit.time}}:{}),
    ...(w.secondBall&&!w.restart&&w.time-w.secondBall.time<.46&&
        (b.owner===w.secondBall.id||w.secondBall.clear&&b.flight?.playerId===w.secondBall.id)?

@@ -354,7 +354,7 @@
    }
   };
  }
- function draw(ctx,model,stadium,markers,reduced=false){
+ function draw(ctx,model,stadium,markers){
   if(stadium)stadium.draw(ctx,model.venue);else{
   ctx.clearRect(0,0,W,H);ctx.fillStyle="#12372d";ctx.fillRect(0,0,W,H);
   const fieldW=G.right-G.left,fieldH=G.bottom-G.top;ctx.fillStyle="#2b7254";ctx.fillRect(G.left,G.top,fieldW,fieldH);
@@ -397,7 +397,7 @@
   if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffffff30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
   const hit=model.challenge,duel=hit?.foul&&hit.age>=.1&&hit.age<1.3&&(hit.fall||hit.offenderFall||hit.penalty);
-  markers?.prepare(model);const badgeBoxes=[];
+  markers?.prepare(model);
   ctx.textAlign="center";
   for(let i=0;i<model.players.length;i++){
    const p=model.players[i],[x,y]=xy(p);
@@ -416,22 +416,6 @@
     jump=Math.max(0,peak-49*t*t);
    }
    if(!markers?.blit(ctx,i,x,y-jump))paintMarker(ctx,p,model.colors[p.side],x,y-jump);
-   const badge=model.badges?.find(e=>e.id===p.id);
-   const title=badge&&root.ForzaHidden?.skills[badge.key]?.[0];
-   if(title){
-    ctx.save();
-    const age=model.badgeClock-badge.time;
-    const intro=Number.isFinite(age)?clamp(age/.44,0,1):1;
-    const ease=intro*intro*(3-2*intro);
-    if(Number.isFinite(age))ctx.globalAlpha*=(.52+.48*ease)*Math.pow(clamp((2.4-age)/.68,0,1),1.5);
-    ctx.font="bold 16px sans-serif";ctx.textAlign="center";
-    const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),baseTop=Math.max(2,y-jump-47+(reduced||!Number.isFinite(age)?0:4*(1-ease)-2*clamp((age-1.72)/.68,0,1)));
-    const top=baseTop>28&&badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-baseTop)<24)?baseTop-26:baseTop;
-    if(!badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-top)<24)){
-    badgeBoxes.push({left,right:left+width,top});
-    ctx.fillStyle="#08213a";ctx.fillRect(left,top,width,23);
-    ctx.fillStyle="#84eaff";root.ForzaHidden.drawIcon(ctx,badge.key,left+6,top+2);ctx.fillText(title,left+width/2+10,top+12);}ctx.restore();
-   }
    if(!duel&&p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
   ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -1019,7 +1003,7 @@
    const trackX=end?lerp(start?.x??end.x,end.x,t)/105:x;
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
-  const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  const model={minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
   // Keep the rebound footwork alive between the first landing and
   // the next shot. Only use past contacts, never the eventual receiver.
   if(!restart&&!ball.claim&&!s.goalScene){
@@ -1128,7 +1112,7 @@
    // The full grass, crowd and sponsor cache belongs to actual 2D play.
    if(preview)dropStadium();
    else stadium??=root.FORZAStadium2D?.createPainter(W,H,G);
-   draw(ctx,current,stadium,markers,reduce());
+   draw(ctx,current,stadium,markers);
   }
   function render(s,model,preview=false){current=s?.goalScene?goalFrame(model,s.goalScene,reduce()):model;last=s;paint(preview);}
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
