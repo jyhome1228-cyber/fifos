@@ -348,7 +348,7 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
   const profile=strike.chip?scoop:strike.shotSkill==='outsideShot'?outside:
    strike.curl?wrap:powerful?drive:strike.placed?inside:lace;
   const [pitch,opening,x,y,z,side,height]=profile;
-  const r=radius/scale,back=Math.sqrt(Math.max(0,r*r-side*side-(height-r)**2));
+  const r=radius/scale,back=strike.halfVolley?r*.90:Math.sqrt(Math.max(0,r*r-side*side-(height-r)**2));
   target.setFromAxisAngle(yAxis,strike.yaw+sign*opening).multiply(rotation.setFromAxisAngle(xAxis,pitch));
   offset.set(x*sign,y,z).applyQuaternion(target);
   // Pass through the ball at a positive speed. The swing stays on a
@@ -357,7 +357,7 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
   const rise=travel*travel*.54+t*smooth(-.015,.015,t)*(strike.chip?1.8:.18);
   const lateral=sign*(side+(profile===wrap?-.65:profile===outside?.54:0)*t);
   desired.set((strike.x-.5)*105+scale*(sx*(travel-back)+sz*lateral),
-              scale*(height+rise),(strike.y-.5)*68+scale*(sz*(travel-back)-sx*lateral));
+              (strike.halfVolley?strike.height+radius-.035:scale*height)+scale*rise,(strike.y-.5)*68+scale*(sz*(travel-back)-sx*lateral));
   desired.addScaledVector(offset,-scale);
   desired.lerp(ankle,1-blend);
   target.slerp(boot,1-blend);

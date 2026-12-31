@@ -3,7 +3,7 @@ import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=carry9-skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
@@ -50,7 +50,12 @@ export function secondBallStep(cue,p,yaw){
  const first=cue.id===p.id,t=cue.age;
  if((!first&&cue.otherId!==p.id)||t< -cue.lead||t>=.44)return null;
  const side=(first?1:-1)*(cue.nx*Math.cos(yaw)-cue.ny*Math.sin(yaw));
+ const hop=cue.bounce?Math.max(0,cue.bounce.age+t):0;
  const lean=smooth(-cue.lead,-.04,t)*(1-smooth(.04,.29,t));
+ const readDrop=cue.bounce?smooth(-cue.lead,-.08,t)*(1-smooth(.02,.32,t)):0;
+ // Watch the bounce before reaching. The losing runner braces on the
+ // ground; the receiver advances the boot only on the contact step.
+ const brace=readDrop*(first?.6:1),scan=cue.bounce?clamp(cue.bounce.speed-9.8*hop,-3,3)*.045:0;
  const pressure=1-smooth(1.25,3.3,cue.gap);
  const brake=first?0:smooth(-.13,.07,t)*(1-smooth(cue.kind==="tackle"?.17:.1,.44,t))*smooth(.3,5.4,cue.closing);
  const recover=cue.kind==="tackle";
@@ -60,7 +65,7 @@ export function secondBallStep(cue,p,yaw){
  const protect=first?smooth(-.09,.08,t)*(1-smooth(recover?.23:.18,.44,t))*pressure:0;
  const target=Math.atan2((cue.x-.5)*105-p.worldX,(cue.y-.5)*68-p.worldZ);
  const open=clamp(angleDelta(yaw,target),-.78,.78)*smooth(-cue.lead,-.14,t)*(1-smooth(-.12,.04,t));
- return {first,open,lean,side,brake,protect};
+ return {first,open,lean,side,brake,protect,brace,scan};
 }
 const files=name=>new URL('./3d-test/assets/'+name,import.meta.url).href;
 // scheduler.yield() can run multiple expensive continuations before a
@@ -107,7 +112,11 @@ async function prepareAtlas(original){
   return atlas;
 }
 let assetsPromise=null;
-let previousSlow=false,severe=false;
+let previousSlow=false,severe=false,softwareRelief=false;
+export function softwareReliefRatio(width,ratio){
+ const floor=Math.min(ratio,Math.max(252/Math.max(1,width),.30));
+ return Math.max(floor,ratio*.85);
+}
 export function sustainedBudget(width,limited){
  return limited?Math.min(1,460/Math.max(width,1)):Infinity;
 }
@@ -1063,7 +1072,9 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   if(!auto)return;
   recoverUntil=now+2200;highQuality=false;
   // Apply the reduction only after the previous GPU fence has cleared.
-  pendingRatio=0;
+  // Keep a pending software reduction until the completed fence makes
+  // it safe to resize. Never compound it during the same stall.
+  if(!fallbackGPU)pendingRatio=0;
   if(!ordinaryRatio&&!fallbackGPU){
    const lower=Math.min(pixelRatio*.81,renderBudget(width,true));
    const next=Math.max(Math.min(pixelRatio,420/width),lower);
@@ -1376,6 +1387,7 @@ function applyConstants(avatar,constants){
    const full=host.closest?.(".fe-focus");
    const cap=full&&!limited?Math.min(1.5,1920/w,Math.sqrt(2200000/(w*h))):renderBudget(w,limited);
    pixelRatio=auto?Math.min(window.devicePixelRatio||1,mobileCap(w,h),cap,sustainedBudget(w,severe||fallbackGPU)):manualRatio(w,h,window.devicePixelRatio);
+   if(fallbackGPU&&softwareRelief)pixelRatio=softwareReliefRatio(w,pixelRatio);
    ordinaryRatio=pendingRatio=0;
   }
   const resize=canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio);
@@ -1494,6 +1506,7 @@ function applyConstants(avatar,constants){
    // Software contexts serialize canvas resizes behind the last draw.
    // Start at the sustained cap and resize only on a real layout change.
    pixelRatio=Math.min(pixelRatio,renderBudget(width,true),sustainedBudget(width,true));
+   if(softwareRelief)pixelRatio=softwareReliefRatio(width,pixelRatio);
    const w=Math.max(1,Math.floor(width*pixelRatio)),h=Math.max(1,Math.floor(height*pixelRatio));
    if(surface.width!==w)surface.width=w;
    if(surface.height!==h)surface.height=h;
@@ -2971,7 +2984,8 @@ function applyConstants(avatar,constants){
       joints[4][0].rotateZ(.18*plant+.12*Math.max(0,-bank));
      }
      if(race&&canScan){
-      const {side,lean,protect,brake}=race,guard=side*(protect+.65*brake);
+      const {side,lean,protect,brake,brace,scan}=race,guard=side*(protect+.65*brake);
+      if(brace){joints[0][0].rotateX(.11*brace);joints[1][0].rotateX(.13*brace-(scan||0));}
       joints[0][0].rotateX(.13*lean-.24*brake);
       joints[0][0].rotateZ(-.18*guard);
       joints[1][0].rotateX(.12*lean+.15*brake);
@@ -3579,12 +3593,12 @@ function applyConstants(avatar,constants){
     // Meet the recorded ground ball with the boot. The ball keeps its
     // simulated path, even when another action owns the legs.
     if(applySkill&&!model.restart&&!skillStrike&&!tackling&&!leaping&&!inWall&&
-       strike?.kind==="shot"&&!strike.volley&&!sliding)
+       strike?.kind==="shot"&&(!strike.volley||strike.halfVolley)&&!sliding)
      strikePlant(slot,strike,scale,leftFoot,radius);
     const strikingBoot=(leftFoot?slot.leftScoopBones:slot.volleyBones)?.[2][0];
     // Preserve incoming and outgoing velocity: shift by the residual
     // from the recorded strike point, never lerp a moving ball to the foot.
-    if(!skillStrike&&strike?.volley&&strikingBoot&&Math.abs(age)<.145&&!scorer&&!model.restart){
+    if(!skillStrike&&strike?.volley&&!strike.halfVolley&&strikingBoot&&Math.abs(age)<.145&&!scorer&&!model.restart){
      const boot=strikingBoot;
      boot.updateWorldMatrix(true,false);
      ray.set(0,.14,.055).applyMatrix4(boot.matrixWorld);
@@ -3794,6 +3808,13 @@ function applyConstants(avatar,constants){
       else if(stableWindows>=3&&!software&&!graphicsFault)highQuality=true;
       if(slowWindows>=2&&metrics.fps<14)severe=true;
       if(stableWindows>=4)severe=false;
+      // Only software rasterization gets a one-time ~15% buffer relief
+      // after sustained pressure. Hardware retains its existing LOD/face
+      // quality. Defer it until no scene close-up or pending work.
+      if(software&&!softwareRelief&&!groupShot&&!closeView&&slowWindows>=2&&metrics.p95>95){
+       const lower=softwareReliefRatio(width,pixelRatio);
+       if(lower<pixelRatio-.025){pendingRatio=lower;softwareRelief=true;}
+      }
       const fullHD=host.closest?.(".fe-focus")&&!software&&!graphicsFault&&slowWindows<2&&(!guarded||highQuality);
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,

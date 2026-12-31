@@ -223,3 +223,29 @@ test('both striking boots meet the ball once and take the next step on a flexed 
   }
  }
 });
+
+test('half-volley plants the opposite boot while the striking boot meets the actual raised ball',()=>{
+ const {skinIndex,skinWeight,position}=skin.geometry.attributes,origin=new T.Vector3(17,0,-9),point=new T.Vector3();
+ for(const left of [false,true]){
+  mixer.stopAllAction();
+  const a=actions[+left];a.play();a.paused=true;
+  const foot=joint(left?'footL':'footR'),support=joint(left?'footR':'footL'),sign=left?-1:1;
+  const ids=[foot,support].map(b=>skin.skeleton.bones.indexOf(b)),vertices=ids.map(id=>[]);
+  for(let i=0;i<position.count;i++)for(let j=0;j<2;j++)if(skinIndex.getX(i)===ids[j]&&skinWeight.getX(i)>.97)vertices[j].push(i);
+  for(const [scale,height,radius,yaw] of [[1.12,.24,.14,.4],[1.29,.33,.172,-1.4],[1.36,.44,.208,1.7]]){
+   root.rotation.y=yaw;avatar.scale.setScalar(scale);
+   a.time=.45;mixer.update(0);
+   root.position.set(sign*.12,.004,-.56).multiplyScalar(scale).applyQuaternion(root.quaternion).add(origin);
+   const cue={kind:'shot',volley:true,halfVolley:true,age:0,height,yaw,foot:left?'L':'R',x:.5+17/105,y:.5-9/68,shotSkill:'volley'};
+   const ball=origin.clone().setY(height+radius),original=snapshot();
+   strikePlant(slot,cue,scale,left,radius);
+   root.updateMatrixWorld(true);
+   let gap=Infinity,ground=Infinity;
+   for(const i of vertices[0])gap=Math.min(gap,skin.getVertexPosition(i,point).applyMatrix4(skin.matrixWorld).distanceTo(ball)-radius);
+   for(const i of vertices[1])ground=Math.min(ground,skin.getVertexPosition(i,point).applyMatrix4(skin.matrixWorld).y);
+   assert.ok(Math.abs(gap)<.025,'boot meets the raised ball '+[left,height,gap]);
+   assert.ok(ground>=0&&ground<.008,'support remains planted '+ground);
+   resetStrikePlant(slot);assert.deepEqual(snapshot(),original);
+  }
+ }
+});

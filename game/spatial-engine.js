@@ -3243,6 +3243,16 @@
   b.vx*=drag;b.vy*=drag;
   if(f)f.age+=DT;
  }
+ // Use the actual impact time, not a straight line between two sampled
+ // heights. A rising ball can be struck during its first short hop.
+ function turfContact(f,u){
+  const t=f?.turfSettle||f?.turf;
+  if(!t||t.settled)return null;
+  const age=f.age-(1-u)*DT-t.time;
+  const height=age*(t.speed-4.9*age);
+  if(age<0||height<=0)return null;
+  return {...t,age,height,vz:t.speed-9.8*age};
+ }
  function raceForBall(list,b){
   const f=b.flight,probe={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,
    restitution:b.restitution,decay:b.decay,flight:f&&{...f}};
@@ -3321,7 +3331,7 @@
  }
  // A second-ball contest requires two eligible chasers converging on the
  // same loose ball. The swept interception still decides who gets there.
- function secondBallContact(w,p,f,chasers,height,clear=false){
+ function secondBallContact(w,p,f,chasers,height,clear=false,bounce=null,contactT=1){
   if(!p.row||!f||f.age<(f.tackleSpill?.13:.25)||height>.58||chasers[p.side]!==p||
      !(f.kind==="loose"||f.kind==="clearance"||f.deflected))return;
   const q=chasers[other(p.side)],b=w.ball;
@@ -3334,7 +3344,7 @@
   if(closing<.25||gap>1.16+.42*closing)return;
   const kind=f.deflected?(w.parry?.id===f.playerId?"parry":"block"):
    f.kind==="clearance"?"clearance":f.tackleSpill?"tackle":f.rolling?"spill":"loose";
-  w.secondBall={id:p.id,otherId:q.id,time:w.time,kind,clear,
+  w.secondBall={id:p.id,otherId:q.id,time:w.time-(bounce?(1-contactT)*DT:0),kind,clear,...(bounce?{bounce}:{}),
    x:b.x/W,y:b.y/H,height,reach,gap,closing,nx:(q.x-p.x)/space,ny:(q.y-p.y)/space,
    load:clamp(Math.hypot(b.vx-p.vx,b.vy-p.vy)/16,.18,1),lead:Math.min(.38,f.age-DT)};
  }
@@ -3583,6 +3593,7 @@
   if(flight.flying)e.flying=true;
   if(flight.style)e.style=flight.style;
   if(flight.secondEffort)e.secondEffort=true;
+  if(flight.halfVolley)e.halfVolley=true;
   if(flight.volley){e.volley=true;e.origin.height=flight.startHeight*4;}
   if(flight.chip){
    e.chip=true;
@@ -5682,6 +5693,24 @@
    }
    if(f?.cornerReturn===intercept.side&&intercept.row&&f.age<2.4)
     intercept.cornerTouch=w.time;
+   const bounce=turfContact(f,interceptT);
+   // A half-volley is a genuine rising contact in the box, not a
+   // ground shot with an airborne animation. Do not manufacture a shot
+   // from a high/remote ball or add an extra save or assist to a clearance.
+   if(bounce&&!aerial&&intercept.row>=2&&intercept.shoot>=65&&
+      (f.kind==="clearance"||f.kind==="loose")&&f.side!==intercept.side&&
+      !f.restart&&!f.deflected&&!w.receipt?.marginM&&bounce.count===1&&
+      bounce.age<=.27&&bounce.height>=.21&&bounce.height<=.59&&bounce.vz>=.15&&
+      interceptDistance<=1.42&&intercept.vx*intercept.dir>=-.45){
+    const opp=sides[other(intercept.side)],c=chanceFor(intercept,opp);
+    if(c.clear&&c.d>=4&&c.d<17&&c.dy<9&&c.pressure>1.8){
+     secondBallContact(w,intercept,f,chasers,bounce.height,true,bounce,interceptT);
+     if(shoot(w,intercept,opp,rng,{volley:true,height:bounce.height,point:{x:b.x,y:b.y}})){
+      Object.assign(w.lastStrike,{halfVolley:true,bounce,early:(1-interceptT)*DT,incomingYaw:Math.atan2(-dx,-dy),quick:true});
+      w.ball.flight.halfVolley=true;w.phase="바운드 논스톱 발리";return;
+     }
+    }
+   }
    // A defender reaching out to cut off a driven forward pass can spill
    // it under pressure. Keep routine interceptions and keeper claims clean.
    const stretched=f?.kind==="pass"&&intercept.side!==f.side&&
@@ -5714,7 +5743,7 @@
    // Reconstruct sternum contact on the last descending segment only after
    // aerial contests, offside and failed controls have all been resolved.
    const descentM=old.z-b.z;
-   if(!aerial)secondBallContact(w,intercept,f,chasers,lerp(old.z,b.z,interceptT));
+   if(!aerial)secondBallContact(w,intercept,f,chasers,bounce?.height??lerp(old.z,b.z,interceptT),false,bounce,interceptT);
    const cut=intercept.row&&f?.kind==="pass"&&f.rolling&&!f.deflected&&
     intercept.side!==f.side&&lerp(old.z,b.z,interceptT)<.42;
    pickUp(w,intercept,cut?interceptBoot(w,intercept,dx,dy,interceptT):null);

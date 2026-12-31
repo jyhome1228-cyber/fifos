@@ -475,7 +475,7 @@
    const release=frame?.release||frame?.goalContact?.release;if(!release)continue;
    // A cross can meet the forehead at the start of an unsampled step.
    // Use the swept contact there, keeping an exact recorded sample fixed.
-   const early=release.early&&Math.round(release.age*10)%stride?release.early:0;
+   const early=release.early&&(release.halfVolley||Math.round(release.age*10)%stride)?release.early:0;
    // The inverse time transform can leave a tiny negative remainder at
    // exact contact and show the wind-up instead of the headed clearance.
    const elapsed=release.age+(at-step)*.10+early;
@@ -999,7 +999,7 @@
     if(!frame||frame.restart)break;
     const cue=frame.secondBall;
     if(!cue)continue;
-    const impact=frame.step+(here?0:steps)-Math.round(cue.age*10);
+    const impact=frame.step+(here?0:steps)-(cue.bounce?cue.age*10:Math.round(cue.age*10));
     const age=Math.abs(at-impact)<1e-7?0:(at-impact)*.1;
     if(age< -cue.lead||age>=.44)continue;
     if(!cue.clear&&!split&&impact>fromStep&&impact<=toStep&&!from.carrierId&&to.carrierId===cue.id){
@@ -1022,7 +1022,7 @@
     }
     if(age<0)phase="세컨드볼 경합";
     else if(!cue.clear)phase="세컨드볼 확보";
-    else if(age<.20)phase="세컨드볼 걷어내기";
+    else if(age<.20)phase=release?.halfVolley?"바운드 논스톱 발리":"세컨드볼 걷어내기";
     break;
    }
   }
@@ -1101,7 +1101,7 @@
   }
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.delivery==="lobThrough"?"로빙 스루패스 · 헤더 슈팅":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
-  else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase=release.shotSkill==="scissorsKick"?"시저스 킥":release.shotSkill==="bicycle"?"바이시클 킥":"발리 슈팅";
+  else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase=release.halfVolley?"바운드 논스톱 발리":release.shotSkill==="scissorsKick"?"시저스 킥":release.shotSkill==="bicycle"?"바이시클 킥":"발리 슈팅";
   else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)
    phase=release.age<0&&release.aerial.rivalId?"공중볼 경합":release.kind==="clearance"?"헤더 클리어링":"경합 · 세컨드볼";
   // Replay the exact contact inside a camera interval. Connecting two
@@ -1117,6 +1117,26 @@
    }
    ball.height=4*Math.max(0,age*((age<0?-turf.down:turf.speed)-4.9*age));
    if(age>=0)turfCue={...turf,age};
+  }
+  // A bounce cue may disappear from the next sample because the player
+  // strikes or collects it. Keep the pre-contact parabola through the
+  // same recorded point, even when the bounce and strike share a tick.
+  const bounceContact=release?.halfVolley&&release.age<=.000001?release:
+   secondBall?.bounce&&secondBall.age<0?secondBall:null;
+  const incomingBounce=bounceContact?.bounce;
+  if(incomingBounce&&!restart&&!crossing&&!deflection&&!discontinuous&&seconds&&!from.carrierId){
+   const age=incomingBounce.age+bounceContact.age;
+   const impact=at-age*10,contact=at-bounceContact.age*10;
+   if(impact>=fromStep-1e-6&&impact<=contact&&contact>=fromStep){
+    const before=age<0,other=before?from:bounceContact;
+    const u=clamp(Math.abs(at-impact)/Math.max(.000001,before?impact-fromStep:contact-impact),0,1);
+    ball.x=lerp(incomingBounce.x,other.x,u);ball.y=lerp(incomingBounce.y,other.y,u);
+   }
+   if(age>=0||impact>=fromStep-1e-6){
+    ball.height=4*Math.max(0,age*((age<0?-incomingBounce.down:incomingBounce.speed)-4.9*age));
+    ball.carrierId=null;
+    if(age>=0)turfCue={...incomingBounce,age};
+   }
   }
   // The ball used for the restart is not the one the keeper tipped
   // behind. Keep the camera and 2D view on the outgoing ball until
@@ -1181,6 +1201,10 @@
   if(seconds&&!discontinuous&&(a.turf||b.turf))
    model.turfBlend=a.turf&&b.turf?1:smooth(a.turf?1-t:t);
   if(turfCue)model.turf=turfCue;
+  // Keep the visual radius correction through the actual boot contact
+  // and fade only after the new shot has left the foot.
+  if(incomingBounce)model.turfBlend=1;
+  else if(release?.halfVolley&&release.age>=0&&release.age<.28)model.turfBlend=Math.max(model.turfBlend||0,1-smooth(release.age/.28));
   if(groundTouch)model.groundTouch=groundTouch;
   if(secondBall)model.secondBall=secondBall;
   if(brace)model.shoulderSet=brace;
