@@ -6,7 +6,15 @@ const C=FIFOSCore,R=FIFOSRoster,P=FIFOSPlayerPacks,J=FIFOSJourney;
 const raw=C.FILES.map(f=>require("../data/"+f+".json")),world=C.world(raw.map(FORZAPlayerProfiles.enrichLeague));
 const dutch=world.find(l=>l.id==="NED1"),en=world.find(l=>l.id==="ENG3"),club=en.teams[0];
 const expanded=dutch.teams.filter(t=>t.players.some(p=>p.rosterExpansion));
-assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));assert(expanded.some(t=>t.id==="NED1-C"));assert(expanded.some(t=>t.id==="NED1-D"));assert(expanded.some(t=>t.id==="NED1-E"));assert(expanded.some(t=>t.id==="NED1-F"));assert(expanded.some(t=>t.id==="NED1-G"));assert(expanded.some(t=>t.id==="NED1-H"));assert(expanded.some(t=>t.id==="NED1-I"));assert(expanded.some(t=>t.id==="NED1-J"));assert(expanded.some(t=>t.id==="NED1-K"));assert(expanded.some(t=>t.id==="NED1-L"));assert(expanded.some(t=>t.id==="NED1-M"));assert(expanded.some(t=>t.id==="NED1-N"));assert(expanded.some(t=>t.id==="NED1-O"));
+assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));assert(expanded.some(t=>t.id==="NED1-C"));assert(expanded.some(t=>t.id==="NED1-D"));assert(expanded.some(t=>t.id==="NED1-E"));assert(expanded.some(t=>t.id==="NED1-F"));assert(expanded.some(t=>t.id==="NED1-G"));assert(expanded.some(t=>t.id==="NED1-H"));assert(expanded.some(t=>t.id==="NED1-I"));assert(expanded.some(t=>t.id==="NED1-J"));assert(expanded.some(t=>t.id==="NED1-K"));assert(expanded.some(t=>t.id==="NED1-L"));assert(expanded.some(t=>t.id==="NED1-M"));assert(expanded.some(t=>t.id==="NED1-N"));assert(expanded.some(t=>t.id==="NED1-O"));assert(expanded.some(t=>t.id==="NED1-P"));
+assert.equal(expanded.length,16);assert.equal(dutch.teams.reduce((n,t)=>n+t.players.length,0),432);assert.equal(require("../data/netherlands-division-1.json").league.playersPerTeam,27);
+assert.equal(dutch.teams.length,16);assert.equal(dutch.teams.flatMap(t=>t.players).filter(p=>p.rosterExpansion===true).length,144);
+assert.equal(world.flatMap(l=>l.teams.flatMap(t=>t.players)).length,9126);
+assert(!C.CAREER_LEAGUE_IDS.includes("NED1"));assert(!C.CAREER_LEAGUE_IDS.includes("ESP1"));assert(!C.CAREER_LEAGUE_IDS.includes("ESP2"));
+const leagueResults=Object.fromEntries(world.filter(l=>l.id.endsWith("1")).map(l=>{const ids=l.teams.map(t=>t.id);return [l.id,C.schedule(ids).map(f=>({...f,homeGoals:ids.indexOf(f.home)<ids.indexOf(f.away)?1:0,awayGoals:ids.indexOf(f.home)>ids.indexOf(f.away)?1:0}))];}));
+const qualification=FIFOSCompetitions.qualifyEurope(world,leagueResults);
+for(const id of ["CEC","CONF"]){assert.equal(qualification[id].filter(e=>e.country==="NED").length,4);assert.equal(qualification[id].length,24);const draw=FIFOSCompetitions.europeanDraw(id,qualification[id],"2026/27");assert.equal(draw.groups.length,4);assert(draw.groups.every(g=>g.teamIds.length===6));}
+console.log("PASS Netherlands full roster: 16 clubs, 432 players, 144 additions, 9,126 world players, AI-only career scope and UEFA-style qualification");
 require("../game/player-trait-index.js");require("../game/player-traits.js");
 for(const a of expanded){
 const newPlayers=a.players.filter(p=>p.rosterExpansion);
