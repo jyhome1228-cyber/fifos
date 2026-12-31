@@ -167,3 +167,14 @@
  #game-app .career-history button[data-results]{margin:5px 10px;width:calc(100% - 20px);padding:10px}
  #game-app .record-profile-dialog{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
 }
+
+/* Visual QA polish: preserve compact award groups even with tied candidates. */
+#game-app :is(.menu-match,.pm-shell,.postmatch-shell) .opposition-orders>summary b::after{content:none}
+#game-app .menu-records .season-awards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start}
+#game-app .menu-records .season-awards>.season-award{grid-column:span 2;align-self:start;min-height:0;height:auto}
+#game-app .menu-records .season-awards:has(>.season-award:nth-child(5):last-child)>.season-award:nth-child(n+4){grid-column:span 3}
+#game-app .menu-records .season-award-player{min-height:44px}
+@media(max-width:760px){
+ #game-app .menu-records .season-awards{grid-template-columns:minmax(0,1fr)}
+ #game-app .menu-records .season-awards>.season-award,#game-app .menu-records .season-awards:has(>.season-award:nth-child(5):last-child)>.season-award:nth-child(n+4){grid-column:auto}
+}
