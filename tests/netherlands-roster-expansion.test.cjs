@@ -56,6 +56,6 @@ assert(seller.players.every(p=>R.quote(reload,seller,p).unavailable));assert(new
 const filtered=world.map(l=>l.id==="NED1"?{...l,teams:l.teams.map(t=>({...t,players:t.players.filter(p=>p.rosterExpansion===true&&!p.legacySourceId)}))}:l);
 const cards=P.catalog([],filtered).filter(p=>p.id.startsWith("PACK-"+a.id+"-"));
 assert(cards.length>0);assert(cards.every(p=>newPlayers.some(q=>"PACK-"+q.id===p.id)));
-assert(fs.readFileSync(require("node:path").join(__dirname,"../game/game.js"),"utf8").includes('p.rosterExpansion===true&&!p.legacySourceId'));
+assert(fs.readFileSync(require("node:path").join(__dirname,"../game/game.js"),"utf8").includes('FIFOSPlayerPacks.careerCatalog'));
 console.log("PASS "+a.id+": 27 players, 3 GK, nine distinct atlas tiles, old/new save migration, nine actual cross-league purchases, 18/2 protection, "+cards.length+" normal pack candidates, AI cup unchanged");
 }

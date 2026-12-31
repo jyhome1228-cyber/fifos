@@ -260,7 +260,7 @@
   const selected=ids.map(id=>byId.get(id));
   if(selected.some(c=>!c?.player))throw Error("이미 사용했거나 선수단에 등록된 카드는 트레이드할 수 없습니다.");
   const range=selected.length===5?tradeRange(selected.map(c=>c.player.overall)):null;
-  const pool=range?players.filter(p=>!isLegend(p)&&p.collection!=="star-challenger"&&Number.isInteger(p.overall)&&p.overall>=range.min&&p.overall<=range.max):[];
+  const pool=range?players.filter(p=>!p.retiredFromPacks&&!isLegend(p)&&p.collection!=="star-challenger"&&Number.isInteger(p.overall)&&p.overall>=range.min&&p.overall<=range.max):[];
   const legends=players.filter(p=>isLegend(p)&&Number.isInteger(p.overall));
   return {log,stored,selected,range,pool,legends};
  }
@@ -388,6 +388,28 @@
   for(const [p,k] of extra)add(p,k);
   const result=legends.concat([...cards.values()],challengers);catalogGroups.set(result,new Map());return result;
  }
+ // Preserve the issued reserve card IDs while keeping historical mirrored
+ // Dutch/Star Challenger artwork out of all new draws. Merwede's original
+ // independent players are normal cards, not Challenger aliases.
+ function careerCatalog(legends,leagues,challengers=[]){
+  const dutch=leagues.find(l=>l.id==="NED1");
+  if(!dutch)return catalog(legends,leagues,challengers);
+  const filtered=leagues.map(l=>l.id==="NED1"?{...l,teams:l.teams.map(t=>({...t,players:t.players.filter(p=>p.rosterExpansion===true&&!p.legacySourceId)}))}:l);
+  const current=catalog(legends,filtered,challengers),known=new Set(current.map(p=>p.id));
+  const standalone=catalog([], [{...dutch,teams:dutch.teams.map(t=>({...t,players:t.players.filter(p=>!p.rosterExpansion&&!p.legacySourceId)}))}]);
+  for(const p of standalone)if(!known.has(p.id)){current.push(p);known.add(p.id);}
+  // Keep all old PACK-NED1 IDs resolvable for receipts, registered squad
+  // cards and transfers. Archived IDs have zero draw and trade probability.
+  for(const t of dutch.teams)for(const p of t.players){
+   const id="PACK-"+p.id,k=PACKS.find(k=>Math.floor(p.overall/10)*10===Number(k.name));
+   if(known.has(id)||!k)continue;
+   const f=p.portrait;
+   current.push({...p,id,collection:"base"+k.name,collectionName:"일반 "+k.name,retiredFromPacks:true,
+    face:f?{path:f.path,cols:f.cols||3,rows:f.rows||3,x:f.column*50,y:f.row*50}:p.face});
+   known.add(id);
+  }
+  return current;
+ }
  function positionGroups(tier){
   const buckets=new Map(roles.map(r=>[r.id,[]]));
   for(const p of tier.players)buckets.get(role(p)).push(p);
@@ -403,6 +425,7 @@
   return groups;
  }
  function buildEligible(players,packId){
+  players=players.filter(p=>!p.retiredFromPacks);
   const k=pack(packId);if(!k||k.box)throw Error("알 수 없는 팩입니다.");
   if(k.id==="star-challenger"){const pool=players.filter(p=>p.collection==="star-challenger");return pool.length?[{id:"star-challenger",weight:100,players:pool}]:[];}
   const fits=p=>(!k.group||positionGroup(p)===k.group)&&(!k.minOverall||p.overall>=k.minOverall);
@@ -724,7 +747,7 @@
   const poolIds=mode==="duplicates"?duplicates:availableOwned;
   const byPrice=ui.cardSort==="price"&&mode!=="all";
   const price=p=>salePrice(lookup.get(p.id));
-  const candidates=ui.surface==="shop"?[]:players.filter(p=>(mode==="all"||poolIds.has(p.id))&&(filter==="all"||grade(p).id===filter||p.collection===filter)).map(effective).sort((a,b)=>(byPrice?price(b)-price(a):0)||b.overall-a.overall||a.id.localeCompare(b.id));
+  const candidates=ui.surface==="shop"?[]:players.filter(p=>(poolIds.has(p.id)||!p.retiredFromPacks)&&(mode==="all"||poolIds.has(p.id))&&(filter==="all"||grade(p).id===filter||p.collection===filter)).map(effective).sort((a,b)=>(byPrice?price(b)-price(a):0)||b.overall-a.overall||a.id.localeCompare(b.id));
   const last=active.at(-1),lastPlayer=last&&lookup.get(last.playerId);
   const money=upgradeLog?.balance??0,number=n=>n.toLocaleString("ko-KR");
   const offer=k=>{
@@ -871,6 +894,6 @@
    '<div class="pack-reveal-inner">'+header+playerProfile(p,base,career,duplicate?"":sale)+
    '<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
  }
- root.FIFOSPlayerPacks={recallLegends,isRecallLegendId,activeSignings,activeSales,AWARD_PRIZES,prizeIds,awardReward,rewardLabel,packQuantity,seasonRewards,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
+ root.FIFOSPlayerPacks={recallLegends,isRecallLegendId,activeSignings,activeSales,AWARD_PRIZES,prizeIds,awardReward,rewardLabel,packQuantity,seasonRewards,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,careerCatalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
 })(globalThis);
 
