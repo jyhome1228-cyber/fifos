@@ -186,7 +186,13 @@ export function claimGloves(slot,pose,ball,radius,carrier){
   const shield=cradle*ease(.12,.32,t);
   spine.rotateX(-.14*absorb+.13*pose.step+.09*shield);
   head.rotateX(-.06*shield);
+  // Stabilise the head as the trailing leg absorbs the high catch.
+  // Keep the two-hand target independent of the small counter-lean.
+  const settle=pose.step*shield;
+  spine.rotateZ(turn*.065*settle);
+  head.rotateZ(-turn*.052*settle);
   head.rotateY(-.09*turn*cradle);
+  head.rotateX(.11*shield-.07*settle);
  }
  spine.rotateX(-.12*wind+.085*cradle);
  head.rotateX(.07*wind-.04*cradle);

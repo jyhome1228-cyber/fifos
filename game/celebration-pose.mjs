@@ -74,6 +74,37 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  c.quaternion.slerp(wrist,weight);
 }
 
+// Keep the current stride, free hand and support boot. This layer is
+// applied last and unwound first, including on seeks and camera cuts.
+const callRigs=new WeakMap();
+export function resetPassCall(slot){
+ const rig=callRigs.get(slot);
+ if(!rig?.active)return;
+ for(let i=0;i<8;i++)rig.bones[i]?.quaternion.copy(rig.saved[i]);
+ rig.active=false;
+}
+export function passCallPose(slot,cue,heading,source,runner){
+ resetPassCall(slot);
+ if(!cue?.weight||!source||!runner)return;
+ let r=callRigs.get(slot);
+ if(!r){
+  const bones=['upper_armR','forearmR','handR','upper_armL','forearmL','handL','head','chest'].map(n=>slot.avatar.getObjectByName(n));
+  r={bones,saved:bones.map(Q),active:false};callRigs.set(slot,r);
+ }
+ const {bones,saved}=r;
+ for(let j=0;j<8;j++)if(bones[j])saved[j].copy(bones[j].quaternion);
+ r.active=true;
+ const dx=source.worldX-runner.worldX,dz=source.worldZ-runner.worldZ;
+ const turn=Math.atan2(dx,dz)-heading;
+ const side=cue.side,w=cue.weight,high=cue.kind!=='carry';
+ const pulse=Math.sin(cue.u*Math.PI*3);
+ const glance=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-1.1,1.1);
+ bones[6]?.rotateY(.44*w*glance);
+ bones[7]?.rotateY(.13*w*glance);
+ arm(bones,side<0?0:3,side,w,(high?.19:.32)+.045*pulse,
+  (high?.54:.43)+.035*pulse,.21,.64+.21*pulse,1);
+}
+
 // Open-play poses are layered after the existing kick/feint/stance rigs.
 // Only the six arm rotations are touched: the ball contact, planted foot,
 // player dimensions, root motion and all specialised event poses stay intact.
@@ -296,13 +327,16 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   }
   return rig.restore;
  }
+ // Let the trunk settle before the arms rise, then let the head
+ // follow the first shoulder turn. Use scene time for replay seeks.
+ const plant=primary?smooth(.05,.30,t)*(1-smooth(.31,.59,t)):0;
  const wave=Math.sin(t*6.3),lift=smooth(.22,.82,t)*(1-smooth(2.03,2.59,seconds));
  const pump=smooth(.82,1.10,t)*(1-smooth(1.15,1.47,t))+.8*smooth(1.58,1.82,t)*(1-smooth(1.90,2.22,t));
  const turn=primary?(variant===2?-1:1):variant-1;
- bones[8]?.rotateX(w*(.06-.17*lift+.11*pump));
+ bones[8]?.rotateX(w*(.06-.17*lift+.11*pump+.10*plant));
  bones[7]?.rotateY(w*(turn*.15*lift+.07*wave));
- bones[6]?.rotateX(w*(-.14*lift+.09*pump));
- bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*.26+.14*wave));
+ bones[6]?.rotateX(w*(-.14*lift+.09*pump-.08*plant));
+ bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*(.13+.13*smooth(.12,.50,t))+.11*Math.sin((t-.055)*6.3)));
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
   const join=p.huddle?0:(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;

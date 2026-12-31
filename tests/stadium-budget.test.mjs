@@ -115,7 +115,7 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  const ctx={mobileCap:()=>Infinity,adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
   paused:false,forceFrame:false,recoveringGPU:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
   width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
-  peakPrep:3,peakSubmit:4,peakFence:.5,peakResize:2,
+  peakPrep:3,peakSubmit:4,peakFence:.5,peakResize:2,windowGap:8,windowPrep:3,windowSubmit:4,windowFence:.5,
   stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
  const step=(ms,reviewBreak=false)=>{
   ctx.now+=ms;ctx.reviewBreak=reviewBreak;
@@ -126,6 +126,7 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.equal(ctx.host.dataset.submitMaxMs,'4.0');
  assert.equal(ctx.host.dataset.fenceMaxMs,'0.5');
  assert.equal(ctx.host.dataset.resizeMaxMs,'2.0');
+ assert.equal(ctx.host.dataset.frameCosts,'8,3,4,1');assert.equal(ctx.windowGap,0);
  step(16,true);step(1650,true);step(1850,true);
  for(let i=0;i<30;i++)step(16);
  assert.equal(ctx.pressure,0);

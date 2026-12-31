@@ -575,6 +575,95 @@
   }
   return cues;
  }
+ // Choose the receiver once per possession, using the recorded pass window.
+ // Cache only the display cues, never the fixture or raw player objects.
+ const requests=new WeakMap();
+ function passingCalls(frames){
+  const known=requests.get(frames);if(known)return known;
+  const calls=[];
+  const owner=f=>f?.restart?.takerId||f?.ball?.carrierId;
+  for(let i=0;i<frames.length;){
+   const start=frames[i],id=owner(start),dead=start.restart?.kind;
+   let j=i+1;
+   while(j<frames.length&&owner(frames[j])===id&&frames[j].restart?.kind===dead)j++;
+   const first=i;i=j;
+   if(!id||dead&&dead!=="corner"&&dead!=="freekick")continue;
+   const end=frames[j]?.step??frames[j-1].step;
+   if(end-start.step<4)continue;
+   const last=frames[j-1],release=frames[j]?.release||last.release;
+   const delivery=release?.playerId===id&&release.cross;
+   const kind=dead||(delivery?'cross':'carry');
+   const sample=frames[Math.floor((first+j-1)/2)],players=sample.players;
+   const source=players.find(p=>p.id===id);
+   if(!source||!source.row)continue;
+   const up=source.dir||1;
+   const drive=source.duel||sample.offball||source.vx*105*up>1.35;
+   if(kind==='carry'&&(!drive||(source.x-.5)*up<-.14||end-start.step<7))continue;
+   const preferred=sample.offball?.runner||sample.restart?.receiver;
+   let best=null,score=-Infinity;
+   for(const p of players){
+    if(!p.row||p.id===id||p.side!==source.side)continue;
+    const dx=(p.x-source.x)*105,dz=(p.y-source.y)*68,d=Math.hypot(dx,dz);
+    if(d<3||d>(dead?52:38)||kind==='carry'&&dx*up<-.8)continue;
+    const box=(p.x-.5)*up>.28&&Math.abs(p.y-.5)<.32;
+    let room=25;
+    for(const q of players){
+     if(q.side===p.side)continue;
+     const x=105*(p.x-q.x),z=68*(p.y-q.y);
+     room=Math.min(room,x*x+z*z);
+    }
+    if(room<1&&!dead&&!delivery)continue;
+    const rank=(p.id===preferred?6:0)+(box?4:0)+Math.min(2,p.vx*up*50)+Math.sqrt(room)-.09*Math.abs(d-15)+.09*dx*up;
+    if(rank>score){best=p;score=rank;}
+   }
+   if(!best)continue;
+   const stop=Math.min(end,start.step+(dead?23:16));
+   const begin=Math.max(start.step,stop-(dead?13:10));
+   calls.push({id:best.id,owner:id,kind,begin,stop,side:(source.y-best.y)*up>0?-1:1});
+  }
+  requests.set(frames,calls);
+  return calls;
+ }
+ function callAt(frames,at,model){
+  if(model.goal||model.challenge?.foul||model.penalty)return;
+  for(const call of passingCalls(frames)){
+   if(at<=call.begin||at>=call.stop||call.owner!==(model.restart?.takerId||model.ball.carrierId))continue;
+   const u=(at-call.begin)/(call.stop-call.begin);
+   const weight=smooth(Math.min(1,u/.29))*smooth(Math.min(1,(1-u)/.37));
+   return {...call,u,weight};
+  }
+ }
+
+ // A slide requires both an approach and continued travel past contact.
+ // Closing speed alone also includes the attacker running into a stationary leg.
+ function contactTravel(hit,samples,first){
+  const player=k=>samples[k]?.players?.find(p=>p.id===hit.id);
+  const a=player(first-1),b=player(first),c=player(first+2);
+  if(!a||!b||!c||samples[first+1]?.restart||samples[first+2]?.restart)return false;
+  const dx=105*(c.x-b.x),dz=68*(c.y-b.y),x=105*(b.x-a.x),z=68*(b.y-a.y);
+  const speed=hit.stride??Math.hypot(105*a.vx,68*a.vy);
+  const travel=Math.hypot(dx,dz);
+  return speed>=3.15&&Math.hypot(x,z)>.39&&travel>.68&&travel<4.5&&
+   dx*x+dz*z>.08&&(hit.dangerous||hit.bootBlock||hit.foul||hit.reach>1.04)&&
+   (hit.foul||hit.bootBlock||hit.closing>1.6);
+ }
+ // A blocked shot may be recorded as a miss without a save/contact pose.
+ // Use only an actual defender hit; a nearby runner cannot turn a goal into a block.
+ function shotBlock(events,minute,q,steps,players){
+  if(!events)return;
+  for(const e of events){
+   if(e.minute!==minute||!e.blockerId||e.type==='goal'||e.bootBlock||e.slidingBlock||!e.origin||!e.end)continue;
+   const age=(q-e.at)*steps*.1;
+   if(!Number.isFinite(age)||age<-.19||age>.84)continue;
+   const height=(e.end.height??0)/4;
+   if(!e.bodyBlock&&height<.44)continue;
+   const p=players.find(p=>p.id===e.blockerId);
+   if(!p?.row||p.side===e.side)continue;
+   const dx=(e.origin.x-e.end.x)*105,dz=(e.origin.y-e.end.y)*68;
+   return {id:p.id,kind:'body-block',bodyBlock:true,fall:false,age,height,
+    leadLeft:(e.end.y-e.origin.y)*p.dir>=0,yaw:Math.atan2(dx,dz),closing:21,foul:false};
+  }
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
@@ -961,6 +1050,16 @@
    if(won)challenge.slideWin=glide;
    else challenge.slideMiss=glide;
   }
+  if(challenge&&(challenge.slide||challenge.slideMiss||challenge.slideWin)&&challenge.kind!=="keeper"){
+   const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
+   if(!contactTravel(challenge,samples,first)){
+    challenge.slide=challenge.slideMiss=challenge.slideWin=false;
+    challenge.standing=true;
+    challenge.offenderFall=0;
+    if(!challenge.foul&&!challenge.bootBlock&&(challenge.reach<.92||challenge.closing<.8))challenge.poke=false;
+   }
+  }
+  if(!challenge&&!restart&&!e)challenge=shotBlock(s.fixture?.report?.timeline,minute,q,steps,players);
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.delivery==="lobThrough"?"로빙 스루패스 · 헤더 슈팅":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase=release.shotSkill==="scissorsKick"?"시저스 킥":release.shotSkill==="bicycle"?"바이시클 킥":"발리 슈팅";
@@ -1097,6 +1196,10 @@
   // once playback actually reaches the touch, including at the minute boundary.
   const touch=next.passTouch && at+1e-7>=next.step-Math.round(next.passTouch.age*10)?next.passTouch:a.passTouch;
   if(touch)model.passTouch=touch.time;
+  if(!s.penaltyRun&&!s.ruling&&!s.goalScene&&!s.medicalScene){
+   const call=callAt(samples,at,model);
+   if(call)model.passCall=call;
+  }
   return s.penaltyRun?root.FIFOSPenalty.run(s.penaltyRun,model,q,steps):model;
 
  }

@@ -9,7 +9,7 @@
 #game-app .match-view-picker button:disabled{opacity:.45;cursor:default}
 #game-app .match-camera-picker[hidden],#game-app .broadcast-pitch3d[hidden]{display:none!important}
 #game-app .broadcast-pitch-wrap{position:relative;isolation:isolate}
-#game-app .broadcast-pitch3d{position:absolute;inset:0;z-index:1;background:#254c33;visibility:hidden;overflow:hidden;contain:strict}
+#game-app .broadcast-pitch3d{contain:layout paint;position:absolute;inset:0;z-index:1;background:#254c33;visibility:hidden;overflow:hidden;contain:strict}
 #game-app .broadcast-pitch3d[data-active="true"]{visibility:visible}
 #game-app .broadcast-pitch3d canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
 /* Keep the clock sweep out of the live grid layout. */

@@ -177,3 +177,82 @@ test("an out-of-frame rig sleeps, then refreshes its entire pose before re-entry
  root.visible=true;scene.updateMatrixWorld();
  assert.equal(hand.matrixWorld.elements[12],6);
 });
+
+test("a distant celebration teammate only upgrades at a readable size on a constrained display",async()=>{
+ const {closeMate}=await import("../game/match-3d.mjs");
+ assert.equal(closeMate(31,true,true,false),false);
+ assert.equal(closeMate(58,true,true,false),true);
+ assert.equal(closeMate(50,true,true,true),true);
+ assert.equal(closeMate(47,true,true,true),false);
+ assert.equal(closeMate(80,false,true,false),false);
+ assert.equal(closeMate(84,false,true,false),true);
+ assert.equal(closeMate(71,false,true,true),true);
+ assert.equal(closeMate(48,false,false,false),true);
+});
+
+test("after a slow frame background players alternate, with a hard deadline on either side",async()=>{
+ const {recoveryGaitDue}=await import("../game/match-3d.mjs");
+ for(let i=0;i<22;i++){
+  assert.ok(recoveryGaitDue(1,undefined,1,i));
+  assert.notEqual(recoveryGaitDue(20,0,1,i),recoveryGaitDue(40,0,2,i));
+  assert.ok(recoveryGaitDue(96,0,1,i)&&recoveryGaitDue(96,0,2,i));
+ }
+});
+
+test("broadcast return reads layout after paint and never steals focus on reopening management",()=>{
+ const source=require("node:fs").readFileSync(require.resolve("../game/game.js"),"utf8");
+ const session={},ops=[],queue=[];
+ const el={querySelector:id=>({
+  getBoundingClientRect(){ops.push('read');return {top:116,bottom:690};},
+  querySelector:()=>({focus(){ops.push('focus');}})
+ })};
+ const window={innerHeight:410,scrollY:10,requestAnimationFrame:f=>queue.push(f),setTimeout:f=>queue.push(f),scrollTo:({top})=>ops.push(top)};
+ const context={el,window,liveSession:session,state:{page:'live'}};
+ require("node:vm").runInNewContext(source.slice(source.indexOf('function returnToBroadcast('),source.indexOf('function beginSecondKickoff(')),context);
+ context.returnToBroadcast(session);
+ assert.deepEqual(ops,[]);queue.shift()();assert.deepEqual(ops,[]);
+ queue.shift()();assert.deepEqual(ops,['read','read','focus',70]);
+ ops.length=0;context.returnToBroadcast(session);queue.shift()();session.uiManagerOpen=true;queue.shift()();
+ assert.deepEqual(ops,[]);
+});
+
+test("short and long knock-ons both release the weight before the next instep contact",async()=>{
+ const {carryPlant}=await import("../game/match-3d.mjs");
+ for(const knockDuration of [.32,.5,.78,1.1]){
+  const pose=knockAge=>carryPlant({kind:'burst',knockDuration,knockAge});
+  assert.equal(pose(0),null);
+  assert.equal(pose(.45*knockDuration).chase,1);
+  assert.ok(pose(.90*knockDuration).chase<.4);
+  assert.equal(pose(knockDuration),null);
+ }
+});
+
+function decisions(){
+ const source=require('node:fs').readFileSync(require.resolve('../game/match-view.js'),'utf8');
+ const scope={smooth:t=>t*t*(3-2*t)};
+ require('node:vm').runInNewContext(source.slice(source.indexOf(' const requests=new WeakMap();'),source.indexOf(' function spatialFrame(')),scope);
+ return scope;
+}
+test('an explicit slide flag and fast attacker cannot slide a stationary defender',()=>{
+ const {contactTravel}=decisions();
+ const hit={id:'D',slide:true,closing:8,stride:5,reach:1.4};
+ const path=xs=>xs.map(x=>({players:[{id:'D',x:x/105,y:.46}]}));
+ assert.equal(contactTravel(hit,path([0,0,0,0]),1),false);
+ assert.equal(contactTravel(hit,path([0,1,1,1.1]),1),false);
+ assert.equal(contactTravel(hit,path([0,1,.5,0]),1),false);
+ assert.equal(contactTravel(hit,path([0,1,1.6,2.2]),1),true);
+});
+test('one runner signals during possession and lowers the hand at release',()=>{
+ const {passingCalls,callAt}=decisions();
+ const players=['wing','runner','marked','defender'].map((id,i)=>({id,row:2,side:i===3?1:0,x:[.64,.77,.78,.78][i],y:.5,vx:.05,dir:1}));
+ for(const kind of ['carry','cross','corner','freekick']){
+  const restart=['corner','freekick'].includes(kind)?{kind,takerId:'wing'}:null;
+  const frames=[0,2,4,6,8,10,12].map(step=>({players,step,restart,ball:{carrierId:'wing'}}));
+  if(kind==='cross')frames.at(-1).release={playerId:'wing',cross:true};
+  assert.equal(passingCalls(frames).length,1);
+  const call=callAt(frames,7,frames[3]);
+  assert.equal(call.kind,kind);assert.equal(call.id,'runner');
+  assert.equal(callAt(frames,7,{ball:{carrierId:'runner'}}),undefined);
+  assert.equal(callAt(frames,12,frames[6]),undefined);
+ }
+});

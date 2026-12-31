@@ -163,7 +163,8 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  // A short poke keeps the support knee loaded. Keep more follow-through
  // when a fast runner misses, without moving the planted boot at impact.
- const reachLoad=keys!==reach?1:challenge.kind==="checked-reach"?.68:clean?.59+.32*smooth(.62,1.68,challenge.reach??1.4):missed?.79+.17*speed:1;
+ const reachLoad=keys!==reach?1:challenge.standing?.54:challenge.kind==="checked-reach"?.45:
+  clean?.52+.29*smooth(.62,1.68,challenge.reach??1.4):missed?.56+.18*speed:1;
  const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
   (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
@@ -185,10 +186,11 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // then the opposite knee comes underneath the hips.
  const roll=lateral*(.12+.17*force)*smooth(.06,.34,t)*(1-smooth(.44,.82,t));
  const bank=sliding&&!keeper&&!falling?smooth(.025,.28,t)*(1-smooth(.55,.90,t)):0;
- const flank=blocking?smooth(0,.38,t)*(1-smooth(.49,.88,t)):0;
+ const blockDrive=blocking?smooth(17,28,challenge.closing||0)*smooth(.43,.98,challenge.height||0):0;
+ const flank=blocking?smooth(0,.38,t)*(1-smooth(.49+.12*blockDrive,.88+.05*blockDrive,t)):0;
  const buckle=air?smooth(.04,.33,t)*(1-smooth(.51,.84,t)):0;
  const spill=keeper&&challenge.penalty?smooth(.08,.33,t)*(1-smooth(.43,.77,t)):0;
- const brace=roll+side*(.80*buckle+.35*spill+.96*bank+1.15*flank+(keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(.21,.41,t)));
+ const brace=roll+side*(.80*buckle+.35*spill+1.06*bank+(1.15+.38*blockDrive)*flank+(keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(.21,.41,t)));
  bend(rig.pelvis,pitch,w,brace);
  bend(rig.spine,0,w,-brace*(blocking?.17:bank?.26:.5));
  bend(rig.chest,0,w,-roll*.25);
@@ -224,6 +226,15 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   const stop=w*smooth(air?.18:.11,air?.41:.30,t)*(1-smooth(.46,.70,t));
   arm[3].rotateZ(-side*.16*stop);
   arm[4].rotateX(-.24*stop);
+  if(air||penalty){
+   // Elbow gives after the first palm touches, then the trailing
+   // hand takes weight. Reverse the arms with the direction of fall.
+   const give=w*smooth(air?.36:.27,air?.52:.43,t)*(1-smooth(.54,.71,t));
+   const trail=mirror?rig.left:rig.right;
+   arm[4].rotateX(.21*give);
+   trail[3].rotateZ(side*.105*give);
+   rig.head.rotateX(-.09*give);
+  }
   if(air){
    rig.head.rotateZ(-side*.29*buckle*w);
    rig.spine.rotateY(-side*.16*stop);
@@ -245,6 +256,14 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   rig.head.rotateZ(-side*(.32*bank+.23*flank)*w);
   const braceArm=mirror?rig.left:rig.right;
   braceArm[3].rotateZ(side*-.06*bank*w);
+  if(blockDrive){
+   const land=w*blockDrive*smooth(.31,.55,t)*(1-smooth(.64,.97,t));
+   // Keep the hands against the ribs until the shot passes.
+   braceArm[3].rotateZ(-side*.38*land);
+   braceArm[4].rotateX(.40*land);
+   rig.head.rotateZ(-side*.21*land);
+   rig.spine.rotateX(.19*land);
+  }
  }
  if(!falling&&!keeper&&!blocking&&!flying){
   // Swing only the leading boot across the lane. Use pitch-up in hip
@@ -296,6 +315,14 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   rig.head.rotateX(-.11*rise);
  }else if(keys===reach){
   const lead=mirror?rig.left:rig.right;
+  const support=mirror?rig.right:rig.left;
+  // Keep the support leg under the hips on short pokes.
+  if(challenge.standing||missed){
+   const plant=smooth(.015,.10,t)*(1-smooth(.17,.36,t));
+   bend(support[0],Math.PI-.19-pitch,plant,-side*.09);
+   bend(support[1],.38,plant);
+   bend(support[2],1.79-(Math.PI-.19+.38),plant);
+  }
   lead[2].rotateY(side*.32*w*(1-smooth(.12,.32,t)));
   rig.chest.rotateY(-side*.15*w);
  }

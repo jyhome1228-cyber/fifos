@@ -252,3 +252,22 @@ test('an imminent shot keeps the checked backswing and takes over before impact'
  assert.notDeepEqual(sample(-.37,cue),sample(-.37,null));
  for(const age of [-.20,-.15,0])assert.deepEqual(sample(age,cue),sample(age,null));
 });
+
+test('a passing call raises one hand, is replayable, and restores the running gait',async()=>{
+ const {passCallPose,resetPassCall}=await import('../game/celebration-pose.mjs');
+ for(const side of [-1,1]){
+  root.position.set(0,.004,0);root.rotation.y=0;
+  avatar.rotation.set(0,0,0);avatar.scale.setScalar(1.16);stride('Jog',4);
+  const before=snapshot(),cue={side,weight:1,u:.5,kind:'corner'};
+  const show=()=>{
+   passCallPose(slot,cue,0,{worldX:1,worldZ:12},{worldX:0,worldZ:0});
+   root.updateMatrixWorld(true);
+  };
+  show();
+  const first=snapshot();
+  assert.ok(height(side<0?'hand.R':'hand.L')>height('head')+.07);
+  assert.ok(height(side<0?'hand.L':'hand.R')<height('head'));
+  show();assert.deepEqual(snapshot(),first);
+  resetPassCall(slot);assert.deepEqual(snapshot(),before);
+ }
+});

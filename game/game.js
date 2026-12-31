@@ -5254,15 +5254,19 @@ function scheduleHalftime(s){
  update();
 }
 function returnToBroadcast(s){
- if(liveSession!==s||state.page!=="live")return;
- const bar=el.querySelector("#broadcast-controls");
- bar?.querySelector?.("button:enabled")?.focus?.({preventScroll:true});
- // On short phones keep the pitch in view without hiding the score under the toolbar.
- const pitch=el.querySelector(".broadcast-pitch-wrap")?.getBoundingClientRect?.();
- const score=el.querySelector("#broadcast-score")?.getBoundingClientRect?.();
- const y=window.scrollY||0;
- const top=pitch&&score?Math.max(0,Math.min(score.top+y-56,pitch.bottom+y-window.innerHeight+8)):0;
- window.scrollTo?.({top,behavior:"instant"});
+ // renderLive just replaced part of the controls. Read their geometry
+ // after that paint instead of forcing a layout on the command stack.
+ const restore=()=>{
+  if(liveSession!==s||state.page!=="live"||s.uiManagerOpen||s.finished)return;
+  const pitch=el.querySelector(".broadcast-pitch-wrap")?.getBoundingClientRect?.();
+  const score=el.querySelector("#broadcast-score")?.getBoundingClientRect?.();
+  const y=window.scrollY||0;
+  const top=pitch&&score?Math.max(0,Math.min(score.top+y-56,pitch.bottom+y-window.innerHeight+8)):0;
+  el.querySelector("#broadcast-controls")?.querySelector?.("button:enabled")?.focus?.({preventScroll:true});
+  if(Math.abs(y-top)>1)window.scrollTo?.({top,behavior:"instant"});
+ };
+ if(!window.requestAnimationFrame)return restore();
+ window.requestAnimationFrame(()=>window.setTimeout(restore,0));
 }
 function beginSecondKickoff(s){
  if(liveSession!==s||state.page!=="live"||s.finished||!s.halftimeBreak)return;

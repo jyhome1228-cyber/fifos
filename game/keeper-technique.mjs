@@ -128,7 +128,19 @@ export function applyTechnique(slot,pose,save){
   // kneel. Keep both arms around the ball when the keeper retained it.
   const plant=w*ease(.43,.72,t)*(1-ease(.86,1.30,t));
   head.rotateZ(-side*.14*land);back.rotateX(.16*plant);
-  if(free){wing.rotateX(-.35*plant);other.rotateX(-.40*plant);}
+  if(free){
+   // The planted hand stays with the support solver. Track the spill
+   // with the neck first, letting the free shoulder follow on push-off.
+   const follow=w*ease(.06,.24,t)*(1-ease(.38,.76,t));
+   const push=w*ease(.54,.79,t)*(1-ease(.91,1.24,t));
+   if(pose.parry){
+    head.rotateY(side*.16*follow);
+    head.rotateX(.085*follow);
+    chest.rotateY(side*.085*plant);
+   }
+   wing.rotateX(-.35*plant);other.rotateX(-.40*push);
+   head.rotateX(-.085*push);
+  }
   rear.rotateX(-.38*plant);fold.rotateX(.66*plant);boot.rotateX(-.28*plant);
  }
 }
