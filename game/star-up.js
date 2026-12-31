@@ -7,19 +7,7 @@
   return api.cardCopies(c).filter(x=>x.state==="storage").map(x=>({...x,p:byId.get(x.playerId)}))
    .filter(x=>x.p&&Math.abs(x.p.overall-p.overall)<=3).sort((a,b)=>a.p.overall-b.p.overall);
  }
- function attempt(c,team,players,id,cardId,rng=Math.random){throw Error("스타 강화가 종료되었습니다.");
-  const target=team.players.find(x=>x.id===id),log=root.FIFOSEnhancement.ledger(c),from=log.stars.get(id)||0;
-  if(!target||team.id!==c.clubId||from>=5||log.balance<fee)throw Error("선수 또는 잔액을 확인하세요.");
-  const mat=options(c,target,players).find(x=>x.cardId===cardId);
-  if(!mat)throw Error("재료 카드를 다시 선택하세요.");
-  const roll=rng();if(!(roll>=0&&roll<1))throw Error("확률 처리 오류");
-  const success=roll<rates[from]/100;
-  const next={...c,starAttempts:[...(c.starAttempts||[]),{id,from,cardId,material:mat.playerId,success}]};
-  if(!root.FIFOSPlayerPacks.cardCopies(next).some(x=>x.playerId===mat.playerId&&["registered","storage"].includes(x.state)))
-   next.cardArchive=(c.cardArchive||[]).filter(x=>x.specialOrigin!=="pack"||x.id!==mat.playerId);
-  root.FIFOSEnhancement.ledger(next);
-  return next;
- }
+ function attempt(){throw Error("스타 강화가 종료되었습니다.");}
  let selected="",owner,result;
  const name=p=>p.nameKo||p.name||p.id;
  const ep=n=>n.toLocaleString("ko-KR")+" EP";
@@ -214,5 +202,5 @@
   dialog.onclose=()=>dialog.remove();input.oninput=draw;
   el.append(dialog);draw();dialog.showModal();get("[data-close]").focus();
  }
- root.FEStars={view,mount,attempt,options,rates,sellMany,openSale};
+ root.FEStars={attempt,options,rates,sellMany,openSale};
 })(globalThis);
