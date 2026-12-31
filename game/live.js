@@ -98,7 +98,8 @@
   }
   const capture=run=>{captured=run;};
   capture.traceOnly=quick;
-  const result=advance(previous,league,tactic,quick&&!options.traceOnly?null:capture);
+  const ownCapture=quick&&!options.traceOnly?null:capture;
+  const result=interactive&&quick&&root.FIFOSMatch.quickRound?root.FIFOSMatch.quickRound(previous,league,tactic,ownCapture,options.progress):advance(previous,league,tactic,ownCapture);
   return interactive?result.then(assemble):assemble(result);
   function assemble(next){
    const fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));

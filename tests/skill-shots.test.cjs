@@ -158,3 +158,17 @@ test('standard volleys record the striking foot for the mirrored contact track',
   assert.equal(contact?.foot,foot);
  }
 });
+
+test("untrained players can attempt acrobatic, curved and outside-foot shots without a skill bonus",()=>{
+ for(const key of ["scissorsKick","bicycle","curl","outsideShot"])for(const side of ["home","away"]){
+  let matched=false;
+  for(let i=0;i<100&&!matched;i++){
+   const r=attempt(key,"strike-"+i,side,true,false,[]);
+   const hit=r.frames[0].find(f=>f.release?.kind==="shot"&&f.release.shotSkill===key)?.release;
+   if(!hit)continue;
+   assert.ok(!r.teamMetrics[0].activations.some(([id,k])=>id===hit.playerId&&k===key));
+   matched=true;
+  }
+  assert.ok(matched,key+" "+side);
+ }
+});

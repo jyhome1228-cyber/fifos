@@ -80,7 +80,7 @@
  function simulate(home,away,opts={}){if(opts.spatial&&root.FIFOSSpatial)return simulateSpatial(home,away,opts);const traits=root.FIFOSPlayerTraits;if(traits){const seed=opts.seed||home.id+"|"+away.id,important=traits.important(opts,home,away);home=traits.projectTeam(home,seed,important);away=traits.projectTeam(away,seed,important);}const hs=opts.homeTactic||"balanced",as=opts.awayTactic||"balanced";const after=opts.afterMinute??0;if(!Number.isInteger(after)||after<0||after>90||!Object.hasOwn(TACTICS,hs)||!Object.hasOwn(TACTICS,as)||home.id===away.id)throw Error("경기 설정 오류");const h=profile(home),a=profile(away),details=root.FIFOSTactics,hd=details.normalize(opts.homeDetails),ad=details.normalize(opts.awayDetails),he=details.effects(h,a,hd,ad),ae=details.effects(a,h,ad,hd),hm=combine(he,roleEffects(h),TACTICS[hs]),am=combine(ae,roleEffects(a),TACTICS[as]),seed=opts.seed||home.id+"|"+away.id,random=rng(seed),noise=(random()-.5)*10,F=root.FIFOSFitness,homeModel=F.model(home,opts.homeFitness,hd,hs),awayModel=F.model(away,opts.awayFitness,ad,as),D=root.FIFOSDiscipline,homeInc=D.incidents(home,homeModel,hd,hs,seed,'home',after,opts.priorHome||[],opts.refereePolicy),awayInc=D.incidents(away,awayModel,ad,as,seed,'away',after,opts.priorAway||[],opts.refereePolicy),possessions=Array.from({length:90-after},(_,i)=>clamp(Math.round(51.5+(adjusted(h,F.at(homeModel,i,homeInc,after),homeInc,i+after).control-adjusted(a,F.at(awayModel,i,awayInc,after),awayInc,i+after).control)*.42+(hm.control-am.control)*5+noise),29,71)),hr=playSide(h,a,hm,am,possessions,true,seed,"home",after,homeModel,awayModel,homeInc,awayInc,opts.refereePolicy),ar=playSide(a,h,am,hm,possessions.map(n=>100-n),false,seed,"away",after,awayModel,homeModel,awayInc,homeInc,opts.refereePolicy);ar.possession=100-hr.possession;const eventOrder=(a,b)=>a.minute-b.minute||Number(b.restart==="penalty")-Number(a.restart==="penalty"),events=[...hr.events,...ar.events].sort(eventOrder),timeline=[...hr.timeline,...ar.timeline].sort(eventOrder);const clean=r=>({shots:r.shots,onTarget:r.onTarget,xg:r.xg,possession:r.possession});return {homeGoals:hr.goals,awayGoals:ar.goals,report:{version:VERSION,officiating:opts.refereePolicy||null,homeTactic:hs,awayTactic:as,homeDetails:hd,awayDetails:ad,tacticalFit:{home:fitSummary(home,hd,hs),away:fitSummary(away,ad,as)},homeFormation:home.formation||"미정",awayFormation:away.formation||"미정",homeXI:h.xi.map(p=>({id:p.id,position:p.position,role:p.tacticalRole||"normal",roleFit:root.FIFOSTactics.roleFit(p,p.position,p.tacticalRole||"normal").score})),awayXI:a.xi.map(p=>({id:p.id,position:p.position,role:p.tacticalRole||"normal",roleFit:root.FIFOSTactics.roleFit(p,p.position,p.tacticalRole||"normal").score})),home:{...clean(hr),...D.counts(homeInc,"home")},away:{...clean(ar),...D.counts(awayInc,"away")},events,timeline,decisions:[...hr.decisions,...ar.decisions].sort((a,b)=>a.minute-b.minute),possessions,incidents:[...homeInc,...awayInc].sort((a,b)=>a.minute-b.minute),fitness:{home:F.records(homeModel,90-after,homeInc,after),away:F.records(awayModel,90-after,awayInc,after)}}};}
  function played(f){return Number.isInteger(f.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f.awayGoals)&&f.awayGoals>=0;}
  function prepareTeam(team,career){const D=root.FIFOSDiscipline;return team.startingXI.some(id=>D.blocked(career.discipline,id))?root.FIFOSLineup.apply(team,D.plan(team,null,career.discipline,career.fitness)):team;}
- function* roundSteps(career,league,tactic="balanced",captureOwn=null){if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(career,league);if(!TACTICS[tactic]||!league?.ready||career.leagueId!==league.id||!league.teams.some(t=>t.id===career.clubId))throw Error("진행할 수 없는 리그 또는 전술입니다.");const round=career.round;if(!Number.isInteger(round)||round<1)throw Error("라운드 상태 오류");const next=career.fixtures.filter(f=>f.round===round),by=new Map(league.teams.map(t=>[t.id,t]));if(!next.length)throw Error("정규 리그 시즌이 종료되었습니다.");if(next.length*2!==by.size||new Set(next.flatMap(f=>[f.home,f.away])).size!==by.size||next.some(f=>played(f)||f.homeGoals!=null||f.awayGoals!=null||!by.has(f.home)||!by.has(f.away)))throw Error("중복 경기 또는 손상된 대진입니다.");if(career.fixtures.some(f=>f.round<round&&!played(f)||f.round>round&&(f.homeGoals!=null||f.awayGoals!=null)))throw Error("라운드 진행 순서가 올바르지 않습니다.");
+ function* roundSteps(career,league,tactic="balanced",captureOwn=null,options={}){if(!options.prepared&&root.FIFOSRoster)league=root.FIFOSRoster.withLeague(career,league);if(!TACTICS[tactic]||!league?.ready||career.leagueId!==league.id||!league.teams.some(t=>t.id===career.clubId))throw Error("진행할 수 없는 리그 또는 전술입니다.");const round=career.round;if(!Number.isInteger(round)||round<1)throw Error("라운드 상태 오류");const next=career.fixtures.filter(f=>f.round===round),by=new Map(league.teams.map(t=>[t.id,t]));if(!next.length)throw Error("정규 리그 시즌이 종료되었습니다.");if(next.length*2!==by.size||new Set(next.flatMap(f=>[f.home,f.away])).size!==by.size||next.some(f=>played(f)||f.homeGoals!=null||f.awayGoals!=null||!by.has(f.home)||!by.has(f.away)))throw Error("중복 경기 또는 손상된 대진입니다.");if(career.fixtures.some(f=>f.round<round&&!played(f)||f.round>round&&(f.homeGoals!=null||f.awayGoals!=null)))throw Error("라운드 진행 순서가 올바르지 않습니다.");
  const own=by.get(career.clubId),lineup=root.FIFOSDiscipline.plan(own,career.lineup,career.discipline,career.fitness);const detailTactics=root.FIFOSTactics.normalize(career.detailTactics);
  // Keep fixture slots and seeds stable. Allocate the replay only after
  // finishing the other simulations so their scratch data can be collected.
@@ -100,13 +100,14 @@
   if(root.FIFOSAI.runSteps)return yield* root.FIFOSAI.runSteps(...args);
   return root.FIFOSAI.run(...args);
  }
+ let done=0;options.progress?.(done,order.length);
  for(const i of order){
   if(captureOwn?.cancelled?.())return null;
   const f=fixtures[i];
   const assigned=root.FIFOSReferees?.attach(career,f)||f;const own=[f.home,f.away].includes(career.clubId),run=yield* simulate(by.get(f.home),by.get(f.away),career,f,lineup,tactic,detailTactics,[],!!captureOwn&&own&&!captureOwn.traceOnly);
   fixtures[i]={...assigned,...run.result};
   if(own&&captureOwn)captureOwn(run,{fixtures,lineup,detailTactics});
-  yield;
+  options.progress?.(++done,order.length);yield;
  }
  return {...career,round:round+1,tactic,lineup,detailTactics,fitness:root.FIFOSFitness.recover(career.fitness,league.teams,fixtures,round),discipline:root.FIFOSDiscipline.recover(career.discipline,league.teams,fixtures,round),latestRound:round,completedSeason:!fixtures.some(f=>f.round>round),fixtures};}
  // Same fixture order and seeds for offline and interactive play.
@@ -116,19 +117,62 @@
   do{result=steps.next();}while(!result.done);
   return result.value;
  }
+ // Quick match has no replay buffer. Run the same seeded round on a single
+ // worker, returning only new fixture results (not the entire old save).
+ const workerSource=root.document?.currentScript?.src;
+ async function quickRound(career,league,tactic,captureOwn,progress){
+  const prepared=root.FIFOSRoster?.withLeague(career,league)||league;
+  const fallback=()=>advanceRoundAsync(career,prepared,tactic,captureOwn,{prepared:true,progress});
+  if(!workerSource||!root.Worker)return fallback();
+  let worker;
+  try{
+   const result=await new Promise((resolve,reject)=>{
+    let timer;
+    const fail=()=>{clearTimeout(timer);reject(Error("Quick worker unavailable"));};
+    const deadline=()=>{clearTimeout(timer);timer=setTimeout(fail,45000);};
+    try{
+     worker=new Worker(new URL("quick-worker.js?v=quick16a",workerSource));
+     worker.onerror=worker.onmessageerror=fail;deadline();
+     const versions={};
+     for(const script of root.document.scripts)if(script.src){
+      const url=new URL(script.src);versions[url.pathname.split("/").pop()]=url.search;
+     }
+     worker.onmessage=({data})=>{
+      if(data.progress){deadline();progress?.(...data.progress);return;}
+      clearTimeout(timer);
+      if(data.error||!data.next)return fail();
+      const {fixtures,...patch}=data.next;
+      const expected=career.fixtures.filter(f=>f.round===career.round);
+      if(patch.round!==career.round+1||fixtures.length!==expected.length||
+       expected.some(f=>!fixtures.some(n=>n.round===f.round&&n.home===f.home&&n.away===f.away&&played(n))))return fail();
+      const by=new Map(fixtures.map(f=>[f.home+"|"+f.away,f]));
+      if(captureOwn)captureOwn({trace:data.trace||[],frames:[]});
+      resolve({...career,...patch,fixtures:career.fixtures.map(f=>f.round===career.round?by.get(f.home+"|"+f.away):f)});
+     };
+     worker.postMessage({versions,career,league:prepared,tactic,trace:!!captureOwn});
+    }catch{fail();}
+   });
+   return result;
+  }catch{return fallback();}
+  finally{worker?.terminate();}
+ }
  async function advanceRoundAsync(...args){
   const steps=roundSteps(...args),captureOwn=args[3];
+  const port=!root.scheduler?.yield&&root.MessageChannel?new root.MessageChannel():null;
   let result;
+  try{
   let deadline=performance.now()+8;
   while(true){
    if(captureOwn?.cancelled?.()){steps.return();return null;}
    if((result=steps.next()).done)break;
    if(performance.now()<deadline)continue;
    if(root.scheduler?.yield)await root.scheduler.yield();
+   else if(port)await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
    else await new Promise(resolve=>setTimeout(resolve,0));
    deadline=performance.now()+8;
   }
   return result.value;
+  }finally{port?.port1.close();port?.port2.close();}
  }
- root.FIFOSMatch={VERSION,offsideCount,TACTICS,profile,roleEffects,rng,simulate,spatialSteps,played,prepareTeam,advanceRound,advanceRoundAsync};
+ root.FIFOSMatch={VERSION,offsideCount,TACTICS,profile,roleEffects,rng,simulate,spatialSteps,played,prepareTeam,advanceRound,advanceRoundAsync,quickRound};
 })(globalThis);

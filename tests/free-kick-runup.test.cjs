@@ -45,3 +45,25 @@ for(const side of ["home","away"]){
   }
  });
 }
+
+test("a stale opposing free-kick taker is replaced before any recorded frame, for both teams",()=>{
+ for(const side of ["home","away"])for(const direct of [true,false]){
+  const opts={endMinute:0,seed:"wrong-restart-"+side,homeDetails:FIFOSTactics.normalize(),awayDetails:FIFOSTactics.normalize(),homeTactic:"balanced",awayTactic:"balanced"};
+  const w=S.run(home,away,opts).world;
+  const wrong=w.players.find(p=>p.side!==side&&p.row===3);
+  const point={x:side==="home"?(direct?82:45):(direct?23:60),y:34};
+  w.restart={side,kind:"freekick",direct,takerId:wrong.id,point,left:0};
+  Object.assign(w.ball,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});
+  const r=S.run(home,away,{...opts,previous:w,endMinute:1,captureFrames:true});
+  const frames=r.frames[0],set=frames.filter(f=>f.restart?.kind==="freekick");
+  assert.ok(set.length);
+  for(const f of set){
+   assert.equal(f.restart.side,side);
+   assert.equal(f.players.find(p=>p.id===f.restart.takerId)?.side,side);
+   assert.notEqual(f.restart.takerId,wrong.id);
+  }
+  const release=frames.find(f=>f.release?.restart==="freekick"||f.release?.wall||f.trail?.restart==="freekick");
+  assert.ok(release,"kick leaves the spot");
+  assert.equal(release.ball.side,side);
+ }
+});

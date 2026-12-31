@@ -2352,6 +2352,7 @@ function scoutIndex(panel,c){
  return index;
 }
 function searchPlayers(panel,page=0){
+ window.ForzaMarketSelect?.sync(panel);
  const c=state.career,v=Object.fromEntries(new FormData(panel.querySelector("form"))),matches=[],D=window.FIFOSDevelopment,dev=D.read(c);
  const limits={};
  for(const k of ["age","ovr","fee"])limits[k]=[Number(v[k+"Min"]||0),Number(v[k+"Max"]||Infinity)];
@@ -5096,13 +5097,13 @@ function broadcastAlert(e,visible=null){
   if(pkMiss||["goal","red","yellow","save","injury","freekick","penalty","corner","foul"].includes(e.type)){
    const contact=foulDecision(e);
    const person=info.p,own=f[info.side]===liveSession.previous.clubId,assist=t?.players?.find(p=>p.id===e.assistId);
-   const title=pkMiss?(e.type==="save"?"PK 선방!":"PK 실축!"):e.restart==="penalty"?"PK 골!":e.type==="goal"?(own?"내 구단 득점!":"상대 구단 득점!"):e.type==="red"?"퇴장":e.type==="yellow"?"경고":e.type==="injury"?"부상":e.type==="freekick"?"프리킥 선언":e.type==="penalty"?"페널티킥 선언":e.type==="corner"?(own?"내 구단 코너킥":"상대 코너킥"):e.type==="foul"?"파울":"선방";
+   const title=pkMiss?(e.type==="save"?"PK 선방!":"PK 실축!"):e.restart==="penalty"?"PK 골!":e.type==="goal"?(own?"내 구단 득점!":"상대 구단 득점!"):e.type==="red"?"퇴장":e.type==="yellow"?"경고":e.type==="injury"?"부상":e.type==="freekick"?matchSideName(f,e.side,liveSession.previous.clubId)+" 프리킥":e.type==="penalty"?matchSideName(f,e.side,liveSession.previous.clubId)+" 페널티킥":e.type==="corner"?(own?"내 구단 코너킥":"상대 코너킥"):e.type==="foul"?"파울":"선방";
    const portrait=person?squadPortrait(person).replace('loading="lazy"','loading="eager"'):logo(t,"player-event-crest event-fallback-crest");
    const number=person?.shirtNumber,position=person?.position,playerDetail=[Number.isFinite(number)?"NO. "+number:"",position||""].filter(Boolean).join(" · ");
    const eventScore=e.type==="goal"&&visible?'<div class="event-score-block"><small>득점 직후</small><b>'+visible.home.goals+'<i>:</i>'+visible.away.goals+'</b></div>':"";
    const eventLabel=({miss:"MISS",goal:"GOAL",red:"RED CARD",yellow:"YELLOW CARD",save:"SAVE",injury:"INJURY",freekick:"FREE KICK",penalty:"PENALTY KICK",corner:"CORNER KICK",foul:"FOUL"})[e.type];
    const cause=foulCause(e);
-   const detail=contact?[playerDetail,cause].filter(Boolean).join(" · "):[playerDetail,e.type==="goal"&&assist?((e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · "):e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · "):e.chip?"1대1 칩슛 · ":e.curl?"감아차기 · ":e.chance==="one-on-one"?"1대1 · ":"")+"도움 "+(assist.nameKo||assist.name)):subtitle].filter(Boolean).join(" · ");
+   const detail=contact?["반칙 선수",playerDetail,cause].filter(Boolean).join(" · "):[playerDetail,e.type==="goal"&&assist?((e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · "):e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · "):e.chip?"1대1 칩슛 · ":e.curl?"감아차기 · ":e.chance==="one-on-one"?"1대1 · ":"")+"도움 "+(assist.nameKo||assist.name)):subtitle].filter(Boolean).join(" · ");
    node.innerHTML= '<article class="player-event-strip '+(own?"is-own":"is-rival")+'" data-kind="'+esc(e.type)+'" data-side="'+esc(info.side)+'" '+clubTint(t)+'><div class="player-event-portrait">'+(Number.isFinite(number)?'<span class="event-photo-number" aria-hidden="true">'+esc(number)+'</span>':'')+portrait+'</div><div class="player-event-info"><div class="player-event-meta"><b class="event-minute">'+esc(eventMinute(e))+'</b>'+matchSideBadge(f,info.side,liveSession.previous.clubId)+'<span class="event-club-name">'+esc(t?.nameKo||"")+'</span></div><div class="event-headline"><b class="player-event-title">'+title+'</b><span class="event-type-label">'+eventLabel+'</span></div><strong>'+esc(info.name)+'</strong><small class="event-player-detail">'+esc(detail)+'</small></div>'+eventScore+'</article>';
    const sprite=node.querySelector(".squad-sprite");
    sprite?.addEventListener("error",()=>{sprite.hidden=true;sprite.closest(".squad-portrait")?.classList.add("portrait-missing");},{once:true});
@@ -6382,7 +6383,15 @@ function legendaryCommit(session){
  showPostmatch(fixture,saved);showOwnCupOutcome(fixture,c.clubId);
 }
 let preparingMatch=false;
-function requestMatch(quick=false){
+let activeQuickProgress=null;
+ function quickProgress(label,done,total){
+  const overlay=activeQuickProgress;if(!overlay)return;
+  overlay.querySelector("[role=status]").textContent=label;
+  const bar=overlay.querySelector("progress");
+  if(Number.isFinite(done)&&total>0){bar.max=total;bar.value=done;}
+  else bar.removeAttribute("value");
+ }
+ function requestMatch(quick=false){
  if(preparingMatch||state.page!=="dashboard")return;
  if(window.FIFOSJourney?.read(state.career).fired){state.tab="overview";state.error="새 구단 부임 제안을 수락하세요.";return render();}
  if(!quick)return beginLive(false);
@@ -6390,7 +6399,8 @@ function requestMatch(quick=false){
  const career=state.career,tab=state.tab,overlay=document.createElement("dialog");
  overlay.className="match-preparing";
  overlay.setAttribute("aria-labelledby","preparing-title");
- overlay.innerHTML='<strong id="preparing-title">'+(quick?"퀵매치 진행 중":"경기 준비 중")+'</strong><p role="status">'+(quick?"경기 결과와 선수 평점을 계산하고 있습니다.":"두 구단의 선발 명단과 전술을 확인하고 있습니다.")+'</p><div aria-hidden="true"></div>';
+ overlay.innerHTML='<strong id="preparing-title">퀵매치 진행 중</strong><p role="status" aria-live="polite">선발 명단 및 경기 준비 중</p><progress class="quick-progress" aria-label="퀵매치 진행률"></progress>';
+ activeQuickProgress=overlay;
  overlay.addEventListener("cancel",e=>e.preventDefault());
  document.body.append(overlay);preparingMatch=true;
  const finishWatch=quick?null:window.FIFOSMatchDisplay?.watchMatch?.();
@@ -6398,7 +6408,7 @@ function requestMatch(quick=false){
   try{
    if(state.page==="dashboard"&&state.career===career&&state.tab===tab)await beginLive(quick);
   }finally{
-   finishWatch?.();preparingMatch=false;overlay.close();overlay.remove();
+   finishWatch?.();preparingMatch=false;activeQuickProgress=null;overlay.close();overlay.remove();
    el.querySelector("#pm-stage-title, #postmatch-heading")?.focus?.({preventScroll:true});
   }
  };
@@ -6426,9 +6436,9 @@ async function beginLive(quick=false){if(state.lineupDirty){state.tab="lineup";s
  validateContractLineup(prev,l.teams.find(t=>t.id===prev.clubId));
  if(quick&&(due||!quickLeft(prev)))throw Error(due?"컵과 플레이오프는 직접 진행하세요.":"직접 한 경기를 마치면 빠른 진행 2회가 충전됩니다.");
  if(due&&!playableCup(due))throw Error("대회 상대 선수단을 불러올 수 없습니다.");
- const pendingSession=due?cupMatch(prev,due):live.create(prev,l,state.tactic,quick,true,kickoffWeather(prev,prev.fixtures.find(f=>f.round===prev.round&&[f.home,f.away].includes(prev.clubId))),{instant:!quick,defer:!quick,traceOnly:quick&&fatigueAutoEnabled()});
+ const pendingSession=due?cupMatch(prev,due):live.create(prev,l,state.tactic,quick,true,kickoffWeather(prev,prev.fixtures.find(f=>f.round===prev.round&&[f.home,f.away].includes(prev.clubId))),{instant:!quick,defer:!quick,traceOnly:quick&&fatigueAutoEnabled(),progress:(done,total)=>quickProgress("리그 경기 계산 · "+done+" / "+total,done,total)});
  const session=pendingSession?.then?await pendingSession:pendingSession;
- if(quick)await quickFatigue(session);
+ if(quick){quickProgress("선수 평점 및 교체 확인 중");await quickFatigue(session);quickProgress("경기 결과 저장 중");await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));}
  if(state.career!==prev){session.cancelled=true;return;}
  liveSession=session;liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=(liveSession.opening||liveSession.frames?.length)?preferredMatchView(liveSession):"2d";if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchReturn=null;state.page="prematch";window.ForzaStadium?.entry();render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
 function closeFulltime(){
@@ -6472,7 +6482,7 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
  if(missions&&s.team?.players?.length)saved=missions.syncSeason(missions.visit(saved),s.team.players);
  saved.quickLeft=s.quick?Math.max(0,quickLeft(s.previous)-1):2;
  const newFinal=tournament?.champion===s.previous.clubId&&tournament.rounds.length>(s.previous.crownCup?.rounds.length||0)?tournament.rounds.at(-1).fixtures[0]:null;
- s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;core.update(careerStorage(),s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
+ s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;if(s.quick)saveCareerEdit(s.previous,saved);else core.update(careerStorage(),s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
  if(s.cupFinal)crownShow(s.cupFinal,true)
 }
 
@@ -6679,10 +6689,10 @@ async function handleLive(b){
 }
 
 function showPostmatch(fixture,saved){
- const celebrate=!liveSession?.fulltimeShown;
+ const wasQuick=!!liveSession?.quick,celebrate=!wasQuick&&!liveSession?.fulltimeShown;
  // Saving has succeeded. Pending UI callbacks need no replay buffers.
  if(liveSession){liveSession.frames=[];liveSession.trace=[];}
- postMatch={fixture,firstMatchGuide:firstMatchGuideActive(liveSession?.previous||state.career)};state.career=saved;state.error="";state.reportRound=null;state.tab="match";state.page="postmatch";liveSession=null;readSaves();render();
+ postMatch={fixture,firstMatchGuide:firstMatchGuideActive(liveSession?.previous||state.career)};state.career=saved;state.error="";state.reportRound=null;state.tab="match";state.page="postmatch";liveSession=null;if(!wasQuick)readSaves();render();
  if(celebrate&&!fixture.kicks&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
   el.insertAdjacentHTML?.("beforeend",finalScene(fixture));
   const scene=el.querySelector(".final-scene");
@@ -7246,23 +7256,46 @@ el.addEventListener("click",async e=>{if(careerLoading||missionSaving)return;
   const c=state.career,id=b.dataset.target,k=b.dataset.deal;
   if(k==="buyer")return openClubBook(c.sales.find(x=>x.player.id===id).buyer);
   try{
-   const l=seasonLeagues(c).find(x=>x.id===c.leagueId);
    if(k==="accept"){
+    const l=seasonLeagues(c).find(x=>x.id===c.leagueId);
     const o=c.market.offers[id],p=byClub(c.clubId).players.find(q=>q.id===id);
     showPlayerTransaction({player:p,team:byClub(c.clubId),destination:byClub(o.buyer),kicker:"TRANSFER OUT",moneyLabel:"이적료 수입",title:"선수 이적 승인",successTitle:"선수 이적 완료",amount:o.fee,balance:FIFOSEnhancement.ledger(c).balance+o.fee,copy:"승인하면 선수와 해당 카드는 구단을 떠납니다. 선발 명단이 필요한 경우 자동으로 조정됩니다.",successCopy:"이적이 확정되었으며 이적료가 지급되었습니다.",action:"이적 승인"},()=>{
      const next=window.FIFOSRoster.trade(c,l,id,k,seasonLeagues(c));core.update(careerStorage(),c,next);state.career=next;state.error="";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;readSaves();return next;
     });return;
    }
-   const original=c.market?.offers?.[id],p=byClub(c.clubId).players.find(q=>q.id===id);
-   const next=window.FIFOSRoster.trade(c,l,id,k,seasonLeagues(c));
-   core.update(careerStorage(),c,next);state.career=next;state.error="";
-   readSaves();render();
+   const original=c.market?.offers?.[id];
+   // Offers only alter the market ledger, not squads, budget or search results.
+   const row=b.closest(".deal-line"),market=row?.closest(".market"),search=market?.querySelector(".scout");
+   if(row)row.querySelectorAll("button").forEach(x=>x.disabled=true);
+   b.setAttribute("aria-busy","true");b.textContent="처리 중…";
+   await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+   if(state.career!==c||state.page!=="dashboard")throw Error("구단 정보가 변경되었습니다. 다시 시도하세요.");
+   const l=seasonLeagues(c).find(x=>x.id===c.leagueId),p=byClub(c.clubId).players.find(q=>q.id===id);
+   const next=window.FIFOSRoster.trade(c,l,id,k);
+   saveCareerEdit(c,next);state.error="";
+   if(search){const index=scoutIndexes.get(search);if(index?.career===c)index.career=next;}
+   if(market&&row?.isConnected){
+    // Patch just the negotiation section; keep every search, photo and scroll position.
+    const fresh=document.createElement("template");
+    fresh.innerHTML=marketPanel(next,byClub(c.clubId),!!search);
+    const replacement=fresh.content.querySelector(".market");
+    if(search){
+     const newSearch=replacement.querySelector(".scout");
+     if(newSearch){let node=search.nextSibling;while(node){const after=node.nextSibling;node.remove();node=after;}
+      while(newSearch.nextSibling)market.append(newSearch.nextSibling);}
+     else render();
+    }else if(replacement)market.replaceWith(replacement);else market.remove();
+   }else render();
+   frameStatus();
    if(["5","15"].includes(k)&&original){
     const reply=next.market.offers[id],club=byClub(original.buyer),requested=Math.round(original.fee*(100+Number(k))/100),approved=!reply.counter;
-    FIFOSDialogs.notice({title:approved?"상대 구단이 제안을 승인했습니다":"상대 구단이 인상 요청을 거절했습니다",kind:approved?"success":"warning",status:"인상 요청 승인",copy:approved?"변경된 이적료에 동의했습니다. 선수 판매를 승인하면 이적이 확정됩니다.":"요청한 금액은 거절했지만, 상대 구단이 아래 금액을 최종 제안했습니다. 수락하거나 제안을 거절할 수 있습니다.",facts:[["상대 구단",club?.nameKo||original.buyer],["선수",p?.nameKo||p?.name||id],["기존 제안",num(original.fee)+" EP"],["인상 요청","+"+k+"% · "+num(requested)+" EP"],[approved?"승인 금액":"최종 역제안",num(reply.fee)+" EP"]],action:"확인"});
+    FIFOSDialogs.notice({title:approved?"상대 구단이 제안을 승인했습니다":"상대 구단이 인상 요청을 거절했습니다",kind:approved?"success":"warning",status:approved?"인상 요청 승인":"인상 요청 거절 · 역제안",copy:approved?"변경된 이적료에 동의했습니다. 선수 판매를 승인하면 이적이 확정됩니다.":"요청한 금액은 거절했지만, 상대 구단이 아래 금액을 최종 제안했습니다. 수락하거나 제안을 거절할 수 있습니다.",facts:[["상대 구단",club?.nameKo||original.buyer],["선수",p?.nameKo||p?.name||id],["기존 제안",num(original.fee)+" EP"],["인상 요청","+"+k+"% · "+num(requested)+" EP"],[approved?"승인 금액":"최종 역제안",num(reply.fee)+" EP"]],action:"확인"});
    }
    return;
-  }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
+  }catch(err){
+   if(b.isConnected&&b.hasAttribute("aria-busy")){b.removeAttribute("aria-busy");b.textContent=k==="reject"?"거절":k==="list"?"이적 명단 등록":k==="unlist"?"등록 취소":"+"+k+"% 요청";b.closest(".deal-line")?.querySelectorAll("button").forEach(x=>x.disabled=false);}
+   FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;
+  }
  }
  if(b.dataset.profileView){
   const layout=b.closest(".profile-layout");

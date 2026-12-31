@@ -114,7 +114,7 @@
  function warmOrders(){
   if(worker||!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16",source));
    worker.onerror=retire;
    const versions={};
    for(const script of root.document.scripts)if(script.src){
