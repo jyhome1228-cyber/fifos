@@ -1,0 +1,22 @@
+.fe-playbook{background:#11283f;color:white;border-radius:4px;overflow:hidden;position:relative}
+.fe-playbook .fe-switch{position:absolute;top:9%;left:61%;right:3%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fe-playbook .fe-switch button,.fe-playbook .fe-scene a{display:flex;align-items:center;justify-content:center;border-radius:4px;border:1px solid #71879b;color:#fff;background:transparent;min-height:44px;font:inherit;font-size:14px;font-weight:700;letter-spacing:-.03em;text-decoration:none;padding:4px;cursor:pointer}
+.fe-playbook .fe-switch button[aria-pressed=true],.fe-playbook .fe-scene a:hover{background:white;color:#11283f;border-color:white}
+.fe-playbook .fe-switch button:hover{border-color:white}
+.fe-playbook :focus-visible{outline:2px solid white;outline-offset:2px}
+.fe-scene:not([hidden]){display:grid;grid-template-columns:58% 1fr;align-items:center}
+.fe-playbook .fe-scene img{display:block;width:100%;height:auto;aspect-ratio:1.68;object-fit:contain;background:#fff}
+.fe-scene>div{padding:68px 7.15% 0;word-break:keep-all}
+.fe-playbook .fe-scene h3{margin:0;color:white;font-size:clamp(19px,1.8vw,28px);letter-spacing:-.04em;line-height:1.35}
+.fe-playbook .fe-scene p{margin:12px 0 22px;font-size:15px;line-height:1.65;color:#dbe7f1;text-wrap:pretty}
+.fe-playbook .fe-scene a{width:fit-content;padding:8px 18px}
+@media(max-width:1050px){
+ .fe-playbook .fe-switch{position:static;padding:12px}
+ .fe-scene>div{padding:16px}
+ .fe-playbook .fe-scene p{font-size:14px;margin:8px 0 12px}
+}
+@media(max-width:760px){
+ .fe-scene:not([hidden]){grid-template-columns:1fr}
+ .fe-playbook .fe-switch{padding:8px;gap:4px}
+ .fe-playbook .fe-switch button{font-size:clamp(11px,3.3vw,14px);padding:0;white-space:nowrap}
+}
