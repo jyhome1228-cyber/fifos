@@ -40,7 +40,8 @@ const funded={...c,fixtures:Array.from({length:30},(_,i)=>({home:c.clubId,away:s
 const contract=(club,player)=>({years:3,wage:R.negotiation(funded,team,club,player,league.teams,3).wage});
 const terms=contract(seller,target);
 const submit=(s,k)=>R.bid(s,league,seller.id,target.id,k,[league],terms);
-const first=submit(funded,"80"),counter=submit(first,"counter");
+// Below 50% always produces a counteroffer, even when an 80% bid would succeed.
+const first=R.bid(funded,league,seller.id,target.id,"offer",[league],{fee:1}),counter=submit(first,"counter");
 assert.equal(E.ledger(first).balance,E.ledger(funded).balance);
 assert(counter.bids[target.id].fee<first.bids[target.id].fee);
 assert.throws(()=>submit(counter,"counter"));
@@ -68,7 +69,7 @@ const abroad=C.world([require("../data/france-division-2.json")])[0],foreign=abr
 const recruit=foreign.players.find(p=>foreign.startingXI.includes(p.id)&&p.position!=="GK");
 const foreignTerms=contract(foreign,recruit);
 const international=(s,action)=>R.bid(s,league,foreign.id,recruit.id,action,[league,abroad],foreignTerms);
-const negotiated=international(international(funded,"80"),"counter");
+const negotiated=international(R.bid(funded,league,foreign.id,recruit.id,"offer",[league,abroad],{fee:1}),"counter");
 const transfer=international(negotiated,"sign");
 const saved=C.read({getItem:()=>C.encode([transfer])})[0];
 assert.deepEqual(saved.contracts[recruit.id],{...foreignTerms,renewedSeason:null});
@@ -79,3 +80,44 @@ assert(!former.players.some(p=>p.id===recruit.id));
 assert.equal(former.startingXI.length,11);
 assert(!former.startingXI.includes(recruit.id));
 assert.throws(()=>international(saved,"sign"));
+
+// All six shortcuts and a typed fee use a single decision per negotiation window.
+require("../game/development.js");
+const D=FIFOSDevelopment,q=R.quote(funded,seller,target),minimum=R.negotiation(funded,team,seller,target,league.teams,3).minimum;
+assert.deepEqual(R.bidSteps,[50,60,70,80,90,100]);
+const amounts=R.bidSteps.map(n=>Math.round(q.price*n/100));
+assert.deepEqual(amounts.slice(0,3).map(n=>R.bidChance(q.price,minimum,n)),[5,15,30]);
+assert.equal(R.bidChance(q.price,minimum,1),0);
+assert.equal(R.bidChance(q.price,minimum,minimum),100);
+const totals=amounts.map(()=>0);
+for(let i=0;i<500;i++){
+ const career={...funded,id:'bid-window-'+i};
+ let accepted=false;
+ for(const [j,amount] of amounts.entries()){
+  const rate=String(R.bidSteps[j]);
+  const result=submit(career,rate),reply=result.bids[target.id];
+  assert.equal(reply.amount,amount);
+  assert.ok(!accepted||reply.fee===amount);
+  accepted=reply.fee===amount;
+  if(accepted)totals[j]++;
+  if(i<5){
+   const reset=submit(result,"cancel");
+   const manual=R.bid(reset,league,seller.id,target.id,"offer",[league],{fee:amount});
+   assert.deepEqual(manual.bids,result.bids);
+   assert.deepEqual(submit(reset,rate).bids,result.bids);
+  }
+ }
+}
+assert.equal(totals.at(-1),500);
+totals.forEach((n,i)=>assert.ok(Math.abs(n/5-R.bidChance(q.price,minimum,amounts[i]))<6));
+const tracked=D.shortlist(D.shortlist(funded,seller,target.id),foreign,recruit.id);
+const discounted=Array.from({length:50},(_,i)=>submit({...tracked,id:'bid-window-'+i},"70")).find(c=>c.bids[target.id].amount===c.bids[target.id].fee);
+assert.ok(discounted);
+assert.equal(discounted.bids[target.id].fee,amounts[2]);
+assert.deepEqual(D.read(discounted).shortlist,[target.id,recruit.id]);
+const purchase=submit(discounted,'sign');
+assert.deepEqual(purchase.development.shortlist,[recruit.id]);
+assert.equal(E.ledger(purchase).balance,E.ledger(tracked).balance-discounted.bids[target.id].fee);
+const legacy={...purchase,development:tracked.development};
+assert.deepEqual(D.read(legacy).shortlist,[recruit.id]);
+assert.deepEqual(legacy.development.shortlist,[target.id,recruit.id]);

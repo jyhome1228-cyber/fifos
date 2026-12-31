@@ -254,6 +254,26 @@
   const demand=Math.ceil(base*(1+(55-willing)/220+Math.abs(years-preferred)*.05));
   return {willing,preferred,rival:rival?.nameKo,rivalFee,rivalWage,minimum:Math.max(q.minimum,rivalFee),wage:Math.max(demand,rivalWage),gap};
  }
+ // One quote per seller and three-match window. A higher price can only
+ // improve the outcome. Reopening, withdrawing or typing the same fee cannot reroll it.
+ const bidSteps=Object.freeze([50,60,70,80,90,100]);
+ const acceptance=[5,15,30,45,65,100];
+ function bidChance(price,minimum,amount){
+  if(amount>=minimum)return 100;
+  if(amount<Math.round(price*.5))return 0;
+  for(let i=1;i<bidSteps.length;i++){
+   const upper=Math.round(price*bidSteps[i]/100);
+   if(amount<upper){
+    const lower=Math.round(price*bidSteps[i-1]/100);
+    return Math.round(acceptance[i-1]+(acceptance[i]-acceptance[i-1])*(amount-lower)/(upper-lower));
+   }
+  }
+  return 100;
+ }
+ function acceptsBid(c,seller,id,week,chance){
+  const key=["bid",c.id,c.clubId,c.season,Math.floor(week/3),seller,id].join("|");
+  return marketHash(key)/4294967296*100<chance;
+ }
  function bid(c,league,seller,id,action,world=[league],input={}){
   const raw=world.find(l=>l.teams.some(t=>t.id===seller))?.teams.find(t=>t.id===seller),own=league.teams.find(t=>t.id===c.clubId);
   if(!raw?.players?.length||!own||league.id!==c.leagueId)throw Error("소속 리그를 확인하세요.");
@@ -263,12 +283,13 @@
   if(!q||q.unavailable)throw Error("상대 구단에서 판매할 수 없는 선수입니다.");
   const balance=root.FIFOSEnhancement.ledger(c).balance;
   const terms=negotiation(c,own,t,p,league.teams,input.years||3,old?.opened??week);
-  if((["80","90","100"].includes(action)&&!old)||action==="offer"){
+  if((bidSteps.some(n=>String(n)===action)&&!old)||action==="offer"){
    const amount=action==="offer"?input.fee:Math.round(q.price*Number(action)/100);
    if(!Number.isSafeInteger(amount)||amount<1)throw Error("이적료를 1 EP 이상 정수로 입력하세요.");
    if(balance<amount)throw Error("보유 EP가 부족합니다.");
-   const floor=terms.minimum;
-   bids[id]={seller,amount,fee:amount>=floor?amount:Math.round((q.price+floor)/2),opened:old?.opened??week,until:old?.until??week+3};
+   const floor=terms.minimum,chance=bidChance(q.price,floor,amount);
+   const accepted=acceptsBid(c,seller,id,old?.opened??week,chance);
+   bids[id]={seller,amount,fee:accepted?amount:Math.round((q.price+floor)/2),opened:old?.opened??week,until:old?.until??week+3};
    return {...c,bids};
   }
   if(!old||old.seller!==seller||old.until<=week)throw Error("협상 기한이 끝났습니다.");
@@ -288,8 +309,11 @@
   if(!shirtNumber||roster.players.some(x=>x.id===id))throw Error("선수단에 등록할 수 없습니다.");
   const player={...p,clubId:c.clubId,shirtNumber,registeredRound:c.round};
   delete bids[id];
-  return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years,wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
+  const development=c.development;
+  const watched=development?.shortlist?.length;
+  const shortlist=watched&&(root.FIFOSDevelopment?.read(c).shortlist||development.shortlist).filter(x=>x!==id);
+  return {...c,bids,...(watched?{development:{...development,shortlist}}:{}),...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years,wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week,years,wage}]};
  }
- root.FIFOSRoster={baseTeam,reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,aiTransferFee,aiExchange,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={baseTeam,reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bidSteps,bidChance,bid,quote,aiTransferFee,aiExchange,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

@@ -109,7 +109,12 @@ try{
    const dialog=page.locator('dialog.tm-market-dialog[open]');
    await dialog.waitFor();
    const offer=dialog.locator('[data-bid="80"]').filter({hasText:'협상'});
-   if(await offer.count()&&await offer.isEnabled()){await offer.click();mode='80%';break;}
+   if(await offer.count()&&await offer.isEnabled()){
+    await offer.click();
+    if(await page.locator('dialog.fe-transfer-response[open]').count()){mode='80%';break;}
+    // A below-threshold offer can now succeed. Withdraw it before testing rejection.
+    await dialog.locator('[data-bid="cancel"]').click();
+   }
    await dialog.getByRole('button',{name:'닫기',exact:true}).click();
   }
   if(!mode){

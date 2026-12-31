@@ -17,7 +17,11 @@
  }
  function read(c){
   const d=c?.development;
-  return d?.version===VERSION?{...d,points:d.points||{},minutes:d.minutes||{},sessions:d.sessions||{},focus:d.focus||[],shortlist:d.shortlist||[],reports:d.reports||{},receipts:d.receipts||{},plans:d.plans||{},practice:d.practice||{},history:d.history||{}}:{version:VERSION,points:{},minutes:{},sessions:{},focus:[],shortlist:[],reports:{},receipts:{},plans:{},practice:{},history:{}};
+  // Legacy careers could keep a signed player in the watch list. Filter the
+  // read model without mutating the stored snapshot used for conflict checks.
+  const watched=d?.shortlist||[];
+  const shortlist=watched.length&&c.signings?.length?watched.filter(id=>!c.signings.some(x=>x.player.id===id)):watched;
+  return d?.version===VERSION?{...d,points:d.points||{},minutes:d.minutes||{},sessions:d.sessions||{},focus:d.focus||[],shortlist,reports:d.reports||{},receipts:d.receipts||{},plans:d.plans||{},practice:d.practice||{},history:d.history||{}}:{version:VERSION,points:{},minutes:{},sessions:{},focus:[],shortlist:[],reports:{},receipts:{},plans:{},practice:{},history:{}};
  }
  function bonus(c,id){const n=read(c).points[id];return Number.isSafeInteger(n)&&n>=0?n:0;}
  function focus(c,team,id){
