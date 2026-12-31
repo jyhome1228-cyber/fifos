@@ -37,7 +37,7 @@ try{
  const row=page.locator('.ops-contract:has([data-renew-id="'+id+'"])');await row.locator('summary').click();await row.locator('.renew-row select').selectOption('1');await fits('contract-detail');await shot('contract-detail');
  const oldBalance=await balance();assert.ok(await row.locator('[data-renew]').isEnabled());await row.locator('[data-renew]').click();const tx=page.locator('#player-transaction[open]');await tx.waitFor();await shot('contract-confirm');await tx.locator('[data-tx-confirm]').click();await tx.locator('[data-tx-ack]').waitFor();await tx.locator('[data-tx-ack]').click();
  assert.ok(await balance()<oldBalance);assert.equal(await page.evaluate(id=>ClubDesk.terms(state.career,byClub(state.career.clubId).players.find(p=>p.id===id)).renewed,id),true);
- await menu('achievements');await page.locator('.office-manager-hero').waitFor();await shot('manager');
+ await menu('achievements');await page.locator('.office-manager-hero').waitFor();assert.equal(await page.locator('.office-manager-face').evaluate(el=>getComputedStyle(el).backgroundSize),'300% 300%');await shot('manager');
  await page.locator('.manager-hall').scrollIntoViewIfNeeded();await click('.award-panel>summary');await fits('honours');await shot('honours');await click('.award-panel>summary');
  await menu('missions');await page.locator('#om-body-debut').waitFor();await shot('missions');
  const prior=await balance();await click('[data-onboard-claim="appointment"]');await notice().waitFor();await shot('mission-claim');await ack();assert.equal(await balance(),prior+500);assert.equal(await page.locator('[data-onboard-claim="appointment"]').count(),0);

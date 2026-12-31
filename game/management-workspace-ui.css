@@ -107,7 +107,7 @@
 #game-app .office-receipt>span{font-size:12px;color:#526a7e}
 #game-app .office-manager{margin-bottom:14px}
 #game-app .office-manager-hero{justify-content:flex-start;min-height:126px}
-#game-app .office-manager-hero .office-manager-face{width:90px;height:90px;flex:0 0 90px;border:1px solid #87a1b4;border-radius:4px;overflow:hidden;background:#294a63}
+#game-app .office-manager-hero .office-manager-face{width:90px;height:90px;flex:0 0 90px;border:1px solid #87a1b4;border-radius:4px;overflow:hidden;background-color:#294a63;background-size:300% 300%;background-repeat:no-repeat}
 #game-app .office-manager-name{flex:1;min-width:0;display:grid;gap:4px}
 #game-app .office-manager-name>small{font-size:12px;color:#d4e2ec}
 #game-app .office-manager-name p{display:flex;align-items:center;gap:6px}
@@ -199,3 +199,9 @@
  #game-app .career-shell .menu-achievements .mb-stats>div{padding:8px}
  #game-app .career-shell .menu-achievements .mb-stats strong{font-size:17px}
 }
+
+/* Final visual pass: keep the six menu groups balanced and preserve the coach portrait atlas. */
+#game-app dialog.career-map.focus-career-map .map-body{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important}
+#game-app dialog.career-map.focus-career-map .map-body>section{align-self:stretch;grid-column:auto!important}
+#game-app .office-manager-hero .office-manager-face{background-size:300% 300%!important;background-repeat:no-repeat!important}
+@media(max-width:760px){#game-app dialog.career-map.focus-career-map .map-body{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
