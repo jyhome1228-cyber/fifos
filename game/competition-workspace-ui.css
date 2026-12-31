@@ -149,3 +149,75 @@ dialog.cb-dialog :is(button,select),dialog.league-guide-dialog :is(button,select
 #game-app .career-shell .menu-schedule .diary .week .day.upcoming:is(:hover,:focus-within){
  background:#24465f!important;border-color:#7092ab!important
 }
+
+/* One perimeter for the split control. Keep the help popover outside the box. */
+@layer fe-controls {
+ body.game #game-app .career-shell .fe-quick > button.button.secondary[data-action="quick-sim"]:is(:disabled,:enabled) {
+  border:0!important;border-radius:3px 0 0 3px!important;box-shadow:none!important;
+ }
+ body.game #game-app .career-shell .fe-quick > button.fe-quick-info {
+  border:0!important;border-inline-start:1px solid #a2b6c9!important;border-radius:0 3px 3px 0!important;box-shadow:none!important;
+ }
+}
+#game-app .career-shell .fe-quick{border:1px solid #a2b6c9;border-radius:4px;box-shadow:none}
+#game-app .career-shell .fe-quick button:focus-visible{outline:2px solid #46799e;outline-offset:-4px}
+
+/* League browser and season results */
+#game-app .career-shell .menu-world .world-season{gap:12px}
+#game-app .menu-world .world-club{display:flex;gap:14px;align-items:center}
+#game-app .menu-world .world-badge{width:54px;height:54px;object-fit:contain}
+#game-app .menu-world .world-final .world-club small{font-size:14px;color:#daebfa}
+#game-app .menu-world .world-final .world-club h1{font-size:23px;margin:4px 0 0;line-height:1.3;color:white}
+#game-app .menu-world .world-final+.campaign{margin-top:-12px;background:white;border:1px solid #d2dfe8;padding:18px;border-radius:0 0 4px 4px}
+#game-app .menu-world .campaign .world-destination{display:flex;gap:12px;align-items:center}
+#game-app .menu-world .world-final+.campaign header{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px}
+#game-app .menu-world .world-final+.campaign header>div{min-width:0}
+#game-app .menu-world .world-final+.campaign header small{font-size:14px;font-weight:600;color:#445c72}
+#game-app .menu-world .world-final+.campaign h2{font-size:21px;color:#143756}
+#game-app .menu-world .world-final+.campaign .campaign-mark{width:62px;height:48px;object-fit:contain}
+#game-app .menu-world .world-final+.campaign dl{margin:16px 0 0;padding:14px;background:#edf3f8;border-radius:4px}
+#game-app .menu-world .world-final+.campaign dl dt{font-size:14px;color:#40576b}
+#game-app .menu-world .world-final+.campaign dl dd{font-size:20px;color:#112e48;font-weight:800}
+#game-app .menu-world .world-final+.campaign .campaign-line{margin-top:10px;padding:6px 0;border:0;font-size:15px}
+#game-app .menu-world .world-final+.campaign .campaign-line b{margin-left:4px}
+#game-app .menu-world .world-picker{min-width:0;display:grid;gap:12px;padding:14px;background:#fff;border:1px solid #d1dce6;border-radius:4px}
+#game-app .menu-world .world-countries{display:flex;flex-wrap:wrap;gap:6px}
+#game-app .menu-world .world-countries button{background:#fff;border:1px solid #bfcedb;border-radius:4px;color:#213e58;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#game-app .menu-world .world-countries .setup-country-flag{width:21px;height:14px;min-width:0;flex:none;display:inline-block}
+#game-app .menu-world .world-countries button:hover{background:#e9f1f7}
+#game-app .menu-world .world-countries button[aria-pressed=true]{background:#17334c;border-color:#17334c;color:white}
+#game-app .career-shell .menu-world .world-picker .world-leagues{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
+#game-app .career-shell .menu-world .world-picker .world-leagues>button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:9px;align-content:start;padding:12px;text-align:left;border:1px solid #c7d5e1;color:#152e46;box-shadow:none;white-space:normal}
+#game-app .career-shell .menu-world .world-picker .world-leagues>button.active{background:linear-gradient(115deg,#122b45,#215075);color:white;border-color:#17334c;box-shadow:none}
+#game-app .menu-world .world-mark{display:grid;place-items:center;background:white;border-radius:4px;width:52px;height:44px}
+#game-app .menu-world .world-mark img{width:46px;height:38px;object-fit:contain}
+#game-app .menu-world .world-copy b{font-size:15px;line-height:1.35;color:inherit}
+#game-app .menu-world .world-copy small{font-size:13px;line-height:1.5;color:#415971;font-weight:550;margin-top:3px}
+#game-app .menu-world .world-picker .world-leader{display:flex;border:0;padding:0;gap:6px;align-items:center;color:#243f57;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .menu-world .world-leader .tiny-crest{width:21px;height:21px;object-fit:contain;background:white;border-radius:4px;padding:2px;flex:none}
+#game-app .menu-world .world-leader strong{margin-left:auto;font-size:12px;white-space:nowrap}
+#game-app .menu-world .world-place{white-space:nowrap;font-weight:750}
+#game-app .career-shell .menu-world .world-picker .active :is(.world-copy,.world-copy b,.world-leader,.world-leader span,.world-leader strong){color:white;opacity:1}
+#game-app .career-shell .menu-world .world-picker .active .world-copy small{color:#e0efff;opacity:1}
+#game-app .menu-world .world-picker button:focus-visible{outline:2px solid #356f96;outline-offset:2px}
+@media(min-width:1550px){#game-app .career-shell .menu-world .world-picker .world-leagues{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){
+ #game-app .menu-world .world-picker{padding:9px;gap:10px}
+ #game-app .menu-world .world-countries{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+ #game-app .menu-world .world-countries button{font-size:13px;padding:5px 2px;min-height:44px;gap:4px}
+ #game-app .menu-world .world-countries button:first-child{grid-column:1/-1}
+ #game-app .menu-world .world-final+.campaign{padding:12px}
+ #game-app .menu-world .world-final+.campaign header{grid-template-columns:44px 1fr;gap:10px}
+ #game-app .menu-world .world-final+.campaign .world-destination{grid-column:1/-1;gap:10px}
+ #game-app .menu-world .world-final+.campaign .campaign-mark{width:44px;height:40px}
+ #game-app .menu-world .world-final+.campaign h2{font-size:18px}
+ #game-app .menu-world .world-final+.campaign dl{grid-template-columns:1fr 1fr;gap:12px 6px;padding:10px}
+ #game-app .menu-world .world-final+.campaign dl dd{font-size:16px}
+ #game-app .menu-world .world-final+.campaign dl dt{font-size:13px}
+}
+.world-countries .setup-country-flag{outline:1px solid #8095aa55}
+.world-countries .flag-eng{background:linear-gradient(90deg,transparent 43%,#c51b35 43% 57%,transparent 57%),linear-gradient(white 40%,#c51b35 40% 60%,white 60%)}
+.world-countries .flag-ger{background:linear-gradient(#181818 33%,#ce192f 33% 67%,#f8c744 67%)}
+.world-countries .flag-fra{background:linear-gradient(90deg,#184599 33%,white 33% 67%,#d52a3a 67%)}
+.world-countries .flag-ita{background:linear-gradient(90deg,#108354 33%,white 33% 67%,#d52a3a 67%)}
+.world-countries .flag-esp{background:linear-gradient(#b71a2e 25%,#ffca3d 25% 75%,#b71a2e 75%)}
