@@ -15,7 +15,19 @@ try{
   await p.locator('.hero .bars button').nth(1).click();await p.locator('.hero[data-slide="1"]').waitFor({state:'visible'});assert.equal(await p.locator('.hero .bars button').nth(1).getAttribute('aria-pressed'),'true');
   await p.locator('.hero .bars button').first().click();await p.locator('.hero[data-slide="0"]').waitFor({state:'visible'});
   await p.locator('.fe-site-menu').click();await p.locator('.fe-mega').waitFor({state:'visible'});await fits();await p.keyboard.press('Escape');
-  for(const img of await p.locator('.home-guide img,.home-magazine-grid img,.home-world .clubs img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());assert.ok(await img.evaluate(e=>e.naturalWidth>0));}
+  const choices=p.locator('.fe-switch button');
+  assert.equal(await choices.count(),4);
+  for(const [i,id] of ['match-3d','match-2d','transfer','training'].entries()){
+   const choice=choices.nth(i);await control(choice);await choice.click();
+   assert.equal(await choice.getAttribute('aria-pressed'),'true');
+   assert.equal(await p.locator('.fe-scene:visible').count(),1);
+   const scene=p.locator('#show-'+id);await scene.waitFor({state:'visible'});
+   const img=scene.locator('img');await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());
+   assert.ok(await img.evaluate(e=>e.naturalWidth>=700&&e.currentSrc.includes('/guide/images/')));
+   assert.equal(await scene.locator('a').getAttribute('href'),'./guide/#'+['match','squad','growth','growth'][i]);await fits();
+  }
+  await choices.first().click();
+  for(const img of await p.locator('.home-magazine-grid img,.home-world .clubs img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());assert.ok(await img.evaluate(e=>e.naturalWidth>0));}
   await p.evaluate(()=>scrollTo(0,0));await fits();await p.screenshot({path:'portal-ui2-'+width+'-home.png',fullPage:true});
   await go('/updates/?post=homepage-renewal-7');
   const button=p.locator('.reader .note-link').first();await button.waitFor();await control(button);await control(p.locator('.reader>a').first());await fits();
