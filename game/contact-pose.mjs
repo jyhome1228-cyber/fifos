@@ -4,7 +4,7 @@ import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const x=new T.Vector3(1,0,0),z=new T.Vector3(0,0,1),rotation=new T.Quaternion(),turn=new T.Quaternion();
 const rigs=new WeakMap();
-const turnAxis=new T.Vector3();
+const turnAxis=new T.Vector3(),gripPoint=new T.Vector3();
 function bind(slot){
  const joint=name=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
  const pelvis=joint('pelvis'),spine=joint('spine'),chest=joint('chest'),head=joint('head');
@@ -185,20 +185,36 @@ export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  for(let i=0;i<rig.joints.length;i++)rig.saved[i].copy(rig.joints[i].quaternion);
  rig.active=true;
  if(pulling){
-  // A shirt pull uses the near hand alone. Leave the running legs,
-  // supporting arm and pitch position exactly as sampled by the mixer.
+  // Reach with one hand. Keep the original cadence of both legs
+  // and counterbalance with the free arm.
   const arm=challenge.leadLeft?rig.left:rig.right,side=challenge.leadLeft?1:-1;
   const angle=pullTarget?Math.atan2(pullTarget.worldX-rig.x,pullTarget.worldZ-rig.z):challenge.yaw;
   const delta=(angle??slot.root.rotation.y)-slot.root.rotation.y;
   const turn=T.MathUtils.clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-.85,.85);
   const tug=smooth(.132,.307,age);
-  rig.spine.rotateX(w*(.14-.21*tug));
+  const distance=pullTarget?Math.hypot(pullTarget.worldX-rig.x,pullTarget.worldZ-rig.z):0;
+  const lean=smooth(.76,1.14,distance)*(1-tug);
+  rig.spine.rotateX(w*(.14+.37*lean-.21*tug));
+  rig.head.rotateX(-w*.23*lean);
   rig.chest.rotateY(w*(turn*.55-side*(.23-.30*tug)));
   rig.head.rotateY(w*(turn*.23+side*.12));
-  bend(arm[3],1.75+.56*tug,w,-side*.08);
+  bend(arm[3],1.75-.415*lean+.56*tug,w,-side*.08);
   arm[3].rotateY(w*(turn*.44-side*.13));
   bend(arm[4],-.30-.78*tug,w);
   bend(arm[5],-.12-.34*tug,w);
+  if(distance>.72&&distance<1.46&&age<.35){
+   // Close the last part of the stride at the shirt surface, then
+   // let go. Do not stretch the skeleton or move the victim or ball.
+   arm[5].updateWorldMatrix(true,false);
+   gripPoint.set(0,.11,-.015).applyMatrix4(arm[5].matrixWorld);
+   const dx=pullTarget.worldX-gripPoint.x,dz=pullTarget.worldZ-gripPoint.z;
+   const gap=Math.hypot(dx,dz);
+   const step=T.MathUtils.clamp(gap-.09,0,.31)*smooth(0,.11,age)*(1-smooth(.17,.35,age));
+   if(gap>.09){
+    slot.root.position.x+=dx*step/gap;
+    slot.root.position.z+=dz*step/gap;
+   }
+  }
   return;
  }
  let i=0;
