@@ -1,0 +1,155 @@
+/* Stage 14 · game feedback and missions. Keep all overrides local to these components. */
+#game-app .career-shell .experience-office{width:min(100%,1120px);margin-inline:auto;display:grid;gap:12px;color:#142e47;line-height:1.45}
+#game-app .career-shell :is(.menu-missions .office-missions,.menu-rewards .office-rewards).experience-office{width:min(100%,1120px);gap:12px}
+.experience-office :is(h1,h2,p,ul){margin:0}
+#game-app .experience-office .quest-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;background:linear-gradient(115deg,#10283f,#20455f);color:#fff;border:1px solid #1e4059;border-radius:6px;min-height:94px}
+#game-app .quest-hero h1{font-size:24px;color:#fff;font-weight:750;line-height:1.2;margin:5px 0 0}
+#game-app .quest-hero :is(small,span){color:#dce7f1;font-size:12px;font-weight:600}
+#game-app .quest-hero-stat{display:grid;gap:3px;text-align:right}
+#game-app .quest-hero-stat strong{font-size:26px;line-height:1.2;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#game-app .quest-hero-stat strong small{font-size:14px}
+#game-app .experience-office .office-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;background:#dce6ed;border:1px solid #c9d6e1;border-radius:6px}
+#game-app .experience-office .office-tabs button{min-height:44px;border:1px solid transparent;border-radius:4px;box-shadow:none;background:transparent;font-size:14px;color:#233f56;font-weight:650}
+#game-app .experience-office .office-tabs button[aria-pressed=true]{background:#173850;border-color:#173850;color:#fff}
+#game-app .experience-office .office-tabs button span{background:#d8e6ee;color:#16354f;border-radius:4px;padding:2px 5px;line-height:1}
+#game-app .career-shell .menu-missions .quest-board{display:grid;gap:16px;padding:18px;background:#fff;border:1px solid #d1dce5;border-radius:6px;min-width:0;box-shadow:none}
+#game-app .quest-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px}
+#game-app .quest-overview h2,#game-app .reward-vault-head h2{font-size:18px;color:#142e47;font-weight:750;margin:0}
+#game-app .quest-overview p,#game-app .reward-vault-head p{font-size:13px;color:#4a6479;margin-top:4px}
+#game-app .quest-count{font-size:13px;font-weight:650;color:#4a6479;white-space:nowrap}
+#game-app .quest-count b{font-size:23px;color:#173850}
+#game-app .quest-overview progress{grid-column:1/-1;margin-top:9px;height:6px;width:100%}
+#game-app .experience-office progress{appearance:none;display:block;overflow:hidden;border:0;border-radius:3px;background:#dce6ee;accent-color:#305c7a}
+#game-app .experience-office progress::-webkit-progress-bar{background:#dce6ee;border-radius:3px}
+#game-app .experience-office progress::-webkit-progress-value{background:#305c7a;border-radius:3px}
+#game-app .experience-office progress::-moz-progress-bar{background:#305c7a;border-radius:3px}
+#game-app .quest-season-nav{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+#game-app .quest-season-nav button{padding:5px 12px;min-height:36px;border:1px solid #c9d7e2;color:#203e55;background:#fff;border-radius:4px}
+#game-app .quest-season-nav button[aria-pressed=true]{background:#173850;color:#fff;border-color:#173850}
+#game-app .quest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0!important;gap:10px;margin:0}
+#game-app .career-shell .menu-missions .experience-office .quest-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;gap:13px;padding:14px;min-height:0;margin:0;text-align:left;border:1px solid #cddbe5;border-radius:6px;background:#f8fafc;color:#17324b;box-shadow:none;opacity:1}
+#game-app .career-shell .menu-missions .experience-office .quest-card.quest-ready{background:#e9f1f7;border:1px solid #8faec4}
+#game-app .career-shell .menu-missions .experience-office .quest-card.quest-paid{background:#f5f7f9;border:1px solid #d5dfe7;opacity:1}
+#game-app .quest-top{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start;min-width:0}
+#game-app .quest-symbol{display:grid;place-items:center;height:38px;width:38px;background:#dce8f1;color:#234760;border:1px solid #bdcfdd;border-radius:5px;font-size:16px;font-weight:750}
+#game-app .quest-ready .quest-symbol{background:#173850;color:#fff;border-color:#173850}
+#game-app .quest-symbol svg{width:23px;height:23px}
+#game-app .quest-copy{display:grid;gap:4px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .quest-copy strong{display:block;color:#142e47;font-size:15px;font-weight:750;line-height:1.35;opacity:1}
+#game-app .quest-copy small{display:block;color:#425e73;font-size:13px;font-weight:500;line-height:1.4;opacity:1}
+#game-app .quest-status{font-size:11px;line-height:1.5;font-weight:650;background:#e0e8ef;border:1px solid #cfdae3;color:#3f5b70;border-radius:4px;padding:3px 6px;white-space:nowrap}
+#game-app .quest-ready .quest-status{background:#d6e5ef;color:#183c57;border-color:#9fb8ca}
+#game-app .quest-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+#game-app .quest-progress progress{width:100%;height:5px}
+#game-app .quest-progress b{font-size:12px;color:#37556c;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
+#game-app .quest-bottom{display:flex;gap:10px;justify-content:space-between;align-items:center}
+#game-app .quest-pay{display:grid;gap:1px}
+#game-app .quest-pay small{font-size:11px;color:#526a7d}
+#game-app .quest-pay b{font-size:18px;font-weight:800;color:#173850;font-variant-numeric:tabular-nums;white-space:nowrap}
+#game-app .quest-state-end{font-size:13px;font-weight:650;color:#435f74}
+#game-app .career-shell .experience-office :is(.om-claim,.om-go){border:1px solid #173850;border-radius:4px;min-height:40px;min-width:94px;padding:7px 12px;margin:0;font-size:13px;line-height:1.25;font-weight:650;width:auto;box-shadow:none;background:#173850;color:#fff;white-space:normal}
+#game-app .career-shell .experience-office .om-go{color:#173850;border-color:#bccdda;background:#fff}
+#game-app .career-shell .experience-office .om-claim:disabled{background:#dce5ed;color:#4b6579;border-color:#c6d4df;opacity:1}
+#game-app .career-shell .experience-office :is(.om-claim,.om-go):hover:not(:disabled){border-color:#10283f;background:#204763;color:#fff;box-shadow:none}
+#game-app .quest-final{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:15px;border:1px solid #9bb3c6;border-radius:6px;background:#e8eff5}
+#game-app .quest-final>div{display:grid;gap:2px;flex:1;min-width:120px}
+#game-app .quest-final small{font-size:12px;color:#4c6579}
+#game-app .quest-final strong{font-size:15px;color:#183850}
+#game-app .quest-final>b{font-size:19px;color:#173850;font-variant-numeric:tabular-nums}
+#game-app .reward-vault{background:#fff;border:1px solid #ccd9e3;border-radius:6px;padding:18px;display:grid;gap:14px}
+#game-app .reward-vault-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#game-app .reward-vault-head>strong{font-size:23px;color:#173850;white-space:nowrap}
+#game-app .reward-prize-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#game-app .reward-prize{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:11px;padding:13px;border:1px solid #b8ccd9;border-radius:6px;background:#eef4f8;color:#173850}
+#game-app .reward-token{display:grid;place-items:center;aspect-ratio:1;background:linear-gradient(140deg,#16354e,#315e7d);color:#fff;border:1px solid #7896ac;border-radius:5px;font-size:17px;letter-spacing:.03em;font-weight:800}
+#game-app .reward-prize>div{display:grid;gap:2px;min-width:0}
+#game-app .reward-prize small{font-size:11px;color:#4d657a}
+#game-app .reward-prize strong{font-size:14px;word-break:keep-all;overflow-wrap:anywhere;color:#142e47}
+#game-app .reward-prize b{font-size:18px;color:#173850}
+#game-app .reward-prize button.om-claim{min-width:57px}
+#game-app .reward-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#game-app .reward-shortcuts button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #cbd9e4;background:#fff;color:#183850;border-radius:5px;min-height:48px;padding:9px 12px;box-shadow:none;font-size:13px}
+#game-app .reward-shortcuts b{margin-left:auto;white-space:nowrap;font-size:14px}
+#game-app .reward-history{background:#fff;border:1px solid #cbd9e4;border-radius:6px;padding:0;min-width:0}
+#game-app .reward-history summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:56px;padding:10px 16px;list-style:none;color:#142e47}
+#game-app .reward-history summary::-webkit-details-marker{display:none}
+#game-app .reward-history summary::after{content:"+";font-size:20px;font-weight:500}
+#game-app .reward-history[open] summary::after{content:"−"}
+#game-app .reward-history summary>div{display:grid;gap:2px}
+#game-app .reward-history summary strong{font-size:15px}
+#game-app .reward-history summary small{font-size:12px;color:#496478}
+#game-app .reward-history-list{display:grid;gap:5px;padding:0 12px 12px;max-height:390px;overflow:auto}
+#game-app .reward-history .office-receipt{grid-template-columns:minmax(0,1fr) auto auto;padding:10px;gap:10px;border:1px solid #d8e2e9;border-radius:4px}
+#game-app .reward-history .office-receipt strong{font-size:13px;color:#173850}
+#game-app .experience-office .office-empty{color:#405c73;padding:10px 0;grid-column:1/-1}
+.experience-signal{position:fixed;right:20px;top:78px;z-index:10005;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;max-width:min(480px,calc(100vw - 40px));padding:13px 16px;border:1px solid #6c879c;border-radius:6px;background:#142e46;color:white;box-shadow:0 4px 16px #0c1e3330;pointer-events:none;animation:experience-arrive .22s ease-out both}
+.experience-signal div{display:grid;gap:2px;min-width:0}
+.experience-signal strong{color:#fff;font-size:15px;font-weight:750}
+.experience-signal small{color:#d8e7f1;font-size:12px;line-height:1.4}
+.experience-signal>b{font-size:13px;font-weight:750;color:#fff;max-width:160px;line-height:1.35;text-align:right}
+.experience-symbol{display:grid;place-items:center;width:42px;height:42px;border:1px solid #a5b8c8;border-radius:5px;background:#294c68;color:#fff;font-size:21px;font-weight:800}
+@keyframes experience-arrive{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+dialog.fe-decision.fe-mission-reward .fe-decision-money{background:#152f47;color:#fff;border:1px solid #2d5875;border-radius:6px;padding:16px;animation:experience-arrive .25s ease-out both}
+dialog.fe-decision.fe-mission-reward .fe-decision-money :is(span,strong,small){color:#fff}
+dialog.fe-decision.fe-transfer-response .fe-decision-status{background:#eef2f6;color:#173850;border:1px solid #c3d1dc;border-radius:5px;padding:10px 12px}
+dialog.fe-decision.fe-transfer-response .fe-decision-status span{background:#29465f;color:white;border-radius:4px}
+#game-app dialog.player-transaction.tx-celebrate .tx-header{background:#173850;color:#fff;animation:experience-arrive .22s ease-out both;border:1px solid #173850;border-radius:5px}
+#game-app dialog.player-transaction.tx-celebrate .tx-header :is(span,h2){color:#fff}
+#game-app dialog.player-transaction.tx-celebrate .tx-header button{color:white;border-color:#91a7b9;background:#25455f}
+#game-app dialog.player-transaction.tx-celebrate .tx-card{animation:experience-arrive .25s ease-out both}
+dialog.career-loading{border:1px solid #6a849a;border-radius:6px;background:#142e46;color:#fff;box-shadow:0 10px 28px #10253b28}
+dialog.career-loading section{gap:16px}
+dialog.career-loading :is(strong,p){color:#fff}
+dialog.career-loading>div{background:#31516a;overflow:hidden;border-radius:3px;height:4px}
+dialog.career-loading>div:after{background:#c2d9eb}
+#game-app .office-sync-status{border:1px solid #638199;border-radius:6px}
+@media(max-width:760px){
+ #game-app .career-shell .experience-office{gap:8px}
+ #game-app .experience-office .quest-hero{padding:14px;min-height:77px}
+ #game-app .quest-hero h1{font-size:20px}
+ #game-app .quest-hero-stat strong{font-size:21px}
+ #game-app .quest-hero :is(small,span){font-size:11px}
+ #game-app .experience-office .office-tabs button{font-size:12px;padding:5px 2px;min-height:40px}
+ #game-app .career-shell .menu-missions .quest-board,#game-app .reward-vault{padding:12px;gap:12px}
+ #game-app .quest-grid,#game-app .reward-prize-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ #game-app .career-shell .menu-missions .experience-office .quest-card{padding:12px;gap:10px}
+ #game-app .quest-top{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}
+ #game-app .quest-symbol{width:32px;height:32px;font-size:14px}
+ #game-app .quest-copy strong{font-size:14px}
+ #game-app .quest-copy small{font-size:12px}
+ #game-app .quest-pay b{font-size:17px}
+ #game-app .quest-status{font-size:10px;padding:2px 4px}
+ #game-app .quest-final{padding:11px;gap:8px}
+ #game-app .quest-final>b{font-size:17px}
+ #game-app .reward-vault-head>strong{font-size:19px}
+ #game-app .reward-prize{grid-template-columns:40px minmax(0,1fr) auto;padding:10px;gap:9px}
+ #game-app .reward-prize b{font-size:16px}
+ #game-app .reward-shortcuts{gap:4px}
+ #game-app .reward-shortcuts button{display:grid;justify-items:start;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:7px;font-size:12px}
+ #game-app .reward-shortcuts button>span:first-child{grid-column:1/-1}
+ #game-app .reward-shortcuts b{margin-left:0}
+ #game-app .reward-history .office-receipt{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+ #game-app .reward-history .office-receipt>span{grid-column:2;text-align:right;font-size:11px}
+ .experience-signal{top:66px;right:8px;max-width:calc(100vw - 16px);padding:10px;gap:8px;grid-template-columns:34px minmax(0,1fr)}
+ .experience-symbol{width:34px;height:34px}
+ .experience-signal>b{grid-column:2;text-align:left;max-width:none;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.experience-signal,dialog.fe-decision.fe-mission-reward .fe-decision-money,#game-app dialog.player-transaction.tx-celebrate :is(.tx-header,.tx-card){animation:none}}
+/* Keep the result emphasis on the valuable amount rather than duplicated rules. */
+dialog.fe-decision.fe-mission-reward .fe-decision-facts{display:block;border:1px solid #d3dee7;border-radius:5px;padding:0 12px;background:#f6f9fb}
+dialog.fe-decision.fe-mission-reward .fe-decision-facts>div{border:0;display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0}
+dialog.fe-decision.fe-mission-reward .fe-decision-money{min-height:80px;justify-content:space-between}
+dialog.fe-decision.fe-mission-reward .fe-decision-money strong{font-size:30px}
+dialog.fe-decision.fe-mission-reward .fe-decision-status{color:#234760}
+dialog.fe-decision.fe-mission-reward .fe-decision-status span{background:#dce8f1;color:#234760;border-radius:4px}
+#game-app dialog.player-transaction.tx-celebrate .tx-header h2{display:flex;gap:8px;align-items:center}
+#game-app dialog.player-transaction.tx-celebrate .tx-result-mark{display:inline-grid;place-items:center;width:27px;height:27px;flex:none;background:#315873;color:#fff;border:1px solid #a2b8c9;border-radius:4px;margin:0;font-size:17px;font-weight:700}
+.experience-signal:is([data-kind=level],[data-kind=achievement]){top:165px;right:auto;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:14px 16px;animation:experience-level-arrive .24s ease-out both}
+.experience-signal:is([data-kind=level],[data-kind=achievement]) .experience-symbol{width:48px;height:48px;font-size:24px;background:#365b76}
+.experience-signal:is([data-kind=level],[data-kind=achievement]){grid-template-columns:48px minmax(0,1fr) auto}
+.experience-signal:is([data-kind=level],[data-kind=achievement]) strong{font-size:17px}
+@keyframes experience-level-arrive{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+#game-app .career-setup .career-step-status{background:#173850;color:#fff;border:1px solid #56728b;border-radius:5px}
+@media(max-width:760px){.experience-signal:is([data-kind=level],[data-kind=achievement]){top:164px;grid-template-columns:48px minmax(0,1fr);padding:11px 13px}}
+@media(prefers-reduced-motion:reduce){.experience-signal:is([data-kind=level],[data-kind=achievement]){animation:none}}
+html[data-forza-reduce-motion=true] .experience-signal,html[data-forza-reduce-motion=true] dialog.fe-decision.fe-mission-reward .fe-decision-money,html[data-forza-reduce-motion=true] #game-app dialog.player-transaction.tx-celebrate :is(.tx-header,.tx-card){animation:none!important}
