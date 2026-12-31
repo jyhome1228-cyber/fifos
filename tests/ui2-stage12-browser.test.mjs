@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const width=Number(process.argv[2]||1440);
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}: {})});
+const page=await browser.newPage({viewport:{width,height:900},isMobile:width<=760,hasTouch:width<=760,reducedMotion:'reduce'});
+const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+const click=async s=>page.locator(s).first().click({timeout:45000});
+const btn=name=>page.getByRole('button',{name,exact:true});
+const fits=async label=>{const g=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(g.scroll<=g.width+1,label+' '+JSON.stringify(g));};
+const shot=async name=>page.screenshot({path:'stage12-'+name+'-'+width+'.png'});
+async function menu(tab){await click('.career-nav [data-open-menu]');await click('dialog.career-map[open] [data-tab="'+tab+'"]');await page.locator('.menu-'+tab).waitFor();await fits(tab);}
+const balance=()=>page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance);
+const notice=()=>page.locator('dialog.fe-decision[open]');
+async function ack(){await notice().waitFor();await notice().locator('[data-decision=confirm]').click();await notice().waitFor({state:'detached'});}
+try{
+ await page.goto(process.env.CAREER_QA_URL||'http://127.0.0.1:8765/game/',{waitUntil:'domcontentloaded'});
+ const local=page.locator('[data-account-action="local"]');await local.or(page.locator('[data-action="new"]')).first().waitFor({timeout:60000});if(await local.isVisible())await local.click();
+ await click('[data-action="new"]');await page.locator('#manager').fill('Office QA '+width);
+ await btn('프로필 선택').click();await page.getByRole('button',{name:/마커스 휘트필드/}).click();await click('.onboarding-step-1 [data-action=next]');
+ await page.getByRole('button',{name:/애슈본 FC/}).click({timeout:60000});await btn('이 구단 선택').click();await btn('커리어 시작').click();
+ await page.locator('.focus-home').waitFor({timeout:45000});
+ await click('.career-nav [data-open-menu]');const map=page.locator('dialog.career-map[open]');await map.waitFor();assert.equal(await map.locator('.map-body>section').count(),6);await shot('directory');
+ await click('dialog.career-map [data-office-settings]');const settings=page.locator('#game-settings[open]');await settings.waitFor();await fits('settings');await shot('settings');
+ const motion=settings.locator('#game-reduce-motion');const beforeMotion=await motion.isChecked();await motion.setChecked(!beforeMotion);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('forza.motion.reduced')),String(!beforeMotion));await settings.getByRole('button',{name:'확인',exact:true}).click();
+ await menu('news');await page.locator('.news-editorial').waitFor();await shot('news');
+ await menu('club');await page.locator('.office-club').waitFor();await shot('club');
+ await menu('finance');await page.locator('.fin-summary').waitFor();await shot('finance');await click('.office-book>summary');await fits('finance-breakdown');await shot('finance-breakdown');
+ await click('.fin-filter button[aria-pressed=false]');await fits('sponsor-filter');const sponsor=page.locator('[data-partner]').first();
+ const beforeSponsor=await balance(),partner=await sponsor.getAttribute('data-partner');await sponsor.click();await notice().waitFor();await shot('sponsor-confirm');
+ await notice().locator('[data-decision=confirm]').click();await page.locator('dialog.fe-decision.is-success[open]').waitFor();await shot('sponsor-success');await ack();
+ assert.ok(await balance()>beforeSponsor);assert.equal(await page.evaluate(()=>ClubFinance.current(state.career).id),partner);
+ await menu('contracts');await page.locator('.desk-contract .contract-stats').waitFor();await shot('contracts');
+ const id=await page.evaluate(()=>[...document.querySelectorAll('[data-renew-id]')].sort((a,b)=>Number(a.dataset.demand)-Number(b.dataset.demand))[0]?.dataset.renewId);
+ assert.ok(id);const player=await page.evaluate(id=>byClub(state.career.clubId).players.find(p=>p.id===id).nameKo,id);
+ await page.locator('[data-contract-search]').fill(player);assert.equal(await page.locator('.ops-contract:not([hidden])').count(),1);await shot('contract-search');
+ const row=page.locator('.ops-contract:has([data-renew-id="'+id+'"])');await row.locator('summary').click();await row.locator('.renew-row select').selectOption('1');await fits('contract-detail');await shot('contract-detail');
+ const oldBalance=await balance();assert.ok(await row.locator('[data-renew]').isEnabled());await row.locator('[data-renew]').click();const tx=page.locator('#player-transaction[open]');await tx.waitFor();await shot('contract-confirm');await tx.locator('[data-tx-confirm]').click();await tx.locator('[data-tx-ack]').waitFor();await tx.locator('[data-tx-ack]').click();
+ assert.ok(await balance()<oldBalance);assert.equal(await page.evaluate(id=>ClubDesk.terms(state.career,byClub(state.career.clubId).players.find(p=>p.id===id)).renewed,id),true);
+ await menu('achievements');await page.locator('.office-manager-hero').waitFor();await shot('manager');
+ await page.locator('.manager-hall').scrollIntoViewIfNeeded();await click('.award-panel>summary');await fits('honours');await shot('honours');await click('.award-panel>summary');
+ await menu('missions');await page.locator('#om-body-debut').waitFor();await shot('missions');
+ const prior=await balance();await click('[data-onboard-claim="appointment"]');await notice().waitFor();await shot('mission-claim');await ack();assert.equal(await balance(),prior+500);assert.equal(await page.locator('[data-onboard-claim="appointment"]').count(),0);
+ await click('[data-office-mission="daily"]');await page.locator('#om-body-daily').waitFor();await click('[data-onboard-day="day2"]');assert.equal(await page.locator('[data-onboard-day="day2"]').getAttribute('aria-pressed'),'true');await fits('daily');await shot('daily');
+ await click('[data-office-mission="season"]');await page.locator('#om-body-season').waitFor();await fits('season');await shot('season');
+ await menu('rewards');await page.locator('.office-receipt').first().waitFor();assert.ok((await page.locator('.office-receipt').first().innerText()).includes('500 EP'));await shot('rewards');
+ const finalBalance=await balance();await page.reload({waitUntil:'domcontentloaded'});
+ const home=page.locator('.focus-home'),resume=page.locator('.career-slot-open[data-save]').first();await local.or(resume).or(home).first().waitFor({timeout:60000});if(await local.isVisible())await local.click();await resume.or(home).first().waitFor({timeout:60000});if(await resume.isVisible())await resume.click();await home.waitFor();
+ assert.equal(await balance(),finalBalance);assert.equal(await page.evaluate(()=>ClubFinance.current(state.career).id),partner);assert.equal(await page.evaluate(id=>ClubDesk.terms(state.career,byClub(state.career.clubId).players.find(p=>p.id===id)).renewed,id),true);
+ await menu('rewards');assert.ok(await page.locator('.office-receipt').first().isVisible());await click('.career-nav [data-open-menu]');await click('dialog.career-map [data-office-settings]');await settings.waitFor();assert.equal(await motion.isChecked(),!beforeMotion);await settings.getByRole('button',{name:'확인',exact:true}).click();
+ assert.deepEqual(errors,[]);console.log('STAGE12_QA',JSON.stringify({width,menu:true,settingsPersisted:true,sponsor:partner,contract:id,missionClaim:500,receiptPersisted:true,manager:true,achievements:true,errors}));
+}finally{await browser.close();}

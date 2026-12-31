@@ -2523,6 +2523,27 @@ function newsDot(c,t,reading){
  try{seen=JSON.parse(localStorage.getItem(k)||"[]");if(reading||seen.some(id=>!ids.includes(id)))localStorage.setItem(k,JSON.stringify(reading?ids:seen.filter(id=>ids.includes(id))));}catch{}
  return !reading&&ids.some(x=>!seen.includes(x))?'<i class="desk-dot" aria-label="새 소식"></i>':"";
 }
+function officeMissionData(c){
+ const M=window.FIFOSOnboardingMissions, debut=M.status(c),daily=M.dailyStatus(c),seasons=Object.keys(c.seasonChallenges?.records||{}),seasonRows=seasons.flatMap(key=>M.seasonRows(c,key)||[]);
+ return {M,debut,daily,seasonRows,ready:[debut.rows.filter(m=>m.done&&!m.claimed).length+(debut.finalReady&&!debut.finalClaimed?1:0),daily.rows.filter(m=>m.done&&!m.claimed).length,seasonRows.filter(m=>m.done&&!m.claimed&&!m.archived).length]};
+}
+function officeMission(c){
+ const {M,debut,daily,seasonRows,ready}=officeMissionData(c),ids=["debut","daily","season"],labels=["신규 감독","7일 미션","시즌 도전"],selected=ids.includes(state.officeMission)?state.officeMission:"debut";
+ const idx=ids.indexOf(selected),body=[()=>M.view(c,true),()=>M.dailyView(c,true),()=>M.seasonView(c,true)][idx]();
+ // Dedicated mission page exposes the actual mission body rather than moving it into the home modal.
+ const inline=body.replace(/(id="om-body-[^"]+") hidden/g,"$1").replace(/<button[^>]*data-onboard-toggle[^>]*>[\s\S]*?<\/button>/g,"");
+ return '<section class="office-missions"><header class="office-page-head"><div><h1>미션</h1><p>'+esc(c.season)+' 시즌</p></div><div class="office-head-stat"><span>받을 수 있는 보상</span><strong>'+ready.reduce((n,v)=>n+v,0)+'건</strong></div></header><nav class="office-tabs" aria-label="미션 분류">'+ids.map((id,i)=>'<button type="button" data-office-mission="'+id+'" aria-pressed="'+(selected===id)+'">'+labels[i]+(ready[i]?'<span>'+ready[i]+'</span>':'')+'</button>').join("")+'</nav>'+inline+'</section>';
+}
+function officeRewards(c){
+ const {M,debut,daily,seasonRows,ready}=officeMissionData(c),received=Object.entries(c.fmMissionRewards||{}).reverse(),defs=[...M.MISSIONS,...M.DAYS,...M.SEASON,{id:"complete",title:"모든 신규 감독 미션 완료"}],ledger=FIFOSEnhancement.ledger(c);
+ const total=M.totals(c).ep,groups=[["debut","신규 감독"],["daily","7일 미션"],["season","시즌 도전"]];
+ const rows=received.map(([key,value])=>{const parts=key.split("/"),def=defs.find(m=>m.id===parts.at(-1)),group=groups.find(x=>x[0]===parts[0]);return '<article class="office-receipt"><div><small>'+esc(group?.[1]||"미션")+(parts[0]==="season"?" · "+esc(parts[1]):"")+'</small><strong>'+esc(def?.title||"미션 보상")+'</strong></div><b>+'+num(value)+' EP</b><span>수령 완료</span></article>';}).join("");
+ return '<section class="office-rewards"><header class="office-page-head"><div><h1>보상</h1><p>커리어 보상 내역</p></div><div class="office-head-stat"><span>보유 EP</span><strong>'+num(ledger.balance)+' EP</strong></div></header><div class="office-reward-metrics"><div><span>수령 가능한 미션 보상</span><strong>'+ready.reduce((a,b)=>a+b,0)+'건</strong></div><div><span>누적 미션 EP</span><strong>'+num(total)+' EP</strong></div><div><span>EP 지급 기록</span><strong>'+received.length+'건</strong></div></div><section class="office-card"><h2>미션 보상</h2><div class="office-reward-groups">'+groups.map(([key,label],i)=>'<article><div><strong>'+label+'</strong><small>'+ready[i]+'건 수령 가능</small></div><button type="button" data-office-mission="'+key+'">'+(ready[i]?"보상 확인":"미션 보기")+'</button></article>').join("")+'</div></section><section class="office-card"><h2>수령 내역</h2>'+(rows||'<p class="office-empty">아직 수령한 EP 미션 보상이 없습니다.</p>')+'</section><button type="button" class="button secondary" data-tab="finance">구단 재정 · 전체 EP 내역</button></section>';
+}
+function managerOffice(c,t,l){
+ const progress=FIFOSPlayerPacks.managerProgress(c),badge=managerBadge(c),profile=coachAvatar(c.managerProfileId,"coach-avatar office-manager-face");
+ return '<section class="office-manager"><header class="office-manager-hero">'+profile+'<div class="office-manager-name"><small>감독 정보</small><h1>'+esc(c.manager)+'</h1><p>'+logo(t,"office-manager-crest",true)+esc(t.nameKo)+' · '+esc(l.nameKo)+'</p>'+(badge?'<span class="office-manager-title">'+esc(badge)+'</span>':'')+'</div><div class="office-manager-level"><small>감독 레벨</small><strong>LV. '+progress.level+'</strong><progress value="'+progress.progress+'" max="'+Math.max(1,progress.required)+'" aria-label="감독 경험치"></progress><span>'+progress.progress+' / '+progress.required+' XP</span></div></header></section>'+FIFOSManagerBook.view(c,t.players,{leagueLogo:id=>leagueLogo(id,"mb-league-mark")});
+}
 function financePage(c,t,l){
  const F=ClubFinance,p=F.current(c),pay=F.payroll(c,t),deals=F.transfers(c),items=Object.values(c.finances||{}).filter(x=>x.season===c.season).reverse();
  const total=k=>items.reduce((a,r)=>a+r[k],0),signed=p?.upfront||0;
@@ -2536,10 +2557,10 @@ function financePage(c,t,l){
  const expenses=[["선수 영입",c.signings,"fee"],["재계약 및 FA 계약금",c.contractPayments,"cost"],["선수 급여",Object.values(c.finances||{}),"wages"],...(ledger.history.length?[["이전 강화 비용",ledger.history,"cost"]]:[])]
   .map(([name,rows,key])=>stat(name,-(rows||[]).reduce((n,row)=>n+row[key],0))).join("");
  const exposure=budget.count?'<section class="pending-bids"><h2>영입 협상 '+budget.count+'건</h2>'+stat("협상 중인 이적료",budget.total)+stat(budget.after<0?"모두 확정 시 부족액":"모두 확정 후 잔액",Math.abs(budget.after))+'<p>계약을 확정할 때만 이적료가 차감됩니다. 연봉은 별도입니다.</p><button class="button secondary" data-tab="market">이적시장</button></section>':"";
- return '<div class="fin"><h1>구단 재정</h1><div class="fin-summary">'+stat("보유 EP",balance)+stat("시즌 연봉",pay.annual)+stat("다음 리그 경기 급여",pay.due)+stat("리그 경기당 중계료",F.distribution(seasonLeagues(c).find(q=>q.id===l.id),c.clubId))+'</div>'+
+ return '<div class="fin"><header class="office-section-title"><h1>구단 재정</h1><small>'+esc(c.season)+' 시즌</small></header><div class="fin-summary">'+stat("보유 EP",balance)+stat("시즌 연봉",pay.annual)+stat("다음 리그 경기 급여",pay.due)+stat("리그 경기당 중계료",F.distribution(seasonLeagues(c).find(q=>q.id===l.id),c.clubId))+'</div>'+
  exposure+'<details class="office-book"><summary>시즌 수지 및 급여<b>상세 내역</b></summary><div class="fin-grid"><section><h2>시즌 경기 수지</h2>'+stat("경기 보상",total("base"))+stat("중계권 수입",total("tv"))+stat("홈 입장료",total("gate"))+stat("스폰서 계약금 및 지원",signed+total("sponsor"))+stat("지급한 급여",-total("wages"))+stat("경기·스폰서 순수입",signed+total("base")+total("gate")+total("tv")+total("sponsor")-total("wages"))+
- '<h2>시즌 이적 및 계약</h2>'+stat("선수 매각",deals.sold)+stat("선수 영입",-deals.bought)+stat("재계약 및 FA 계약금",-deals.contracts)+stat("이적·계약 순수입",deals.net)+(deals.partial?'<p>시즌 정보가 없는 이전 계약금은 이 표에서 제외했습니다. 보유 EP에는 이미 반영되어 있습니다.</p>':'')+
- '<h2>남은 리그 급여</h2>'+stat("현재 선수단 기준 · "+pay.remaining+"경기",pay.projected)+'<p>선수팩 출신을 포함한 등록 선수의 연봉을 리그 경기마다 나누어 지급합니다. 컵 경기에는 급여가 차감되지 않습니다.</p><button class="button secondary" data-tab="contracts">선수 계약 확인</button></section></div></details>'+
+ '</section><section><h2>시즌 이적 및 계약</h2>'+stat("선수 매각",deals.sold)+stat("선수 영입",-deals.bought)+stat("재계약 및 FA 계약금",-deals.contracts)+stat("이적·계약 순수입",deals.net)+(deals.partial?'<p>시즌 정보가 없는 이전 계약금은 이 표에서 제외했습니다. 보유 EP에는 이미 반영되어 있습니다.</p>':'')+
+ '</section><section><h2>남은 리그 급여</h2>'+stat("현재 선수단 기준 · "+pay.remaining+"경기",pay.projected)+'<p>선수팩 출신을 포함한 등록 선수의 연봉을 리그 경기마다 나누어 지급합니다. 컵 경기에는 급여가 차감되지 않습니다.</p><button class="button secondary" data-tab="contracts">선수 계약 확인</button></section></div></details>'+
  (p?'<div class="office-signed"><h2>메인 스폰서</h2>'+card(p)+'</div>':c.completedSeason?'<p>새 시즌부터 스폰서와 계약할 수 있습니다.</p>':'<h2>메인 스폰서 선택</h2><p>시즌 종료까지 한 곳과 계약합니다. 계약금은 즉시 지급되고 지원은 다음 경기부터 적용됩니다.</p><div class="sponsor-terms"><strong>'+esc(l.nameKo)+' · 감독 LV. '+scale.level+'</strong><span>기본 계약 조건 대비 <b>'+scale.multiplier.toFixed(2)+'배</b></span></div>')+
  (p||c.completedSeason?'':'<div class="fin-filter">'+F.types.map((k,i)=>'<button class="button '+(i===ix?'primary':'secondary')+'" aria-pressed="'+(i===ix)+'" data-partner-type="'+i+'">'+k+'</button>').join("")+'</div><div class="fin-options">'+pool.map(card).join("")+'</div>')+
  '<details class="fin-history"><summary>커리어 누적 EP 내역</summary><section>'+stat("시작 EP 포함 총수입",ledger.total)+stat("총지출",-ledger.spent)+stat("보유 EP",balance)+'<h3>누적 지출 상세</h3>'+expenses+stat("히든 스킬 재추첨",-FIFOSEnhancement.hiddenRerollSpent(c))+stat("EP 상점",-(window.FIFOSPlayerPacks?.purchaseSpent(c)||0))+'</section></details>'+
@@ -2608,11 +2629,11 @@ function contractPanel(c,t){
  const total=rows.reduce((v,[,x])=>v+(x.expired?0:x.wage),0);
  const expired=rows.filter(([,x])=>x.expired),expiring=c.settledContracts?[]:rows.filter(([,x])=>x.years===1&&!x.renewed);
  const free=c.freeAgents||[],balance=FIFOSEnhancement.ledger(c).balance;
- return '<section class="desk-contract" data-balance="'+balance+'"><h2>선수 계약</h2><div class="contract-stats"><span>보유 EP<b>'+num(balance)+'</b></span><span>시즌 연봉 합계<b>'+num(total)+' EP</b></span><span>만료 예정<b>'+expiring.length+'명</b></span><span>만료 · 출전 불가<b>'+expired.length+'명</b></span></div><p>계약금은 계약 시 연봉의 60~140%가 차감됩니다. 연봉은 리그 경기마다 나눠 지급합니다.</p>'+agentPanel(c,t)+
+ return '<section class="desk-contract" data-balance="'+balance+'"><header class="office-section-title"><h2>선수 계약</h2><small>'+esc(c.season)+' 시즌</small></header><div class="contract-stats"><span>보유 EP<b>'+num(balance)+'</b></span><span>시즌 연봉 합계<b>'+num(total)+' EP</b></span><span>만료 예정<b>'+expiring.length+'명</b></span><span>만료 · 출전 불가<b>'+expired.length+'명</b></span></div><p>계약금은 계약 시 연봉의 60~140%가 차감됩니다. 연봉은 리그 경기마다 나눠 지급합니다.</p>'+agentPanel(c,t)+
   (c.completedSeason&&!c.settledContracts?'<button class="button primary" data-settle-contracts="1">시즌 계약 정산</button>':'')+
   (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 연봉 '+num(ClubDesk.terms(c,p).demand)+' EP</span><button class="button secondary" data-free-agent="'+esc(p.id)+'" '+(balance<ClubDesk.fee(ClubDesk.terms(c,p).demand,2)?"disabled":"")+'>'+(balance<ClubDesk.fee(ClubDesk.terms(c,p).demand,2)?num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2)-balance)+" EP 부족":"2시즌 계약 · 계약금 "+num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2))+" EP")+'</button></div>').join(""):"")+
   (c.settledContracts&&!expired.length?'<p>이번 시즌 계약 정산이 끝났습니다. 새 시즌부터 재계약할 수 있습니다.</p>':' <div class="contract-tools"><input type="search" data-contract-search aria-label="계약 선수 검색" placeholder="선수명 또는 포지션"><label class="office-toggle"><input type="checkbox" data-only-due><span>만료 · 예정만</span></label><span class="contract-count" role="status">'+rows.length+'명</span></div><div class="ops-bulk"><button type="button" data-bulk="all">전체 선택</button><button type="button" data-bulk="due">만료자 선택</button><button type="button" data-bulk="none">해제</button><select class="ops-years" aria-label="일괄 계약 기간">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'시즌</option>').join("")+'</select><button class="button primary" data-bulk="renew" disabled>선택 재계약</button><output class="bulk-quote" aria-live="polite">'+contractQuote([],3,balance)+'</output></div>')+
-  rows.map(([p,x])=>'<div class="ops-contract" data-lookup="'+esc([p.nameKo,p.name,p.position].filter(Boolean).join(" ").toLowerCase())+'">'+((c.settledContracts&&!x.expired)||x.renewed?'<span></span>':'<input type="checkbox" aria-label="'+esc(p.nameKo)+' 선택" data-due="'+(x.years<=1)+'" data-wage="'+x.wage+'" data-demand="'+x.demand+'" data-renew-id="'+esc(p.id)+'">')+'<details><summary'+((c.settledContracts&&!x.expired)||x.renewed?' tabindex="-1" aria-disabled="true"':'')+'><strong>'+squadPortrait(p)+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+(x.expired?'계약 만료':x.years+'시즌')+'</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(x.expired?"출전 불가":c.settledContracts?"정산 완료":x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+((c.settledContracts&&!x.expired)||x.renewed?"":'<div class="desk-row renew-row" data-wage="'+x.wage+'" data-demand="'+x.demand+'"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 (EP) <input type="number" min="1" value="'+x.demand+'"></label><output aria-live="polite" class="'+(balance<x.demand?"over":"")+'">'+contractQuote([{...x,offer:x.demand}],3,balance)+'</output><button class="button primary" data-renew="'+esc(p.id)+'" '+(balance<x.demand?"disabled":"")+'>재계약 제안</button></div>')+'</details></div>').join("")+'</section>';
+  rows.map(([p,x])=>'<div class="ops-contract" data-contract-state="'+(x.expired?"expired":x.renewed?"renewed":x.years===1?"due":"active")+'" data-lookup="'+esc([p.nameKo,p.name,p.position].filter(Boolean).join(" ").toLowerCase())+'">'+((c.settledContracts&&!x.expired)||x.renewed?'<span></span>':'<input type="checkbox" aria-label="'+esc(p.nameKo)+' 선택" data-due="'+(x.years<=1)+'" data-wage="'+x.wage+'" data-demand="'+x.demand+'" data-renew-id="'+esc(p.id)+'">')+'<details><summary'+((c.settledContracts&&!x.expired)||x.renewed?' tabindex="-1" aria-disabled="true"':'')+'><strong>'+squadPortrait(p)+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+(x.expired?'계약 만료':x.years+'시즌')+'</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(x.expired?"출전 불가":c.settledContracts?"정산 완료":x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+((c.settledContracts&&!x.expired)||x.renewed?"":'<div class="desk-row renew-row" data-wage="'+x.wage+'" data-demand="'+x.demand+'"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 (EP) <input type="number" min="1" value="'+x.demand+'"></label><output aria-live="polite" class="'+(balance<x.demand?"over":"")+'">'+contractQuote([{...x,offer:x.demand}],3,balance)+'</output><button class="button primary" data-renew="'+esc(p.id)+'" '+(balance<x.demand?"disabled":"")+'>재계약 제안</button></div>')+'</details></div>').join("")+'</section>';
 }
 function pressPanel(c,t){
  const [h]=c.press||[];
@@ -2948,7 +2969,7 @@ const CAREER_NAV=[
  {id:"matches",label:"경기",target:"match",tabs:["match","schedule","standings","world","records","cups","europe","legendary","challenger"],sub:[["match","경기 준비"],["schedule","일정"],["standings","리그 순위"]],all:[["match","경기 준비"],["schedule","일정"],["standings","리그 순위"],["world","전체 리그 · 승강제"],["records","선수 기록"],["cups","국내 컵"],["europe","유럽 대항전"],["legendary","레전더리 리그"],["challenger","스타 챌린저 리그"]]},
  {id:"players",label:"선수단",target:"squad",tabs:["squad","lineup","training","hidden-skills"],sub:[["squad","선수 명단"],["lineup","전술·선발"],["training","훈련"],["hidden-skills","히든 스킬"]],all:[["squad","선수 명단"],["lineup","전술 · 선발 명단"],["training","훈련"],["hidden-skills","히든 스킬"]]},
  {id:"market",label:"영입",target:"market",tabs:["market","cards","legend-catalog"],sub:[["market","이적시장"]],all:[["market","이적시장"]]},
- {id:"menu",label:"더보기",target:"news",tabs:["news","club","finance","contracts","achievements"],sub:[["news","소식"],["club","구단 정보"],["finance","재정"],["contracts","계약"],["achievements","업적"]],all:[["news","구단 소식"],["club","구단 정보"],["finance","구단 재정 · 스폰서"],["contracts","선수 계약 · FA"],["achievements","감독 커리어 업적"]]}
+ {id:"menu",label:"더보기",target:"news",tabs:["news","club","finance","contracts","achievements","missions","rewards"],sub:[["news","소식"],["club","구단 정보"],["finance","재정"],["contracts","계약"],["achievements","감독 · 업적"],["missions","미션"],["rewards","보상"]],all:[["news","구단 소식"],["club","구단 정보"],["finance","구단 재정 · 스폰서"],["contracts","선수 계약 · FA"],["achievements","감독 정보 · 업적"],["missions","미션"],["rewards","보상"]]}
 ];
 const menuPaths={
  home:"M2.5 10 12 2.7 21.5 10V21H15v-7H9v7H2.5Z",
@@ -3005,7 +3026,7 @@ function openCareerMenu(){
  d.className="career-map focus-career-map";d.setAttribute("aria-labelledby","career-map-title");
  const route=state.tab==="packs"?"cards":state.tab,team=rawClub(s.clubId);
  const unread=trigger?.querySelector(".desk-dot")?.outerHTML||"";
- const item=(key,label,icon="")=>'<button type="button" data-tab="'+key+'"'+(route===key?' aria-current="page"':'')+'>'+icon+label+(key==="news"?unread:"")+'</button>';
+ const item=(key,label,icon="")=>key==="settings"?'<button type="button" data-office-settings>'+label+'</button>':'<button type="button" data-tab="'+key+'"'+(route===key?' aria-current="page"':'')+'>'+icon+label+(key==="news"?unread:"")+'</button>';
  const quick=CAREER_NAV.filter(n=>!n.all).map(n=>item(n.target,n.label,careerIcon(n.id))).join("")+(window.FIFOSLeagueGuide?.button()||"");
  const group=(icon,title,links)=>{
   return '<section class="map-'+icon+'"><h3>'+careerIcon(icon)+title+'</h3><nav aria-label="'+title+'">'+links.map(([key,label])=>item(key,label)).join("")+'</nav></section>';
@@ -3019,7 +3040,8 @@ function openCareerMenu(){
  d.innerHTML='<header>'+stadiumPhoto(team,"map-stadium",true)+logo(team,"map-crest",true)+
   '<div class="map-title"><h2 id="career-map-title">전체 메뉴</h2><p>'+esc(team?.nameKo||"")+'<small> · '+esc(s.season)+' 시즌</small></p></div>'+
   '<div class="map-quick">'+quick+'</div><button type="button" autofocus data-menu-close aria-label="전체 메뉴 닫기"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>'+
-  '<div class="map-body">'+group("club","구단 운영",rows("menu"))+group("matches","경기 · 기록",regular)+
+  '<div class="map-body">'+group("club","구단 운영",rows("menu").filter(([key])=>["news","club","finance","contracts"].includes(key)))+
+  group("archive","감독 · 보상",[...rows("menu").filter(([key])=>["achievements","missions","rewards"].includes(key)),["settings","환경설정"]])+group("matches","경기 · 기록",regular)+
   group("players","선수단",rows("players"))+group("trophy","대회",cups)+group("market","영입",rows("market"))+'</div>';
  d.addEventListener("click",event=>{
   if(event.target.closest("button"))d.close();
@@ -4211,7 +4233,7 @@ function paintDashboard(){
 
  const guide=window.FIFOSOperationsGuide?.view(s,state.tab,state.trainingSection,t,state.lineupDirty,state.squadNotice)||window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"";
  let body="";
- if(state.tab==="finance")body=financePage(s,t,l);if(state.tab==="news")body=newsPage(s,t);if(state.tab==="contracts")body=contractPanel(s,t);if(state.tab==="overview")body=careerHome(s,l,t,fixtures,next,current,guide);if(state.tab==="club")body=clubPanel(s,t,l,current);if(state.tab==="achievements")body=window.FIFOSManagerBook?.view(s,t.players,{leagueLogo:id=>leagueLogo(id,"mb-league-mark")})||"";
+ if(state.tab==="finance")body=financePage(s,t,l);if(state.tab==="news")body=newsPage(s,t);if(state.tab==="contracts")body=contractPanel(s,t);if(state.tab==="overview")body=careerHome(s,l,t,fixtures,next,current,guide);if(state.tab==="club")body=clubPanel(s,t,l,current);if(state.tab==="achievements")body=managerOffice(s,t,l);if(state.tab==="missions")body=officeMission(s);if(state.tab==="rewards")body=officeRewards(s);
  if(state.tab==="squad")body=squadPanel(s,l,t);if(state.tab==="hidden-skills"){
   // Use the same effective XI and bench as the tactics editor.
   const plan=state.lineupDraft?editorPlan(s,t):current;
@@ -4233,7 +4255,7 @@ function paintDashboard(){
   const career=journeyPanel(s,l,t),urgent=career.includes('journey-negative');
   body=(urgent?career:'')+derbyBanner(s,next)+body+(urgent?'':career)+legacyTactics(s);
  }
- if(state.tab==="achievements")body+=legacyHall(s);if(state.tab==="records")body+=legacyTactics(s);
+ if(state.tab==="achievements")body+=honourHall(s)+legacyHall(s);if(state.tab==="records")body+=legacyTactics(s);
  if(["world","cups","europe"].includes(state.tab))body='<div class="league-guide-entry"><span><b>수석 코치</b> · '+(state.tab==="cups"?"국내 컵대회 진행 방식":state.tab==="europe"?"유럽대항전 출전 조건":"국가별 리그 구조와 승강제")+'</span>'+(window.FIFOSLeagueGuide?.button("리그·대회 안내",state.tab==="cups"?"cup":state.tab==="europe"?"europe":"league")||"")+'</div>'+body;
  if(["squad","market","training"].includes(state.tab)){const selected=compareItems(s);if(selected.length)body=(window.FORZAPlayerCompare?.entryBar(selected)||"")+body;}
  if(state.tab!=="overview")body=guide+body;
@@ -6764,10 +6786,10 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   if(b.dataset.seasonPlan==="growth"){state.tab="training";state.trainingSection="stats";state.growthFilter="all";state.growthKeepSelection=false;state.growthMessage="";state.growthError=false;render();}
   return;
  }
- if(state.page==="dashboard"&&state.tab==="overview"&&(b.dataset.onboardToggle||b.dataset.onboardDay)){
+ if(state.page==="dashboard"&&["overview","missions"].includes(state.tab)&&(b.dataset.onboardToggle||b.dataset.onboardDay)){
   const M=window.FIFOSOnboardingMissions,c=state.career;
   if(b.dataset.onboardToggle)return missionOverlay(b.dataset.onboardToggle);
-  M.selectDay(c,b.dataset.onboardDay);render();return missionOverlay("daily");
+  M.selectDay(c,b.dataset.onboardDay);render();if(state.tab==="overview")return missionOverlay("daily");return;
  }
  if(b.dataset.opsTour!==undefined&&state.page==="dashboard"){
   const c=state.career,G=window.FIFOSOperationsGuide,n=G?.step(c),value=b.dataset.opsTour;
@@ -6803,8 +6825,8 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   }return;
  }
 
- if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&state.tab==="overview"){window.FIFOSOnboardingMissions.selectSeason(state.career,b.dataset.onboardSeasonSelect);render();return missionOverlay("season");}
- if((b.dataset.onboardClaim||b.dataset.onboardDaily||b.dataset.onboardSeason)&&state.page==="dashboard"&&state.tab==="overview"){
+ if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&["overview","missions"].includes(state.tab)){window.FIFOSOnboardingMissions.selectSeason(state.career,b.dataset.onboardSeasonSelect);render();if(state.tab==="overview")return missionOverlay("season");return;}
+ if((b.dataset.onboardClaim||b.dataset.onboardDaily||b.dataset.onboardSeason)&&state.page==="dashboard"&&["overview","missions"].includes(state.tab)){
   try{
    const c=state.career,M=window.FIFOSOnboardingMissions,id=b.dataset.onboardSeason||b.dataset.onboardDaily||b.dataset.onboardClaim;
    const next=b.dataset.onboardSeason?M.claimSeason(c,b.dataset.missionSeason,id):b.dataset.onboardDaily?M.claimDaily(c,id):M.claim(c,id),reward=M.reward(c,id);
@@ -6821,6 +6843,8 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   el.querySelector('[data-training-section="'+id+'"]')?.focus({preventScroll:true});
   window.scrollTo({top:0,behavior:"instant"});return;
  }
+ if(b.dataset.officeSettings!==undefined){const d=document.getElementById("game-settings");if(d&&!d.open)d.showModal();return;}
+ if(b.dataset.officeMission&&["debut","daily","season"].includes(b.dataset.officeMission)&&state.page==="dashboard"){state.officeMission=b.dataset.officeMission;state.tab="missions";return render();}
  if(b.dataset.openMenu)return openCareerMenu();
  if(b.dataset.answerChoice!==undefined){
   const interview=b.closest(".pr-interview"),c=state.career;
