@@ -707,15 +707,20 @@
    }
   }
   const run=clamp((speed-1.45)/4,0,1),space=room*(.42+.58*run);
-  const foot=prev?-prev.foot:p.preferredFoot==="L"?-1:1;
-  const ticks=3+Math.round(3*space);
+  // A skilled finisher takes an extra setup touch in the shooting lane.
+  // Bias it to the preferred boot in space, away from pressure in traffic.
+  const technique=clamp((Math.min(p.dribble,p.shoot)-86)/13,0,1);
+  const finish=technique*ease((depth(p,p.dir)-72)/14)*ease((18-Math.abs(p.y-34))/8);
+  const boot=p.preferredFoot==="L"?-1:1;
+  const foot=prev?-prev.foot:boot;
+  const ticks=3+Math.round(3*space*(1-.7*finish));
   const along=dx*ux+dy*uy+speed*DT,across=dy*ux-dx*uy;
   // Aim the impulse so a runner maintaining pace meets it on the
   // next stride. Solve the finite geometric sum for the launch speed.
   const drag=.92-.065*space;
   const gain=(1-drag)/(1-drag**ticks);
   const lead=.43+.055*run+.03*room;
-  const cross=clamp((foot*.105*room+.24*shield-across)*gain,-.16,.16);
+  const cross=clamp((lerp(foot*.105,boot*.20,finish)*room+(.24+.14*finish)*shield-across)*gain,-.16,.16);
   const stride=clamp((speed*DT*ticks+lead-along)*gain,.025,speed*DT+.31);
   const sx=ux*stride-uy*cross,sy=uy*stride+ux*cross;
   if((dx+sx)**2+(dy+sy)**2>1.075**2)return null;

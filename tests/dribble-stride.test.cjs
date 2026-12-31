@@ -123,3 +123,22 @@ for(const dir of [1,-1])test('ground roll '+dir+' slows between touches while th
  assert.ok(deltas.some((d,i)=>d-deltas[i-1]>.18));
  assert.deepEqual(run(w,false).world.ball,run(w).world.ball);
 });
+
+for(const dir of [1,-1])test('finishing approach '+dir+' sets up the preferred boot without skipping the roll',()=>{
+ function approach(preferredFoot,skill){
+  const {w,carrier}=setup(dir);
+  for(const q of w.players)if(q.dir!==dir&&q.row)q.y=5;
+  Object.assign(carrier,{x:dir===1?83:22,y:34,vx:dir*3.8,vy:0,tx:dir===1?98:7,ty:34,hold:0});
+  Object.assign(w.ball,{x:carrier.x+.45*dir,y:34});
+  const equip=t=>({...t,players:t.players.map(p=>p.id!==carrier.id?p:
+   {...p,preferredFoot,stats:{...p.stats,dribbling:skill,shooting:skill}})});
+  const game=S.run(equip(home),equip(away),{...opts,captureFrames:true,previous:w,endMinute:1});
+  const [start,first,second]=game.frames[0];
+  assert.ok(first.ball.coast&&second.ball.coast);
+  assert.ok((second.ball.x-first.ball.x)*dir>0&&(first.ball.x-start.ball.x)*dir>0);
+  return (second.ball.y*S.H-34)*dir;
+ }
+ const left=approach('L',99),right=approach('R',99);
+ assert.ok(left<-.1&&right>.1&&Math.abs(left+right)<.01);
+ assert.ok(approach('R',75)<right-.04);
+});
