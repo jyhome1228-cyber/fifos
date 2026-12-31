@@ -45,7 +45,7 @@ try{
    await form.locator('[data-market-interest]').click();
    assert.equal(await rows.count(),1);
    assert.match(await p.locator('.tm-result-summary strong').innerText(),/관심 선수 1명/);
-   await p.screenshot({path:'stage7-shortlist-'+width+'.png'});
+   await p.waitForFunction(()=>!document.querySelector('.tm-result-row img[data-scout-src]'));await p.screenshot({path:'stage7-shortlist-'+width+'.png'});
    await box().locator('.scout-result').click();
    const scoutDialog=p.locator('dialog.tm-market-dialog[open]');
    await scoutDialog.locator('[data-market-scout]').click();
@@ -54,7 +54,7 @@ try{
    await form.locator('[data-market-scouting]').click();
    const report=p.locator('.tm-scout-report[data-pid="'+id+'"]');
    assert.match(await report.innerText(),/관찰 중/);
-   await p.screenshot({path:'stage7-scouting-'+width+'.png'});
+   const reportGeometry=await report.evaluate(e=>{const r=x=>x.getBoundingClientRect().toJSON();return {portrait:r(e.querySelector('.squad-portrait')),name:r(e.querySelector('.tm-report-name')),status:r(e.querySelector('.tm-report-status'))}});assert.ok(reportGeometry.portrait.right<=reportGeometry.name.left+1&&reportGeometry.name.right<=reportGeometry.status.left+1,JSON.stringify(reportGeometry));await p.screenshot({path:'stage7-scouting-'+width+'.png'});
    async function resumeCareer(){
     await p.reload({waitUntil:'domcontentloaded'});
     const local=p.locator('[data-account-action="local"]'),resume=p.locator('.career-slot-open[data-save]').first(),home=p.locator('.focus-home');
