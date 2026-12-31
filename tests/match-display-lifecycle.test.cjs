@@ -240,6 +240,54 @@ test("recover a running GPU once from the latest sample, then retain the 2D fall
  assert.equal(changes.at(-1),"2d");assert.equal(timers.size,0);display.destroy();
 });
 
+test("native loss replaces one correctly sized pitch promptly with the live clock",async()=>{
+ let peer;
+ class BroadcastChannel{constructor(){peer=this;}close(){}}
+ const locks={async request(name,opt,run){await run({name});}};
+ const {display,mounts,host,changes,draws,timers,s}=setup({}, {navigator:{locks},BroadcastChannel,performance});
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ const loss=Object.assign(Error("context lost"),{code:"PITCH_GPU_LOST",contextLost:true});
+ mounts[0].options.onError(loss);
+ assert.equal(host.hidden,true);
+ assert.equal(mounts[0].view.destroyed,1);
+ peer.onmessage({data:"ready"});
+ mounts[0].options.onError(loss);
+ assert.equal(timers.size,1);
+ const [[retry,delay]]=timers;timers.clear();
+ assert.ok(delay>0&&delay<=250);
+ s.paused=false;
+ s.frames[44]=[{step:125}];
+ display.spatial(s,46,.4);
+ retry();await settle();
+ assert.equal(host.hidden,false);
+ assert.equal(host.dataset.active,"false");
+ assert.equal(changes.at(-1),"waiting");
+ assert.equal(mounts[1].options.model.q,.4);
+ display.spatial(s,47,.75);
+ mounts[1].finish();await settle();
+ assert.equal(draws.at(-1),.75);
+ assert.equal(mounts[1].view.lastOptions.clock,46+1.5+.75);
+ assert.equal(host.dataset.active,"true");
+ mounts[1].options.onError(loss);
+ assert.equal(changes.at(-1),"2d");assert.equal(timers.size,0);
+ display.destroy();
+});
+
+test("a background tab does not allocate a replacement until it becomes visible",async()=>{
+ let change;
+ const doc={hidden:false,addEventListener(k,fn){if(k==="visibilitychange")change=fn;}};
+ const {display,mounts,timers}=setup(doc);
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ mounts[0].options.onError({code:"PITCH_GPU_LOST",contextLost:true});
+ const [retry]=timers.keys();
+ doc.hidden=true;change();timers.delete(retry);retry();await settle();
+ assert.equal(timers.size,0);
+ assert.equal(mounts.length,1);
+ doc.hidden=false;change();await settle();
+ assert.equal(mounts.length,2);
+ mounts[1].finish();await settle();display.destroy();
+});
+
 test("a busy GPU does not postpone the first ready tactics frame",async()=>{
  let now=100,busy=true;
  const {display,mounts,draws,s}=setup(undefined,{performance:{now:()=>now}});
@@ -303,6 +351,22 @@ test("context loss during warmup releases the cancelled renderer before one reco
  assert.deepEqual(draws,[.65]);
  mounts[1].options.onError(loss);
  assert.equal(changes.at(-1),"2d");
+ assert.equal(timers.size,0);
+ display.destroy();
+});
+
+test("a fast recovery deadline cannot overlap a slow cancelled warmup",async()=>{
+ const {display,mounts,timers,changes}=setup();
+ display.setMode("3d");await settle();
+ mounts[0].options.onError({code:"PITCH_GPU_LOST",contextLost:true});
+ const [retry]=timers.keys();timers.clear();retry();await settle();
+ assert.equal(mounts.length,1);
+ assert.equal(changes.at(-1),"waiting");
+ mounts[0].finish();await settle();
+ assert.equal(mounts[0].view.destroyed,1);
+ assert.equal(mounts.length,2);
+ mounts[1].finish();await settle();
+ assert.equal(changes.at(-1),"3d");
  assert.equal(timers.size,0);
  display.destroy();
 });

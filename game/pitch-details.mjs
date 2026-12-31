@@ -2,7 +2,7 @@ import {rearPanel,animateNet} from './goal-net.mjs?v=net1';
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
-import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19';
+import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19-bench2';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
@@ -36,8 +36,8 @@ function addNetting(scene,stands){
  mat.forceSinglePass=true;scene.add(netMesh);
  // The two goals share an index buffer. Restrict its range without touching
  // animated positions or suppressing the off-screen goal sound.
- stands.userData.cullPitch=frustum=>{
-  stands.userData.cullBenches(frustum);
+ stands.userData.cullPitch=(frustum,focalPx)=>{
+  stands.userData.cullBenches(frustum,focalPx);
   const left=!frustum||frustum.intersectsBox(bounds[0]);
   const right=!frustum||frustum.intersectsBox(bounds[1]);
   netMesh.visible=left||right;

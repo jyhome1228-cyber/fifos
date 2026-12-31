@@ -33,8 +33,12 @@ test('the portrait worker receives one group per local sheet, reuses crops and r
  }
  const scope={Worker,OffscreenCanvas:class{},createImageBitmap(){},document:{},Image:class{},URL,location:{origin:'https://example.test'},setTimeout,clearTimeout};
  scope.Worker=class extends Worker{constructor(){super();scope.worker=this;}};
+ // The browser-like VM runs a classic script. Supply its actual module
+ // dependencies before evaluating the palette with the test origin.
+ Object.assign(scope,await import('../game/face-reference.mjs'),await import('../game/head-wrap.mjs'));
+ vm.runInNewContext(readFileSync(new URL('../game/portrait-identity.js',import.meta.url),'utf8'),scope);
  const source=readFileSync(new URL('../game/portrait-palette.mjs',import.meta.url),'utf8');
- vm.runInNewContext(source.replaceAll('import.meta.url','"https://example.test/game/portrait-palette.mjs"').replaceAll('export function','function'),scope);
+ vm.runInNewContext(source.replace(/^import .*;$/gm,'').replaceAll('import.meta.url','"https://example.test/game/portrait-palette.mjs"').replaceAll('export function','function'),scope);
  const path='public/assets/players/test.webp',face={path,cols:3,rows:3,x:0,y:0};
  const players=[{id:'a',face},{id:'b',face:{...face,x:50}},{id:'c',face},{id:'d',face:{...face,path:'https://example.com/private'}}];
  scope.warmPalettes(players);

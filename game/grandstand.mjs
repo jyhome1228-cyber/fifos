@@ -70,6 +70,26 @@ export function paintCrowd(ctx,team,seed){
   ctx.translate(0,384);
   paintTerrace(ctx,team,seed,true);
 }
+// The bench batches have a single unlit colour per instance. Vertices at
+// normal and UV seams therefore give exactly the same output on both faces.
+function benchShape(T,source){
+  const unique=new Map(),positions=[],indices=[],p=source.attributes.position;
+  for(let i=0;i<(source.index?.count??p.count);i++){
+    const j=source.index?source.index.getX(i):i;
+    const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
+    const key=[x,y,z].map(v=>Math.round(v*1e6)).join(',');
+    if(!unique.has(key)){
+      unique.set(key,positions.length/3);
+      positions.push(x,y,z);
+    }
+    indices.push(unique.get(key));
+  }
+  source.dispose();
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);
+  return geometry;
+}
 export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
   const group=new T.Group();
   group.name='Stadium bowl';
@@ -227,7 +247,9 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
     }
   }
   const dummy=new T.Object3D(),personMaterial=new T.MeshBasicMaterial({toneMapped:false});
-  const round=new T.SphereGeometry(.5,8,6),box=new T.BoxGeometry(1,1,1),batches=[];
+  const round=benchShape(T,new T.SphereGeometry(.5,8,6));
+  const farRound=benchShape(T,new T.IcosahedronGeometry(.55));
+  const box=benchShape(T,new T.BoxGeometry(1,1,1)),batches=[];
   for(const [kind,items] of Object.entries(figures)){
     const geometry=kind.endsWith('Round')?round:box;
     const mesh=new T.InstancedMesh(geometry,personMaterial,items.length);mesh.name='Technical area '+kind;
@@ -238,9 +260,28 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
     mesh.frustumCulled=false;batches.push(mesh);group.add(mesh);
   }
   // Instance buffers belong to each mesh, even when their geometry is shared.
-  group.userData.disposeBenches=()=>{for(const mesh of batches)mesh.dispose();};
-  group.userData.cullBenches=frustum=>{
-    for(const mesh of batches)mesh.visible=!frustum||frustum.intersectsBox(mesh.boundingBox);
+  group.userData.disposeBenches=()=>{
+    // The renderer collects attached geometry during its final traversal.
+    for(const mesh of batches){
+      if(mesh.geometry===farRound)mesh.geometry=round;
+      mesh.dispose();
+    }
+    farRound.dispose();
+  };
+  const nearest=new T.Vector3();
+  group.userData.cullBenches=(frustum,focalPx)=>{
+    for(const mesh of batches){
+      mesh.visible=!frustum||frustum.intersectsBox(mesh.boundingBox);
+      if(!mesh.visible||mesh.geometry===box)continue;
+      // Use the nearest corner of this team's box, not the average depth.
+      // Enter below 3 pixels and restore at 4, including after a lens cut.
+      const near=frustum?.planes?.[5];
+      if(!near||!(focalPx>0)){mesh.geometry=round;continue;}
+      const {min,max}=mesh.boundingBox,n=near.normal;
+      nearest.set(n.x>=0?min.x:max.x,n.y>=0?min.y:max.y,n.z>=0?min.z:max.z);
+      const depth=near.distanceToPoint(nearest);
+      mesh.geometry=depth*(mesh.geometry===farRound?4:3)>.31*focalPx?farRound:round;
+    }
   };
   const sections={home:lower.commit(),away:visitors.commit()};
   for(const b of [leds,concrete,details])b.commit();

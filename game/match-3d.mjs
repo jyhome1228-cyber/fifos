@@ -28,7 +28,7 @@ import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFie
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
-import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
+import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -814,6 +814,48 @@ function assistantFlag(){
  return new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true}));
 }
 
+// Broadcast meshes reference a fraction of the portrait vertices scattered
+// across the full player buffer. Keep the exact triangles, winding, UV seams
+// and weights but put the referenced vertices together in first-use order.
+// Only the positions vary between players. Never compact the source itself:
+// head fitting and the close camera still use the original vertex IDs.
+export function fieldLayout(source){
+ const original=source.index.array,ids=[],lookup=new Int32Array(source.attributes.position.count).fill(-1);
+ const index=new Uint16Array(original.length);
+ for(let i=0;i<original.length;i++){
+  const id=original[i];
+  if(lookup[id]<0){lookup[id]=ids.length;ids.push(id);}
+  index[i]=lookup[id];
+ }
+ function copy(attr,out){
+  const n=attr.itemSize,a=attr.array,b=out.array;
+  for(let i=0;i<ids.length;i++){
+   const start=ids[i]*n;
+   for(let j=0;j<n;j++)b[i*n+j]=a[start+j];
+  }
+ }
+ const shared={},elements=new T.BufferAttribute(index,1);
+ for(const [key,attr] of Object.entries(source.attributes)){
+  if(key==='position')continue;
+  const data=new attr.array.constructor(ids.length*attr.itemSize);
+  shared[key]=new T.BufferAttribute(data,attr.itemSize,attr.normalized);
+  copy(attr,shared[key]);
+ }
+ return {
+  create(positions){
+   const geo=new T.BufferGeometry(),xyz=new T.BufferAttribute(new Float32Array(ids.length*3),3);
+   geo.setIndex(elements);geo.setAttribute('position',xyz);
+   for(const key in shared)geo.setAttribute(key,shared[key]);
+   copy(positions,xyz);
+   return geo;
+  },
+  refit(geo,positions){
+   const xyz=geo.attributes.position;
+   copy(positions,xyz);xyz.needsUpdate=true;
+  }
+ };
+}
+
 export async function mount(host,{onSelect,onError,colors,model:opening,quality='auto',cancelled=()=>false}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
@@ -1222,7 +1264,10 @@ function applyConstants(avatar,constants){
   e?.preventDefault();
   if(disposed||failed)return;
   failed=graphicsFault=true;
-  onError?.(Object.assign(Error(e?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'),{code:'PITCH_GPU_LOST'}));
+  // A fence can fail just before webglcontextlost is dispatched.
+  // Check before disposal, which also invalidates a healthy context.
+  const contextLost=!!e||renderer?.getContext().isContextLost()===true;
+  onError?.(Object.assign(Error(contextLost?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'),{code:'PITCH_GPU_LOST',contextLost}));
  }
  let medics;
  function dispose(){
@@ -1365,6 +1410,9 @@ function applyConstants(avatar,constants){
   fitHeadUV(sourceMesh.geometry);
   const slimRig=twoJointRig(sourceMesh.geometry.attributes.skinWeight);
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
+  // Unlit software kits use shared normals. Lit kits still rebuild their
+  // normals on the original mesh after each appearance change.
+  const field=software?{low:fieldLayout(lods.low),medium:fieldLayout(lods.medium)}:null;
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   let leftKick;
 
@@ -1527,6 +1575,7 @@ function applyConstants(avatar,constants){
    const positions=sourceMesh.geometry.attributes.position.clone(),normal=sourceMesh.geometry.attributes.normal;
    const normals=software?normal:normal.clone(),shapes={};
    for(const name of ['high','medium','low']){
+    if(field?.[name]){shapes[name]=collect(field[name].create(positions));continue;}
     const source=lods[name],g=collect(new T.BufferGeometry());
     for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,key==='position'?positions:key==='normal'?normals:attr);
     g.setIndex(source.index);shapes[name]=g;
@@ -1636,7 +1685,10 @@ function applyConstants(avatar,constants){
   const reshape=look=>{
    slot.shape=applyAppearancePreset(profile,buildFor(profile,look?.identity));
    sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
-   if(!software)slot.shapes.high.computeVertexNormals();
+   if(field){
+    field.low.refit(slot.shapes.low,slot.positions);
+    field.medium.refit(slot.shapes.medium,slot.positions);
+   }else slot.shapes.high.computeVertexNormals();
   };
   slot.look=pilotLook(profile,getPalette(profile,look=>{
    look=pilotLook(profile,look);
@@ -3334,7 +3386,7 @@ function applyConstants(avatar,constants){
     playerFrustum.setFromProjectionMatrix(viewProjection);
    }
    const sceneryView=options.medical?null:playerFrustum;
-   stands.userData.cullPitch(sceneryView);
+   stands.userData.cullPitch(sceneryView,camera.projectionMatrix.elements[5]*renderer.domElement.height*.5);
    supply.cull(sceneryView);
    const submitStarted=performance.now();
    if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);

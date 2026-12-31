@@ -13,7 +13,7 @@ try{
  await page.goto(new URL('3d-test/assets/player-03-lod.json',base).href);
  const result=await page.evaluate(async base=>{
   const {THREE:T,GLTFLoader,cloneSkeleton}=await import(base+'3d-test/vendor/three-runtime.mjs');
-  const {kitPalette,twoJointRig,bindTwoJoints}=await import(base+'match-3d.mjs');
+  const {kitPalette,twoJointRig,bindTwoJoints,fieldLayout}=await import(base+'match-3d.mjs');
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1.6,1.6,1.45,-1.45,.1,20);
   camera.position.set(0,1,6); camera.lookAt(0,1,0);
   const renderer=new T.WebGLRenderer({antialias:false}),gl=renderer.getContext();
@@ -59,11 +59,51 @@ try{
    }
    previous=stock;
   }
+  // Compare the same sampled kick and keeper clips, down to every RGBA
+  // channel, with the stock and compact indices on the actual textured kit.
+  const load=path=>fetch(base+'3d-test/assets/player-03-'+path);
+  const {levels}=await (await load('lod.json')).json(),bin=await (await load('lod.bin')).arrayBuffer();
+  const {clips}=await (await load('actions.json')).json();
+  const {mesh,actor,fast}=avatars[1],original=mesh.geometry;
+  avatars[0].actor.visible=false;
+  actor.position.set(0,0,0);actor.rotation.set(0,0,0);
+  model.traverse(o=>{if(o.isSkinnedMesh)fast.map=o.material.map;});
+  fast.needsUpdate=true;
+  const counts={};let fieldDiff=0,frames=0;
+  for(const name of ['low','medium']){
+   const {offset,count}=levels[name],ref=original.clone();
+   ref.setIndex(new T.BufferAttribute(new Uint16Array(bin,offset,count),1));
+   const layout=fieldLayout(ref),packed=layout.create(ref.attributes.position);
+   counts[name]=packed.attributes.position.count;
+   for(const action of ['Kick_R','SaveLeft','SaveRight']){
+    if(action==='SaveLeft'){
+     // A newly fitted physique must propagate to both levels.
+     ref.scale(1.08,.97,1);
+     layout.refit(packed,ref.attributes.position);
+    }
+    for(const t of [.18,.43,.7]){
+     for(const [bone,prop,times,values] of clips[action].tracks){
+      const node=actor.getObjectByName(T.PropertyBinding.sanitizeNodeName(bone));
+      const k=times.findLastIndex(time=>time<=t);
+      if(prop==='rotation')node.quaternion.fromArray(values,k*4);
+      else node[prop==='translation'?'position':'scale'].fromArray(values,k*3);
+     }
+     mesh.geometry=ref;const before=render('fast');
+     mesh.geometry=packed;const after=render('fast');
+     if(!before.some((v,i)=>i%4!==3&&v!==0))throw Error('empty clip '+action);
+     for(let j=0;j<before.length;j++)if(before[j]!==after[j])fieldDiff++;
+     frames++;
+    }
+   }
+   mesh.geometry=original;ref.dispose();packed.dispose();
+  }
   const error=gl.getError();target.dispose();renderer.dispose();
-  return {diff,lit,changed,uploads,fastUploads,error};
+  return {diff,lit,changed,uploads,fastUploads,error,fieldDiff,counts,frames};
  },base);
  console.log('KIT_PALETTE',result);
  assert.deepEqual(errors,[]);
  assert.ok(result.lit>3000&&result.changed>1000&&result.uploads>=8);
+ assert.equal(result.fieldDiff,0);assert.equal(result.frames,18);
+ assert.deepEqual(result.counts,{low:666,medium:1808});
  assert.equal(result.error,0);assert.equal(result.fastUploads,0);assert.equal(result.diff,0);
 }finally{await browser.close()}
