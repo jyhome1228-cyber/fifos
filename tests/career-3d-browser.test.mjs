@@ -10,7 +10,11 @@ page.on('console',msg=>{if(msg.type()==='error'||msg.text().includes('Career 3D 
 const click=async selector=>page.locator(selector).click({timeout:30000});
 const text=async name=>page.getByRole('button',{name,exact:true}).click({timeout:30000});
 const host=page.locator('#broadcast-pitch3d');
-const metrics=()=>host.evaluate(el=>({...el.dataset}));
+const metrics=()=>host.evaluate(el=>{
+ const s=liveSession||{};
+ const phase=s.goalScene?'goal':s.ruling?'review':s.medicalScene?'medical':s.orderPending?'command':s.paused?'paused':'play';
+ return {...el.dataset,minute:s.minute,phase};
+});
 const score=()=>page.locator('#broadcast-score').innerText();
 const active=()=>page.waitForFunction(()=>document.querySelector('#broadcast-pitch3d')?.dataset.active==='true',null,{timeout:40000});
 let result;
@@ -104,6 +108,11 @@ try {
  assert.ok(valid.length>0);
  assert.ok(samples.some(s=>Number(s.clock)>Number(first.clock)+10),'3D clock advanced');
  const fps=valid.map(s=>Number(s.fps)).sort((a,b)=>a-b);
+ const slowest=valid.reduce((a,b)=>Number(a.fps)<=Number(b.fps)?a:b);
+ // The FPS window precedes the sample. The three stage peaks are
+ // cumulative, so log them as upper bounds rather than causes.
+ const {minute,phase,clock,p95,draws,triangles,prepMaxMs,submitMaxMs,fenceMaxMs,resizeMaxMs}=slowest;
+ console.log('Slowest sampled window',JSON.stringify({minute,phase,clock,p95,draws,triangles,prepMaxMs,submitMaxMs,fenceMaxMs,resizeMaxMs}));
  result={command,samples:valid.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxP95:Math.max(...valid.map(s=>Number(s.p95))),maxDraws:Math.max(...valid.map(s=>Number(s.draws))),maxTriangles:Math.max(...valid.map(s=>Number(s.triangles))),displaySwitch:'same paused score',completed:true,errors};
  assert.deepEqual(errors,[]);
  console.log('Career 3D software WebGL QA',JSON.stringify(result));

@@ -2,8 +2,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {adaptiveRatio,frameBudget,sustainedBudget} from '../game/match-3d.mjs';
+import {adaptiveRatio,frameBudget,sustainedBudget,huddleZoom} from '../game/match-3d.mjs';
 import {apronGeometry} from '../game/pitch-details.mjs';
+
+test('only a lens moving into the huddle preloads distant portraits',()=>{
+ for(const mode of ['wide','goal','broadcast','follow']){
+  assert.equal(huddleZoom(mode,true),false);
+  assert.equal(huddleZoom(mode,false),mode==='broadcast'||mode==='follow');
+ }
+});
 
 test('stadium apron faces upward and leaves the entire grass surface clear',()=>{
  const g=apronGeometry(),p=g.attributes.position;

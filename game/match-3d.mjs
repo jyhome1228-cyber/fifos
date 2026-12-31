@@ -101,6 +101,11 @@ let previousSlow=false,severe=false;
 export function sustainedBudget(width,limited){
  return limited?Math.min(1,460/Math.max(width,1)):Infinity;
 }
+// Only the broadcast and follow cameras actually move in for a huddle.
+// Other lenses can still see a detailed face if the player is close.
+export function huddleZoom(mode,reduced){
+ return !reduced&&mode!=='wide'&&mode!=='goal';
+}
 // Never retry a large backing store on the next match after a lost context.
 let graphicsFault=false;
 function touchScreen(){
@@ -1721,7 +1726,7 @@ function applyConstants(avatar,constants){
    if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
-   const groupShot=celebration&&mode!=='wide'&&mode!=='goal';
+   const groupShot=celebration&&huddleZoom(mode,cameraReduced);
    const upgrade=auto&&!software&&(groupShot||deadBall||clock<=clearUntil);
    if(!force&&!forceFrame&&!paused&&waitingGPU(now,upgrade))return;
    // When returning from a user pause the last draw belongs to the
@@ -2315,7 +2320,10 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    const mate=scorer&&p.cheer===1&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
+    // The reduced-motion, wide and behind-goal views hold their lens.
+    // Don't decode and fit multiple heads for distant players there.
+    const portraitView=groupShot||pixels>=(slot.fullKit?82:94);
+    const mate=scorer&&portraitView&&p.cheer===1&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
      Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
     if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=(slot.hair.visible?24:27);
@@ -2338,10 +2346,10 @@ function applyConstants(avatar,constants){
     const mainFace=p.id===(scorer?.id??focusId);
     // Small screens can put the entire huddle below the normal LOD threshold.
     const portraitShot=!options.medical&&mainFace&&
-     ((scorer&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
+     ((scorer&&portraitView&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
     // Fit a single upcoming close head while the scorer and teammates
     // enter frame. The real close camera reuses that same buffer.
-    if(!slot.faceGeometry&&scorer&&mode!=='wide'&&cheer<450&&headWarmBudget&&
+    if(!slot.faceGeometry&&scorer&&portraitView&&mode!=='wide'&&cheer<450&&headWarmBudget&&
        (mainFace||p.cheer===1&&p.cheerSlot>0&&p.cheerSlot<4)){
      const i=mainFace?0:p.cheerSlot,head=heads[i];
      // Stage only one expensive close asset per frame before the camera
@@ -2360,7 +2368,7 @@ function applyConstants(avatar,constants){
       portraitGeometry(slot,i);headWarmBudget--;
      }
     }
-    const customHead=!official&&mode!=='wide'&&(mainFace&&!!scorer||p.cheer===1||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
+    const customHead=!official&&mode!=='wide'&&(portraitView&&(mainFace&&!!scorer||p.cheer===1)||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
     if(customHead){
      if(slot.ears)slot.ears.visible=false;
      if(slot.hair)slot.hair.visible=false;
