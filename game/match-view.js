@@ -1205,7 +1205,7 @@
       ball.x=lerp(cue.x,to.x,blend);ball.y=lerp(cue.y,to.y,blend);
      }
      ball.height=4*(cue.height*(1-u)+4.9*duration*duration*u*(1-u));
-     ball.carrierId=cue.id;model.phase="가슴 트래핑";model.trail=null;
+     ball.carrierId=cue.id;model.phase=cue.surface==="thigh"?"허벅지 트래핑":"가슴 트래핑";model.trail=null;
     }
    }else if(startAge<duration&&age>=duration&&!split&&to.height===0)ball.height=0;
   }

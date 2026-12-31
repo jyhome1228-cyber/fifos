@@ -52,3 +52,18 @@ test("3D shows even a low second hop and blends in and out without a height jump
  const untouched={players:[],ball:{x:.5,y:.5,height:4}};
  assert.equal(worldFrame(untouched).ball.worldY,1);
 });
+
+test("enlarged broadcast and wide balls retain both physical rebound heights and the final turf contact",async()=>{
+ const {worldFrame,visibleBallY}=await import("../game/match-3d.mjs");
+ const {frames,view}=attempt();
+ const second=frames.find(f=>f.turf?.count===2&&!f.turf.settled),settle=frames.find(f=>f.turf?.settled);
+ assert.ok(settle,"final decline reaches grass between fixed samples");
+ const t=second.step*.1-second.turf.age,peak=second.turf.speed**2/19.6;
+ const hit=settle.step*.1-settle.turf.age;
+ for(const radius of [.12,.172,.208]){
+  const y=time=>{const m=view(time);return visibleBallY(worldFrame(m).ball.worldY,radius,m.turfBlend)};
+  assert.ok(Math.abs(y(t+second.turf.speed/9.8)-radius-peak)<1e-6);
+  assert.ok(Math.abs(y(hit)-radius)<1e-6);
+  assert.ok(y(hit-.02)>radius&&Math.abs(y(hit+.02)-radius)<1e-6);
+ }
+});

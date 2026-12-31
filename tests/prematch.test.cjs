@@ -103,6 +103,28 @@ for(const [side,p] of [["home",homePlayer],["away",awayPlayer]]){
  const feed=ctx.__pm.feed({...snapshot,events:[event]});
  assert.ok(feed.includes(label)&&feed.includes("문자 중계")&&feed.includes(own?"own-event":"rival-event"));
 }
+// The awarded side is the opposite of the player committing the foul.
+for(const [side,offender,victim] of [["home",awayPlayer,homePlayer],["away",homePlayer,awayPlayer]]){
+ const opposite=side==="home"?"away":"home";
+ const name=p=>ctx.__pm.actor({type:"goal",side:p===homePlayer?"home":"away",playerId:p.id}).name;
+ for(const type of ["penalty","freekick"]){
+  const e={type,side,minute:12,playerId:victim.id,playerName:"KICKER-ONLY",victimId:victim.id,victimName:"VICTIM-ONLY",offenderId:offender.id,offenderName:name(offender),challengeKind:"trip"};
+  assert.equal(ctx.__pm.actor(e).side,opposite);
+  assert.equal(ctx.__pm.actor(e).p.id,offender.id);
+  const strip=ctx.__pm.alert(e,snapshot),feed=ctx.__pm.feed({...snapshot,decisions:[e]});
+  for(const html of [strip,feed]){
+   assert.ok(html.includes(name(offender)),html);
+   assert.doesNotMatch(html,/VICTIM-ONLY|KICKER-ONLY|피파울/);
+  }
+  assert.match(strip,/squad-portrait/);
+  assert.ok(strip.includes('data-side="'+opposite+'"'));
+  const legacy={...e,offenderId:undefined,offenderName:undefined};
+  assert.equal(ctx.__pm.actor(legacy).name,"반칙 판정");
+  assert.doesNotMatch(ctx.__pm.alert(legacy,snapshot),/VICTIM-ONLY|KICKER-ONLY/);
+  const goal={...e,type:"goal",restart:"penalty"};
+  assert.equal(ctx.__pm.actor(goal).p.id,victim.id);
+ }
+}
 const keep=started.fixture.report.awayXI[0],save={type:"save",side:"home",keeperId:keep.id,playerId:homePlayer.id,minute:11};
 assert.equal(ctx.__pm.actor(save).side,"away");
 assert.equal(ctx.__pm.actor(save).p.id,keep.id);

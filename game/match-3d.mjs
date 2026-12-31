@@ -34,6 +34,12 @@ import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65';
 const PLAYERS=22,BALL_RADIUS=.11;
+// The visibility radius is larger than the physical ball in wide shots.
+// During a turf rebound offset the centre by that difference, otherwise
+// the second, low hop disappears inside the oversized ball.
+export function visibleBallY(worldY,radius,turfBlend=0){
+ return Math.max(radius,worldY+(radius-BALL_RADIUS)*Math.max(0,Math.min(1,turfBlend)));
+}
 const GAITS=['Idle','Walk','Jog','Sprint'];
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -2187,7 +2193,7 @@ function applyConstants(avatar,constants){
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
    const b=snap.ball,narrow=1-smooth(360,680,width);
    const radius=mode==='wide'?.18+.028*narrow:mode==='broadcast'?.14+.032*narrow:.12;
-   displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
+   displayBall.set(b.worldX,visibleBallY(b.worldY,radius,model.turfBlend),b.worldZ);
    const supplyVisibility=supply.update(model,clock,displayBall,radius);
    displayBall.touchWeight=displayBall.touchFoot=displayBall.touchPhase=displayBall.push=0;
    let onGlove=false;
@@ -2408,7 +2414,9 @@ function applyConstants(avatar,constants){
     const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
     const checking=!scorer&&!keeper&&model.trail?.receiver===p.id&&!release;
     const trap=model.chest?.id===p.id&&!scorer&&!keeper&&!release&&!bracing&&!tackling&&!falling&&!leaping?model.chest:null;
-    const chestLean=trap?smooth(-.2,-.025,trap.age)*(1-smooth(.06,.38,trap.age)):0;
+    const thighTrap=trap?.surface==="thigh";
+    const chestLean=trap&&!thighTrap?smooth(-.2,-.025,trap.age)*(1-smooth(.06,.38,trap.age)):0;
+    const thighLift=thighTrap?smooth(-.2,-.02,trap.age)*(1-smooth(.02,.30,trap.age)):0;
     const receiving=checking&&model.incomingPace&&p.row&&!bracing&&!tackling&&!falling&&!leaping&&!official&&
      !model.restart&&!corner?readPass(p,snap.players,b,slot.heading,model.incomingPace,slot.open,fresh?null:slot.scanMarker,fresh?0:slot.watchYaw):null;
     slot.scanMarker=receiving?snap.players[receiving.index]?.id:null;
@@ -2899,9 +2907,9 @@ function applyConstants(avatar,constants){
     // Let the checking stride release into the existing first-touch clip.
     const loadTrap=Math.max(receiving?.set||0,instepCue?instepCue.load*smooth(-.15,0,instepCue.age)*(1-smooth(.02,.26,instepCue.age)):0);
     slot.receiveSet=!canScan?0:fresh?loadTrap:followPass(slot.receiveSet||0,loadTrap,sameClock?0:physicsDt);
-    if(weightShift||chestLean||markShield||lookAtBall||offball||canScan&&(jockey>.02||race||receiving||exitTurn||slot.receiveSet>.01||detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005))){
+    if(weightShift||chestLean||thighLift||markShield||lookAtBall||offball||canScan&&(jockey>.02||race||receiving||exitTurn||slot.receiveSet>.01||detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005))){
      // Restore these joints before the next mix, including paused redraws.
-     const joints=slot.markBones??=["chest","head","upper_armR","forearmR","upper_armL","forearmL"].map(name=>{
+     const joints=slot.markBones??=["chest","head","upper_armR","forearmR","upper_armL","forearmL","thighR","shinR","thighL","shinL"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);return [bone,bone.quaternion.clone()];
      });
      for(const [bone,base] of joints)base.copy(bone.quaternion);
@@ -2921,6 +2929,16 @@ function applyConstants(avatar,constants){
       joints[1][0].rotateX((.12+.34*smooth(0,.24,trap.age))*chestLean);
       joints[2][0].rotateZ(-.38*chestLean);
       joints[4][0].rotateZ(.38*chestLean);
+     }else if(thighLift){
+      // Lift just one thigh to cushion the ball, while the opposite
+      // supporting leg keeps the player's weight over the grass.
+      const leg=trap.leg==="R"?6:8;
+      joints[leg][0].rotateX(-.93*thighLift);
+      joints[leg+1][0].rotateX(1.03*thighLift);
+      joints[0][0].rotateX(-.07*thighLift);
+      joints[1][0].rotateX(.23*thighLift);
+      joints[2][0].rotateZ(-.24*thighLift);
+      joints[4][0].rotateZ(.24*thighLift);
      }else if(slot.receiveSet>.01){
       // Lean into the trap and raise the arms just enough for balance.
       // The existing trap clip still owns the foot and ball positions.

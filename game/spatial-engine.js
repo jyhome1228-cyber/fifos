@@ -1078,7 +1078,7 @@
   recentPositions.set(packet,rows);
   return rows;
  }
- function capture(w,minute,motion){const b=w.ball,r=w.official,packet=recordPositions(w.players,b.owner,motion,b.z>0?w.chest:null);
+ function capture(w,minute,motion){const b=w.ball,r=w.official,turf=b.flight?.turfSettle||b.flight?.turf,packet=recordPositions(w.players,b.owner,motion,b.z>0?w.chest:null);
   const official=r?{x:r.x/W,y:r.y/H,vx:r.vx/W,vy:r.vy/H,...(w.restart?.kind==="penalty"?{pointAge:w.time-w.restart.whistle,spotX:w.restart.point.x/W,card:w.challenge?.card}:{})}:null;
   const flag=w.flag&&w.time-w.flag.time<flagDuration?w.flag.dir:0;
   // One transient contact per frame; no per-player animation allocations.
@@ -1143,8 +1143,8 @@
    ...(w.secondBall&&!w.restart&&w.time-w.secondBall.time<.46&&
        (b.owner===w.secondBall.id||w.secondBall.clear&&b.flight?.playerId===w.secondBall.id)?
     {secondBall:{...w.secondBall,age:w.time-w.secondBall.time}}:{}),
-   ...(b.flight?.turf&&!b.owner&&!w.restart&&b.flight.age-b.flight.turf.time<.85?
-    {turf:{...b.flight.turf,age:b.flight.age-b.flight.turf.time}}:{}),
+   ...(turf&&!b.owner&&!w.restart&&b.flight.age-turf.time<.85?
+    {turf:{...turf,age:b.flight.age-turf.time}}:{}),
    ...(w.chest&&b.owner===w.chest.id&&!w.restart&&w.time-w.chest.time<.56?
     {chest:{...w.chest,age:w.time-w.chest.time}}:{}),
    ...(w.bootTouch&&w.bootTouch.id===b.owner&&!w.restart&&w.time-w.bootTouch.time<w.bootTouch.duration?
@@ -1388,7 +1388,7 @@
   const ease=u*u*(3-2*u);
   b.x=lerp(c.x*W,b.x,ease);b.y=lerp(c.y*H,b.y,ease);
   b.z=(1-u)*(c.height+4.9*c.duration*c.duration*u);
-  w.phase="가슴 트래핑";
+  w.phase=c.surface==="thigh"?"허벅지 트래핑":"가슴 트래핑";
  }
  function pickUp(w,p,trap=null){w.plantLane=null;w.breakUntil=0;w.flankRun=null;w.keeperCut=null;w.chest=null;w.groundTouch=null;const b=w.ball,old=b.flight;
   // A stretched block is only a turnover if an onside opponent actually
@@ -3161,6 +3161,12 @@
      drag*=1-angle*.06;
      f.turf={time:f.age+impact,count,speed,down,x:(b.x-b.vx*rest)/W,y:(b.y-b.vy*rest)/H,kind:f.kind,playerId:f.playerId};
     }
+   }
+   // Record the final contact as well, without changing the simulated
+   // velocity or the existing two-rebound budget.
+   if(b.z===0&&f.turf&&!f.turfSettle){
+    const impact=clamp((vz+down)/9.8,0,DT),rest=DT-impact;
+    f.turfSettle={time:f.age+impact,count:f.turf.count,speed:0,down,x:(b.x-b.vx*rest)/W,y:(b.y-b.vy*rest)/H,kind:f.kind,playerId:f.playerId,settled:true};
    }
   }
   b.vx*=drag;b.vy*=drag;
@@ -5640,13 +5646,17 @@
       intercept.row&&f.receiver===intercept.id&&f.side===intercept.side&&w.lastPass?.time===w.time&&
       descentM>.22&&Math.hypot(intercept.vx,intercept.vy)<4.8&&clearSpace(intercept,sides[other(intercept.side)])>2.6){
     const sternum=clamp((intercept.heightCm||179)*.0076,1.26,1.53);
-    const u=clamp((old.z-sternum)/descentM,0,interceptT);
+    // The slower possession build-up can cushion a lower dropping pass
+    // on the thigh instead of attempting a standing chest control.
+    const thigh=intercept.detail.approach==="possession"&&old.z<sternum-.13;
+    const contact=thigh?clamp((intercept.heightCm||179)*.0051,.82,1.00):sternum;
+    const u=clamp((old.z-contact)/descentM,0,interceptT);
     const height=old.z-descentM*u;
-    if(Math.abs(height-sternum)<.105){
+    if(Math.abs(height-contact)<.105){
      const age=(1-u)*DT,x=old.x+dx*u,y=old.y+dy*u;
      const rx=x-intercept.x+intercept.vx*age,ry=y-intercept.y+intercept.vy*age;
      if(Math.hypot(rx,ry)<.76&&rx*dx+ry*dy<0){
-      w.chest={id:intercept.id,time:w.time-age,height,x:x/W,y:y/H,yaw:Math.atan2(-dx,-dy),duration:.45};
+      w.chest={id:intercept.id,time:w.time-age,height,x:x/W,y:y/H,yaw:Math.atan2(-dx,-dy),duration:thigh?.35:.45,...(thigh?{surface:"thigh",leg:rx*(-dy)-ry*(-dx)>0?"R":"L"}:{})};
       chestDrop(w);return;
      }
     }
