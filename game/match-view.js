@@ -835,9 +835,9 @@
   }
   // Split at glove or boot impact so a rebound cannot cut the corner
   // between samples. Only a keeper contact can credit a save.
-  const deflection=!crossing&&s.fixture.report.timeline.find(e=>(e.type==="save"&&e.contact||e.bootBlock)&&inSegment(e));
+  const deflection=!crossing&&s.fixture.report.timeline.find(e=>(e.type==="save"&&e.contact||e.bootBlock||e.blocked&&e.end?.height!=null)&&inSegment(e));
   if(deflection){
-   const contact=deflection.bootBlock||deflection.contact;
+   const contact=deflection.bootBlock||deflection.contact||{height:deflection.end.height/4};
    const impact=deflection.at*steps,beforeHit=at<=impact+1e-6;
    // A deflected shot may leave play and trigger a corner inside the
    // same packet. Never interpolate from the glove to the corner flag.
@@ -936,21 +936,23 @@
   // exact. Do not carry the arc over a deflection or restart.
   const impact=crossing||deflection;
   const arc=impact?a.trail:b.trail;
-  if(arc?.shot&&arc.bend&&(!impact||at<=impact.at*steps)&&(!b.restart||impact)){
-   const launch=!a.trail?.bend;
+  if(arc?.shot&&(!impact||at<=impact.at*steps)&&(!b.restart||impact)){
+   const launch=!a.trail?.shot;
    if(!launch||release?.kind==="shot"&&release.age>=0){
     const x0=launch?release.x:from.x,x1=impact?impact.end.x:to.x;
     const endStep=impact?impact.at*steps:toStep,startStep=launch?hit:fromStep;
     const duration=(endStep-startStep)*.1;
     if(duration>1e-6&&at>=startStep){
      const u=clamp((at-startStep)/(endStep-startStep),0,1);
-     const offset=x=>{
-      const k=clamp((x-arc.x)/(arc.goalX-arc.x||1),0,1);
-      return arc.bend*4*k*(1-k)*(.82+.36*k);
-     };
-     ball.y+=(offset(ball.x)-lerp(offset(x0),offset(x1),u))/68;
      if(ball.height>.08)ball.height+=4*4.9*duration*duration*u*(1-u);
-     if(!impact&&arc.restart!=="freekick")phase="감아차기";
+     if(arc.bend){
+      const offset=x=>{
+       const k=clamp((x-arc.x)/(arc.goalX-arc.x||1),0,1);
+       return arc.bend*4*k*(1-k)*(.82+.36*k);
+      };
+      ball.y+=(offset(ball.x)-lerp(offset(x0),offset(x1),u))/68;
+      if(!impact&&arc.restart!=="freekick")phase="감아차기";
+     }
     }
    }
   }

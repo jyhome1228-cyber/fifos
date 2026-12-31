@@ -3,7 +3,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),{readFile
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
 const detail=FIFOSTactics.normalize(),options={homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced",endMinute:1};
-function attempt(key,seed,side='home',captureFrames=true,crowded=false,skills=[key],foot){
+function attempt(key,seed,side='home',captureFrames=true,crowded=false,skills=[key],foot,spot=83){
  const opts={...options,seed};
  const w=S.run(home,away,{...opts,endMinute:0}).world;
  w.restart=null;
@@ -22,7 +22,7 @@ function attempt(key,seed,side='home',captureFrames=true,crowded=false,skills=[k
  }else{
   const angle=key==="outsideShot"?7:key==="curl"?-7:0;
   if(!["chip","finish"].includes(key))Object.assign(w.players.find(q=>q.side!==side&&q.row),{x:x(100),y:34+d*angle*.2});
-  Object.assign(p,{x:x(["finish","chip"].includes(key)?90:83),y:34+d*angle,vx:4*d,vy:0,runIn:4,hold:1.6});
+  Object.assign(p,{x:x(["finish","chip"].includes(key)?90:spot),y:34+d*angle,vx:4*d,vy:0,runIn:4,hold:1.6});
   Object.assign(w.ball,{x:p.x+.75*d,y:p.y,owner:p.id,side});
  }
  return S.run(profile(home),profile(away),{...opts,previous:w,captureFrames});
@@ -54,6 +54,22 @@ for(const key of kinds)test('contact, trajectory and equipped skill agree for '+
    const lateral=points.map(p=>(p.y-hit.y)*68-(p.x-hit.x)*105/Math.tan(hit.yaw));
    assert.ok(lateral.some(x=>x>.035)&&lateral.some(x=>x<-.035),JSON.stringify(lateral));
   }
+ }
+});
+test('open-play curls and distance shots rise from the boot and keep their real arrival height',()=>{
+ // Include an 18–20 m strike, a dipping curler and a deliberately low drive.
+ for(const [key,spot,seed,low] of [['curl',86,1],['curl',83,1],['distance',85,2],['distance',81,9],['distance',85,0,true]]){
+  const r=attempt(key,'strike-'+seed,'home',true,false,[key],undefined,spot);
+  const s={frames:r.frames,fixture:{report:r},ownHome:true};
+  const f=r.frames[0].find(frame=>frame.release?.kind==='shot'),e=r.timeline[0];
+  assert.equal(f.release.shotSkill,key);
+  const start=(f.step-10*f.release.age)/S.STEPS;
+  const heights=Array.from({length:21},(_,i)=>FIFOSPitch.spatialFrame(s,1,start+(e.at-start)*i/20,{}).ball.height/4);
+  const peak=Math.max(...heights);
+  assert.ok(Math.abs(heights[0]-f.release.height)<1e-5);
+  assert.ok(low?peak<.85:peak>1.3);
+  assert.ok(Math.abs(heights.at(-1)-e.end.height/4)<1e-5);
+  if(spot===83||spot===81)assert.ok(peak-heights.at(-1)>.05);
  }
 });
 test('a shaped long shot or one-on-one lob consumes just one finishing bonus',()=>{

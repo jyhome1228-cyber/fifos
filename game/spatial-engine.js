@@ -3987,10 +3987,29 @@
    w.ball.flight.foot=w.lastStrike.foot=arc*p.dir*(outside?-1:1)>0?"L":"R";
    bend(w,arc*amount*(one&&arc!==sign?.35:1));
   }
-  if(long||fk){
+  if(fk){
    const b=w.ball,t=distance(origin,point)/Math.hypot(b.vx,b.vy)*1.017;
-   // Vary launch angle; some efforts clear the bar and others dip low.
-   b.vz=4.9*t+(fk?1.12+rng()*1.14:rng()*2.52-.18)/t;
+   b.vz=4.9*t+(1.12+rng()*1.14)/t;
+  }else if(!set&&!chip&&!one&&!sitter&&!farDrive&&!followUp&&(curl||d>=18)){
+   // Match the distance-shot skill at 18 m. Use the actual path to the
+   // chosen post, including air drag, to launch from the boot under gravity.
+   // Shorter curls use a local roll to preserve the match decision stream.
+   const roll=long?rng():hash(p.id+"|loft|"+w.time+"|"+point.y);
+   const b=w.ball,speed=Math.hypot(b.vx,b.vy);
+   const low=curl?.07:.17;
+   // A placed effort from just outside the box has less pace than
+   // a full-power drive. Give it time to turn down near the far post.
+   const pace=curl?clamp(speed*.79+(d-18)*.27,21.5,28):
+    knuckle||roll<low?speed:speed*lerp(.90,1,clamp((d-18)/6,0,1));
+   if(!curl)w.lastStrike.longRange=true;
+   b.vx*=pace/speed;b.vy*=pace/speed;
+   w.lastStrike.pace=pace;
+   const drag=Math.pow(.992,DT/.20);
+   const t=DT*Math.log1p(-distance(origin,point)*(1-drag)/(pace*DT))/Math.log(drag);
+   // Keep some driven efforts low. A high miss can still clear the bar.
+   const target=roll<low?.12+.44*roll/low:
+    lerp(curl?1.08:.78,2.32,(roll-low)/(1-low))+Math.max(0,roll-.94)*5;
+   b.vz=4.9*t+(target-b.z)/t;
   }
   if(knuckle)w.ball.flight.flutter=sign*(.31+.09*shapeRoll);
   const situational=pk?"penalty":fk?"freeKick":bonus&&(shotKey==="tight"||shotKey==="rebound")?shotKey:null;
@@ -5426,11 +5445,12 @@
    }
    if(f?.kind==="shot"){
     if(f.review?.marginM>1e-8){flag(w,f.review,minute,index/STEPS,decisions);return;}
-    const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,intercept.row===0?index-1+interceptT:index,b);
+    const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,index-1+interceptT,b);
     // Record the incoming velocity before the ball is cleared or
     // deflected. Only a real outfield interception can drive this pose.
     if(intercept.row){
      const event=events.at(-1),height=lerp(old.z,b.z,interceptT);
+     event.end.height=height*4;
      const speed=Math.hypot(dx,dy)/DT,reach=distance(intercept,b);
      if(event?.type==="miss"&&height>=.44&&height<1.79&&speed>14&&reach>.15){
       event.blockerId=intercept.id;
@@ -5444,8 +5464,6 @@
      const slide=h<.72&&passSlide(q,dx,dy,b.x-q.x,b.y-q.y,gap);
      const event=events.at(-1);
      event.blockerId=q.id;event.goalLine=line;event.slidingBlock=slide;
-     event.at=clamp((index-1+interceptT)/STEPS,1e-6,1);
-     event.end.height=h*4;
      if(slide||gap>.45){
       const yaw=Math.atan2(b.x-q.x,b.y-q.y);
       w.challenge={id:q.id,time:w.time-(1-interceptT)*DT,yaw,kind:"tackle",slide,standing:!slide,

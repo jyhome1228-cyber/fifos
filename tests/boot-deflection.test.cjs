@@ -37,6 +37,10 @@ for(const side of ["home","away"])test(side+" low blocks glance away from the bo
    assert.ok(Math.hypot((f.ball.x-e.end.x)*105,(f.ball.y-e.end.y)*68,f.ball.height/4-hit.height)<1e-5);
    assert.ok((view(e.at+.03).ball.y-e.end.y)*lateral<0);
   }
-  assert.equal(block(side,lateral,26,.85).e.bootBlock,undefined);
+  const {r,e}=block(side,lateral,26,.85);
+  assert.equal(e.bootBlock,undefined);
+  const {ball}=FIFOSPitch.spatialFrame({frames:r.frames,fixture:{report:r},ownHome:side==="home"},1,e.at,{});
+  assert.ok(e.end.height/4>.7);
+  assert.ok(Math.hypot((ball.x-e.end.x)*105,(ball.y-e.end.y)*68,ball.height-e.end.height)<1e-5);
  }
 });
