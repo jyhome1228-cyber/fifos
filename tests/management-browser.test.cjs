@@ -91,7 +91,7 @@ async function more(p,w,click){
  await click(trigger);await menu.waitFor();
  assert.equal(await expanded(),'true');
  const routes=await menu.locator('[data-tab]').evaluateAll(btns=>btns.map(b=>b.dataset.tab));
- assert.equal(routes.length,22);assert.equal(new Set(routes).size,22);assert.ok(routes.includes("legendary")&&routes.includes("challenger"));
+ assert.equal(routes.length,20);assert.equal(new Set(routes).size,20);assert.ok(!routes.includes("cards")&&!routes.includes("legend-catalog"),"Hidden collection routes must stay out of the directory");assert.ok(routes.includes("legendary")&&routes.includes("challenger"));
  assert.ok(routes.includes('overview'));assert.ok(await menu.locator('[data-league-guide]').isVisible());
  assert.equal(await menu.locator('[data-tab][aria-current=page]').getAttribute('data-tab'),'squad');
  await p.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
@@ -112,10 +112,10 @@ async function more(p,w,click){
    await summary.click();assert.equal(await panel.evaluate(d=>d.open),false);
   }
  }
- await click('.career-nav [data-tab=market]');await click('.focus-subnav [data-tab=cards]');
- await wait(p,'.vault-empty [data-tab=squad]');
- assert.equal(await p.locator('.menu-cards .bulk-card-tools,.menu-cards [data-tab=packs]').count(),0);
- await click('.vault-empty [data-tab=squad]');await wait(p,'.sq-banner');
+ await click('.career-nav [data-tab=market]');await wait(p,'.scout-result');
+ assert.equal(await p.locator('.focus-subnav').count(),0,'Single-route market has no redundant subnav');
+ assert.equal(await p.locator('.career-nav [data-tab=cards],.focus-subnav [data-tab=cards],.focus-subnav [data-tab=legend-catalog]').count(),0);
+ await click('.career-nav [data-tab=squad]');await wait(p,'.sq-banner');
  console.log(w,'More navigation, current route, Escape and contract disclosure OK');
 }
 async function lineup(p,w,click){
