@@ -7242,7 +7242,7 @@ async function loadCareerLeagues(){
  return result;
 }
 async function loadCareerLeague(name,queue){
- const url=new URL("data/"+name+".json?v=ger34live1-nedreserve8",base);
+ const url=new URL("data/"+name+".json?v=ger34live1-nedreserve9",base);
  for(let attempt=0;attempt<3;attempt++){
   try{
    while(queue.until>Date.now())await new Promise(resolve=>setTimeout(resolve,queue.until-Date.now()+Math.random()*350));
