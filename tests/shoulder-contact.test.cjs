@@ -61,8 +61,13 @@ test("a glancing challenge and a hard trip have different recovery motion",()=>{
  assert.equal(hard.at(14).challenge,null);
  assert.equal(hard.at(14).restart.kind,"penalty");
 });
-test("a reaching slide can ground just the defender; the restart waits for recovery",()=>{
+test("a trailing runner cannot slide straight through the carrier",()=>{
  const s=situation({x:94,vx:3,vy:0},{x:92.58,y:34,vx:4.1,vy:0},{foul:true,strength:95});
+ const hit=s.frames[1].challenge;
+ assert.ok(hit.foul&&hit.standing&&!hit.slide&&!hit.offenderFall);
+});
+test("a reaching slide can ground just the defender; the restart waits for recovery",()=>{
+ const s=situation({x:94,vx:3,vy:0},{x:92.7,y:34.6,vx:3.7,vy:-3.5},{foul:true,strength:95});
  const hit=s.frames[1].challenge;
  assert.ok(hit.slide&&hit.offenderFall>=.5);
  assert.equal(hit.victimFall,0);

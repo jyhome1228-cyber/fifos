@@ -145,10 +145,51 @@ function shuffle(slot,leg,phase,cue,scale,sin,cos,reset){
  return stance;
 }
 
+// Check the stride before the tackle, lift the threatened ankle as the
+// boot passes, then absorb the landing and push forward off the far leg.
+export function escapeStep(hit,weight=1,dir){
+ if(!hit||hit.foul||hit.fall||!(hit.evade||hit.avoid>0)||hit.age<=-.20||hit.age>=.42||weight<=0)return null;
+ // Recorded evade events store the exit in pitch Y. Legacy avoidance
+ // cues already express the direction relative to the carrier.
+ const exit=hit.evade&&dir?-dir*hit.escapeSide:hit.escapeSide;
+ const age=hit.age,side=Math.sign(exit||Math.sin(hit.yaw-hit.victimYaw)||1);
+ const strength=weight*Math.min(1,Math.max(hit.evade?.78:0,hit.avoid||0));
+ const check=strength*smooth(-.20,-.052,age)*(1-smooth(.015,.18,age));
+ const lift=strength*smooth(-.155,-.008,age)*(1-smooth(.046,.266,age));
+ const land=strength*smooth(.058,.207,age)*(1-smooth(.215,.42,age));
+ return {clearance:side*lift,plantSide:side,plant:lift,lateral:side*(.094*lift+.032*land),
+  drop:.035*check+.043*land,forward:.039*land-.022*check,step:.023*land,
+  lean:side*(.10*check+.044*lift-.041*land),turn:side*(.14*lift-.084*land)};
+}
+
+// The decoy or evasive step can fall on the opposite half of the gait.
+// Seat the support studs first, then pivot and release them as the
+// runner moves past. The regular swing resumes without crossing the hips.
+function cutPlant(slot,leg,scale,sin,cos,amount,reset){
+ const base=slot.root.position,side=leg.sign;
+ const dx=(desired.x-base.x)/scale,dz=(desired.z-base.z)/scale;
+ const x=side*T.MathUtils.clamp(side*(cos*dx-sin*dz),.17,.34);
+ const z=T.MathUtils.clamp(sin*dx+cos*dz,-.16,.23);
+ shufflePoint.set(base.x+scale*(cos*x+sin*z),.166*scale,base.z+scale*(cos*z-sin*x));
+ if(reset||amount<.25)leg.cutSet=false;
+ if(!leg.cutSet&&amount>=.25){
+  (leg.cutPin??=V()).copy(shufflePoint);
+  leg.cutSet=true;
+ }
+ if(leg.cutSet){
+  const px=(leg.cutPin.x-base.x)/scale,pz=(leg.cutPin.z-base.z)/scale;
+  const hold=smooth(.04,.14,side*(cos*px-sin*pz))*(1-smooth(.29,.52,Math.hypot(px,pz)));
+  shufflePoint.lerp(leg.cutPin,hold);
+ }
+ shuffleHeading.setFromAxisAngle(yAxis,slot.root.rotation.y+side*.12).multiply(flat);
+ desired.lerp(shufflePoint,amount);
+ target.slerp(shuffleHeading,amount);
+}
+
 export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace}){
  if(!enabled||slot.runSpeed<.38&&!brace){
   const rig=slot.dribbleRig;
-  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=leg.shuffleSet=false;}
+  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=leg.shuffleSet=leg.cutSet=false;}
   return false;
  }
  const rig=slot.dribbleRig||bind(slot);
@@ -170,8 +211,11 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  }
  // Always solve the support side first. Keep both original boot targets
  // in world space while the pelvis moves, including the striking foot.
+ const leftFirst=brace?.plantSide?brace.plantSide>0:slot.phase<.5;
  for(let j=0;j<2;j++){
-  const leg=rig.legs[slot.phase<.5?j:1-j];
+  const leg=rig.legs[leftFirst?j:1-j];
+  const plant=brace?.plantSide===leg.sign?brace.plant:0;
+  if(!plant)leg.cutSet=false;
   if(!jockey)leg.shuffleSet=false;
   const phase=(slot.phase+(leg.sign===1?0:.5))%1;
   const stance=motion*smooth(0,land,phase)*(1-smooth(roll,lift,phase));
@@ -238,12 +282,17 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
   let load=weight;
   // A low hurdle, not a two-foot jump. Fold the threatened knee and
   // draw that ankle in while the opposite studs stay in their pin.
-  if(brace?.clearance*leg.sign<0){
-   const clear=Math.abs(brace.clearance)*(1-touch);
-   const inward=brace.clearance*(1-touch)*scale;
+  if(plant){
+   cutPlant(slot,leg,scale,sin,cos,plant,reset);
+   load+=(1-load)*plant;
+  }else if(brace?.clearance*leg.sign<0){
+   const clear=Math.abs(brace.clearance)*(1-.42*touch);
+   const inward=-leg.sign*clear*scale;
    desired.x+=cos*.087*inward;
    desired.z-=sin*.087*inward;
    desired.y+=.205*scale*clear*(1-smooth(.27,.54,desired.y/scale));
+   desired.z+=cos*.066*clear*scale;
+   desired.x+=sin*.066*clear*scale;
    load*=1-clear;
   }
   if(jockey){

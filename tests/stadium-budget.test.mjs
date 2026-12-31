@@ -250,3 +250,25 @@ test('duplicate polls on a stalled serial frame stop at the driver boundary, the
  assert.equal(gate.busy(398),false);
  assert.equal(polls,4);
 });
+
+test('the software field mesh keeps a stable level of detail around a crowded goal',async()=>{
+ const {softwareDetail}=await import('../game/match-3d.mjs');
+ for(const background of [false,true]){
+  const enter=background?56:40,leave=background?48:34;
+  assert.equal(softwareDetail(enter,background,false),true);
+  assert.equal(softwareDetail(enter-1,background,false),false);
+  assert.equal(softwareDetail(leave,background,true),true);
+  assert.equal(softwareDetail(leave-1,background,true),false);
+ }
+});
+
+test('huddle promotion is staggered only while a detailed close-up can safely wait',async()=>{
+ const {keepHuddleLOD}=await import('../game/match-3d.mjs');
+ assert.equal(keepHuddleLOD(154,false,false),true);
+ assert.equal(keepHuddleLOD(155,false,true),false);
+ assert.equal(keepHuddleLOD(175,true,false),false);
+ assert.equal(keepHuddleLOD(175,true,true),true);
+ assert.equal(keepHuddleLOD(204,true,true),true);
+ assert.equal(keepHuddleLOD(205,true,true),false);
+ assert.equal(keepHuddleLOD(180,false,true),false);
+});

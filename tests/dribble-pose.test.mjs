@@ -1,9 +1,9 @@
-import {advanceRun,carryTouch} from '../game/match-3d.mjs';
+import {advanceRun,carryTouch,carryPlant} from '../game/match-3d.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
-import {dribblePose,resetDribble} from '../game/dribble-pose.mjs';
+import {dribblePose,resetDribble,escapeStep} from '../game/dribble-pose.mjs';
 import {recoveryPose,resetDuel} from '../game/duel-pose.mjs';
 import {refineGaits} from '../game/gait-pose.mjs';
 
@@ -82,6 +82,41 @@ test('the runner clears a sideways challenge with the near boot and plants the o
   dribblePose(slot,{enabled:false});
  }
 });
+test('a feint and an evasive step load the intended foot even on the opposite gait half',()=>{
+ const scale=1.16;
+ for(const side of [-1,1])for(const speed of [1.2,2.9,5.8])for(let i=0;i<12;i++){
+  const phase=i/12;
+  avatar.scale.setScalar(scale);root.position.set(0,.004,0);root.rotation.y=0;
+  Object.assign(slot,{phase,runSpeed:speed});stride(phase,speed);
+  const original=snapshot(),support=side===1?0:1;
+  const escape=escapeStep({age:0,evade:true,avoid:1,escapeSide:side});
+  const dummy=carryPlant({kind:'feint',shoulder:true,exit:side,age:.165});
+  for(const brace of [escape,dummy]){
+   const draw=fresh=>{
+    dribblePose(slot,{enabled:true,dt:fresh?1/60:0,fresh,scale,brace});
+    root.updateMatrixWorld(true);
+   };
+   draw(true);
+   const sole=skin.getVertexPosition(boots[support],new T.Vector3()).applyMatrix4(skin.matrixWorld).y/scale;
+   assert.ok(Math.abs(sole)<.012,'outside studs stay on the grass');
+   assert.ok(side*joint('pelvis').matrixWorld.elements[12]/scale>.052,'hips move over the plant');
+   if(brace===escape)assert.ok(feet[1-support].matrixWorld.elements[13]/scale>.31,'near boot clears the challenge');
+   const paused=snapshot();
+   resetDribble(slot);draw(false);
+   assert.deepEqual(snapshot(),paused);
+   resetDribble(slot);assert.deepEqual(snapshot(),original);
+  }
+  dribblePose(slot,{enabled:false});
+ }
+ const hit={evade:true,age:0,escapeSide:1};
+ assert.ok(escapeStep(hit).clearance>0);
+ assert.equal(escapeStep(hit,1,1).clearance,-escapeStep(hit,1,-1).clearance);
+ assert.ok(escapeStep(hit,1,1).clearance<0,'pitch side mirrors with attack direction');
+ assert.equal(escapeStep({...hit,fall:true}),null);
+ assert.equal(escapeStep({...hit,age:.42}),null);
+ assert.equal(escapeStep(hit,0),null);
+});
+
 function run(scale,hz){
  const dt=1/hz;
  let x=0,z=0,heading=.75,travel=0,count=0,max=0,low=10,high=0,maxTurn=0;

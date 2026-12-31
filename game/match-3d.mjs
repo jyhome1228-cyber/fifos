@@ -3,7 +3,7 @@ import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
@@ -20,7 +20,7 @@ import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardton
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=motion7-motion6-skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
@@ -527,16 +527,20 @@ export function carryBalance(slot,cue,dt,reset=false){
 // move. A longer knock-on has its own clock and returns to a neutral stride.
 export function carryPlant(duel,weight=1){
  const drop=duel?.kind==="feint"&&duel.shoulder;
- const load=drop?weight*smooth(0,.155,duel.age)*(1-smooth(.205,.375,duel.age)):0;
- const push=drop?weight*smooth(.21,.40,duel.age)*(1-smooth(.42,.66,duel.age)):0;
+ const load=drop?weight*smooth(.015,.155,duel.age)*(1-smooth(.205,.375,duel.age)):0;
+ const push=drop?weight*smooth(.19,.39,duel.age)*(1-smooth(.42,.66,duel.age)):0;
  // The hips lead a long touch. Unload just before the boot gathers
  // the next one, even when a defender cuts the chase short.
  const duration=duel?.knockDuration;
  const chase=duration?weight*smooth(0,Math.min(.26,.39*duration),duel.knockAge)*
   (1-smooth(Math.max(duration*.51,duration-.32),duration,duel.knockAge)):0;
  if(load+push+chase<.001)return null;
- return {load,push,chase,lateral:(duel.exit||0)*(.058*load-.037*push),
-  drop:.054*load+.024*push+.014*chase,forward:.039*chase+.033*push-.024*load,step:.034*load};
+ // Keep the dummy foot loaded until the hips start to reverse. Unpin
+ // before the real change of direction so the knee can drive through.
+ const plant=drop?weight*smooth(0,.128,duel.age)*(1-smooth(.173,.317,duel.age)):0;
+ return {load,push,chase,plant,plantSide:plant?Math.sign(duel.exit):0,
+  lateral:(duel.exit||0)*(.075*load-.052*push),
+  drop:.072*load+.027*push+.014*chase,forward:.039*chase+.046*push-.031*load,step:.039*load};
 }
 
 // Long touches open the stride after the instep releases the ball.
@@ -680,6 +684,17 @@ export function backgroundGaitDue(now,deadline,frame,index,wide){
 export function closeMate(pixels,near,limited,shown){
  const threshold=limited?(shown?70:84):(shown?42:48);
  return pixels>=threshold||near&&(!limited||pixels>=(shown?48:58));
+}
+// The field mesh has 0.0081 relative geometric error. Even at 56 px
+// this costs under half a pixel. Hold the selection across small pans.
+export function softwareDetail(pixels,background,shown){
+ return pixels>=(background?(shown?48:56):(shown?34:40));
+}
+// If the GPU missed its last deadline or just promoted a teammate, keep
+// the current index buffer until its projected error reaches half a pixel.
+// Never delay a larger close-up or demote an already detailed face.
+export function keepHuddleLOD(pixels,compact,defer){
+ return pixels<(compact?(defer?205:175):155);
 }
 // Avoid all distant mixers hitting the same deadline after a long frame.
 // Positions, headings, contacts and the ball are always sampled live.
@@ -829,6 +844,81 @@ function assistantFlag(){
  return new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true}));
 }
 
+// At broadcast distance a 175 px player has a face about 25 px high.
+// The jersey and limbs are separate islands from the rigid head. Reuse
+// the medium body (error < .42 px) without changing any collar vertices,
+// UV seams, skeletal weights, expressions or the fitted player's identity.
+export function huddleLayout(medium){
+ const cache=new WeakMap(),body=[];
+ const rigid=(geo,i)=>geo.attributes.skinIndex.getX(i)===4&&geo.attributes.skinWeight.getX(i)===1;
+ function select(geo,head,out){
+  const ids=geo.index.array,end=geo.groups[0]?.count??ids.length;
+  for(let i=0;i<end;i+=3){
+   const a=ids[i],b=ids[i+1],c=ids[i+2];
+   if(rigid(geo,a)!==head)continue;
+   out.push(a,b,c);
+  }
+ }
+ select(medium,false,body);
+ return source=>{
+  let geo=cache.get(source);
+  if(geo)return geo;
+  const indices=body.slice(),ids=source.index.array;
+  select(source,true,indices);
+  geo=new T.BufferGeometry();
+  for(const [key,attr] of Object.entries(source.attributes))geo.setAttribute(key,attr);
+  if(source.groups.length){
+   const start=indices.length,face=source.groups[1];
+   geo.addGroup(0,start,0);
+   let i=face.start;
+   if(source.userData.approvedHead){
+    // Merge pairs of regular latitude strips. Keep the complete first
+    // and last rings, and every non-grid triangle (hair, ears, collar).
+    const width=ids[i+1]-ids[i],stride=6*(width-1);
+    const strip=offset=>{
+     if(width<3||offset+stride>ids.length)return false;
+     for(let j=offset,a=ids[offset];j<offset+stride;j+=6,a++)
+      if(ids[j]!==a||ids[j+1]!==a+width||ids[j+2]!==a+width+1||
+         ids[j+3]!==a||ids[j+4]!==a+width+1||ids[j+5]!==a+1)return false;
+     return true;
+    };
+    // Preserve sharp contours (crown, nostrils, chin) and discontinuous
+    // texture coordinates even when the topology is a regular grid.
+    const {position,uv}=source.attributes;
+    function shallow(first){
+     for(let a=first;a<first+width;a++){
+      const b=a+width,c=b+width;
+      const x=position.getX(a)+position.getX(c)-2*position.getX(b);
+      const y=position.getY(a)+position.getY(c)-2*position.getY(b);
+      const z=position.getZ(a)+position.getZ(c)-2*position.getZ(b);
+      if(x*x+y*y+z*z>.008**2||Math.abs(uv.getX(a)+uv.getX(c)-2*uv.getX(b))>.0001||
+         Math.abs(uv.getY(a)+uv.getY(c)-2*uv.getY(b))>.0001)return false;
+     }
+     return true;
+    }
+    while(strip(i)&&strip(i+stride)&&ids[i+stride]===ids[i]+width){
+     if(!shallow(ids[i])){
+      const end=i+stride;
+      for(;i<end;i++)indices.push(ids[i]);
+      continue;
+     }
+     for(let j=0;j<width-1;j++){
+      const a=ids[i]+j,b=a+2*width;
+      indices.push(a,b,b+1,a,b+1,a+1);
+     }
+     i+=stride*2;
+    }
+   }
+   for(;i<ids.length;i++)indices.push(ids[i]);
+   geo.addGroup(start,indices.length-start,1);
+  }
+  geo.setIndex(indices);
+  source.addEventListener('dispose',()=>geo.dispose());
+  cache.set(source,geo);
+  return geo;
+ };
+}
+
 // Broadcast meshes reference a fraction of the portrait vertices scattered
 // across the full player buffer. Keep the exact triangles, winding, UV seams
 // and weights but put the referenced vertices together in first-use order.
@@ -917,6 +1007,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // One compressed face per selected match identity. Queue fitting off the
  // draw path and discard stale work after a substitution or renderer reset.
  const library=new Map(),fitQueue=[];
+ let groupLayout=null;
  // Decode a single close-up asset at a time. A cut to a goal huddle
  // should never start several large image decodes on the same frame.
  let decodeTail=Promise.resolve(),faceStarts=0,faceUploads=0;
@@ -952,6 +1043,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
       const g=collect(mesh?attachApprovedGeometry(T,base,mesh):
        buildApprovedGeometry(T,base,sourceMesh.geometry,entry.data));
       if(slot.faceGeometry){resources.delete(slot.faceGeometry);slot.faceGeometry.dispose();}
+      groupLayout?.(g);
       slot.faceGeometry=g;slot.faceOwner=look;
       slot.faceMaterials=[slot.standardMaterial,entry.material];
       if(lastInput?.options.paused)pilotRefreshPaused?.();
@@ -1391,6 +1483,7 @@ function applyConstants(avatar,constants){
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   // Unlit software kits use shared normals. Lit kits still rebuild their
   // normals on the original mesh after each appearance change.
+  if(software||guarded||mobile)groupLayout=huddleLayout(lods.medium);
   const field=software?{low:fieldLayout(lods.low),medium:fieldLayout(lods.medium)}:null;
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   let leftKick;
@@ -1406,7 +1499,7 @@ function applyConstants(avatar,constants){
   const template=portraitMesh(T,sourceMesh.geometry);
   for(let i=0;i<4;i++){
    heads.push(i?template.fork():template);
-   collect(heads[i].mesh);
+   collect(heads[i].mesh);groupLayout?.(heads[i].mesh);
    await yieldTask();
    if(stopped()){dispose();return null;}
   }
@@ -2036,6 +2129,7 @@ function applyConstants(avatar,constants){
    const strained=auto&&(recoveringGPU||severe||slowWindows>=2);
    const modest=compact||strained||software;
    faceStarts=faceUploads=modest?1:2;
+   let promotedMate=false;
    // Start the scorer's own mesh before visiting any teammates. Avoid
    // generating a second temporary 512 px atlas while the fit is pending.
    if(scorer&&groupShot){
@@ -2136,24 +2230,31 @@ function applyConstants(avatar,constants){
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
     const finishing=scorer===p&&model.release?.kind==="shot"&&!model.release.header&&model.release.age+cheer/1000<.43;
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
-    const tackling=challenge?.id===p.id&&challenge.poke!==false&&
-     (challenge.stride==null||challenge.age<(challenge.slideMiss||challenge.slide&&challenge.kind==="missed-tackle"?.84:challenge.slideWin||challenge.slide?.57:.55));
+    const miss=challenge?.kind==="missed-tackle"||challenge?.kind==="checked-reach";
+    const defender=challenge&&challenge.id===p.id;
+    const pulling=defender&&challenge.pull&&challenge.age<.51;
+    const glide=defender&&!challenge.pull&&!challenge.standing&&(challenge.slide||challenge.slideWin||challenge.slideMiss);
+    const tackleEnd=glide?(miss?.84:challenge.intercept?.66:.57):.55;
+    const tackling=pulling||defender&&!challenge.pull&&challenge.poke!==false&&
+     (challenge.stride==null||challenge.age<tackleEnd);
     // Slide through a missed interception only when the defender had
     // momentum. The runner stays upright and keeps possession.
-    const chaseSlide=tackling&&(challenge.slideMiss||challenge.slide&&challenge.kind==="missed-tackle")&&challenge.age<.84&&!release&&p.id!==b.carrierId;
-    const ballSlide=tackling&&challenge.kind==="tackle"&&!challenge.foul&&
-     challenge.slideWin&&challenge.age<.57&&!model.restart;
-    const sliding=tackling&&!challenge.standing&&(challenge.slide||chaseSlide||ballSlide);
+    const chaseSlide=tackling&&glide&&miss&&challenge.age<tackleEnd&&!release&&p.id!==b.carrierId;
+    const ballSlide=tackling&&glide&&challenge.kind==="tackle"&&!challenge.foul&&!challenge.bootBlock&&
+     challenge.age<tackleEnd&&!model.restart;
+    const sliding=tackling&&glide&&(challenge.slide||chaseSlide||ballSlide);
     // Only the tackler goes to ground when a runner evades a slide.
-    const miss=challenge?.kind==="missed-tackle"||challenge?.kind==="checked-reach";
-    const falling=(challenge?.fall??(challenge?.slide&&!miss))&&challenge.victim===p.id&&
+    const falling=(challenge?.fall??(challenge?.slide&&!miss&&!challenge.intercept))&&challenge.victim===p.id&&
+     !challenge.evade&&
      (challenge.kind!=="landing"||challenge.age>=0);
     const appealing=challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
      challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
     const missed=tackling&&miss;
     // A ball under the defender's planted foot needs a trap, not a lunge.
-    const reaching=tackling&&challenge.bodyBlock&&challenge.age<.82||
-     tackling&&challenge.kind!=="handball"&&!sliding&&(challenge.bootBlock||challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
+    const reaching=pulling||tackling&&challenge.bodyBlock&&challenge.age<.82||
+     tackling&&challenge.kind!=="handball"&&!sliding&&
+     (challenge.poke||challenge.intercept||challenge.bootBlock||challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&
+     (challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
@@ -2304,7 +2405,10 @@ function applyConstants(avatar,constants){
     if(spill)poseHeading=spill.yaw;
     if(tackling||falling){
      let yaw=tackling?challenge.yaw:challenge.victimYaw;
-     if(tackling&&challenge.sweep){
+     // A pass directly underfoot has no meaningful bearing. Keep the
+     // current run heading and let the ankle open over the ball.
+     if(tackling&&challenge.intercept&&challenge.reach<.2)yaw=poseHeading;
+     else if(tackling&&challenge.sweep){
       // Keep the hips on the runner's incoming line. The leg closes
       // the remaining angle instead of swivelling the whole player.
       yaw+=clamp(angleDelta(yaw,challenge.approach),-.86,.86)*Math.abs(challenge.sweep)*.7;
@@ -2312,7 +2416,8 @@ function applyConstants(avatar,constants){
      const clean=(missed||challenge.kind==="tackle"||challenge.bodyBlock)&&!challenge.foul;
      if(Number.isFinite(yaw)){
       const delta=angleDelta(poseHeading,yaw);
-      poseHeading+=clean?clamp(delta,-1.38,1.38)*smooth(-.14,.055,challenge.age)*(1-smooth(.16,.50,challenge.age)):
+      poseHeading+=pulling?clamp(delta,-1,1)*smooth(0,.12,challenge.age)*(1-smooth(.25,.51,challenge.age)):
+       clean?clamp(delta,-1.38,1.38)*smooth(-.14,.055,challenge.age)*(1-smooth(.16,.50,challenge.age)):
        delta*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
      }
     }
@@ -2492,14 +2597,13 @@ function applyConstants(avatar,constants){
     const regain=missed?Math.sin(clamp(challenge.age/.54,0,1)*Math.PI*2)*.10:0;
     // Stay over the far foot, clear the converging leg, then plant
     // again. An immediate strike takes priority over the evasive step.
-    const evade=challenge?.victim===p.id&&challenge.avoid>0&&!keeper&&!scorer&&!model.restart&&
+    const evade=challenge?.victim===p.id&&!keeper&&!scorer&&!model.restart&&
      !leaping&&!bracing&&!p.knees&&!falling&&!options.medical&&(p.id===b.carrierId||strike)?
-     challenge.avoid*smooth(-.20,-.015,challenge.age)*(1-smooth(.055,.36,challenge.age)):0;
-    const away=evade?challenge.escapeSide*evade:0;
+     escapeStep(challenge,strike?1-smooth(-.21,-.04,age):1,p.dir):null;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-kickSide*(.085*plant+.042*loadLeg)+.09*arc*(duel?.exit||0)+(drop?-.065:.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+kickSide*(.052*swingLeg-.22*highBoot)+regain+.115*wrap);
-    if(away){
-     slot.avatar.rotation.z-=away*(.14-.09*plant);
-     slot.avatar.rotation.y+=away*(.16-.12*plant);
+    if(evade){
+     slot.avatar.rotation.z-=evade.lean;
+     slot.avatar.rotation.y+=evade.turn;
     }
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
@@ -2546,7 +2650,9 @@ function applyConstants(avatar,constants){
     const hold=slot.skin.geometry===slot.shapes.high&&!fresh?.90:1;
     const close=pixels>=(software?235:165)*hold||(!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96)*hold);
     // Avoid medium meshes on tiny subjects even when they have possession.
-    const medium=detail&&(!recoveringGPU||featured)&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
+    const enough=software?softwareDetail(pixels,scorer&&!p.cheer,slot.skin.geometry===slot.shapes.medium):
+     !(auto&&severe)||pixels>=(featured?23:42);
+    const medium=detail&&(!recoveringGPU||featured)&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&enough;
     const mainFace=p.id===(scorer?.id??focusId);
     // Small screens can put the entire huddle below the normal LOD threshold.
     const portraitShot=!options.medical&&mainFace&&
@@ -2575,7 +2681,11 @@ function applyConstants(avatar,constants){
       portraitGeometry(slot,i);headWarmBudget--;
      }
     }
-    const customHead=!official&&mode!=='wide'&&(portraitView&&mainFace&&!!scorer||groupMember||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
+    // A fitted head can finish loading during the wide run-in. The
+    // scorer is already queued above. Keep this first distant shot on
+    // the field mesh until the pan or a paused inspection needs the face.
+    const openingPan=software&&groupShot&&mainFace&&!forceFrame&&!paused&&cheer<450&&pixels<48;
+    const customHead=!openingPan&&!official&&mode!=='wide'&&(portraitView&&mainFace&&!!scorer||groupMember||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
     if(customHead){
      if(slot.ears)slot.ears.visible=false;
      if(slot.hair)slot.hair.visible=false;
@@ -2591,7 +2701,13 @@ function applyConstants(avatar,constants){
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
-    const geo=customHead|| (pendingHead&&(mate||portraitShot)?slot.shapes.high:mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
+    const fullGeo=customHead|| (pendingHead&&(mate||portraitShot)?slot.shapes.high:mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
+    const groupSubject=groupLayout&&scorer&&p.cheer&&!options.medical&&(customHead||mate||portraitShot);
+    const defer=!paused&&!forceFrame&&(strained||promotedMate);
+    const groupLOD=groupSubject&&keepHuddleLOD(pixels,slot.groupLOD,defer);
+    if(groupSubject&&slot.groupLOD&&!groupLOD)promotedMate=true;
+    slot.groupLOD=!!groupLOD;
+    const geo=groupLOD?groupLayout(fullGeo):fullGeo;
     if(mate||portraitShot){portraitFaces++;if(slot.look?.identity)identityFaces++;}
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending||(severe||recoveringGPU)&&pixels<44)&&!featured&&!slot.action&&p!==marker;
@@ -2633,7 +2749,7 @@ function applyConstants(avatar,constants){
     // open. Special action rigs own the upper body during their clips.
     const canScan=!recovering&&!appealing&&!official&&!keeper&&setFeet<=.001&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
      !bracing&&!tackling&&!falling&&!release&&!model.restart&&!highBoot&&!scoopBoot&&!p.cheer;
-    const balancing=driving&&freeRun&&canScan&&!sliding&&!p.receiving&&!model.trail&&!slot.carryPose&&!duel;
+    const balancing=driving&&freeRun&&canScan&&!sliding&&!p.receiving&&!model.trail&&!slot.carryPose&&!duel&&!evade;
     const weightShift=balancing?carryBalance(slot,p.carryCue,sameClock?0:physicsDt,fresh||!slot.balanced):null;
     slot.balanced=balancing;
     const offball=breaking&&canScan?offballStep(model.offball,p,poseHeading,bx,bz,slot.runSpeed,slot.drive,slot.cutLoad):null;
@@ -2789,19 +2905,22 @@ function applyConstants(avatar,constants){
       // fake side takes the load as the opposite boot turns into the gap.
       const lean=sign*(loadDrop-.78*pushDrop);
       const glance=sign*carryWeight*smooth(0,.09,duel.age)*(1-smooth(.11,.25,duel.age));
-      joints[8][0].rotateZ(-.158*lean);
-      joints[8][0].rotateX(.085*loadDrop);
-      joints[9][0].rotateZ(-.11*lean);
-      joints[9][0].rotateY(.235*lean);
-      joints[10][0].rotateZ(.15*lean);
-      joints[10][0].rotateY(.14*glance-.17*sign*pushDrop);
+      const lookOut=sign*carryWeight*smooth(.13,.265,duel.age)*(1-smooth(.36,.61,duel.age));
+      joints[8][0].rotateZ(-.133*lean);
+      joints[8][0].rotateX(.084*loadDrop+.044*pushDrop);
+      joints[9][0].rotateZ(-.105*lean);
+      joints[9][0].rotateY(.19*lean+.062*glance);
+      joints[10][0].rotateZ(.172*lean);
+      joints[10][0].rotateY(.155*glance-.226*lookOut);
       joints[3-k][0].rotateZ(-.14*sign*loadDrop);
       joints[3-k][0].rotateX(-.14*loadDrop);
       joints[4-k][0].rotateX(.22*loadDrop);
       joints[k+2][0].rotateY(-.24*sign*pushDrop);
       // The far arm counters the planted leg; reverse on the exit.
-      joints[6][0].rotateZ(-.22*loadDrop-.135*Math.max(0,lean));
-      joints[7][0].rotateZ(.22*loadDrop+.135*Math.max(0,-lean));
+      joints[6][0].rotateZ(-.16*loadDrop-.152*Math.max(0,lean));
+      joints[7][0].rotateZ(.16*loadDrop+.152*Math.max(0,-lean));
+      joints[6][0].rotateX(-.14*lean);
+      joints[7][0].rotateX(.14*lean);
      }
      if(sell||leave){
       const transfer=sell-.7*leave;
@@ -3046,19 +3165,21 @@ function applyConstants(avatar,constants){
       slot.root.position.x+=sx*step+sz*side;
       slot.root.position.z+=sz*step-sx*side;
      }
-     contactPose(slot,challenge,sliding,falling,scale);
+     contactPose(slot,challenge,sliding,falling,scale,pulling?snap.players.find(q=>q.id===challenge.victim):null);
      // Fit the winning boot to the rendered ball, never attract a loose
      // ball to a miss or displace the player who was tackled.
      // Anchor a blocked shot to its recorded impact. Following the ball
      // after it has bounced would drag the standing foot across the grass.
      const boot=tackling&&challenge.bootBlock;
+     const fixed=tackling&&Number.isFinite(challenge.ballX)&&Number.isFinite(challenge.ballY);
      if((boot||ballSlide||reaching)&&challenge.kind==="tackle"&&!challenge.foul&&
-        challenge.age>-.10&&challenge.age<.19&&(boot||b.worldY<.28)&&(!release||release.age<-.16)){
+        challenge.age>-.10&&challenge.age<.19&&(boot||fixed||b.worldY<.28)&&(!release||release.age<-.16)){
       const feet=slot.supportFeet??=["foot.L","foot.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
       const toe=feet[challenge.leadLeft?0:1];
       toe.updateWorldMatrix(true,false);
       ray.set(0,.19,.035).applyMatrix4(toe.matrixWorld);
-      const dx=(boot?(boot.x-.5)*105:displayBall.x)-ray.x,dz=(boot?(boot.y-.5)*68:displayBall.z)-ray.z,d=Math.hypot(dx,dz);
+      const dx=(fixed?(challenge.ballX-.5)*105:boot?(boot.x-.5)*105:displayBall.x)-ray.x;
+      const dz=(fixed?(challenge.ballY-.5)*68:boot?(boot.y-.5)*68:displayBall.z)-ray.z,d=Math.hypot(dx,dz);
       const weight=smooth(-.1,0,challenge.age)*(1-smooth(.025,.19,challenge.age));
       const align=weight*clamp(d-radius-.068,-.18,.29)/Math.max(.01,d);
       slot.root.position.x+=dx*align;
@@ -3152,10 +3273,10 @@ function applyConstants(avatar,constants){
     const braceStep=(freeRun||cutStep)&&!p.knees&&!slot.carryPose&&!options.medical&&
      (correction||!slot.groundPose&&shoulderBrace);
     const receiveStep=(receiving||race)&&canScan&&freeRun&&slot.groundPose===slot.markBones&&range<14;
-    const stepOver=away&&!cutStep&&!braceStep&&!receiveStep&&(!slot.groundPose||slot.groundPose===slot.markBones)&&!slot.carryPose&&
-     (freeRun||strike&&!strike.volley&&!strike.restart&&age<-.04);
-    const clearance=stepOver?away*(strike?1-smooth(-.21,-.04,age):1):0;
-    const avoidStep=clearance?{lateral:.115*clearance,drop:.035*Math.abs(clearance),step:0,clearance}:null;
+    // Leg clearance takes priority over normal carry balance and the
+    // feint plant. Keep the recorded shoulder/gaze layers and the ball.
+    const avoidStep=evade&&!cutStep&&!receiveStep&&(!slot.groundPose||slot.groundPose===slot.markBones)&&
+     (freeRun||strike&&!strike.volley&&!strike.restart&&age<-.04)?evade:null;
     const planted=(control||braceStep||receiveStep||avoidStep||slot.dribbleRig)&&dribblePose(slot,{
      enabled:control||braceStep||receiveStep||avoidStep,dt:physicsDt,fresh,sameClock,scale,ball:control?displayBall:null,radius,brace:avoidStep||braceStep||control&&strideLoad
     });
@@ -3328,6 +3449,15 @@ function applyConstants(avatar,constants){
     const subject=scorer?.id??focusId;
     frameHead(subject,dt,cut);
     uncoverFace(subject);
+   }
+   // Keep the contact in the same world position as the winning boot.
+   // A change of carrier otherwise swaps the cosmetic stride offset in
+   // one frame, even with a continuous physical path through the ball.
+   const touch=model.challenge;
+   if(touch&&Number.isFinite(touch.ballX)&&!touch.foul&&!model.restart){
+    const hold=smooth(-.135,-.015,touch.age)*(1-smooth(.04,.25,touch.age));
+    displayBall.x+=(b.worldX-displayBall.x)*hold;
+    displayBall.z+=(b.worldZ-displayBall.z)*hold;
    }
    const dx=displayBall.x-ball.position.x,dz=displayBall.z-ball.position.z,travel=Math.hypot(dx,dz);
    if(!cut&&!sameClock&&!onGlove&&travel>.001&&travel<Math.max(8,physicsDt*38)){

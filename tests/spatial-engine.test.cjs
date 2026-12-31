@@ -81,6 +81,14 @@ for(let i=0;i<12;i++){
       const forward=contact.smother?.94:.42;
       assert.ok(Math.abs(dx-((end.x-p.x)*105*(1-pull)+p.dir*forward*pull))<.005,"catch tracks glove horizontally");
       assert.ok(Math.abs(dy-(end.y-p.y)*68*(1-pull))<.005,"catch tracks glove laterally");
+     }else if(sample.bootTouch&&gap>=1.1){
+      // A receiving boot can be beyond the normal dribble radius ONLY
+      // while drawing a recorded extended touch back onto the stride.
+      const hit=sample.bootTouch,u=hit.age/hit.duration;
+      assert.equal(hit.id,p.id);
+      assert.ok(p.receiving&&u>=0&&u<1&&hit.duration<=.66&&hit.reach<=1.8);
+      assert.ok(gap<=1.05+(hit.reach-1.05)*(1-u*u*(3-2*u))+.005);
+      if(!hit.age)assert.ok(Math.hypot((hit.ballX-sample.ball.x)*105,(hit.ballY-sample.ball.y)*68)<.005);
      }else assert.ok(gap<1.1);
     }
    }

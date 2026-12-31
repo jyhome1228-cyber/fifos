@@ -650,7 +650,7 @@
   // second interval, but not a stationary pose or a turn back to the ball.
   const progress=(105*(mid.x-b.x)*dx+68*(mid.y-b.y)*dz)/travel;
   return dx*x+dz*z>.40*approach*travel&&progress>.30&&travel-progress>.065&&
-   (hit.dangerous||hit.bootBlock||hit.foul||hit.reach>1.04)&&
+   (hit.dangerous||hit.bootBlock||hit.foul||hit.reach>(hit.intercept?.85:1.04))&&
    (hit.foul||hit.bootBlock||hit.closing>1.6);
  }
  // A blocked shot may be recorded as a miss without a save/contact pose.
@@ -959,6 +959,24 @@
    if(age>=-.15&&age<(cue.exit&&!cue.spill?.45:.35)&&(age<0?trail?.receiver===cue.id:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
     groundTouch={...cue,age};
   }
+  // A tackle, evasion or interception can land between snapshots.
+  // Use the actual contact (including fractional pass time) for both
+  // ownership and motion. Never pull the ball to the winner at t=.5.
+  const bootHit=Number.isFinite(b.challenge?.ballX)&&(!b.bootTouch||b.challenge.id===b.bootTouch.id&&
+   Math.abs(b.challenge.time-b.bootTouch.time)<.10001||b.challenge.time>=b.bootTouch.time)?b.challenge:b.bootTouch;
+  if(seconds&&bootHit&&!bootHit.foul&&Number.isFinite(bootHit.ballX)&&Number.isFinite(bootHit.ballY)&&
+     !split&&!discontinuous&&!deflection&&!crossing&&!setup&&!b.restart){
+   const impact=toStep-bootHit.age*10;
+   if(impact>fromStep+1e-6&&impact<=toStep+1e-6){
+    const before=at<impact-1e-6,other=before?from:to;
+    const span=before?impact-fromStep:toStep-impact;
+    const u=span<1e-6?0:clamp(Math.abs(at-impact)/span,0,1);
+    ball.x=lerp(bootHit.ballX,other.x,u);ball.y=lerp(bootHit.ballY,other.y,u);
+    ball.height=lerp(bootHit.spill?.28:0,other.height||0,u);
+    ball.carrierId=other.carrierId;
+    trail=before?a.trail:b.trail;phase=before?a.phase:b.phase;
+   }
+  }
   // Blend a contested pickup through the winning boot. Meet the loose
   // ball at the contact tick even when it falls between recorded frames.
   let secondBall;
@@ -1012,7 +1030,7 @@
   const sample=t<.5?a:b;
   // A clean tackle can occur on either half of a 200 ms sample.
   // Recover the approach frame without showing the whistle early.
-  const windUp=h=>h.bodyBlock||h.slide||h.avoid>0||Math.abs(h.sweep)>.25||h.kind==="tackle"&&h.closing>3.4&&h.reach>1.2;
+  const windUp=h=>h.bodyBlock||h.slide||h.evade||h.intercept||h.avoid>0||Math.abs(h.sweep)>.25||h.kind==="tackle"&&h.closing>3.4&&h.reach>1.2;
   const incoming=b.challenge&&!b.challenge.foul&&b.challenge.age<.2&&
    b.challenge.age+(at-b.step)*.1>=(windUp(b.challenge)?-.21:-.12)&&a.challenge?.time!==b.challenge.time;
   // An interception between samples needs enough lead for the hip
@@ -1030,14 +1048,14 @@
   let challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-source.step)*.1}:null;
   // Treat a checked reach as the wind-up to a real contact when the
   // defender follows through immediately, rather than playing two tackles.
-  if(challenge?.kind==="checked-reach"){
+  if(challenge?.kind==="checked-reach"&&!challenge.evade){
    const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
    if(samples[first+1]?.challenge?.time!==challenge.time||
       samples[first+2]?.challenge?.time!==challenge.time)challenge=null;
   }
   // Decide once from the contact sample, not a changing release preview.
   // Keep the player upright for an immediate pass or another challenge.
-  if((challenge?.kind==="tackle"||challenge?.kind==="missed-tackle")&&!challenge.foul&&
+  if((challenge?.kind==="tackle"||challenge?.kind==="missed-tackle")&&!challenge.foul&&!challenge.standing&&!challenge.pull&&
      challenge.closing>3&&challenge.reach>1.15&&!challenge.bootBlock&&!challenge.slide){
    const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
    const won=challenge.kind==="tackle",last=first+(won?3:4);
@@ -1058,11 +1076,11 @@
   }
   if(challenge&&(challenge.slide||challenge.slideMiss||challenge.slideWin)&&challenge.kind!=="keeper"){
    const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
-   if(!contactTravel(challenge,samples,first)){
+   if(challenge.pull||challenge.standing||!contactTravel(challenge,samples,first)){
     challenge.slide=challenge.slideMiss=challenge.slideWin=false;
     challenge.standing=true;
     challenge.offenderFall=0;
-    if(!challenge.foul&&!challenge.bootBlock&&(challenge.reach<.92||challenge.closing<.8))challenge.poke=false;
+    if(!challenge.foul&&!challenge.bootBlock&&!challenge.intercept&&(challenge.reach<.92||challenge.closing<.8))challenge.poke=false;
    }
   }
   if(!challenge&&!restart&&!e)challenge=shotBlock(s.fixture?.report?.timeline,minute,q,steps,players);

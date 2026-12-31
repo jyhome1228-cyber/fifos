@@ -686,7 +686,11 @@
   // Incoming momentum and the side-step can add up on a diagonal touch.
   // Preserve that direction, but keep a controlled ball within one stride.
   const reach=Math.hypot(x-p.x,y-p.y);
-  if(reach>1.05)return {x:lerp(p.x,x,1.05/reach),y:lerp(p.y,y,1.05/reach)};
+  // A stretched boot already touched the ball at this distance. Draw
+  // it in over the plant instead of snapping the ball to a second point.
+  const draw=touch.incoming?1-ease(age/DT):weight;
+  const limit=1.05+Math.max(0,(touch.reach||0)-1.05)*draw;
+  if(reach>limit)return {x:lerp(p.x,x,limit/reach),y:lerp(p.y,y,limit/reach)};
   return {x,y};
  }
  // One longer touch after close control. Its line is chosen at contact;
@@ -937,8 +941,7 @@
     offball={owner,runner,marker,partner,phase,side,weight};
   }
   const missed=w.missed;
-  const challenge=w.challenge&&w.time-w.challenge.time<1.5?w.challenge:
-   !w.restart&&w.reachCue&&w.time-w.reachCue.time<(w.reachCue.slide?.88:.55)?w.reachCue:null;
+  const challenge=w.challenge&&w.time-w.challenge.time<1.5?w.challenge:null;
   // The final stride is a visual follow-through. It never lengthens the
   // existing recovery window for a tackle or an interception.
   const stepBack=missed?.runner&&!w.restart&&b.owner!==missed.id&&
@@ -964,6 +967,8 @@
     {turf:{...b.flight.turf,age:b.flight.age-b.flight.turf.time}}:{}),
    ...(w.chest&&b.owner===w.chest.id&&!w.restart&&w.time-w.chest.time<.56?
     {chest:{...w.chest,age:w.time-w.chest.time}}:{}),
+   ...(w.bootTouch&&w.bootTouch.id===b.owner&&!w.restart&&w.time-w.bootTouch.time<w.bootTouch.duration?
+    {bootTouch:{...w.bootTouch,age:w.time-w.bootTouch.time}}:{}),
    ...(w.groundTouch&&!w.restart&&w.time-w.groundTouch.time<(w.groundTouch.exit ? .5 : .4)&&
      (w.groundTouch.spill?!b.owner&&b.flight?.kind==="loose"&&b.flight.playerId===w.groundTouch.id:b.owner===w.groundTouch.id)?
      {groundTouch:{...w.groundTouch,age:w.time-w.groundTouch.time}}:{}),
@@ -1203,7 +1208,7 @@
   b.z=(1-u)*(c.height+4.9*c.duration*c.duration*u);
   w.phase="가슴 트래핑";
  }
- function pickUp(w,p){w.breakUntil=0;w.flankRun=null;w.keeperCut=null;w.chest=null;w.groundTouch=null;const b=w.ball,old=b.flight;
+ function pickUp(w,p,trap=null){w.plantLane=null;w.breakUntil=0;w.flankRun=null;w.keeperCut=null;w.chest=null;w.groundTouch=null;const b=w.ball,old=b.flight;
   // A stretched block is only a turnover if an onside opponent actually
   // wins the loose ball. A recovery by the defence ends the sequence.
   w.turnover=old?.miscontrol&&p.side!==old.side&&!(w.receipt?.marginM>1e-8)?
@@ -1221,14 +1226,14 @@
   p.spillAt=old?.rebound&&old.side!==p.side?w.time:null;
   // Meet a deflection on the side it arrives from before rolling it
   // onto the next stride. Do not move a spill through the runner's body.
-  if(old?.deflected&&p.row>0){
-   const dx=b.x-p.x,dy=b.y-p.y,scale=Math.min(1,1.02/Math.max(.01,Math.hypot(dx,dy)));
-   p.firstTouch={dx:dx*scale,dy:dy*scale,duration:.26};
+  if(trap)p.firstTouch=trap;
+  else if(old?.deflected&&p.row>0){
+   p.firstTouch={duration:.26};
   }else if(old?.rolling&&p.row>0){
-   const dx=b.x-p.x,dy=b.y-p.y,scale=Math.min(1,.89/Math.max(.01,Math.hypot(dx,dy)));
+   const dx=b.x-p.x,dy=b.y-p.y;
    const measured=old.kind==="pass"&&!old.restart&&!old.releaseRestart&&!old.keeperBall&&
     old.receiver===p.id&&w.lastPass?.to===p.id&&w.lastPass.time===w.time;
-   const cue=measured?instep(w,p,dx*scale,dy*scale):null;
+   const cue=measured?instep(w,p,dx,dy):null;
    if(cue)skillMotion(w,p,"touch",.46,(dy*p.dir)||1);
    else if(old.kind==="pass"&&old.side!==p.side)skillMotion(w,p,"read",.43,dy*p.dir);
    const duration=clamp(.28+.009*(cue?.pace??Math.hypot(b.vx,b.vy))-.003*(p.dribble-70),.22,.48);
@@ -1242,7 +1247,7 @@
    const vx=cue?b.vx-p.vx:b.vx,vy=cue?b.vy-p.vy:b.vy;
    // Shield from a close marker. Kill the component going into pressure.
    const shield=space&&marker?(p.x-marker.x)*space*control:0;
-   p.firstTouch={dx:dx*scale,dy:dy*scale,duration,absorb:cue?cue.load*.58:0,
+   p.firstTouch={duration,incoming:!!cue,absorb:cue?cue.load*.58:0,
     push:clamp(vx*carry*(1-space*.65)+shield*.14+p.vx*.036*control*(1-space),-.35,.35),
     open:clamp(vy*carry+side*control*.36+p.vy*.035*(1-space),-.42,.42)};
    const exit=cue&&receivingLane(w,p,marker,old,control);
@@ -1253,6 +1258,14 @@
     touch.push=touch.push*.24+exit.dx*.32;
     touch.open=touch.open*.25+exit.dy*(.38+.14*control);
    }
+  }
+  w.bootTouch=null;
+  if(p.row&&(trap||old?.rolling||old?.kind==="loose"||old?.deflected)){
+   // The pose can shorten its leg, never the path into the touch.
+   const dx=b.x-p.x,dy=b.y-p.y,reach=Math.hypot(dx,dy);
+   const touch=p.firstTouch??={duration:.3};
+   Object.assign(touch,{dx,dy,reach,duration:Math.max(touch.duration,.19+reach*.13)});
+   if(reach>1.05)w.bootTouch={id:p.id,time:w.time,ballX:b.x/W,ballY:b.y/H,reach,duration:touch.duration};
   }
   b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.drive=0;p.hold=0;p.burstUntil=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
@@ -1945,7 +1958,10 @@
     move.skill==="doubleTouch"?ease((u-.12)/.22):move.release?0:1;
    move.weight=move.shoulder?(.34+.66*ease(u/.15))*ease((1-u)/.31):clamp(Math.min(.58+u*4,(1-u)*4),0,1);
    move.dx=p.dir*(move.fakeFoot?.36-.32*ease((u-.16)/.15)+.54*transfer:lerp(.27,.59,transfer));
-   move.dy=move.side*lerp(move.shoulder?-.31:-.22,.67,transfer);
+   // Shift the shoulder before the ball crosses. Keep the boot under
+   // the hip until the plant, then accelerate it into the exit lane.
+   const cut=move.shoulder?ease((u-.19+.04*quickPlant)/.31):transfer;
+   move.dy=move.side*lerp(move.shoulder?-.27:-.22,.67,cut);
    if(move.skill==="elastico"){
     // One boot: outside edge first, then a tight hook with the instep.
     move.dy-=move.side*.31*Math.sin(Math.PI*clamp(u/.36,0,1));
@@ -2442,6 +2458,11 @@
    return {x:fx(out,d),y:34+clamp((b.y-34)*clamp((out+1.5)/Math.max(5,bd),.11,.67),-4,4)};
   }
   if(owner===p){
+   const hit=w.challenge;
+   if(hit?.evade&&hit.victim===p.id&&w.time-hit.time<.42)
+    return {x:p.x+d*4.2,y:p.y+hit.escapeSide*2.85};
+   const lane=w.plantLane;
+   if(lane?.id===p.id&&w.time<lane.until&&p.hold>=lane.start)return lane;
    const cut=w.keeperCut;
    if(cut?.id===p.id&&w.time-cut.time<1.65){
     const age=w.time-cut.time;
@@ -2453,15 +2474,18 @@
    if((needsTurn(p)||bd>95)&&distance(p,goal(d))<19&&Math.abs(p.y-34)<14){
     // If a defender pins the carrier on the shooting line, step around
     // one shoulder. Keep that side until clear, without bypassing contact.
-    if(p.hold>=.3&&p.vx*d<1.25&&bd<101&&p.row>=2){
+    if(p.hold>=.3&&p.vx*d<1.65&&bd<103&&p.row>=2){
      for(const q of w.players){
-      if(!q.active||!q.row||q.side===p.side)continue;
+      if(!q.active||q.side===p.side)continue;
       const ahead=(q.x-p.x)*d;
       if(ahead<.35||ahead>1.85||Math.abs(p.y-q.y)>1.18)continue;
       const side=p.evade||Math.sign(Math.abs(p.vy)>.55?p.vy:Math.abs(p.y-q.y)>.2?p.y-q.y:34-p.y)||d;
-      const exit={x:p.x+1.55*d,y:p.y+side*2.65};
+      const exit={x:p.x+2.2*d,y:p.y+side*2.55};
       if(!w.players.some(o=>o.active&&o!==q&&o!==p&&distance(o,exit)<1.55)){
+       // Keep the same plant for the next three steering ticks. If the
+       // centre opens, finish this step before trying to turn again.
        p.evade=side;
+       w.plantLane={...exit,id:p.id,start:p.hold,until:w.time+.36};
        return exit;
       }
      }
@@ -3672,13 +3696,38 @@
   const offset=(p.x-o.x)*cx+(p.y-o.y)*cy;
   const load=ease((stride-.75)/1.55)*ease((closing-.35)/1.3)*ease((reach-.76)/.55);
   const sweep=across*load*ease((Math.sign(across)*offset-.12)/.74);
-  const poke=reach>.88&&closing>.8&&stride>1.15;
-  const slide=poke&&stride>3.5&&closing>1.8&&reach>1.14&&Math.cos(yaw-approach)>.38;
-  if(slide)o.slipUntil=w.time+(kind==="tackle"?.52:.72);
+  const poke=reach>.24;
+  const slide=stride>3.55&&closing>1.85&&reach>1.05&&Math.abs(across)>.48&&
+   Math.cos(yaw-approach)>.44&&across*offset>.16;
+  if(slide)o.slipUntil=w.time+.76;
   const avoid=poke&&kind!=="tackle"?ease((Math.hypot(p.vx,p.vy)-1.15)/2.25)*
    ease((closing-.45)/1.7)*(1-ease((distance(p,o)-1.6)/.65)):0;
-  return {...pose,leadLeft:Math.sin(yaw-approach)>0,kind,yaw,reach,closing,foul:false,stride,approach,slide,sweep:slide?across*load:sweep,avoid,poke,
+  return {...pose,leadLeft:Math.sin(yaw-approach)>0,kind,yaw,reach,closing,foul:false,stride,approach,slide,standing:!slide,sweep:slide?across*load:sweep,avoid,poke,
+   ballX:w.ball.x/W,ballY:w.ball.y/H,
    escapeSide:Math.sign(offset||across)||1};
+ }
+ // The same angle and momentum checks determine reach and the pose.
+ // A stationary marker can stop a pass with one boot, never slide.
+ function passSlide(p,dx,dy,rx,ry,gap){
+  const stride=Math.hypot(p.vx,p.vy),len=Math.hypot(dx,dy);
+  return gap>.95&&stride>3.45&&len>.78&&
+   Math.abs(p.vx*dy-p.vy*dx)>.5*stride*len&&
+   p.vx*rx+p.vy*ry>.38*stride*gap;
+ }
+ function interceptBoot(w,p,dx,dy,u){
+  const b=w.ball,rx=b.x-p.x,ry=b.y-p.y,reach=Math.hypot(rx,ry);
+  const yaw=Math.atan2(rx,ry),stride=Math.hypot(p.vx,p.vy);
+  const approach=stride>.35?Math.atan2(p.vx,p.vy):yaw,victimYaw=Math.atan2(dx,dy);
+  const slide=passSlide(p,dx,dy,rx,ry,reach);
+  w.challenge={kind:"tackle",id:p.id,intercept:true,slide,standing:!slide,poke:true,
+   time:w.time-(1-u)*DT,ballX:b.x/W,ballY:b.y/H,reach,stride,approach,victimYaw,yaw,
+   leadLeft:Math.sin(yaw-approach)>0,sweep:slide?Math.sin(approach-victimYaw):0,
+   closing:(rx*p.vx+ry*p.vy)/Math.max(.1,reach),foul:false};
+  if(slide)p.slipUntil=w.time+.7;
+  skillMotion(w,p,"read",.43,ry*p.dir);
+  // Let the ball run out in front of the sliding boot during the glide.
+  // Open it across the path of the pass rather than back toward the passer.
+  return {duration:slide?.66:.37,push:clamp(p.vx*.085,-.42,.42),open:clamp(p.vy*.085,-.42,.42)};
  }
  function foulMotion(q,hit,age){
   const victim=q.id===hit.victim;
@@ -3695,7 +3744,12 @@
    q.x=clamp(q.x+q.vx*DT,.65,W-.65);q.y=clamp(q.y+q.vy*DT,.65,H-.65);
    return;
   }
-  q.vx=Math.sin(angle)*speed;q.vy=Math.cos(angle)*speed;
+  if(hit.pull){
+   // The arm checks the runner's stride. Both bodies follow the run
+   // briefly while the defender releases and the runner loses balance.
+   const carry=hit.carry*(victim?.84:.75)*Math.max(0,1-age/.38);
+   q.vx=Math.sin(hit.victimYaw)*carry;q.vy=Math.cos(hit.victimYaw)*carry;
+  }else{q.vx=Math.sin(angle)*speed;q.vy=Math.cos(angle)*speed;}
   q.x=clamp(q.x+q.vx*DT,.65,W-.65);q.y=clamp(q.y+q.vy*DT,.65,H-.65);
  }
  function finishContact(w,players,r){
@@ -3736,7 +3790,11 @@
   // after body separation has removed part of the closing speed.
   const across=gap<1.4&&Math.hypot(p.vx-o.vx,p.vy-o.vy)>4.5;
   const reaching=closing>.8&&(p.x-o.x)*p.dir>1&&distance(o,w.ball)>1.7;
-  const slide=!arm&&o.row>0&&Math.hypot(o.vx,o.vy)>3.4&&(closing>1.4||gap>1.55||across||reaching);
+  const pose=challengePose(w,p,o);
+  const slide=!arm&&o.row>0&&Math.hypot(o.vx,o.vy)>3.55&&Math.abs(Math.sin(pose.approach-pose.victimYaw))>.48&&
+   (across||Math.cos(pose.approach-pose.yaw)>.44&&(closing>1.4||gap>1.55||reaching));
+  const pull=!arm&&!slide&&o.row>0&&gap<1.26&&Math.hypot(p.vx,p.vy)>1.65&&
+   (p.x-o.x)*p.vx+(p.y-o.y)*p.vy>.35&&distance(o,w.ball)>gap+.1;
   const late=!arm&&o.row>0&&distance(o,w.ball)>gap+.36&&closing>1.5;
   const detail={contactAt:index/STEPS,challengeKind:arm?"handball":o.row===0?"keeper":slide?"slide":"trip",
    offenderId:o.id,offenderName:o.name,victimId:p.id,victimName:p.name,againstId:p.id};
@@ -3775,7 +3833,7 @@
   // A sliding leg at full stretch often glances off the runner. The
   // tackler can go to ground while the runner stays on their feet.
   const threshold=slide?1.4+Math.max(0,gap-1.2)*2.7:1.1;
-  const fall=dangerous||denied&&!slide||!o.row&&inBox&&w.keeperCut?.id===p.id||(inBox||slide||direct||!!card)&&impact>threshold;
+  const fall=pull||dangerous||denied&&!slide||!o.row&&inBox&&w.keeperCut?.id===p.id||(inBox||slide||direct||!!card)&&impact>threshold;
   const victimFall=fall?clamp(.45+impact*.08,.5,1):0,offenderFall=slide||!o.row?clamp(.46+Math.hypot(o.vx,o.vy)*.08,.5,1):0;
   const grounded=fall||offenderFall>0;
   const ballAtFoot={x:w.ball.x,y:w.ball.y};
@@ -3783,9 +3841,8 @@
   const protester=grounded&&(slide||!o.row)?
    nearest(w.players.filter(q=>q.active&&q.side===o.side&&q.row&&q!==o),o):o;
   const appealId=grounded&&protester&&distance(protester,o)<12?protester.id:null;
-  const pose=challengePose(w,p,o);
   const sweep=slide?Math.sin(pose.approach-pose.victimYaw)*ease((gap-.82)/.78):0;
-  w.challenge={...pose,appealId,dangerous,slide,sweep,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
+  w.challenge={...pose,appealId,dangerous,slide,pull,standing:!!o.row&&!slide,sweep,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
    crossHit:clamp(Math.sin(Math.atan2(o.x-p.x,o.y-p.y)-(Math.hypot(p.vx,p.vy)>.5?Math.atan2(p.vx,p.vy):p.dir*Math.PI/2)),-1,1),
    location:base.location,decisionId:id,carry:Math.min(2.4,Math.hypot(p.vx,p.vy)*.52),
    lunge:clamp((distance(p,o)-.85)*7.1,1.2,9)};
@@ -4148,7 +4205,9 @@
     p.runIn=0;p.think=0;continue;
    }
    if(!w.restart&&p.slipUntil>w.time){
-    p.vx*=.68;p.vy*=.68;
+    const slide=w.challenge?.slide&&w.challenge.id===p.id;
+    const drag=slide?(w.time-w.challenge.time<.36?.91:.62):.68;
+    p.vx*=drag;p.vy*=drag;
     p.x=clamp(p.x+p.vx*DT,.65,W-.65);p.y=clamp(p.y+p.vy*DT,.65,H-.65);
     p.think=0;continue;
    }
@@ -4311,7 +4370,10 @@
    const gap=threat?distance(threat,b):99,behind=threat&&(owner.x-threat.x)*d>.6;
    const control=eliteSkill(owner.dribble),strength=eliteSkill(owner.physical);
    const reach=threat?clamp(1.85+skillDelta(threat.def,control)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
-   const balanced=!threat||!(threat.slipUntil>w.time)&&(w.missed?.id!==threat.id||w.time-w.missed.time>=.62);
+   // Only the losing player has to recover the planted leg. Covering
+   // defenders can still attack a second touch immediately.
+   const balanced=!threat||!(threat.slipUntil>w.time)&&(w.missed?.id!==threat.id||w.time-w.missed.time>=.62)&&
+    !(w.replant?.id===threat.id&&w.replant.until>w.time);
    const rounding=threat?.row===0&&w.keeperCut?.id===owner.id&&w.time-w.keeperCut.time<1.4;
    const glovesFirst=gap+.16<pressure&&(!rounding||!behind);
    // The keeper's hands can reach a central touch before a collision.
@@ -4381,47 +4443,61 @@
    // an eager player commits sooner and can also miss more often. Use the
    // original roll for both outcomes so intent adds no accuracy bonus.
    const intent=chasing||inArea||behind||ballFirst?0:pressIntent(threat,individual);
-   if(balanced&&threat&&gap<(closing>.65?reach:Math.min(reach,1.18))&&(pressure<2.15||chasing&&gap<1.15)&&threat.row!==0&&owner.hold>.26-intent*.09){
+   const leg=closing>.65?Math.min(reach,1.21+.096*Math.min(4.9,closing)):1.12;
+   if(balanced&&threat&&gap<leg&&gap<pressure+.44&&(pressure<2.15||chasing&&gap<1.15)&&threat.row!==0&&owner.hold>.26-intent*.09){
     const attack=(!behind&&proc(w,threat,"tackle",4))||0;
     const protect=owner.duel?.bonus||
      (owner.skills?.includes("escape")&&owner.hold<1.4&&opp.filter(q=>distance(owner,q)<4.8).length>=2&&proc(w,owner,"escape",4))||0;
     if(protect&&!owner.duel?.bonus&&owner.lastSkill==="escape"&&owner.skillAt===w.time)
      skillMotion(w,owner,"escape",.49,(owner.y-threat.y)*owner.dir);
     const shield=(behind||owner.duel?.kind==="shield")&&!protect?(owner.duel?.guard??proc(w,owner,"shield",4)):0;
-    const roll=rng()/(1+intent*.44),win=rate(clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+(threat.physical-strength-shield*1.5)*.0025,.055,.35));
+    // One committed step replaces several 100 ms rolls. Keep a second
+    // defender live without granting a series of tries to the same boot.
+    const chance=clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+
+     (threat.physical-strength-shield*1.5)*.0025,.055,.35);
+    const roll=rng()/(1+intent*.44),win=!chasing&&gap>.32&&pressure<2.02&&
+     (!w.challenge||w.time-w.challenge.time>.62)&&!owner.duel?.release?chance:rate(chance);
     const planted=Math.hypot(threat.vx,threat.vy)<1.3&&closing<1;
     if(roll<win*(planted?.45:!behind&&closing>1.6&&ballFirst?1.22:1)){
     // Poke the ball from the point of contact and cushion it over a stride.
-    const dx=b.x-threat.x,dy=b.y-threat.y,k=Math.min(1,1.03/Math.max(.01,gap));
+    const dx=b.x-threat.x,dy=b.y-threat.y;
+    w.replant={id:owner.id,until:w.time+.74};
     w.challenge=tacklePose(w,owner,threat,"tackle",Math.atan2(dx,dy),gap,closing);
     skillMotion(w,threat,"tackle",.54,w.challenge.leadLeft?-1:1);
     defensiveAction(w,threat,"tackles");
     if(w.challenge.slide){
      // A sliding boot knocks the ball loose. The tackler must rise
      // before entering the race for it again.
+     w.challenge.spill=true;
      const origin={x:b.x,y:b.y},speed=clamp(3+closing*.56,4,8);
      Object.assign(b,{owner:null,side:threat.side,vx:dx/gap*speed,vy:dy/gap*speed,vz:.72,z:.07,
       flight:{kind:"loose",side:threat.side,playerId:threat.id,age:0,origin}});
      w.receipt=null;w.lastPass=null;w.phase="슬라이딩 태클";return;
     }
-    pickUp(w,threat);
-    threat.firstTouch={dx:dx*k,dy:dy*k,duration:.34};
-    Object.assign(b,foot(threat));
+    pickUp(w,threat,{duration:.38,push:threat.vx*.052,open:threat.vy*.052});
     w.phase="볼 탈취 · 역습";return;}
-    if(!planted&&roll<win+.065&&gap>1.05&&(!w.missed||w.time-w.missed.time>.8)){
+    // Commit one foot. An exposed touch may be nicked, or the runner
+    // can pull it across the same boot. Never resample while extended.
+    if(!chasing&&pressure<2.02&&gap>.32&&
+       (!w.challenge||w.time-w.challenge.time>.62)&&!owner.duel?.release){
      const yaw=Math.atan2(b.x-threat.x,b.y-threat.y);
-     defensiveAction(w,threat,"missed");
-     w.missed={id:threat.id,time:w.time,yaw,strength:.65};
-     w.challenge=tacklePose(w,owner,threat,"missed-tackle",yaw,gap,closing);
-    }else if(gap>1.04&&closing>1.2&&pressure<1.94&&
-      (!w.challenge||w.time-w.challenge.time>1.5)&&(!w.reachCue||w.time-w.reachCue.time>1.2)){
-     // A defender who commits at speed still needs time to get up even
-     // if the attacker sidesteps the boot. A short reach only loads the knee.
-     const cue=tacklePose(w,owner,threat,"checked-reach",Math.atan2(b.x-threat.x,b.y-threat.y),gap,closing);
-     if(Math.abs(cue.sweep)>.28&&cue.avoid>.25){
-      cue.fall=false;
-      if(cue.slide)cue.kind="missed-tackle";
-      w.reachCue=cue;
+     const miss=!planted&&roll<win+.12&&closing>.6;
+     const cue=tacklePose(w,owner,threat,miss?"missed-tackle":"checked-reach",yaw,gap,closing);
+     if(miss||cue.slide){
+      cue.kind="missed-tackle";
+      defensiveAction(w,threat,"missed");
+      w.missed={id:threat.id,time:w.time,yaw,strength:.65};
+     }
+     w.replant={id:threat.id,until:w.time+(cue.slide?.76:miss?.52:.32)};
+     w.challenge=cue;
+     const side=owner.duel?.side||Math.sign(owner.y-threat.y)||owner.dir;
+     const tx=owner.x+owner.dir*2.25,ty=owner.y+side*1.62;
+     if(distToGoal>17&&shotDist<97&&ty>1&&ty<H-1&&owner.vx*d>.65&&
+        !opp.some(q=>q!==threat&&Math.hypot(tx-q.x-.2*q.vx,ty-q.y-.2*q.vy)<1.52)){
+      cue.evade=true;cue.escapeSide=side;cue.avoid=clamp(.46+owner.dribble*.004,.58,.91);
+      owner.firstTouch={dx:b.x-owner.x,dy:b.y-owner.y,reach:distance(b,owner),start:owner.hold,
+       duration:.42,push:d*.14,open:side*.39};
+      owner.evade=side;owner.think=0;
      }
     }
    }
@@ -4429,6 +4505,13 @@
    // successful challenge above has already ended this possession.
    if(chasing){
     w.phase="드리블 돌파";return;
+   }
+   const duel=w.challenge;
+   if(duel?.intercept&&duel.slide&&duel.id===owner.id&&w.time-duel.time<.77){
+    w.phase="슬라이딩 패스 차단";return;
+   }
+   if(duel?.evade&&duel.victim===owner.id&&w.time-duel.time<.27&&distToGoal>14){
+    w.phase="태클 회피 · 드리블 돌파";return;
    }
    if(owner.duel?.release&&owner.hold-owner.duel.start>=.29){
     if(releaseTrick(w,owner,opp))return;
@@ -4479,6 +4562,15 @@
     }
     // Preserve the chosen exit, including across replay snapshots.
     if(!pinned){owner.tx=goal(d).x;owner.ty=34;}
+    // A second marker closes the shoulder. Commit to an open outlet
+    // instead of turning into the same block on every decision tick.
+    if(owner.hold>=.79&&chance.pressure<2.7&&owner.row>=2&&!chance.one&&
+       !chance.through&&owner.vx*d<1.8&&chance.forward>1.4){
+     const outlet=passChoice(owner,mates,opp,()=>.5,w,c=>c.q.row>=2&&c.len>3&&c.len<14&&
+      c.space>1.8&&c.clearance>1.38&&depth(c.q,d)<=Math.max(shotDist,secondDefender(w.players,owner.side,d))&&
+      distance(c.point,goal(d))<Math.min(chance.d+4,19));
+     if(outlet){executePass(w,owner,outlet,rng,"박스 안 연결");return;}
+    }
     w.phase="슈팅 준비";return;
    }
    // Stay with a clear break even when the striker needs a settling step.
@@ -4737,6 +4829,13 @@
     // dive radius here would teleport the loose ball across the box.
     if(!keeper||w.parry?.id!==p.id||f.age<.49||depth({x:px},p.dir)>16.5||Math.abs(py-34)>20.15)continue;
    }
+   if(p.row&&f?.kind==="loose"&&dist>1.5)continue;
+   if(p.row&&f?.rolling&&!f.deflected&&f.kind==="pass"&&height<.42){
+    const cuts=p.side!==f.side;
+    const slide=cuts&&passSlide(p,dx,dy,px-p.x,py-p.y,dist);
+    const step=clamp(((px-p.x)*p.vx+(py-p.y)*p.vy)/Math.max(.1,dist),0,5);
+    if(dist>(slide?1.79:cuts?1.16+.064*step:1.34+.055*step))continue;
+   }
    const wall=f?.wallIds&&f.age<=.5&&f.wallIds.includes(p.id);
    // Only a moving defender who has had time to react can extend
    // a boot across a low shot. The byline still ends the segment.
@@ -4892,16 +4991,17 @@
     if(intercept.row&&depth(b,intercept.dir)<14&&Math.abs(b.y-34)<8){
      const q=intercept,h=lerp(old.z,b.z,interceptT),gap=distance(q,b);
      const line=goalLineAttempt(q,b.x,b.y,b);
-     const slide=h<.72&&gap>.62&&Math.hypot(q.vx,q.vy)>1.25;
+     const slide=h<.72&&passSlide(q,dx,dy,b.x-q.x,b.y-q.y,gap);
      const event=events.at(-1);
      event.blockerId=q.id;event.goalLine=line;event.slidingBlock=slide;
      event.at=clamp((index-1+interceptT)/STEPS,1e-6,1);
      event.end.height=h*4;
      if(slide||gap>.45){
       const yaw=Math.atan2(b.x-q.x,b.y-q.y);
-      w.challenge={id:q.id,time:w.time-(1-interceptT)*DT,yaw,kind:"tackle",slide,
+      w.challenge={id:q.id,time:w.time-(1-interceptT)*DT,yaw,kind:"tackle",slide,standing:!slide,
+       approach:Math.atan2(q.vx,q.vy),victimYaw:Math.atan2(dx,dy),stride:Math.hypot(q.vx,q.vy),
        leadLeft:(b.x-q.x)*q.vy<(b.y-q.y)*q.vx,fall:false,reach:gap,closing:Math.hypot(q.vx,q.vy),foul:false};
-      if(slide)q.slipUntil=w.time+.36;
+      if(slide)q.slipUntil=w.time+.72;
      }
      // A stretching block leaves a live ball. A goal-line clearance
      // travels out of the central lane and cannot credit the goalkeeper.
@@ -5176,7 +5276,9 @@
    // aerial contests, offside and failed controls have all been resolved.
    const descentM=old.z-b.z;
    if(!aerial)secondBallContact(w,intercept,f,chasers,lerp(old.z,b.z,interceptT));
-   pickUp(w,intercept);
+   const cut=intercept.row&&f?.kind==="pass"&&f.rolling&&!f.deflected&&
+    intercept.side!==f.side&&lerp(old.z,b.z,interceptT)<.42;
+   pickUp(w,intercept,cut?interceptBoot(w,intercept,dx,dy,interceptT):null);
    if(!intercept.row&&f?.kind==="shot"&&events.at(-1)?.type==="save")
     secureSave(w,intercept,events.at(-1),w.time-(1-interceptT)*DT);
    if(!aerial&&f?.kind==="pass"&&f.loft&&!f.cross&&!f.deflected&&!f.turf&&f.restart!=="throw"&&

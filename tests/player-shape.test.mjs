@@ -561,3 +561,47 @@ for(const width of [256,512]){
 }
 assert.equal(atlasHash.digest('hex'),'fb58415134f2e66d03e4bce51e970a51d78114355368874c2a373e3e3cb480b8','regular 256/512 atlas remains phase-6 pixel-identical');
 console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and unchanged baseline pixels');
+
+// The group camera may substitute the existing medium body only where
+// it is a disconnected island. Exercise all three real head paths.
+{
+ const {huddleLayout}=await import('../game/match-3d.mjs');
+ const {buildApprovedGeometry,unpackApprovedHead}=await import('../game/approved-head.mjs');
+ const {approvedHeadData}=await import('../game/approved-head-data.mjs');
+ const raw=skinOf(avatar).geometry,medium=raw.clone();
+ const meta=JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-lod.json',import.meta.url)));
+ const bytes=readFileSync(new URL('../game/3d-test/assets/player-03-lod.bin',import.meta.url)),level=meta.levels.medium;
+ medium.setIndex(new T.BufferAttribute(new Uint16Array(bytes.buffer,bytes.byteOffset+level.offset,level.count),1));
+ const layout=huddleLayout(medium),approved=buildApprovedGeometry(T,raw,raw,unpackApprovedHead(approvedHeadData));
+ function rigid(g,i){return g.attributes.skinIndex.getX(i)===4&&g.attributes.skinWeight.getX(i)===1;}
+ function island(g,head){
+  const out=[],ids=g.index.array;
+  for(let k=0;k<(g.groups[0]?.count??ids.length);k+=3){
+   const h=rigid(g,ids[k]);
+   assert.equal(rigid(g,ids[k+1]),h);assert.equal(rigid(g,ids[k+2]),h);
+   if(h===head)out.push(ids[k],ids[k+1],ids[k+2]);
+  }
+  return out;
+ }
+ const body=island(medium,false);
+ for(const source of [raw,portrait.mesh,approved]){
+  const original=source.index.array.slice(),compact=layout(source);
+  assert.equal(layout(source),compact);
+  assert.deepEqual(original,source.index.array);
+  assert.deepEqual(island(compact,false),body);
+  assert.deepEqual(island(compact,true),island(source,true));
+  assert.equal(compact.groups.length,source.groups.length);
+  for(const [key,attr] of Object.entries(source.attributes))assert.equal(compact.attributes[key],attr);
+  assert.ok(compact.index.count<source.index.count-19000);
+  if(source.groups.length){
+   const ids=compact.index.array.slice(compact.groups[1].start);
+   assert.equal(ids.length,compact.groups[1].count);
+   assert.equal(compact.groups[1].materialIndex,1);
+   if(source===portrait.mesh)assert.deepEqual(ids,original.slice(source.groups[1].start));
+   else assert.deepEqual(ids.slice(-300),original.slice(-300),'exact fitted collar');
+  }
+ }
+ let released=0;
+ layout(approved).addEventListener('dispose',()=>released++);
+ approved.dispose();medium.dispose();assert.equal(released,1);
+}

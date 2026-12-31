@@ -290,3 +290,68 @@ test('a standing tackle plants one boot beneath the hips across running strides'
   }
  }
 });
+
+test('shirt pull reaches and retracts one hand without displacing the running legs, then the victim falls',()=>{
+ for(const leadLeft of [false,true]){
+  root.position.set(0,.004,0);root.rotation.y=0;
+  avatar.scale.setScalar(1.16);avatar.rotation.z=0;stride('Jog',4);
+  const initial=snapshot(),near=leadLeft?'L':'R',far=leadLeft?'R':'L';
+  const names=['pelvis','thigh.L','thigh.R','shin.L','shin.R','foot.L','foot.R','upper_arm.'+far,'forearm.'+far];
+  const unaffected=()=>names.flatMap(n=>joint(n).quaternion.toArray());
+  const before=unaffected();
+  const sample=(age,victim=false)=>{
+   const hit={kind:'tackle',foul:true,pull:true,standing:true,poke:false,leadLeft,age,yaw:0,fall:true,victimFall:.86};
+   contactPose(slot,hit,false,victim,1.16,{worldX:0,worldZ:1});
+   root.updateMatrixWorld(true);
+   if(!victim)assert.deepEqual(unaffected(),before);
+   return joint('hand.'+near).matrixWorld.elements[14]/1.16;
+  };
+  const grip=sample(.13),paused=snapshot();
+  assert.ok(grip>.58&&height('hand.'+near)>1,'hand reaches shirt level');
+  sample(.13);assert.deepEqual(snapshot(),paused);
+  assert.ok(grip-sample(.31)>.14,'elbow draws the hand back');
+  sample(.52);assert.deepEqual(snapshot(),initial);
+  sample(.48,true);assert.ok(height('head')<.7,'only the victim goes down');
+  resetContact(slot);assert.deepEqual(snapshot(),initial);
+ }
+});
+
+test('a moving interception cuts the passing lane with one boot and recovers over the folded knee',()=>{
+ for(const leadLeft of [true,false])for(const scale of [1.06,1.36]){
+  root.position.set(0,.004,0);root.rotation.y=0;
+  avatar.scale.setScalar(scale);avatar.rotation.z=0;stride('Jog',4);
+  const initial=snapshot(),front=leadLeft?'L':'R',back=leadLeft?'R':'L';
+  const sample=age=>{
+   contactPose(slot,{kind:'tackle',age,closing:5,intercept:true,leadLeft,sweep:leadLeft?1:-1},true,false,scale);
+   root.updateMatrixWorld(true);
+  };
+  for(const age of [0,.085,.17]){
+   sample(age);
+   const forward=side=>joint('foot.'+side).matrixWorld.elements[14]/scale;
+   assert.ok(forward(front)-forward(back)>.47,'second leg stays clear of the pass');
+   assert.ok(height('shin.'+front)+.15<height('shin.'+back));
+   assert.ok(floorHeight()/scale>-.015,'sweeping boot stays clear of the turf');
+  }
+  sample(.35);assert.ok(height('pelvis')>.31&&height('head')>.83);
+  sample(.55);assert.ok(height('pelvis')>.56);
+  sample(.66);assert.deepEqual(snapshot(),initial);
+ }
+});
+
+test('a long jab reaches further than a check, then folds back under the hips on a miss',()=>{
+ for(const leadLeft of [true,false]){
+  avatar.scale.setScalar(1);avatar.rotation.z=0;
+  root.position.set(0,.004,0);root.rotation.y=0;stride('Jog',4);
+  const boot=leadLeft?'foot.L':'foot.R';
+  const sample=(age,kind,reach)=>{
+   contactPose(slot,{kind,age,leadLeft,reach,standing:true,evade:true,closing:4},false,false,1);
+   root.updateMatrixWorld(true);
+   return joint(boot).matrixWorld.elements[14];
+  };
+  const check=sample(0,'checked-reach',.91),lunge=sample(0,'missed-tackle',1.53);
+  assert.ok(lunge>check+.09);
+  assert.ok(lunge-sample(.25,'missed-tackle',1.53)>.25);
+  assert.ok(height('pelvis')>.70);
+  resetContact(slot);
+ }
+});

@@ -141,8 +141,9 @@ function poseSide(chain,k,a,b,t,pitch,w,spread,side){
  bend(elbow,-flex,w);
  bend(hand,-.12,w);
 }
-export function contactPose(slot,challenge,sliding,falling,scale){
+export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  const keeper=!falling&&challenge.kind==='keeper';
+ const pulling=!falling&&challenge.pull;
  const clean=challenge.kind==="tackle"&&!challenge.foul;
  const flying=!!challenge.flying,blocking=!!challenge.bodyBlock;
  const air=falling&&challenge.kind==='landing',penalty=falling&&challenge.penalty;
@@ -152,20 +153,26 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // A standing poke peaks on contact, a miss takes longer to pull back.
  const missed=challenge.kind==="missed-tackle"||challenge.kind==="checked-reach";
  const speed=T.MathUtils.clamp((challenge.closing||0)/7,0,1);
+ const intercept=clean&&challenge.intercept;
+ // Ease into a moving cut before the ball crosses the leg, then spend a
+ // little longer over the planted palm before returning to stride.
+ const cutTime=intercept&&sliding?.30+age*1.46-.042*Math.sin(Math.PI*smooth(.13,.62,age)):0;
  // A running miss carries the defender beyond the ball before the
  // planted palm and folded knee return him to the run.
  // The leading boot is extended at ball contact. Get back over the
  // planted knee sooner when the tackler wins the ball.
  // Blend through the palm plant rather than pausing at each key.
  const t=challenge.smother?.22+age*(age<0?.22/challenge.windup:.78):
-  keeper&&challenge.penalty?age+.085*(1-smooth(.40,.94,age)):flying?.32+age:blocking?.25+age*1.27:clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?1.02:1.01+.21*speed):
+  keeper&&challenge.penalty?age+.085*(1-smooth(.40,.94,age)):flying?.32+age:blocking?.25+age*1.27:
+  intercept&&sliding?cutTime:clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?(intercept?.75:1.02):1.01+.21*speed):
   missed?.075+age*(age<0?.91:1-.21*speed+.12*smooth(.18,.46,age)):
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  // A short poke keeps the support knee loaded. Keep more follow-through
  // when a fast runner misses, without moving the planted boot at impact.
  const reachLoad=keys!==reach?1:challenge.standing?.54:challenge.kind==="checked-reach"?.45:
   clean?.52+.29*smooth(.62,1.68,challenge.reach??1.4):missed?.56+.18*speed:1;
- const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
+ const w=pulling?smooth(0,.11,age)*(1-smooth(.265,.51,age)):
+  reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
   (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
  if(!w)return;
@@ -173,6 +180,23 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  rig.x=slot.root.position.x;rig.y=slot.root.position.y;rig.z=slot.root.position.z;
  for(let i=0;i<rig.joints.length;i++)rig.saved[i].copy(rig.joints[i].quaternion);
  rig.active=true;
+ if(pulling){
+  // A shirt pull uses the near hand alone. Leave the running legs,
+  // supporting arm and pitch position exactly as sampled by the mixer.
+  const arm=challenge.leadLeft?rig.left:rig.right,side=challenge.leadLeft?1:-1;
+  const angle=pullTarget?Math.atan2(pullTarget.worldX-rig.x,pullTarget.worldZ-rig.z):challenge.yaw;
+  const delta=(angle??slot.root.rotation.y)-slot.root.rotation.y;
+  const turn=T.MathUtils.clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-.85,.85);
+  const tug=smooth(.132,.307,age);
+  rig.spine.rotateX(w*(.14-.21*tug));
+  rig.chest.rotateY(w*(turn*.55-side*(.23-.30*tug)));
+  rig.head.rotateY(w*(turn*.23+side*.12));
+  bend(arm[3],1.75+.56*tug,w,-side*.08);
+  arm[3].rotateY(w*(turn*.44-side*.13));
+  bend(arm[4],-.30-.78*tug,w);
+  bend(arm[5],-.12-.34*tug,w);
+  return;
+ }
  let i=0;
  while(i<keys.length-1&&keys[i][0]<t)i++;
  const a=keys[Math.max(0,i-1)],b=keys[i];
@@ -265,21 +289,40 @@ export function contactPose(slot,challenge,sliding,falling,scale){
    rig.spine.rotateX(.19*land);
   }
  }
+ const plant=keys===reach?smooth(.015,.075,t)*(1-smooth(.17,.36,t)):0;
  if(keys===reach){
   const lead=mirror?rig.left:rig.right;
   const support=mirror?rig.right:rig.left;
   // Hold one bent leg under the hips even when the sampled running
   // stride has that boot out in front. Only the other boot pokes out.
-  const plant=smooth(.015,.075,t)*(1-smooth(.17,.36,t));
-  bend(support[0],Math.PI-.16-pitch,plant,-side*.09);
-  bend(support[1],.60,plant);
-  bend(support[2],1.79-(Math.PI-.16+.60),plant);
-  const poke=plant*(1-smooth(.105,.22,t))*.72;
-  bend(lead[0],Math.PI-.69-pitch,poke,-side*.08);
-  bend(lead[1],.35,poke);
-  bend(lead[2],1.58-(Math.PI-.69+.35),poke);
-  lead[2].rotateY(side*.32*w*(1-smooth(.12,.32,t)));
+  const stretch=challenge.kind==="checked-reach"?.15:smooth(.84,1.52,challenge.reach??.9);
+  const seat=.16+.18*stretch,flex=.60+.36*stretch;
+  bend(support[0],Math.PI-seat-pitch,plant,-side*.09);
+  bend(support[1],flex,plant);
+  bend(support[2],1.79-(Math.PI-seat+flex),plant);
+  // A short jab stays bent. Meet a longer pass with the open instep,
+  // extending just the leading leg and counterbalancing with the far arm.
+  const poke=plant*(1-smooth(.105,.22,t))*(.72+.14*stretch);
+  const close=intercept?1-smooth(.18,.70,challenge.reach??1):0;
+  const hip=.64+.18*stretch-.38*close,knee=.40-.23*stretch+.04*close;
+  bend(lead[0],Math.PI-hip-pitch,poke,-side*(.08+.08*stretch));
+  bend(lead[1],knee,poke);
+  bend(lead[2],1.86+.26*stretch-(Math.PI-hip+knee),poke);
+  lead[2].rotateY(side*(intercept?.58:.32)*w*(1-smooth(.12,.32,t)));
+  support[3].rotateX(-.23*poke);
+  support[3].rotateZ(-side*.16*poke);
+  rig.spine.rotateX(.068*stretch*poke);
   rig.chest.rotateY(-side*.15*w);
+  if(missed){
+   // As the runner gets past, fold the missed leg and look around the
+   // shoulder before stepping out again. The other boot still bears load.
+   const gather=smooth(.121,.235,t)*(1-smooth(.25,.406,t))*(challenge.evade?1:.56);
+   lead[0].rotateX(-.18*gather);
+   lead[1].rotateX(.49*gather);
+   lead[2].rotateX(-.24*gather);
+   rig.chest.rotateY(side*.17*gather);
+   rig.head.rotateY(side*.26*gather);
+  }
  }
  if(!falling&&!keeper&&!blocking&&!flying){
   // Swing only the leading boot across the lane. Use pitch-up in hip
@@ -329,6 +372,18 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   rig.chest.rotateY(side*(.15*load-.12*rise));
   rig.head.rotateY(side*(missed?.25:.11)*rise);
   rig.head.rotateX(-.11*rise);
+  if(intercept){
+   const front=mirror?rig.left:rig.right;
+   const cut=smooth(.05,.25,t)*(1-smooth(.32,.57,t));
+   front[2].rotateY(side*.32*cut);
+   // Absorb the stop on a flexed elbow, bring the other knee forward,
+   // and look into the next run as the shoulders rise over the hips.
+   braceArm[4].rotateX(-.23*load);
+   braceArm[3].rotateX(.11*load);
+   front[1].rotateX(.17*rise);
+   rig.chest.rotateX(.10*rise);
+   rig.head.rotateY(-side*.21*step);
+  }
  }
  slot.root.updateMatrixWorld(true);
  let floor=Infinity;
@@ -336,7 +391,12 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   const m=joint.matrixWorld.elements;
   floor=Math.min(floor,m[13]+m[5]*along+m[9]*offset-radius*scale);
  }
- const ground=(.008*scale-floor)*(floor<0?1:w);
+ if(sliding&&!falling){
+  // The instep turns on its outside edge during a sweeping interception.
+  const m=(mirror?rig.left:rig.right)[2].matrixWorld.elements;
+  floor=Math.min(floor,m[13]-.056*Math.abs(m[1]));
+ }
+ const ground=(.008*scale-floor)*(floor<0?1:Math.max(plant,w));
  if(flying){
   const head=rig.head.matrixWorld.elements;
   const launch=smooth(-.22,-.035,age)*(1-smooth(.028,.31,age));
