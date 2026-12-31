@@ -386,3 +386,84 @@ body.portal-design .reader .support-grid p{padding:0;margin:0;max-width:none;tex
 @media(max-width:350px){
  .portal-design .fe-site-header .fe-site-start{padding-inline:9px;font-size:12px}
 }
+
+/* Portal UI 2.0 — share the game's 4px control geometry and restrained navy palette. */
+:root{--portal-radius:4px;--portal-radius-sm:4px;--portal-selected:#173854;--portal-field:#c1cfdb;--portal-hover:#edf3f7;--site-line:#cbd7e1}
+body.portal-design{background:#edf2f5}
+.portal-design :is(.fe-site-start,.fe-footer-play,.guide-hero-link,.guide-link,.guide-text-link,.reader>a,.reader .note-link,.portal-subtabs a,.fe-nav-top>a,.fe-site-menu,.fe-nav-column a,.guide-actions>a,.guide-final>a,.hero .actions>a,.fe-launch-dialog,.fe-launch-dialog-actions :is(a,button)){border-radius:4px}
+.portal-design .fe-site-header .fe-site-start,.portal-design .fe-footer-play{background:#fff;color:#173854!important;border:1px solid #d5e0ea;background-clip:border-box;min-height:44px;text-decoration:none}
+.portal-design :is(.fe-site-header .fe-site-start,.fe-footer-play):hover{background:#e6eff6;color:#13243a!important;border-color:#e6eff6}
+.portal-design .fe-site-header .fe-nav-top>a:is(:hover,:focus-visible,.is-current){background:#29435d;color:#fff;text-decoration:none}
+.portal-design .fe-nav-column a:is(:hover,:focus-visible){background:#edf3f7;text-decoration:none}
+.portal-design .fe-mega{border-radius:0 0 4px 4px}
+.portal-design .fe-footer-grid>.fe-footer-brand{gap:0}
+.portal-design .fe-footer-brand p{margin-bottom:16px}
+.portal-design .fe-footer-brand img{width:170px}
+.portal-design .fe-footer-grid>div:not(.fe-footer-brand)>a{border-radius:4px}
+.portal-design .fe-footer-grid>div:not(.fe-footer-brand)>a:hover{color:white;text-decoration:none;background:#ffffff12}
+.portal-design .portal-subtabs a{border:1px solid transparent;min-height:44px}
+.portal-design .portal-subtabs a[aria-current=page]{background:#e8f0f7;color:#173854;border-color:#cbd7e1}
+.portal-design .portal-subtabs a:hover:not([aria-current=page]){background:#edf3f7;color:#173854}
+.portal-design :is(.board-tools,.reader,.reader .support-grid article,.guide-section,.info-section,.directory-workspace,.league-panel,.event-feature,.mag-card,.mag-lead,.mag-article){border-radius:4px}
+.portal-design .board-list{background:transparent;display:grid;gap:6px;border:0;box-shadow:none}
+.portal-design .board-list .note{border:1px solid var(--site-line);border-radius:4px;background:white;overflow:hidden;box-shadow:none}
+.portal-design .board-list .note:hover,.portal-design .board-list .note:focus-within{border-color:#54718a}
+.portal-design .board-list .note .entry:hover{background:#edf3f7;box-shadow:none}
+.portal-design .board-list .note .entry{padding-block:16px}
+.portal-design .reader{border:1px solid var(--site-line);overflow:hidden}
+.portal-design .reader header h2{font-size:clamp(20px,2vw,26px);line-height:1.4}
+.portal-design .reader .note-body :is(p,li){font-size:15px;line-height:1.8}
+.portal-design .reader .note-link,.portal-design .board-list .note-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--portal-field);border-radius:4px;text-decoration:none;color:#173854;background:#fff;box-shadow:none}
+.portal-design :is(.reader,.board-list) .note-link:hover{background:#edf3f7;border-color:#54718a;color:#173854;text-decoration:none}
+.portal-design .reader>a{background:#173854;color:white;border:1px solid #173854;min-height:44px}
+.portal-design .reader>a:hover{background:#294b67;border-color:#294b67}
+.portal-design.home-page :is(.hero,.portal-aside .event-teaser,.home-content .portal-panel,.home-guide .guides>a,.home-magazine-lead,.portal-magazine-list>a){border-radius:4px;overflow:hidden}
+.portal-design.home-page .hero .actions>a{border-radius:4px;min-height:44px;border-width:1px;border-style:solid}
+.portal-design.home-page .hero .actions .play{background:#fff;color:#173854;border-color:#fff}
+.portal-design.home-page .hero .actions .play:hover{background:#d8e6f1;border-color:#d8e6f1;color:#173854}
+.portal-design.home-page .hero .actions .hero-events{background:#0d213b87;border-color:#c4d3e09c;padding-inline:16px;text-decoration:none;color:#fff}
+.portal-design.home-page .hero .actions .hero-events:hover{background:#fff;color:#173854;border-color:#fff}
+.portal-design.home-page .hero .hero-desc{min-height:0}
+.portal-design.home-page .hero .controls :is(button,.pause){border-radius:4px}
+.portal-design.home-page .portal-aside .event-teaser div>span{color:#d5e3f2}
+.portal-design.home-page .portal-aside .event-teaser:hover strong{text-decoration:none}
+.portal-design.home-page .portal-event-links{background:transparent;border:0;gap:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.portal-design.home-page .portal-event-links a{background:#fff;border:1px solid var(--site-line);border-radius:4px;min-width:0;min-height:72px;padding:12px 16px;box-shadow:none}
+.portal-design.home-page .portal-event-links a:hover,.portal-design.home-page .portal-event-links a:focus-visible{background:#edf3f7;border-color:#54718a}
+.portal-design.home-page .home-content .heading>a{border:1px solid var(--portal-field);padding:6px 12px;border-radius:4px;text-decoration:none;font-size:13px;min-height:36px;color:#173854;white-space:nowrap}
+.portal-design.home-page .home-content .heading>a:hover{background:#edf3f7;border-color:#54718a;color:#173854}
+.portal-design.home-page .home-news .portal-notes{display:grid;gap:6px;background:transparent;border:0}
+.portal-design.home-page .home-news .portal-notes>a{border:1px solid var(--site-line);border-radius:4px;padding:12px 10px;min-height:54px}
+.portal-design.home-page .home-news .portal-notes>a.home-note-lead{background:#edf3f7;border:1px solid var(--site-line);padding:14px 10px}
+.portal-design.home-page .home-news .portal-notes>a:hover{background:#e1ebf4;border-color:#54718a}
+.portal-design.home-page .home-magazine-read{display:inline-flex;align-items:center;align-self:flex-start;border:1px solid #8299ad;border-radius:4px;padding:7px 12px;min-height:36px;text-decoration:none}
+.portal-design.home-page .home-magazine-lead:hover .home-magazine-read{background:white;color:#173854;border-color:white}
+.portal-design.home-page :is(.home-guide .guides>a,.portal-magazine-list>a){border:1px solid var(--site-line);box-shadow:none}
+.portal-design.home-page :is(.home-guide .guides>a,.portal-magazine-list>a):hover{border-color:#54718a;background:#edf3f7;box-shadow:none}
+.portal-design.home-page .home-world .home-stats{gap:8px;border:0;background:transparent}
+.portal-design.home-page .home-world .home-stats>div{border:1px solid var(--site-line);border-radius:4px;background:#edf3f7}
+.portal-design.home-page .home-world .clubs,.portal-design.home-page .home-help .help-links{gap:8px;border:0;background:transparent}
+.portal-design.home-page :is(.home-world .clubs a,.home-help .help-links a){border:1px solid var(--site-line);border-radius:4px;background:#fff;box-shadow:none}
+.portal-design.home-page :is(.home-world .clubs a,.home-help .help-links a):hover{border-color:#54718a;background:#edf3f7}
+.portal-design.home-page .home-world .clubs a{display:flex;align-items:center;justify-content:flex-start}
+.portal-design.home-page .home-world .countries button{border-radius:4px}
+@media(max-width:910px){
+ .portal-design .fe-nav-column{border:1px solid var(--site-line);border-radius:4px;padding:10px}
+ .portal-design .fe-nav-column a{padding-inline:4px}
+}
+@media(max-width:760px){
+ .portal-design.home-page .hero .copy{padding:16px 14px 12px}
+ .portal-design.home-page .hero .story{min-height:0}
+ .portal-design.home-page .hero .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .portal-design.home-page .hero .actions>a{padding:8px 3px;font-size:12px;min-width:0}
+ .portal-design.home-page .hero .actions .hero-events{padding-inline:3px}
+ .portal-design.home-page .portal-event-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .portal-design.home-page .portal-event-links a{min-height:64px;padding:10px}
+ .portal-design.home-page .home-content .heading>a{min-height:44px;font-size:12px;padding-inline:8px}
+ .portal-design.home-page .home-news .portal-notes>a{padding:10px 6px}
+ .portal-design.home-page .home-news .portal-notes>a.home-note-lead{padding:12px 6px}
+ .portal-design.home-page .home-world .home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .portal-design.home-page .home-world .countries{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .portal-design .reader .note-body :is(p,li){font-size:14px}
+ .portal-design .board-list .note .entry{padding-block:12px}
+}

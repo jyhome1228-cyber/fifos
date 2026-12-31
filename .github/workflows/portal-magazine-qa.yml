@@ -54,6 +54,7 @@ jobs:
           npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/magazine-http.log 2>&1 &
+          node tests/portal-ui2-browser.test.mjs
           node tests/magazine-browser.test.mjs
           node tests/home-hero-browser.test.mjs
           node tests/home-content-browser.test.mjs
@@ -67,6 +68,7 @@ jobs:
         with:
           name: portal-qa
           path: |
+            portal-ui2-*.png
             magazine-qa-*.png
             home-hero-qa-*.png
             home-content-qa-*.png
