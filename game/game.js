@@ -4272,7 +4272,7 @@ function paintDashboard(){
  if(state.tab!=="overview")body=guide+body;
  const shell='<section class="workspace dashboard career-shell brand-shell" data-career-view="'+esc(s.id)+'" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
  const old=el.querySelector(".career-shell"),oldView=old?.querySelector(".menu-"+state.tab);
- if(rosterEditor&&old?.dataset.careerView===String(s.id)&&oldView&&!old.querySelector("dialog[open]")){
+ if(rosterEditor&&old?.dataset.careerView===String(s.id)&&oldView&&!el.querySelector("dialog[open]")){
   const template=document.createElement("template");template.innerHTML=shell;
   const fresh=template.content.firstElementChild,freshView=fresh.querySelector(".menu-"+state.tab);
   // Keep identical player rows and decoded portraits during a same-tab edit.
@@ -4284,7 +4284,7 @@ function paintDashboard(){
   for(const img of freshView.querySelectorAll("img")){const prior=photos.get(img.outerHTML)?.shift();if(prior)img.replaceWith(prior);}
   for(const part of [".career-bar",".career-subnav"]){const a=old.querySelector(part),b=fresh.querySelector(part);if(a&&b&&!a.isEqualNode(b))a.replaceWith(b);}
   oldView.replaceWith(freshView);
- }else if(old?.dataset.careerView===String(s.id)&&old.querySelector(".career-content")&&!old.querySelector("dialog[open]")){
+ }else if(old?.dataset.careerView===String(s.id)&&old.querySelector(".career-content")&&!el.querySelector("dialog[open]")){
   // Keep the shell and unchanged navigation mounted across normal route changes.
   // This avoids resetting the sticky bar and re-laying out unrelated controls.
   const template=document.createElement("template");template.innerHTML=shell;
