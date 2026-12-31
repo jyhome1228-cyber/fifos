@@ -4,7 +4,8 @@
 #game-app .tm-market-dialog .tm-dialog-header{position:sticky;top:0;z-index:2;background:white;padding:0 0 8px}
 #game-app .tm-market-dialog .tm-dialog-header h2{font-size:18px}
 #game-app .tm-market-dialog .tm-player-summary{background:#132b43;color:#fff;border:1px solid #132b43;border-radius:4px;grid-template-columns:76px minmax(0,1fr) auto;padding:12px;gap:12px}
-#game-app .tm-market-dialog .tm-player-summary .squad-portrait{height:76px;width:76px;background:#e2eaf1;border-radius:0}
+#game-app .menu-market .market .scout-result .squad-portrait,#game-app .tm-market-dialog .tm-player-summary .squad-portrait{background:transparent}
+#game-app .tm-market-dialog .tm-player-summary .squad-portrait{height:76px;width:76px;border-radius:0}
 #game-app .tm-market-dialog .tm-player-summary h3{font-size:20px;color:white;line-height:1.3;word-break:keep-all}
 #game-app .tm-market-dialog .tm-player-summary p{font-size:13px;color:#d3dfe9;line-height:1.4}
 #game-app .tm-market-dialog .tm-player-summary>strong{font-size:28px;line-height:1.1;color:white;text-align:right;font-variant-numeric:tabular-nums}
@@ -14,7 +15,7 @@
 #game-app .tm-ability-preview span{font-size:12px;color:#43576b;line-height:1.3}
 #game-app .tm-ability-preview b{font-size:18px;color:#173854;font-variant-numeric:tabular-nums}
 #game-app .tm-ability-preview i{grid-column:1/-1;height:4px;background:linear-gradient(to right,#315c80 var(--stat),#dbe4ec var(--stat))}
-#game-app .tm-market-dialog .tm-dialog-actions{display:flex;gap:8px;flex-wrap:wrap}
+#game-app .tm-market-dialog .tm-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 #game-app .tm-market-dialog .tm-dialog-actions button{min-height:44px;flex:1 1 auto;font-size:14px}
 #game-app .squad-player-profile .negotiation{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;background:#f7f9fb;border:1px solid #d7e0e8;border-radius:4px;box-shadow:none;min-width:0}
 #game-app .squad-player-profile .negotiation .bid-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:0;padding:0}
@@ -34,12 +35,13 @@
 #game-app .squad-player-profile .negotiation .bid-limit{background:#e9f0f6;border:1px solid #d3dfe9;border-radius:4px;padding:10px;font-size:13px;color:#173854}
 #game-app .squad-player-profile .negotiation .offer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;min-width:0}
 #game-app .squad-player-profile .negotiation .offer-fields.fee-entry{grid-template-columns:minmax(0,1fr) auto}
+#game-app .squad-player-profile .negotiation .offer-fields :is(input,select,button){box-sizing:border-box;height:var(--fe-ui-touch,44px)}
 #game-app .squad-player-profile .negotiation .offer-fields label{min-width:0;display:grid;gap:5px;font-size:13px}
 #game-app .squad-player-profile .negotiation .offer-fields :is(input,select){width:100%;min-width:0;font-size:14px}
 #game-app .squad-player-profile .negotiation .offer-fields [data-projection]{grid-column:1/-1}
 #game-app .squad-player-profile .negotiation .offer-fields :is([data-demand],[data-projection]){font-size:13px;line-height:1.4}
 #game-app .squad-player-profile .negotiation .bid-guidance{font-size:12px;line-height:1.5;color:#43576b}
-#game-app .squad-player-profile .negotiation .bid-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+#game-app .squad-player-profile .negotiation .bid-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:6px}
 #game-app .squad-player-profile .negotiation button[data-bid]{font-size:14px;white-space:normal;line-height:1.4;padding:8px;box-shadow:none!important;border:1px solid #bdcbd7;border-radius:4px;min-height:44px}
 #game-app .squad-player-profile .negotiation button:is([data-bid="sign"],[data-bid="100"],[data-bid="offer"]):enabled{background:#173854;color:#fff;border:1px solid #173854}
 #game-app .squad-player-profile .negotiation button[data-bid="cancel"]:enabled{border:1px solid #bdcbd7;background:white;color:#173854}

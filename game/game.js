@@ -3567,7 +3567,9 @@ function playerTransactionMarkup(x,done=false){
  const money=Number.isFinite(x.amount),signed=money?(x.amount>0?"+":x.amount<0?"−":"")+num(Math.abs(x.amount)):"";
  const label=x.moneyLabel||(x.amount<0?"지급 EP":"획득 EP");
  const before=Number.isFinite(x.balance)?x.balance-x.amount:0;
- const card=x.player.face&&window.FIFOSPlayerPacks?window.FIFOSPlayerPacks.playerCard(x.player,base,false,true):framedPlayer(x.player,x.team);
+ // League players can share a portrait sheet with a collection without being pack cards.
+ const packCard=x.player.collection&&x.player.face&&window.FIFOSPlayerPacks?.playerCard(x.player,base,false,true);
+ const card=packCard||framedPlayer(x.player,x.team);
  if(x.kicker==="CARD SALE"){
   const remaining=x.stored-1;
   return `<dialog id="player-transaction" class="fe-sale ${done?"tx-done":"tx-confirm"}" aria-labelledby="tx-title">

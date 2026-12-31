@@ -40,3 +40,28 @@ for(const p of source){
 }
 assert.ok(safe>0&&compared>0);
 console.log("PASS",safe,"real card crown hints retain original image crops; mismatch falls back");
+
+// These Dutch portraits contain opaque backgrounds. One pair of atlases
+// uses a 4px inset, while three are shared unchanged with the challengers.
+const dutch=require("../data/netherlands-division-1.json").teams.flatMap(t=>t.players);
+const shared=require("../data/star-challenger-league.json").teams.flatMap(t=>t.players);
+require("../game/player-packs.js");
+let silhouettes=0,duplicates=0;
+for(const p of dutch.filter(p=>/^NED1-(A-17|[EG]-0[1-9]|P-(0[1-9]|1[0-8]))$/.test(p.id))){
+ const q=p.portrait,frame=portraitFrame(q,p.id,base);
+ assert.match(frame.guard,/^clip-path:polygon\(/,p.id);
+ assert.deepEqual([frame.cropX,frame.cropY,frame.width,frame.height],[q.crop.x,q.crop.y,q.crop.width,q.crop.height],p.id);
+ const copy=shared.find(x=>x.portrait.path===q.path&&x.portrait.row===q.row&&x.portrait.column===q.column);
+ if(copy){
+  assert.equal(portraitFrame(copy.portrait,copy.id,base).guard,frame.guard);
+  assert.ok(FIFOSPlayerPacks.face(copy,base).includes(frame.guard),copy.id);
+  duplicates++;
+ }
+ silhouettes++;
+}
+assert.equal(silhouettes,37);
+assert.equal(duplicates,19);
+const mats=dutch.find(p=>p.id==="NED1-P-11");
+assert.doesNotMatch(portraitFrame({...mats.portrait,path:"public/assets/players/other.webp"},mats.id,base).guard,/clip-path/);
+assert.doesNotMatch(portraitFrame({...mats.portrait,column:2},mats.id,base).guard,/clip-path/);
+console.log("PASS: Dutch silhouettes, inset crops and shared challenger faces",silhouettes,duplicates);

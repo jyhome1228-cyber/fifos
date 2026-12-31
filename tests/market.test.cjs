@@ -1,9 +1,10 @@
 "use strict";
 const assert=require("node:assert/strict");
-for(const name of ["engine","lineup","discipline","fitness","growth","enhancement","player-packs","roster"])require("../game/"+name+".js");
+for(const name of ["engine","lineup","discipline","fitness","growth","enhancement","player-packs","roster","mindset","club-desk"])require("../game/"+name+".js");
 const C=FIFOSCore,P=FIFOSPlayerPacks,R=FIFOSRoster,L=FIFOSLineup,E=FIFOSEnhancement;
 const league=C.world([require("../data/england-division-1.json")])[0],team=league.teams[0],players=P.validate(require("../data/special-players.json"));
-const c=C.createCareer("카드 이동 QA",league,team.id,"card-transfer"),draw=P.open(c,players,"standard",()=>0),id=draw.player.id,base=new URL("https://example.test/fifos/");
+const c=C.createCareer("카드 이동 QA",league,team.id,"card-transfer"),draw=P.open({...c,welcomeBundle:1},players,"standard",()=>0),id=draw.player.id,base=new URL("https://example.test/fifos/");
+assert.equal(draw.record.matchKey,"welcome/standard/1");assert.equal(draw.record.cost,0);
 const view=s=>P.view(s,players,base,{surface:"collection",collectionMode:"owned"});
 assert.ok(view(draw.next).includes('data-pack-player="'+id+'"'));
 const registered=R.register(draw.next,players,team,id);
@@ -36,7 +37,9 @@ assert.equal(team.players.length,27);
 
 const seller=league.teams[1],target=seller.players.find(p=>seller.startingXI.includes(p.id)&&p.position!=="GK");
 const funded={...c,fixtures:Array.from({length:30},(_,i)=>({home:c.clubId,away:seller.id,round:i+1,homeGoals:2,awayGoals:1}))};
-const submit=(s,k)=>R.bid(s,league,seller.id,target.id,k);
+const contract=(club,player)=>({years:3,wage:R.negotiation(funded,team,club,player,league.teams,3).wage});
+const terms=contract(seller,target);
+const submit=(s,k)=>R.bid(s,league,seller.id,target.id,k,[league],terms);
 const first=submit(funded,"80"),counter=submit(first,"counter");
 assert.equal(E.ledger(first).balance,E.ledger(funded).balance);
 assert(counter.bids[target.id].fee<first.bids[target.id].fee);
@@ -46,7 +49,9 @@ let waiting=first;
 for(let i=0;i<3;i++)waiting=R.offerRound(waiting,league,"week"+i);
 assert.throws(()=>submit(waiting,"sign"));
 assert.throws(()=>submit({...counter,fixtures:[],enhancement:{history:[{id:target.id,from:0,cost:E.STEPS[0].cost,success:true}]}}, "sign"));
+assert.throws(()=>R.bid(counter,league,seller.id,target.id,"sign",[league],{...terms,wage:terms.wage-1}),/요청했습니다/);
 const signed=submit(counter,"sign"),cost=counter.bids[target.id].fee;
+assert.deepEqual(signed.contracts[target.id],{...terms,renewedSeason:null});
 assert.equal(E.ledger(signed).balance,E.ledger(funded).balance-cost);
 assert.throws(()=>submit(signed,"sign"));
 assert(!signed.lineup.ids.includes(target.id));
@@ -61,10 +66,12 @@ assert(R.withTeam(R.register(stored,players,team,target.id),team).players.some(p
 
 const abroad=C.world([require("../data/france-division-2.json")])[0],foreign=abroad.teams[0];
 const recruit=foreign.players.find(p=>foreign.startingXI.includes(p.id)&&p.position!=="GK");
-const international=(s,action)=>R.bid(s,league,foreign.id,recruit.id,action,[league,abroad]);
+const foreignTerms=contract(foreign,recruit);
+const international=(s,action)=>R.bid(s,league,foreign.id,recruit.id,action,[league,abroad],foreignTerms);
 const negotiated=international(international(funded,"80"),"counter");
 const transfer=international(negotiated,"sign");
 const saved=C.read({getItem:()=>C.encode([transfer])})[0];
+assert.deepEqual(saved.contracts[recruit.id],{...foreignTerms,renewedSeason:null});
 assert.equal(E.ledger(saved).balance,E.ledger(funded).balance-negotiated.bids[recruit.id].fee);
 assert(R.withTeam(saved,team).players.some(p=>p.id===recruit.id));
 const former=R.withLeague(saved,abroad).teams[0];

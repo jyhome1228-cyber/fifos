@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const errors=[];
 try{
- // Stage 4: fresh local careers per viewport, through the real transfer engine.
+ // Fresh local careers per viewport, through the real transfer engine.
  for(const width of [Number(process.argv[2]||1440)]){
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',isMobile:width<761,hasTouch:width<761});
   p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.status()>=500)errors.push('HTTP '+r.status()+' '+r.url())});
@@ -111,6 +111,7 @@ try{
    if(await possibleReject.isVisible())await possibleReject.getByRole('button',{name:'협상 조건 확인'}).click();
    await d.locator('[data-contract-years]').selectOption('3');
    assert.ok(await d.locator('[data-contract-wage]').inputValue());
+   await checkTerms(d);
    await p.screenshot({path:'ui2-stage1-transfer-terms-'+width+'.png'});
    await d.locator('[data-bid="sign"]').click();
    const tx=p.locator('#player-transaction[open]');
@@ -136,7 +137,71 @@ try{
    await resumeCareer();await form.locator('[data-market-interest]').click();assert.equal(await rows.count(),0);
    console.log('STAGE7_QA',JSON.stringify({width,player,club,position,id,name,fee,before,after,persisted,removed:true,geometry:await geometry(),errors}));
 
+   // Dutch league players from the original atlases can have a face but no pack
+   // collection. Fund this disposable local save, then use ordinary controls.
+   await p.waitForFunction(()=>leagues.some(l=>l.id==='NED1'&&l.ready));
+   const budget=await p.evaluate(()=>{
+    const c=state.career,next={...c,sponsorIncome:(c.sponsorIncome||0)+15000};
+    core.update(careerStorage(),c,next);state.career=next;render();
+    return FIFOSEnhancement.ledger(next).balance;
+   });
+   await form.locator('[data-market-all]').click();
+   for(const [pid,query] of [['NED1-C-10','산더르 카위퍼르'],['NED1-P-11','마츠 더프리스'],['NED1-D-10','페라반티']]){
+    await form.locator('[name=query]').fill(query);
+    await btn('검색하기').click();
+    const result=p.locator('.scout-result[data-pid="'+pid+'"]');
+    await result.scrollIntoViewIfNeeded();
+    await checkMarketPortrait(result,pid);
+    await result.click();
+    await checkMarketPortrait(d.locator('.tm-player-summary'),pid);
+    if(pid!=='NED1-D-10')await d.locator('[data-action=close-player]').click();
+   }
+   await d.locator('[data-bid="100"]').click();
+   if(await possibleReject.isVisible())await possibleReject.getByRole('button',{name:'협상 조건 확인'}).click();
+   await d.locator('[data-contract-years]').selectOption('3');
+   await checkTerms(d);
+   await d.locator('[data-bid="sign"]').click();
+   await tx.waitFor();
+   await checkPortrait(tx);
+   const agreed=await p.evaluate(()=>state.career.bids['NED1-D-10'].fee);
+   await p.screenshot({path:'stage7-dutch-confirm-'+width+'.png'});
+   await tx.locator('[data-tx-confirm]').click();
+   await tx.locator('[data-tx-ack]').waitFor();
+   await checkPortrait(tx);
+   await tx.locator('[data-tx-ack]').click();
+   assert.equal(await p.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance),budget-agreed);
+   assert.ok(await p.evaluate(()=>byClub(state.career.clubId).players.some(x=>x.id==='NED1-D-10')));
+
   }finally{await p.close();}
  }
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}
+
+async function checkTerms(dialog){
+ const buttons=await dialog.locator('.bid-options button').evaluateAll(nodes=>nodes.map(b=>[b.offsetWidth,b.offsetHeight,b.scrollWidth-b.clientWidth]));
+ assert.ok(buttons.length>=2&&buttons.every(([w,h,overflow])=>Math.abs(w-buttons[0][0])<=1&&h===buttons[0][1]&&h>=40&&overflow<=1),JSON.stringify(buttons));
+}
+async function checkMarketPortrait(panel,id){
+ await panel.locator(".squad-portrait img[src]").waitFor({state:"visible"});
+ const frame=await panel.locator('.squad-portrait').evaluate(async el=>{
+  const img=el.querySelector('img');
+  await img.decode();
+  const css=getComputedStyle(el);
+  return {width:img.naturalWidth,color:css.backgroundColor,background:css.backgroundImage,clip:css.clipPath};
+ });
+ assert.ok(frame.width>0&&frame.color==='rgba(0, 0, 0, 0)'&&frame.background==='none',id);
+ if(id==='NED1-P-11')assert.match(frame.clip,/^polygon\(/,id);
+}
+
+async function checkPortrait(dialog){
+ const card=dialog.locator('.tx-card .fe-card');
+ await card.waitFor({state:'visible',timeout:5000});
+ const sizes=await card.evaluate(async e=>{
+  const img=e.querySelector('.card-portrait img');
+  await img.decode();
+  const face=e.querySelector('.card-portrait'),root=e.closest('dialog');
+  await Promise.all(Array.from(root.querySelectorAll("img"),image=>image.decode()));
+  return {card:e.offsetHeight,face:face.offsetHeight,pixels:img.naturalWidth,overflow:root.scrollWidth-root.clientWidth};
+ });
+ assert.ok(sizes.card>100&&sizes.face>60&&sizes.pixels>0&&sizes.overflow<=1,JSON.stringify(sizes));
+}
