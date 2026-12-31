@@ -26,8 +26,14 @@
 #game-app #live-broadcast :is(.broadcast-command,.halftime-adviser,.broadcast-sub-summary,.sub-review){border:1px solid var(--m9-line);border-radius:4px;box-shadow:none}
 #game-app #live-broadcast .broadcast-command{background:#fff;padding:10px;min-width:0}
 #game-app #live-broadcast .broadcast-command .tl-detail{min-width:0;border:1px solid var(--m9-line);border-radius:4px;background:white}
-#game-app #live-broadcast .broadcast-command .tl-detail>summary{min-height:44px;padding:9px 12px;gap:8px;background:var(--m9-soft);color:var(--m9-ink);border-radius:4px;font-size:14px;font-weight:750}
-#game-app #live-broadcast .broadcast-command .tl-detail>summary span{color:#526779;font-size:12px}
+/* Reserve the right edge for the shared disclosure chevron in both states. */
+#game-app #live-broadcast .broadcast-command .tl-detail>summary{
+ display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;
+ min-height:44px;padding:9px 36px 9px 12px;background:var(--m9-soft);color:var(--m9-ink);border-radius:4px;font-size:14px;font-weight:750
+}
+#game-app #live-broadcast .broadcast-command .tl-detail>summary span{
+ float:none;min-width:0;text-align:right;word-break:keep-all;overflow-wrap:anywhere;color:#526779;font-size:12px
+}
 #game-app #live-broadcast .broadcast-command-actions{gap:8px;margin-top:8px}
 #game-app #live-broadcast .live-command-feedback{margin:8px 0;padding:9px 10px;background:var(--m9-soft);border:1px solid var(--m9-line);border-radius:4px;color:var(--m9-ink);min-height:34px;font-size:12px;line-height:1.5}
 #game-app #live-broadcast .live-command-instructions{gap:8px}

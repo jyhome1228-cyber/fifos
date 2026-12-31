@@ -36,7 +36,17 @@ try{
  await page.locator('[data-action="live-toggle"]').filter({hasText:'일시정지'}).click();
  const detail=page.locator('#broadcast-command .tl-detail');
  if(!await detail.isVisible()){const nav=page.locator('.mobile-play-nav button').filter({hasText:/전술|감독/}).first();if(await nav.count())await nav.click();}
- if(!await detail.evaluate(e=>e.open))await detail.locator(':scope > summary').click();
+ const disclosure=detail.locator(':scope > summary');
+ for(const open of [false,true]){
+  if(await detail.evaluate(e=>e.open)!==open)await disclosure.click();
+  const layout=await disclosure.evaluate(node=>{
+   const label=node.querySelector('span'),arrow=getComputedStyle(node,'::after');
+   const gap=node.getBoundingClientRect().right-label.getBoundingClientRect().right;
+   return {open:node.parentElement.open,gap,arrow:parseFloat(arrow.right)+parseFloat(arrow.width),overflow:label.scrollWidth-label.clientWidth};
+  });
+  assert.equal(layout.open,open);
+  assert.ok(layout.gap>=layout.arrow+8&&layout.overflow<=1,JSON.stringify(layout));
+ }
  const tactic=await page.evaluate(()=>Object.keys(FIFOSMatch.TACTICS).find(k=>k!==liveSession.tactic));
  const order=await measure('[data-live-tactic="'+tactic+'"]','tactic');
  assert.equal(await page.evaluate(()=>liveSession.tactic),tactic);
