@@ -1,0 +1,105 @@
+/* Phase 11: competition workspace. Full edges, restrained navy, semantic result colours. */
+#game-app .career-shell :is(.menu-standings,.menu-schedule,.menu-cups,.menu-europe,.menu-world) {--competition-edge:#d4dfe7;--competition-navy:#17334c;--competition-soft:#edf3f7;min-width:0}
+#game-app .career-shell :is(.rank-page,.diary,.crown,.europe-grid){gap:16px;min-width:0}
+#game-app .career-shell :is(.rank-banner,.rank-board,.diary-next,.diary>.five-banner,.cup-art-banner,.cup-duel,.ko-tree,.europe-live,.bye-list,.cup-report){border-radius:4px;overflow:hidden}
+#game-app .career-shell :is(.rank-board,.diary-next,.cup-duel,.ko-tree,.europe-live,.bye-list,.cup-report){border:1px solid var(--competition-edge,#d4dfe7);box-shadow:none}
+#game-app .career-shell :is(.rank-banner,.diary>.five-banner,.crown>.five-banner){background:linear-gradient(112deg,#11283e,#21435e);color:#fff;border:1px solid #29465f}
+#game-app .rank-banner .rank-own strong{font-variant-numeric:tabular-nums}
+#game-app .rank-board .standing-table tbody tr{border:0;box-shadow:none}
+#game-app .rank-board .standing-table tbody tr.my-club{background:#e0edf6;color:#17334c}
+#game-app .rank-board .standing-table tbody tr:hover{background:#ecf3f8;box-shadow:none}
+#game-app .rank-board .standing-table tbody tr.my-club:hover{background:#d5e6f3}
+#game-app .rank-board .rank-number,#game-app .rank-board .rank-mine,#game-app .rank-board .prep-form-token,#game-app .rank-board .stats-columns{border-radius:4px}
+#game-app .rank-board .comp-key{align-items:center;min-height:44px}
+#game-app .rank-board .standing-table .cb-link{border:1px solid transparent;border-radius:4px;box-shadow:none}
+#game-app .rank-board .standing-table .cb-link:hover{border-color:#a8bdce}
+#game-app .career-shell :is(.diary,.crown,.menu-cups,.menu-europe,.menu-world) :is(.five-tools,.ko-toolbar,.world-leagues){gap:6px;flex-wrap:wrap}
+#game-app .career-shell :is(.diary,.crown,.menu-cups,.menu-europe,.menu-world) :is(.five-tools,.ko-toolbar,.world-leagues) button,
+#game-app .career-shell :is(.diary-view-controls,.europe-selector,.cup-selector) button,
+#game-app .career-shell .agenda-action{border:1px solid #b8c9d6;border-radius:4px;background:#fff;color:#17334c;box-shadow:none;min-height:38px;font:inherit;font-size:13px;font-weight:650;padding:6px 11px}
+#game-app .career-shell :is(.diary,.crown,.menu-cups,.menu-europe,.menu-world) :is(.five-tools,.ko-toolbar,.world-leagues) button:is([aria-pressed=true],.active),
+#game-app .career-shell :is(.diary-view-controls,.europe-selector,.cup-selector) button:is([aria-pressed=true],.active){background:#17334c;color:white;border-color:#17334c;box-shadow:none}
+#game-app .career-shell :is(.diary,.crown,.menu-cups,.menu-europe,.menu-world) :is(.five-tools,.ko-toolbar,.world-leagues) button:hover:not(:disabled,[aria-pressed=true],.active),
+#game-app .career-shell :is(.diary-view-controls,.europe-selector,.cup-selector) button:hover:not([aria-pressed=true],.active){background:#e7eff5;border-color:#8da6ba;box-shadow:none}
+#game-app .career-shell .diary .five-banner button{background:#18344d;color:#fff;border-color:#8ca4b7}
+#game-app .career-shell .diary .five-banner button:disabled{opacity:.45}
+#game-app .career-shell .diary .five-banner button:hover:not(:disabled){background:#335773;color:white}
+#game-app .diary-view-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;color:#17334c}
+#game-app .diary-view-controls>div{display:flex;gap:6px}
+#game-app .diary[data-diary-layout=agenda] .week,#game-app .diary[data-diary-layout=calendar] .diary-agenda{display:none!important}
+#game-app .diary-agenda{display:grid;gap:8px;min-width:0}
+#game-app .agenda-fixture{display:grid;grid-template-columns:68px minmax(0,1fr) minmax(74px,auto) minmax(104px,auto);align-items:center;gap:14px;border:1px solid #d4dfe7;background:#fff;border-radius:4px;padding:12px;min-width:0}
+#game-app .agenda-fixture.is-next{background:#e7f0f7;border-color:#8eaac0}
+#game-app .agenda-fixture time{display:grid;justify-items:center;gap:2px;background:#edf3f7;padding:8px 4px;border:1px solid #d4dfe7;border-radius:4px}
+#game-app .agenda-fixture time strong{font-size:23px;color:#17334c;font-variant-numeric:tabular-nums}
+#game-app .agenda-fixture small{font-size:12px;color:#516a7e;line-height:1.4}
+#game-app .agenda-match,#game-app .agenda-result{display:grid;gap:4px;min-width:0}
+#game-app .agenda-match .cb-link{justify-self:start;min-width:0;max-width:100%;padding:2px 0;box-shadow:none;border:1px solid transparent;text-align:left}
+#game-app .agenda-match .comp-club{white-space:normal;line-height:1.4;overflow-wrap:anywhere;min-width:0;font-size:15px;font-weight:700}
+#game-app .agenda-result{text-align:right}
+#game-app .agenda-result strong{font-size:19px;font-variant-numeric:tabular-nums;color:#17334c}
+#game-app .agenda-outcome.won{color:#176447}#game-app .agenda-outcome.lost{color:#a33a44}
+#game-app .agenda-fixture .agenda-action{justify-self:end}
+#game-app .agenda-fixture.is-next .agenda-action{background:#17334c;color:white;border-color:#17334c}
+#game-app .agenda-empty{padding:18px;border:1px solid #d4dfe7;background:#fff;border-radius:4px}
+#game-app .diary .week .day{border-radius:4px;border:1px solid #d4dfe7;box-shadow:none}
+#game-app .diary .week .day.upcoming{border:1px solid #86a8bf;background:#e4eff8;box-shadow:none}
+#game-app .diary .week .day:is(:hover,:focus-within){box-shadow:none;border-color:#a4bacc}
+#game-app .career-shell .cup-selector{gap:8px;margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+#game-app .career-shell .cup-selector button{min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+#game-app .career-shell .cup-selector button[aria-pressed=true] small{color:#dce8f0}
+#game-app .crown .cup-duel{padding:16px;margin-block:12px;background:#f2f6fa}
+#game-app .cup-duel strong{border-radius:4px;font-variant-numeric:tabular-nums}
+#game-app .career-shell .ko-tree{padding:14px;background:#fff}
+#game-app .career-shell .rise-board{gap:12px;--wire:#829caf}
+#game-app .career-shell .rise-board article{background:#f3f7fa;border:1px solid #d4dfe7;border-radius:4px;box-shadow:none}
+#game-app .career-shell .rise-board article:has(.knock-own){border-color:#95afc3;background:#e8f0f6}
+#game-app .career-shell .rise-game>.rise-round{border-radius:4px 4px 0 0}
+#game-app .career-shell .rise-game .knock-node{border:1px solid #ccdbe6;border-radius:0 0 4px 4px;overflow:hidden;box-shadow:none;background:#fff}
+#game-app .career-shell .rise-game .knock-node>div{border:0;box-shadow:none}
+#game-app .career-shell .rise-game .knock-node>div+div{border-top:1px solid #d4dfe7}
+#game-app .career-shell .ko-tree button[aria-pressed=true]{background:#17334c!important;color:white!important;box-shadow:none!important}
+#game-app .career-shell :is(.bye-list,.cup-report,.europe-group-card,.europe-knockout-round){background:#fff;margin-block:10px;border:1px solid #d4dfe7;border-radius:4px;box-shadow:none}
+#game-app .career-shell :is(.bye-list,.cup-report,.europe-group-card,.europe-knockout-round)>summary{padding:12px 14px;min-height:44px;cursor:pointer;background:#edf3f7;color:#17334c;font-weight:700}
+#game-app .career-shell :is(.bye-list,.cup-report,.europe-group-card,.europe-knockout-round)[open]>summary{border-bottom:1px solid #d4dfe7}
+#game-app .bye-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;padding:12px}
+#game-app .bye-grid .cb-link{padding:6px;text-align:left;white-space:normal}
+#game-app .europe-selector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#game-app .career-shell .europe-selector button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;white-space:normal}
+#game-app .europe-selector .competition-mark{width:54px;height:35px;object-fit:contain}
+#game-app .europe-grid:has(.europe-live){grid-template-columns:minmax(0,1fr)}
+#game-app .europe-live{padding:16px}
+#game-app .europe-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#game-app .europe-group-card{min-width:0;overflow:hidden;margin:0!important}
+#game-app .europe-group-card>summary span,#game-app .europe-knockout-round>summary span{float:right;font-size:12px;font-weight:500;color:#516a7e}
+#game-app .europe-live .europe-group table .cb-link{width:100%;text-align:left;min-width:0;box-shadow:none}
+#game-app .europe-live .europe-group .extra-fixture{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,auto) minmax(0,1fr);gap:6px;align-items:center;padding:9px;border:1px solid #d4dfe7;border-radius:4px;background:#fff;margin:6px;box-shadow:none}
+#game-app .europe-live .extra-fixture>small{grid-column:1/-1;color:#516a7e;font-size:11px}
+#game-app .europe-live .extra-fixture strong{text-align:center;color:#17334c;font-variant-numeric:tabular-nums}
+#game-app .europe-live .extra-fixture .cb-link{white-space:normal;text-align:left;min-width:0;overflow-wrap:anywhere}
+#game-app .europe-live .extra-fixture .comp-club{white-space:normal;min-width:0;line-height:1.35}
+#game-app .europe-live .extra-fixture.my-club{background:#e4eff7;border-color:#96afc4}
+#game-app .europe-live .europe-group details>summary{padding:10px 12px;cursor:pointer;font-weight:650;color:#17334c;background:#f1f5f8}
+#game-app .career-shell :is(.menu-standings,.menu-schedule,.menu-cups,.menu-europe,.menu-world) button:focus-visible{outline:2px solid #577d9b;outline-offset:2px}
+dialog.cb-dialog,dialog.league-guide-dialog{border-radius:4px;border:1px solid #bacbd9;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+dialog.cb-dialog :is(button,select),dialog.league-guide-dialog :is(button,select){border-radius:4px}
+@media(max-width:760px){
+ #game-app .career-shell :is(.rank-page,.diary,.crown,.europe-grid){gap:10px}
+ #game-app .career-shell .diary>.five-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #game-app .career-shell .diary>.five-tools button{padding:5px;min-height:42px}
+ #game-app .agenda-fixture{grid-template-columns:43px minmax(0,1fr) auto;gap:8px;padding:9px}
+ #game-app .agenda-fixture time strong{font-size:19px}
+ #game-app .agenda-fixture small{font-size:11px}
+ #game-app .agenda-match .comp-club{font-size:13px}
+ #game-app .agenda-result strong{font-size:16px}
+ #game-app .agenda-fixture .agenda-action{grid-column:2/-1;justify-self:stretch;min-height:40px}
+ #game-app .career-shell .cup-selector{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .career-shell .cup-selector button{min-height:58px}
+ #game-app .career-shell .ko-tree{padding:8px}
+ #game-app .europe-groups{grid-template-columns:minmax(0,1fr)}
+ #game-app .europe-live{padding:10px}
+ #game-app .career-shell .europe-selector button{min-height:58px;padding:7px;gap:5px;flex-direction:column;font-size:12px}
+ #game-app .europe-selector .competition-mark{height:25px}
+ #game-app .europe-live .extra-fixture .comp-club{font-size:12px}
+ #game-app .rank-board .comp-key{font-size:11px}
+}
