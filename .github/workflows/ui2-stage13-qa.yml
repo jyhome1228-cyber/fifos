@@ -29,6 +29,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Prepare stage 12 comparison page
         run: |
+          git cat-file -e cd9612fdc25ef9be66fb8cd92db917dc19fc3d16^{commit} 2>/dev/null || git fetch --depth=1 origin cd9612fdc25ef9be66fb8cd92db917dc19fc3d16
           git show cd9612fdc25ef9be66fb8cd92db917dc19fc3d16:game/game.js > game/game-stage13-baseline.js
           git show cd9612fdc25ef9be66fb8cd92db917dc19fc3d16:game/index.html | sed 's|\./game.js?v=|./game-stage13-baseline.js?v=|' > game/stage13-baseline.html
       - run: |
