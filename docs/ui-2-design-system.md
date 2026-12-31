@@ -52,3 +52,10 @@ Scope: original game UI, PC and mobile. Preserve game rules, career saves, playe
 - Table header: 12px, body 14px (12px compact mobile), square cells. Retain promotion/relegation and own-team semantics; allow deliberate horizontal table scrolling where necessary.
 - Stage 2 QA extends the actual local-career Chromium browser test at 1440/390/320: visible search submit, input/select type and height, expanded filters, tab radius, real league table and 80% transfer rejection/counteroffer without EP deduction. Results/artifacts are in the existing foundation QA workflow. A successful source commit is not proof of a successful deployment or browser test.
 - Subsequent stage: migrate shell/navigation and account screens, then player profile; do not impose the management-button contract on collectible cards, pitch indicators or match graphics.
+
+## Stage 3: career shell
+- `game/career-shell-ui.css` owns the career shell's outer geometry; stage 2 retains shared control colors, focus and component states. Navy primary bar, five equal destinations, 4px active fill, no decorative selection stripe.
+- Align the utility bar, five-area nav, subnav and workspace to a single responsive gutter: 16–32px desktop, 12px mobile, 8px at <=360px. Workspace vertical gap 16px desktop, 12px mobile. Preserve full-width layout, club crests, stadium art and existing career routes.
+- Semantic existing route titles use 20px desktop / 18px compact. Add a title for squad list (previously no route title); omit redundant single-destination subnav for the default market route. Keep routes and link actions unchanged.
+- Full menu uses existing grouping and semantic buttons, compact responsive columns, complete navy active fill. No change to pack cards, pitch markers or match HUD.
+- Browser QA clicks Home, Squad, Training, Schedule, More > Club and Market at 1440/768/390/320; checks equal nav widths, single active tab, aligned gutters, page title size, modal bounds and single-route menu. Retain stage 1/2 search, table, rejection/EP regression.
