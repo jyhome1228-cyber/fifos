@@ -89,7 +89,7 @@ html[data-forza-reduce-motion=true] #game-app .broadcast-pitch-alert :is(.player
 #game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-strip{
  min-height:112px;grid-template-columns:88px minmax(0,1fr) auto;border:0;border-left:4px solid var(--timeline-color);
  background:linear-gradient(105deg,color-mix(in srgb,var(--club-color,#324c63) 27%,#17222e),#18232f);
- box-shadow:none;animation:live-dock-in .16s ease-out both;opacity:1;transform:none;
+ box-shadow:none;animation:live-dock-in .16s ease-out backwards;opacity:1;transform:none;
 }
 #game-app .broadcast-event-dock .player-event-info{padding:8px 10px 11px;gap:4px;min-width:0}
 #game-app .broadcast-event-dock .player-event-meta{flex-wrap:wrap;row-gap:3px}
@@ -97,11 +97,12 @@ html[data-forza-reduce-motion=true] #game-app .broadcast-pitch-alert :is(.player
 #game-app .broadcast-event-dock .player-event-strip .broadcast-art-score{min-width:52px;padding:8px;font-size:22px}
 #game-app .broadcast-event-dock .broadcast-pitch-alert .broadcast-art-highlight{
  min-height:112px;grid-template-columns:minmax(0,1fr) 92px;box-shadow:none;border:0;border-left:4px solid var(--event-accent);
- animation:live-dock-in .16s ease-out both;opacity:1;transform:none;
+ animation:live-dock-in .16s ease-out backwards;opacity:1;transform:none;
 }
 #game-app .broadcast-event-dock .broadcast-art-highlight.art-missing{grid-template-columns:minmax(0,1fr)}
 #game-app .broadcast-event-dock .broadcast-highlight{min-height:112px;display:grid;align-content:center;padding:12px}
-@keyframes live-dock-in{from{filter:brightness(1.15)}to{filter:brightness(1)}}
+/* Fade the incoming goal card without filtering the atlas on every tick. */
+@keyframes live-dock-in{from{opacity:.82}to{opacity:1}}
 @media(max-width:900px){
  #game-app .broadcast-layout:has(>.broadcast-event-dock){grid-template-rows:none}
  #game-app .broadcast-layout>.broadcast-left{display:contents;grid-row:auto}
