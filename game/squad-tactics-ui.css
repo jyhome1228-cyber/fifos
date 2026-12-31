@@ -1,0 +1,158 @@
+/* UI 2.0 stage 5: roster and tactical workspace. Existing collectible cards remain unchanged. */
+body.game #game-app .menu-squad .sq-banner{padding:10px;gap:12px;border-radius:4px}
+body.game #game-app .menu-squad .sq-summary{display:flex;gap:8px;flex-wrap:wrap}
+body.game #game-app .menu-squad .sq-summary span{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #d7e0e8;background:#f5f8fa;border-radius:4px;font-size:12px}
+body.game #game-app .menu-squad .sq-summary span b{font-size:16px;color:#173854;font-variant-numeric:tabular-nums}
+body.game #game-app .menu-squad .sq-summary .sq-ineligible b{color:#9f3444}
+body.game #game-app .menu-squad .sq-desk .squad-command{border:1px solid #d0dbe5;border-radius:4px;box-shadow:none}
+body.game #game-app .menu-squad .sq-spotlight{background:linear-gradient(120deg,var(--review-deep,#173854),#132b43 75%)}
+body.game #game-app .menu-squad .sq-profile h3{font-size:18px;font-weight:750}
+body.game #game-app .menu-squad .sq-attributes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;margin:0;background:white;border:0;min-width:0}
+body.game #game-app .menu-squad .sq-attributes>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;padding:8px;background:#f4f7fa;border:1px solid #d7e0e8;border-radius:4px;text-align:left;min-width:0}
+body.game #game-app .menu-squad .sq-attributes span{font-size:11px;color:#43576b;line-height:1.25;word-break:keep-all}
+body.game #game-app .menu-squad .sq-attributes b{font-size:17px;font-variant-numeric:tabular-nums}
+body.game #game-app .menu-squad .sq-attributes i{grid-column:1/-1;height:4px;background:linear-gradient(to right,#315c80 var(--ability),#dbe4ec var(--ability))}
+body.game #game-app .menu-squad .squad-command-tools{background:#fff}
+body.game #game-app .menu-squad .squad-command-tools button{background:white;color:#173854;border:1px solid #c2cfdb;border-radius:4px}
+body.game #game-app .menu-squad .squad-command-tools button[data-player]{background:#173854;color:white;border:1px solid #173854}
+body.game #game-app .menu-squad .squad-command-tools button:hover{background:#eaf0f5;color:#173854}
+body.game #game-app .menu-squad .squad-board-toolbar{border-radius:4px;padding:6px;gap:8px}
+body.game #game-app .menu-squad .squad-board-toolbar .squad-filters button{border:1px solid transparent;box-shadow:none;border-radius:4px;min-height:44px}
+body.game #game-app .menu-squad .squad-board-toolbar .squad-filters button[aria-pressed=true]{background:#173854;color:white;border:1px solid #173854;box-shadow:none}
+body.game #game-app .menu-squad .squad-board-toolbar .squad-filters button[aria-pressed=true] small{color:#e0e9f0}
+body.game #game-app .menu-squad .squad-board-grid{gap:10px}
+body.game #game-app .menu-squad .squad-board-column{border:1px solid #d0dbe5;border-radius:4px;overflow:hidden}
+body.game #game-app .menu-squad .sq-rosters .squad-board-column>header{padding:10px 10px;gap:6px;min-height:50px;background:#173854;border:0;color:#fff}
+body.game #game-app .menu-squad .sq-rosters .squad-board-column.bench>header{background:#2b4a65}
+body.game #game-app .menu-squad .sq-rosters .squad-board-column.reserve>header{background:#e9eff4;color:#173854}
+body.game #game-app .menu-squad .sq-rosters .squad-board-column>header h3{font-size:15px;font-weight:750;color:inherit}
+body.game #game-app .menu-squad .sq-group-metrics{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap;color:inherit}
+body.game #game-app .menu-squad .sq-group-metrics small{font-size:11px;white-space:nowrap;color:inherit;opacity:.85}
+body.game #game-app .menu-squad .sq-rosters .sq-group-metrics strong{font-size:13px;font-weight:750;color:inherit;white-space:nowrap}
+body.game #game-app .menu-squad .squad-board-list{padding:4px;background:#fff;scrollbar-gutter:auto}
+body.game #game-app .menu-squad .squad-board-row{min-height:61px;grid-template-columns:minmax(0,1fr) 42px;padding:0 4px 0 0;border:1px solid #e0e7ed;border-radius:4px;margin:0 0 4px;background:#fff;box-shadow:none}
+body.game #game-app .menu-squad .squad-board-row:last-child{border:1px solid #e0e7ed;margin-bottom:0}
+body.game #game-app .menu-squad .squad-board-row.selected{background:#e8f0f7;border:1px solid #60829e;box-shadow:none}
+body.game #game-app .menu-squad .squad-board-row:hover{background:#eef4f8}
+body.game #game-app .menu-squad .squad-board-row.unavailable{background:#f8f8f8}
+body.game #game-app .menu-squad .squad-board-select{grid-template-columns:39px minmax(0,1fr) 36px;min-height:61px;padding:5px 4px 5px 5px;gap:7px}
+body.game #game-app .menu-squad .squad-board-name strong{font-size:13px;font-weight:700;line-height:1.3}
+body.game #game-app .menu-squad .squad-board-name small{font-size:11px;gap:4px}
+body.game #game-app .menu-squad .squad-board-photo{border-radius:0}
+body.game #game-app .menu-squad .sq-rating{gap:2px}
+body.game #game-app .menu-squad .sq-rating>small{font-size:10px;font-weight:600;color:#52687c}
+body.game #game-app .menu-squad .squad-board-ovr{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
+body.game #game-app .menu-squad .squad-board-row .squad-board-move{min-height:44px;min-width:38px;border:1px solid #c7d4df;border-radius:4px;background:white;color:#173854}
+body.game #game-app .menu-squad .squad-board-row .squad-board-move:enabled:hover{background:#173854;color:white;border-color:#173854}
+body.game #game-app .menu-squad .squad-board-row .squad-board-move:disabled{background:#edf1f4;color:#788796}
+body.game #game-app .menu-squad .sq-energy{background:#d7e0e8}
+body.game #game-app .menu-squad .sq-energy.fresh i{background:#315c80}
+/* Squad placement: original engine destinations and comparison retained. */
+body.game #game-app .squad-placement-dialog{border:1px solid #c3d0dc;border-radius:4px;max-width:calc(100% - 16px)}
+body.game #game-app .squad-placement-dialog>header{display:flex;align-items:center;justify-content:flex-start;gap:12px;background:#132b43;color:#fff;padding:12px 16px;border:0}
+body.game #game-app .squad-placement-dialog>header>div{min-width:0;flex:1}
+body.game #game-app .squad-placement-dialog>header h2{font-size:18px;line-height:1.35;margin:2px 0}
+body.game #game-app .s5-swap-source-portrait{display:block;width:52px;height:52px;position:relative;overflow:hidden;background:#e3eaf0;flex:none}
+body.game #game-app .s5-swap-source-portrait .squad-portrait{width:100%;height:100%;display:block;position:relative;overflow:hidden;aspect-ratio:1!important}
+body.game #game-app .s5-swap-source-portrait .squad-sprite{position:absolute;max-width:none;max-height:none}
+body.game #game-app .squad-placement-dialog .squad-swap-close{min-width:44px;min-height:44px;border:1px solid #ffffff55;border-radius:4px}
+body.game #game-app .squad-placement-dialog .squad-swap-groups button{border:1px solid #c4d1dc;border-radius:4px;font-size:14px;min-height:44px}
+body.game #game-app .squad-placement-dialog .squad-swap-groups button.active{background:#173854;color:#fff;border-color:#173854}
+body.game #game-app .squad-placement-dialog .squad-swap-target{border:1px solid #d7e0e8;border-radius:4px;background:white;min-height:66px;box-shadow:none}
+body.game #game-app .squad-placement-dialog .squad-swap-target:is(:hover,:focus-visible){border-color:#60829e;background:#eef4f8}
+body.game #game-app .squad-placement-dialog .squad-swap-cta{background:#173854;border:1px solid #173854;border-radius:4px;color:white}
+body.game #game-app .squad-placement-dialog .squad-swap-name .slot-comparison{line-height:1.45}
+body.game #game-app .squad-placement-dialog .squad-swap-rating b{font-size:20px}
+/* Tactical controls: shared navy panel, cards and pitch geometry are untouched. */
+body.game #game-app .menu-lineup .lf-workspace .tac-formation-section{gap:8px;padding:12px;border:1px solid #d0dbe5;border-radius:4px}
+body.game #game-app .menu-lineup .lf-workspace :is(.plan-picker summary,.tac-advanced-toggle,[data-action=auto-lineup]){border:1px solid #bdcbd8;border-radius:4px;min-height:44px;font-size:14px;box-shadow:none}
+body.game #game-app .menu-lineup .lf-workspace .plan-picker summary{background:#173854;color:white;border-color:#173854}
+body.game #game-app .menu-lineup .lf-workspace .tac-metrics{gap:6px}
+body.game #game-app .menu-lineup .lf-workspace .tac-metrics>span:not(.tac-save-status){display:flex;flex-direction:column;gap:3px;align-items:flex-start;justify-content:center;padding:7px 11px;border:1px solid #d7e0e8;border-radius:4px;background:#f4f7fa;font-size:12px;line-height:1.2}
+body.game #game-app .menu-lineup .lf-workspace .tac-metrics>span b{font-size:18px;font-variant-numeric:tabular-nums}
+body.game #game-app .menu-lineup .lf-workspace .tac-save-status{border:0;padding:6px;font-size:12px}
+body.game #game-app .menu-lineup .lf-workspace :is(.tac-pitch-panel,.tac-selected-panel,.tac-advanced,.lf-drawer){border-radius:4px;border:1px solid #d0dbe5;box-shadow:none}
+body.game #game-app .menu-lineup .lf-workspace .tac-panel-head h3{font-size:16px}
+body.game #game-app .menu-lineup .lf-workspace .tac-panel-head h3 small{font-size:12px;color:#40576e;font-weight:600}
+body.game #game-app .menu-lineup .lf-workspace .tac-panel-head>span{font-size:12px;line-height:1.4;text-align:right}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-player{grid-template-columns:82px minmax(0,1fr);gap:12px;padding:12px;border-radius:4px}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-player .tac-selected-info h3{font-size:18px;line-height:1.35}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-values>div{display:grid;gap:4px;padding:7px 8px;background:#ffffff10;border:1px solid #ffffff40;border-radius:4px;min-width:0}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-player .tac-selected-values b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-values small{font-size:11px;line-height:1.25}
+body.game #game-app .tac-vital-bar{height:3px;background:linear-gradient(to right,#b7d2e7 var(--vital),#ffffff32 var(--vital))}
+body.game #game-app .menu-lineup .lf-workspace :is(.tac-selected-actions button,.squad-role-action,.role-options button,.tac-roster-filters button,.detail-options button,.lf-modes button){border:1px solid #c4d1dc;border-radius:4px;min-height:44px;box-shadow:none}
+body.game #game-app .menu-lineup .lf-workspace .tac-selected-actions .lf-swap{background:#173854;color:white;border-color:#173854}
+body.game #game-app .menu-lineup .lf-workspace .squad-role-action.current{background:#e9f0f5;color:#173854;border-color:#c2d0db}
+body.game #game-app .menu-lineup .lf-workspace .lf-modes{border:0;gap:6px}
+body.game #game-app .menu-lineup .lf-workspace :is(.lf-modes button,.detail-options button,.tac-roster-filters button)[aria-pressed=true]{background:#173854;color:white;border:1px solid #173854}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-player{padding:6px;min-height:70px;border:1px solid #d7e0e8;border-radius:4px;box-shadow:none;background:white;min-width:0}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-player.selected{border:1px solid #60829e;background:#e8f0f7;box-shadow:none;outline:none}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-player:hover{background:#eef4f8}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-content strong{font-size:13px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-metrics{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:11px}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-metrics b{font-size:16px;font-variant-numeric:tabular-nums}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-metrics b small{font-size:9px;font-weight:600}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-content .tac-roster-role{display:inline-flex;justify-content:center;align-items:center;justify-self:start;background:#e6edf4;color:#173854;border-radius:4px;padding:2px 5px;font-size:10px;font-weight:650;line-height:1.2}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-role[data-role=start]{background:#173854;color:white}
+body.game #game-app .menu-lineup .lf-workspace .tac-roster-role[data-role=reserve]{background:#eef1f4;color:#4b6076}
+body.game #game-app .menu-lineup .lf-workspace .tac-swap-prompt{background:#e8f0f7;border:1px solid #60829e;border-radius:4px;padding:8px;box-shadow:none}
+body.game #game-app .menu-lineup .lf-workspace .tac-swap-prompt button{min-height:44px;border:1px solid #bdcbd8;border-radius:4px;background:#fff;color:#173854}
+@media(min-width:1140px){
+ body.game #game-app .menu-squad .sq-desk{grid-template-columns:minmax(250px,19%) minmax(0,1fr)}
+ body.game #game-app .menu-squad .sq-attributes{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.game #game-app .menu-squad .sq-attributes>div{grid-template-columns:1fr;justify-items:center;text-align:center;padding:7px 4px}
+ body.game #game-app .menu-squad .sq-attributes i{width:100%}
+}
+@media(max-width:1139px){
+ body.game #game-app .menu-squad .sq-desk .squad-command{grid-template-columns:minmax(0,1fr) 112px}
+ body.game #game-app .menu-squad .sq-attributes{grid-column:1/-1;grid-row:2}
+ body.game #game-app .menu-squad .squad-command-tools{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr;grid-template-rows:auto;gap:5px;padding:6px}
+ body.game #game-app .menu-squad #sq-manage{grid-column:1/-1}
+}
+@media(max-width:760px){
+ body.game #game-app .menu-squad .sq-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:8px}
+ body.game #game-app .menu-squad .sq-banner .sq-find{max-width:none;width:100%}
+ body.game #game-app .menu-squad .sq-banner>button{grid-row:1;grid-column:2}
+ body.game #game-app .menu-squad .sq-banner .sq-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:5px;width:100%}
+ body.game #game-app .menu-squad .sq-banner .sq-summary span{display:flex!important;gap:4px;justify-content:center;padding:5px 3px;font-size:11px;white-space:normal}
+ body.game #game-app .menu-squad .sq-banner .sq-summary span b{font-size:14px}
+ body.game #game-app .menu-squad .sq-desk .squad-command{grid-template-columns:minmax(0,1fr) 82px}
+ body.game #game-app .menu-squad .sq-profile h3{font-size:16px}
+ body.game #game-app .menu-squad .sq-attributes{padding:6px;gap:5px}
+ body.game #game-app .menu-squad .sq-attributes>div{padding:6px;gap:3px}
+ body.game #game-app .menu-squad .sq-attributes span{font-size:11px}
+ body.game #game-app .menu-squad .sq-attributes b{font-size:16px}
+ body.game #game-app .menu-squad .squad-command-tools button{font-size:12px;min-height:44px}
+ body.game #game-app .menu-squad .squad-board-grid{grid-template-columns:minmax(0,1fr)}
+ body.game #game-app .menu-squad .squad-board-row{grid-template-columns:minmax(0,1fr) 46px;padding-right:4px}
+ body.game #game-app .menu-squad .squad-board-select{grid-template-columns:40px minmax(0,1fr) 36px;min-height:58px;gap:7px}
+ body.game #game-app .menu-squad .squad-board-row .squad-board-move span{display:none}
+ body.game #game-app .menu-squad .squad-board-name strong{font-size:14px}
+ body.game #game-app .menu-squad .sq-rosters .squad-board-column>header{min-height:46px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-formation-section{padding:8px;gap:6px}
+ body.game #game-app .menu-lineup .lf-workspace :is(.plan-picker summary,.tac-advanced-toggle,[data-action=auto-lineup]){font-size:12px;padding:6px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;padding:0;border:0}
+ body.game #game-app .menu-lineup .lf-workspace .tac-metrics>span:not(.tac-save-status){align-items:center;justify-content:center;padding:7px 2px;font-size:11px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-metrics>span b{font-size:16px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-panel-head h3{font-size:14px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-panel-head>span{font-size:11px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-selected-player{grid-template-columns:70px minmax(0,1fr);gap:8px;padding:9px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-selected-player .tac-selected-info h3{font-size:16px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-selected-values{gap:4px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-selected-values>div{padding:5px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-selected-player .tac-selected-values b{font-size:17px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:420px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-player{gap:4px;padding:5px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-photo{width:34px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid .tac-roster-content strong{font-size:12px}
+ body.game #game-app .squad-placement-dialog>header{gap:8px;padding:10px}
+ body.game #game-app .s5-swap-source-portrait{width:44px;height:44px}
+ body.game #game-app .squad-placement-dialog>header h2{font-size:16px}
+}
+@media(max-width:360px){
+ body.game #game-app .menu-squad .sq-desk .squad-command{grid-template-columns:minmax(0,1fr) 70px}
+ body.game #game-app .menu-lineup .lf-workspace .tac-roster-grid{grid-template-columns:minmax(0,1fr)}
+}
