@@ -4636,7 +4636,7 @@ function pitchBoard(s,v,h,a,colors){
  const team=i=>{
   const side=sides[i],cards=broadcastDismissals(v,side);
   const ink=colorLuminance(colors[side])>.18?"#020b17":"#fff";
-  return '<div class="fe-side fe-'+side+'" style="--ink:'+ink+'"'+(cards?' data-red="'+cards+'"':'')+'><b>'+esc(codes[i])+'</b></div>';
+  return '<div class="fe-side fe-'+side+'" style="--ink:'+ink+'"'+(cards?' data-red="'+cards+'"':'')+'><b>'+esc(codes[i])+'</b>'+broadcastRedCards(v,side)+'</div>';
  };
  // One mark and one pair of digits stay mounted through all camera and view switches.
  const mark='<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 38 8v14q0 13-18 22Q2 35 2 22V8Z" fill="#081a34" stroke="#fff" stroke-width="2.4"/><path fill="#fff" d="M10 13h11l-1 4h-7l-.7 3H19l-1 4h-6.7L10 29H6Zm13 0h11l-1 4h-7l-.7 2.5h6.2l-1 3.8h-6.1L24 25h7l-1 4H19Z"/><path fill="#6bdaff" d="M15 33h10l-6 4Z"/></svg>';
@@ -4660,7 +4660,15 @@ function updatePitchScore(s,v){
    digit.onanimationend=()=>digit.classList.remove("fe-scored");
   }
   const cards=broadcastDismissals(v,side);
-  if(cards)node.dataset.red=String(cards);else delete node.dataset.red;
+  // Update only when a dismissal is revealed or removed by a replay seek.
+  // Each card is a real, borderless rectangle, never a rendered count.
+  if(Number(node.dataset.red||0)!==cards){
+   node.querySelector(".broadcast-red-cards")?.remove();
+   if(cards){
+    node.dataset.red=String(cards);
+    node.insertAdjacentHTML("beforeend",broadcastRedCards(v,side));
+   }else delete node.dataset.red;
+  }
  }
  const line=board.querySelector(".fe-aggregate"),agg=aggregateScore(s.fixture,v.home.goals,v.away.goals);
  if(line&&agg)setBroadcastText(line,"합산 "+agg.home+"–"+agg.away);

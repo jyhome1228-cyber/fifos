@@ -312,7 +312,7 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
 #game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title{justify-content:flex-end}
 #game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title>.broadcast-red-cards{order:-1}
 #game-app .broadcast-stadium .broadcast-red-cards{display:inline-flex;align-items:center;gap:3px;flex:none;vertical-align:middle}
-#game-app .broadcast-stadium .broadcast-red-card{display:block;flex:none;width:11px;height:15px;background:#f02d42;border:1px solid #ff8a91;box-shadow:0 1px 3px #07162799;border-radius:1px;box-sizing:border-box}
+#game-app .broadcast-stadium .broadcast-red-card{display:block;flex:none;width:11px;height:15px;background:#d51537;border:0;box-shadow:none;border-radius:1px;box-sizing:border-box}
 @media(max-width:520px){
  #game-app .broadcast-stadium .broadcast-red-cards{gap:2px}
  #game-app .broadcast-stadium .broadcast-red-card{width:9px;height:12px}

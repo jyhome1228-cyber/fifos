@@ -10,7 +10,7 @@ try{
   await p.evaluate(async()=>{
    const fixture=document.createElement('div');
    fixture.innerHTML='<div id="live-broadcast" style="--broadcast-home:#173866;--broadcast-away:#ffffff"><div class="broadcast-pitch-wrap" style="width:min(76vw,920px);height:42vw"></div></div>';
-   document.body.append(fixture);
+   el.append(fixture);
    await document.fonts.ready;
   });
   for(const focus of [false,true])for(const wide of [false,true]){
@@ -45,6 +45,35 @@ try{
    assert.ok(m.rest.every(x=>x>=1)&&m.peak.every(x=>x>0),context);
    assert.ok(m.offset<1&&m.room>=0&&m.labels.every(x=>x>=2),context);
   }
+  const cards=await p.evaluate(()=>{
+   const root=document.querySelector('.broadcast-pitch-wrap');
+   const s={fixture:{home:"ELM",away:"KIL",report:{}},minute:32,spatialProgress:.6};
+   const red=(side,playerId)=>({type:"red",side,playerId});
+   const v={home:{goals:1},away:{goals:1},incidents:[]};
+   root.closest('#live-broadcast').style.setProperty('--broadcast-home','#247c52');
+   root.closest('#live-broadcast').style.setProperty('--broadcast-away','#ba2029');
+   root.innerHTML=pitchBoard(s,v,{shortName:"ELM"},{shortName:"KIL"},{home:'#247c52',away:'#ba2029'});
+   const board=root.querySelector('.fe-tv');
+   const cardNodes=side=>[...board.querySelectorAll('.fe-'+side+' .broadcast-red-card')];
+   const counts=()=>['home','away'].map(side=>cardNodes(side).length);
+   const results=[counts()];
+   v.incidents=[red("home","a")];updatePitchScore(s,v);results.push(counts());
+   const first=cardNodes("home")[0];updatePitchScore(s,v);
+   const kept=first===cardNodes("home")[0];
+   v.incidents.push(red("home","b"),red("away","c"),red("home","b"),{type:"yellow",side:"away",playerId:"d"});
+   updatePitchScore(s,v);results.push(counts());
+   const positions=cardNodes("home").map(x=>x.getBoundingClientRect());
+   const border=getComputedStyle(cardNodes("home")[0]).borderTopWidth;
+   const gradients=['home','away'].map(side=>getComputedStyle(board.querySelector('.fe-'+side),'::after').backgroundImage);
+   const noCount=['home','away'].every(side=>getComputedStyle(board.querySelector('.fe-'+side),'::before').content==='none'&&!board.querySelector('.fe-'+side+' .broadcast-red-cards').textContent);
+   v.incidents=[red("away","c")];updatePitchScore(s,v);results.push(counts());
+   v.incidents=[];updatePitchScore(s,v);results.push(counts());
+   return {results,kept,noCount,gradients,border,space:positions[1].left-positions[0].right,width:positions[0].width,height:positions[0].height};
+  });
+  assert.deepEqual(cards.results,[[0,0],[1,0],[2,1],[0,1],[0,0]]);
+  assert.ok(cards.kept&&cards.noCount&&cards.gradients.every(x=>x.includes('linear-gradient')),JSON.stringify(cards));
+  assert.equal(cards.border,'0px');
+  assert.ok(cards.space>0&&cards.width>0&&cards.height>cards.width,JSON.stringify(cards));
   await p.close();
   console.log('PASS: score, shield and team spacing at '+width+'×'+height);
  }

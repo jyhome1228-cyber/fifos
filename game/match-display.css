@@ -74,13 +74,16 @@
 #live-broadcast .fe-tv .fe-side{position:relative;color:var(--ink);align-self:end;height:1.38em;padding-inline:.2em}
 #live-broadcast .fe-tv .fe-side b{position:relative;font:inherit;color:inherit}
 #live-broadcast .fe-tv .fe-side::after{content:"";position:absolute;inset:0;z-index:-1;box-shadow:inset 0 1px #ffffff29}
-#live-broadcast .fe-tv .fe-home::after{right:calc(-1 * var(--score-cut));background:var(--broadcast-home);clip-path:polygon(0 0,calc(100% - var(--score-cut)) 0,100% 100%,0 100%);border-radius:.18em 0 0}
-#live-broadcast .fe-tv .fe-away::after{left:calc(-1 * var(--score-cut));background:var(--broadcast-away);clip-path:polygon(0 0,100% 0,100% 100%,var(--score-cut) 100%);border-radius:0 .18em 0 0}
-#live-broadcast .fe-tv .fe-side[data-red]::before{
- content:attr(data-red);position:absolute;top:100%;left:0;background:#cb1237;color:white;
- font-size:max(10px,.6em);line-height:1.35;padding:0 4px;box-shadow:inset 0 0 0 1px #ffffff9e
+#live-broadcast .fe-tv .fe-home::after{right:calc(-1 * var(--score-cut));background:var(--broadcast-home);background:linear-gradient(165deg,color-mix(in srgb,var(--broadcast-home) 92%,white),var(--broadcast-home) 50%,color-mix(in srgb,var(--broadcast-home) 87%,#081a34));clip-path:polygon(0 0,calc(100% - var(--score-cut)) 0,100% 100%,0 100%);border-radius:.18em 0 0}
+#live-broadcast .fe-tv .fe-away::after{left:calc(-1 * var(--score-cut));background:var(--broadcast-away);background:linear-gradient(165deg,color-mix(in srgb,var(--broadcast-away) 92%,white),var(--broadcast-away) 50%,color-mix(in srgb,var(--broadcast-away) 87%,#081a34));clip-path:polygon(0 0,100% 0,100% 100%,var(--score-cut) 100%);border-radius:0 .18em 0 0}
+#live-broadcast .fe-tv .fe-side>.broadcast-red-cards{
+ position:absolute;top:calc(100% + .07em);left:0;display:flex;align-items:center;gap:.12em;max-width:100%;width:max-content;
 }
-#live-broadcast .fe-tv .fe-away[data-red]::before{left:auto;right:0}
+#live-broadcast .fe-tv .fe-away>.broadcast-red-cards{left:auto;right:0}
+#live-broadcast .fe-tv .broadcast-red-card{
+ display:block;flex:0 1 .48em;width:.48em;height:.66em;min-width:0;
+ background:#d51537;border:0;border-radius:1px;box-shadow:none;box-sizing:border-box
+}
 #live-broadcast .fe-tv .fe-tally{
  /* Keep the shield centred and allow the goal pulse to grow inside both slanted edges. */
  display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:100%;align-items:center;
@@ -90,7 +93,7 @@
 #live-broadcast .fe-tv .fe-tally b{font:900 1.44em/.96 Pretendard,Arial,sans-serif;letter-spacing:-.055em;min-width:.74em;align-self:end;color:#fff;text-shadow:0 1px 4px #041324;transform-origin:50% 100%}
 #live-broadcast .fe-tv .fe-tally svg{position:relative;width:1.42em;height:1.68em;margin-top:-.12em;flex:none;z-index:1}
 #live-broadcast .fe-tv .fe-time{
- grid-column:1/-1;justify-self:center;background:#081a34;padding:0 .56em;min-width:4.18em;
+ grid-column:1/-1;justify-self:center;background:linear-gradient(180deg,#152e4d,#081a34);padding:0 .56em;min-width:4.18em;
  border-radius:0 0 .18em .18em;box-sizing:border-box;box-shadow:0 2px 3px #07172a36
 }
 #live-broadcast .fe-tv time{font:780 max(11px,.86em)/1 Pretendard,Arial,sans-serif;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums}
