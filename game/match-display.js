@@ -83,7 +83,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=gk8b-gk7-motion6-skills50r2-motion5b-steady4-drive4-duel3-play21-fit2-weight2-roll1-flow18-run17-guard16-duel15-first14-read13-wing12-footwork11-feint7-realism6-faces50a-perf13b-book11-perf13-perf12-flow10b-perf11c-mark9-perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71-fence72-anatomy73-surface74-flowhuman1-identity3b-motionface7b-faceuv1-headwrap2-roundhead2-approved-head1b-fra-lower-live1-ita34live2-ger34live1-nedreserve7",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=motion7-gk8b-gk7-motion6-skills50r2-motion5b-steady4-drive4-duel3-play21-fit2-weight2-roll1-flow18-run17-guard16-duel15-first14-read13-wing12-footwork11-feint7-realism6-faces50a-perf13b-book11-perf13-perf12-flow10b-perf11c-mark9-perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71-fence72-anatomy73-surface74-flowhuman1-identity3b-motionface7b-faceuv1-headwrap2-roundhead2-approved-head1b-fra-lower-live1-ita34live2-ger34live1-nedreserve7",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  async function preload(s){
   if(!await canPreload())return;
   return rendererModule().then(m=>{
@@ -131,8 +131,8 @@
   // of contact the current ball always wins, including close double saves.
   if(next){
    const e=next.event,lead=e.restart==="penalty"&&e.type!=="save"?.34+(e.attempt?.elapsed||0):e.attempt?e.attempt.lead+e.attempt.elapsed:e.contact?.reaction??.76;
-   const repeat=last?.event.contact?.parry&&last.event.keeperId===e.keeperId;
-   const gap=repeat?last.seconds-next.seconds:Infinity;
+   const gap=last?last.seconds-next.seconds:Infinity;
+   const repeat=gap<2.85&&last?.event.contact?.parry&&last.event.keeperId===e.keeperId;
    // Keep the landing and the second take-off separate. A new attempt
    // starts at its own read time, including the trip to the goal line.
    // Reserve time to regain a neutral stance. Never anticipate the
@@ -148,6 +148,23 @@
   }else if(last?.event.attempt&&last.seconds>1e-6)return null;
   if(last?.event.contact?.parry&&last.seconds>=(last.event.contact.gather ? .64 :
     last.event.contact.rise?last.event.contact.rise+.53:1.44))return null;
+  // 'next' becomes 'last' on contact. Keep the same second-effort rig
+  // through impact and landing, even after the first spill has expired.
+  // Resolve from event times so a replay seek needs no previous frame.
+  if(last?.event.type==="save"&&last.event.contact&&!last.event.contact.claim){
+   const e=last.event,at=viewClock(s,e.minute,e.at);
+   let previous=null,gap=2.85;
+   for(const prior of s.fixture.report.timeline){
+    if(prior===e||prior.keeperId!==e.keeperId||prior.type!=="save"||
+       (prior.minute>45)!==(e.minute>45)||e.minute-prior.minute>1)continue;
+    const age=5*(at-viewClock(s,prior.minute,prior.at));
+    if(age>1e-6&&age<gap){gap=age;previous=prior;}
+   }
+   if(previous?.contact?.parry){
+    last.repeat=true;
+    last.windup=Math.min(gap*.45,e.contact.reaction??.76);
+   }
+  }
   return last;
  }
  // Web Locks are scoped to this origin and released by the browser on

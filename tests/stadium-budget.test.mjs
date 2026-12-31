@@ -231,3 +231,21 @@ test('a layout change waits for both queued frames without blocking or deleting 
  complete=2;assert.equal(gate.busy(810,true),false);
  gate.release();assert.deepEqual(freed,[1,2]);
 });
+
+test('duplicate polls on a stalled serial frame stop at the driver boundary, then resume immediately',()=>{
+ let polls=0,ready=false,fences=0;
+ const gl={fenceSync:()=>++fences,clientWaitSync:()=>{polls++;return ready?3:2;},
+  TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){}};
+ const gate=frameBudget(gl,750,()=>assert.fail('transient stall'),false,true);
+ gate.mark(1);
+ for(const now of [101,102,104,106,109,110])assert.equal(gate.busy(now),true);
+ assert.equal(polls,1);
+ assert.equal(gate.busy(365),true);
+ assert.equal(gate.busy(382),true);
+ assert.equal(polls,2);
+ ready=true;
+ assert.equal(gate.busy(396),false);
+ gate.mark(397);
+ assert.equal(gate.busy(398),false);
+ assert.equal(polls,4);
+});

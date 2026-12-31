@@ -84,3 +84,62 @@ test('both support boots take weight beside the ball and release heel first, inc
   assert.deepEqual(sample(0),contact);
  }
 });
+
+test('running finishes pivot before toe-off and return without a heel snap through the turf',()=>{
+ const scale=1.24,ball=new T.Vector3(12,0,-6);
+ const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+ const {skinIndex,skinWeight,position}=skin.geometry.attributes;
+ for(const left of [false,true])for(const placed of [false,true]){
+  mixer.stopAllAction();
+  const a=actions[+left],sign=left?-1:1,yaw=sign*1.73;
+  a.play();a.paused=true;
+  root.rotation.y=yaw;avatar.scale.setScalar(scale);
+  const foot=joint(left?'footR':'footL'),head=joint('head');
+  const id=skin.skeleton.bones.indexOf(foot),vertices=[],point=new T.Vector3();
+  for(let i=0;i<position.count;i++){
+   if(skinIndex.getX(i)===id&&skinWeight.getX(i)>.97)vertices.push(i);
+  }
+  const inverse=root.quaternion.clone().invert();
+  const local=v=>v.sub(ball).applyQuaternion(inverse).divideScalar(scale);
+  const sample=(t,speed)=>{
+   // Match the rendered clip timing, forward tilt, plant and unlock
+   // curves. An upright rig alone hides heel penetration after toe-off.
+   a.time=.45+t*(placed?(t<0?1.55:1.28):1);mixer.update(0);
+   const plant=smooth(placed?-.24:-.34,-.07,t)*(1-smooth(.03,placed?.26:.38,t));
+   const through=smooth(-.06,.14,t)*(1-smooth(.14,.43,t));
+   const swing=(placed?.52:1)*smooth(.012,.13,t)*(1-smooth(.13,.42,t));
+   avatar.rotation.set(.065*plant+.068*swing+(placed?.035:.09)*through,
+     sign*(placed?.09:.16)*(through-.55*plant),sign*(.052*swing-.085*plant));
+   const lock=plant*(1-smooth(.01,placed?.13:.19,t))*Math.min(1,.38/Math.max(.001,Math.abs(speed*t)));
+   root.position.set(sign*.12,.004,-.56+speed*t*(1-lock)).multiplyScalar(scale).applyQuaternion(root.quaternion).add(ball);
+   const cue={kind:'shot',foot:left?'L':'R',age:t,placed,farDrive:!placed,yaw,x:.5+12/105,y:.5-6/68};
+   const original=snapshot();
+   strikePose(slot,cue,null,scale,true);strikePlant(slot,cue,scale,left);
+   root.updateMatrixWorld(true);
+   const toe=local(new T.Vector3(sign*.015,.1894,.0479).applyMatrix4(foot.matrixWorld));
+   const heel=local(new T.Vector3(0,.1011,.1283).applyMatrix4(foot.matrixWorld));
+   const balance=local(head.getWorldPosition(new T.Vector3())).x;
+   let low=Infinity;
+   for(const i of vertices)low=Math.min(low,skin.getVertexPosition(i,point).applyMatrix4(skin.matrixWorld).y/scale);
+   resetStrikePlant(slot);resetStrike(slot);
+   assert.deepEqual(snapshot(),original);
+   return {toe,heel,balance,low};
+  };
+  const hit=sample(0,4),pivot=sample(.08,4);
+  assert.ok(Math.abs(hit.balance-hit.toe.x)<.055,'torso balances over the loaded boot');
+  assert.ok(Math.hypot(pivot.toe.x-hit.toe.x,pivot.toe.z-hit.toe.z)<.002);
+  assert.ok(sign*(hit.heel.x-pivot.heel.x)>.001,'heel turns with the knee');
+  assert.ok(pivot.heel.y-pivot.toe.y>.006,'heel lifts before the stud leaves');
+  assert.ok(sample(.16,4).low>sample(.16,1.25).low+.006,'a faster stride lifts the returning foot');
+  for(const speed of [1.25,4]){
+   let prev=hit.low;
+   for(let ms=5;ms<=(placed?260:315);ms+=5){
+    const {low}=sample(ms/1000,speed);
+    assert.ok(low>=0&&low<.09,'toe-off clearance at '+ms+' ms, '+low);
+    assert.ok(Math.abs(low-prev)<.008,'no heel snap at '+ms+' ms');
+    prev=low;
+   }
+  }
+  assert.deepEqual(sample(0,4),hit);
+ }
+});

@@ -21,7 +21,7 @@ async function state(page,i){
  }));
  assert.equal(controls.length,4);
  for(const [index,b] of controls.entries()){
-  assert.ok(b.height>=44&&b.radius>=6&&b.overflow<=1,JSON.stringify(b));
+  assert.ok(b.height>=44&&b.radius===0&&b.overflow<=1,JSON.stringify(b));
   assert.equal(new Set(b.edges).size,1,'A slide button has an open or mismatched edge');
   assert.match(b.edges[0],/^1px solid/);
   if(index)assert.ok(b.left-controls[index-1].right>=3.9,'Keep adjacent targets separate');

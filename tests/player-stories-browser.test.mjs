@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const errors=[];
 const allLeagues=['ENG1','ENG2','ENG3','ENG4','GER1','GER2','FRA1','FRA2','FRA3','FRA4','ITA1','ITA2','ITA3','ITA4','NED1','ESP1','ESP2'];
 const requested=(process.env.STORY_QA_LEAGUES||allLeagues.join(',')).split(',');
@@ -111,6 +111,9 @@ try{
    await scout.locator('[name="query"]').fill(await page.evaluate(({teamId,id})=>byClub(teamId).players.find(p=>p.id===id).nameKo,candidate));
    await page.locator('.scout-result[data-pid="'+candidate.id+'"]').first().waitFor();
    await page.locator('.scout-result[data-pid="'+candidate.id+'"]').first().click();
+   const quick=page.locator('dialog.tm-market-dialog[open]');
+   await quick.locator('[data-market-profile="'+candidate.id+'"][data-market-team="'+candidate.teamId+'"]').click();
+   await quick.waitFor({state:'hidden'});
    let report=page.locator('dialog.squad-dialog[open]');
    await report.locator('[data-profile-view="story"]').click();
    const foreign=await verifyDossier(page,'dialog.squad-dialog[open] .fe-story-dossier');

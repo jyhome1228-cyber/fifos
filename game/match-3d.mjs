@@ -1,9 +1,9 @@
 import {applyTechnique,resetTechnique} from './keeper-technique.mjs?v=gk8-gk7';
-import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=skills50r2-1';
+import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-skills50r2-1';
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry} from './approved-head.mjs?v=fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
@@ -19,13 +19,13 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1-nedreserve7';
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
-import {strikePose,resetStrike} from './strike-pose.mjs?v=motion6-skills50r2-motion5b';
+import {strikePose,resetStrike} from './strike-pose.mjs?v=motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact} from './contact-pose.mjs?v=motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
-import {savePose,attemptPose,gloveInfluence,claimGloves,supportCatch,resetCatch} from './keeper-save.mjs?v=gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,gloveInfluence,claimGloves,supportCatch,resetCatch} from './keeper-save.mjs?v=motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
@@ -676,9 +676,35 @@ export function bindTwoJoints(shader){
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
  shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',slim);
 }
+// The player model has only 17 bones. Software WebGL otherwise uploads
+// a floating point texture for each visible player on every draw and
+// fetches four texels for each bone of each vertex. Keep the same pose
+// matrices, bind transforms and weights in a small per-kit uniform array.
+export function kitPalette(material,rig,maxVectors,slim){
+ const count=rig?.bones?.length;
+ if(!count||count>32||!(maxVectors>=count*4+64)||!rig.computeBoneTexture)return false;
+ // Three replaces boneMatrices with a padded array on first use. Make
+ // that change once before taking a view, even for a later head swap.
+ if(!rig.boneTexture)rig.computeBoneTexture();
+ const matrices=rig.boneMatrices.subarray(0,count*16);
+ material.customProgramCacheKey=()=>'kit-joints-'+count+'-'+Number(slim);
+ material.onBeforeCompile=shader=>{
+  if(slim)bindTwoJoints(shader);
+  shader.uniforms.feJoints={value:matrices};
+  shader.vertexShader=shader.vertexShader.replace('#include <skinning_pars_vertex>',`
+#ifdef USE_SKINNING
+ uniform mat4 bindMatrix;
+ uniform mat4 bindMatrixInverse;
+ uniform mat4 feJoints[${count}];
+ mat4 getBoneMatrix(const in float i){return feJoints[int(i)];}
+#endif`);
+ };
+ return true;
+}
 export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
+ let nextPoll=0;
  // A lost context or exhausted driver can return a null sync object
  // without throwing. Do not silently turn off backpressure in that case.
  function fail(){
@@ -687,6 +713,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
   queueMicrotask(onFailure);
  }
  function release(){
+  nextPoll=0;
   if(queued)gl.deleteSync(queued);
   queued=null;
   if(fence)gl.deleteSync(fence);
@@ -698,12 +725,19 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    if(!fence)return false;
    // A delayed callback does not mean the previous GPU frame finished.
    // Poll even on a late tick, but bound the lifetime of a lost fence.
+   // When the GPU has stopped keeping up, avoid issuing duplicate
+   // driver calls from draw, resize and the clock on every tick. A new
+   // fence always gets its own poll, with no delay on normal frames.
+   if(now<nextPoll)return true;
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
+   const age=now-submitted;
+   nextPoll=late&&(serial||drain)&&age>=100?now+(age>=350?30:12):0;
    if(late&&now-submitted<timeout)return drain||!pipeline||!!queued||now-submitted>40;
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
    if((serial||drain)&&late&&now-submitted<timeout*3)return true;
+   nextPoll=0;
    misses=late?(serial||drain?3:misses+1):0;
    gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
    // Do not keep enqueuing frames on a wedged driver. A single long
@@ -861,7 +895,9 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    map.needsUpdate=true;
    const material=collect(slot.standardMaterial.clone());
    material.map=map;material.side=T.DoubleSide;
-   material.onBeforeCompile=slot.standardMaterial.onBeforeCompile;
+   // A face can be shared by different skeletons. Keep the default
+   // per-object bone binding for it, never the first wearer's palette.
+   if(slot.standardMaterial.onBeforeCompile===bindTwoJoints)material.onBeforeCompile=bindTwoJoints;
    return {material,data};
   }).catch(e=>{library.delete(id);if(!disposed)console.warn('Face asset fallback',id,e);}));
   library.get(id).then(entry=>{
@@ -1380,6 +1416,7 @@ function applyConstants(avatar,constants){
     // CPU skinning every vertex the first time each player enters view.
     o.boundingSphere=lods.high.boundingSphere.clone();
    });
+   if(software||guarded||mobile)kitPalette(mat,skin.skeleton,renderer.capabilities.maxVertexUniforms,slimRig);
    const gloves=[];
    if(i===0||i===11)for(const name of ['hand.R','hand.L']){
     const glove=new T.Mesh(gloveGeometry,gloveMaterial);
@@ -1696,9 +1733,15 @@ function applyConstants(avatar,constants){
   let blockedAt=null;
   function waitingGPU(now,upgrade=false){
    if(layoutFrame&&now>=resizeAfter)return true;
-   const drain=upgrade||now<recoverUntil||!!pendingRatio||!!ordinaryRatio||pendingLooks.size>0;
+   // Once a frame has missed several refreshes, wait for all earlier
+   // draws to complete even on hardware that normally pipelines two.
+   const drain=blockedAt!==null&&now-blockedAt>=72||upgrade||now<recoverUntil||!!pendingRatio||!!ordinaryRatio||pendingLooks.size>0;
    if(!budget?.busy(now,drain)){
-    if(blockedAt!==null&&now-blockedAt>72&&now>=recoverUntil)backOff(now);
+    if(blockedAt!==null){
+     const waited=now-blockedAt;
+     metrics.maxBlockedMs=Math.max(metrics.maxBlockedMs||0,Math.round(waited));
+     if(waited>72&&now>=recoverUntil)backOff(now);
+    }
     blockedAt=null;
     return false;
    }
@@ -3259,6 +3302,7 @@ function applyConstants(avatar,constants){
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
       if(!software&&!pendingRatio&&!recoveringGPU&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
+     host.dataset.gpuWaitMaxMs=String(metrics.maxBlockedMs||0);
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
      host.dataset.prepMaxMs=peakPrep.toFixed(1);host.dataset.submitMaxMs=peakSubmit.toFixed(1);host.dataset.fenceMaxMs=peakFence.toFixed(1);host.dataset.resizeMaxMs=peakResize.toFixed(1);
     }

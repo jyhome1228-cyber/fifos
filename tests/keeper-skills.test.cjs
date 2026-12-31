@@ -137,6 +137,12 @@ test("keeper pose layers restore the actual skinned rig exactly on pause, seek a
     if(weight>=.82)assert.ok(gloves[i].distanceTo(rest[i])<1e-7,'skill displaced IK glove at contact');
    }
   }
+  // After the first block, keep any residual rush cue off the gloves
+  // even as the save clip fades back to idle for a follow-up.
+  for(const weight of [.8,.5,.2,0]){
+   keeperSkillsPose(slot,motion,{speed:2},1,{seconds:.42,weight,gather:true,parry:true});
+   hands().forEach((point,i)=>assert.ok(point.distanceTo(rest[i])<1e-7,'hands reopened after the block'));
+  }
   resetKeeperSkills(slot);
   assert.deepEqual(read(),base);
  }

@@ -276,10 +276,14 @@ export function resetStrikePlant(slot){
 export function strikePlant(slot,strike,scale,leftFoot){
  resetStrikePlant(slot);
  const t=strike.age;
- const landing=smooth(strike.placed?-.25:-.31,-.117,t);
- const exit=smooth(.065,strike.placed?.21:.25,t);
+ // Roll off the forefoot before that foot advances. The knee unwinds
+ // with the hip while the planted stud stays at the same pitch point.
+ const short=strike.placed&&!strike.farDrive;
+ const landing=smooth(short?-.25:-.31,-.117,t);
+ const exit=smooth(short?.087:.093,short?.225:.255,t);
+ const lift=smooth(.073,short?.14:.16,t)*(1-smooth(short?.14:.16,short?.253:.315,t));
  const weight=landing*(1-exit);
- if(!weight||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
+ if(!(weight||lift)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
  const sign=leftFoot?-1:1;
  const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V()};
  if(leg.sign!==sign){
@@ -300,7 +304,7 @@ export function strikePlant(slot,strike,scale,leftFoot){
  leg.foot.updateWorldMatrix(true,false);
  ankle.setFromMatrixPosition(leg.foot.matrixWorld);
  boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
- target.setFromAxisAngle(yAxis,strike.yaw+sign*.065).multiply(flat);
+ target.setFromAxisAngle(yAxis,strike.yaw+sign*(.065+roll*(short?.06:.12))).multiply(flat);
  // Lock the actual forefoot stud on the skinned boot. Its load-bearing
  // pitch is steeper than the running clip, then the heel leaves first.
  target.multiply(rotation.setFromAxisAngle(xAxis,.06+.26*roll));
@@ -322,6 +326,7 @@ export function strikePlant(slot,strike,scale,leftFoot){
   root.add(fold);ankle.add(fold);
   leg.hip.updateWorldMatrix(true,false);
  }
+ const stride=lift?Math.min(.42,Math.hypot(ankle.x-desired.x,ankle.z-desired.z)/scale):0;
  desired.lerp(ankle,1-weight);
  target.slerp(boot,1-weight);
  // Lift the stud on the last stride. Even when the base running clip is
@@ -330,6 +335,11 @@ export function strikePlant(slot,strike,scale,leftFoot){
  // As the ankle rolls, the lowest stud moves forward along the sole.
  const m=frame.makeRotationFromQuaternion(target).elements;
  const low=Math.min(.1011*m[5]+.1283*m[9],.1894*m[5]+.0479*m[9],.224*m[5]+.0124*m[9]);
- desired.y=Math.max(desired.y,(.002-low+weight*(.26*(1-landing)+.10*exit))*scale);
+ // A fast run-up needs room for the returning boot. Keep vertical
+ // clearance independent of horizontal pinning, so a planted heel
+ // cannot snap down through the grass when the clip takes over.
+ const height=(.002-low+weight*.26*(1-landing)+lift*((short?.026:.035)+.065*stride))*scale;
+ if(!weight&&desired.y>=height)return;
+ desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift)*4);
  solve(leg,scale);
 }

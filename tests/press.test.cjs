@@ -62,14 +62,23 @@ for(const l of leagues){
 // The career market must also operate where no club can release a player outright.
 {
  require("../game/career-development");
- const D=FIFOSCareerDevelopment,l=leagues.find(l=>l.id==="NED1"),own=l.teams[0];
+ const D=FIFOSCareerDevelopment,dutch=leagues.find(l=>l.id==="NED1");
+ // The Dutch expansion adds reserves club by club. Keep the original
+ // matchday squads as a separate minimum-size fixture for the swap path.
+ const l={...dutch,teams:dutch.teams.map(t=>{
+  const squad=new Set([...t.startingXI,...t.bench]);
+  const players=t.players.filter(p=>squad.has(p.id));
+  assert.equal(players.length,18);
+  return {...t,players};
+ })},own=l.teams[0];
  const budgets=n=>Object.fromEntries(l.teams.map(t=>[t.id,n]));
  const c={...C.createCareer("Coach",l,own.id,"market"),careerDevelopment:{aiBudget:budgets(3000)}};
  const trade=career=>D.aiTransfer(career,l,"league4",4);
  const frozen={...c,careerDevelopment:{aiBudget:budgets(0)}};
  assert.equal(trade(frozen),frozen);
- const saved=JSON.parse(JSON.stringify(trade(c))),[out,incoming]=saved.leagueDeals;
- assert.equal(saved.leagueDeals.length,2);
+ const saved=JSON.parse(JSON.stringify(trade(c)));
+ assert.equal(saved.leagueDeals?.length,2,"minimum-size squads require a two-way exchange");
+ const [out,incoming]=saved.leagueDeals;
  assert.equal(out.buyer,incoming.seller);assert.equal(out.seller,incoming.buyer);
  assert.equal(out.player.position,incoming.player.position);assert.notEqual(out.player.position,"GK");
  const net=incoming.fee-out.fee,budget=D.read(saved).aiBudget;
@@ -84,4 +93,26 @@ for(const l of leagues){
  }
  const blocked=trade({...c,bids:{[incoming.player.id]:{},[out.player.id]:{}}});
  assert.ok(!blocked.leagueDeals?.some(x=>x.player.id===incoming.player.id||x.player.id===out.player.id));
+
+ // Exercise the current rosters too. A buyer can pass on a window when
+ // no eligible reserve fits its budget or position.
+ let live={...C.createCareer("Coach",dutch,own.id,"market"),careerDevelopment:{aiBudget:budgets(3000)}};
+ const rounds=2*(dutch.teams.length-1);
+ for(let n=4;n<=rounds;n+=4)live=D.aiTransfer(live,dutch,"league"+n,n);
+ assert.ok(live.leagueDeals?.length,"expected a Dutch transfer during the season");
+ const restored=JSON.parse(JSON.stringify(live)),clubs=R.withLeague(restored,dutch).teams;
+ assert.deepEqual(ids(clubs),ids(dutch.teams));
+ assert.deepEqual(clubs.find(t=>t.id===own.id).players,dutch.teams[0].players);
+ const funds=budgets(3000);
+ for(const deal of restored.leagueDeals){
+  funds[deal.buyer]-=deal.fee;
+  funds[deal.seller]+=deal.fee;
+ }
+ assert.deepEqual(D.read(restored).aiBudget,funds);
+ for(const t of clubs){
+  assert.ok(funds[t.id]>=0&&t.players.length>=18&&t.players.length<=32,t.id);
+  assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);
+  assert.equal(new Set(t.startingXI).size,11);
+  assert.ok(t.startingXI.every(id=>t.players.some(p=>p.id===id)));
+ }
 }

@@ -135,16 +135,31 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  return true;
 }
 
-// Keep take-off and the flight to the turf in real time. Compress only
-// the recovery part of a recorded dive when a second shot arrives.
+// A rounded hinge preserves the clock outside a short blend either side
+// of a change in speed. The shoulder and planted knee ease into the load.
+function hinge(delta){
+ if(delta<=-.06)return 0;
+ if(delta>=.06)return delta;
+ return (delta+.06)**2/.24;
+}
+
+// Keep glove contact in real time. When a return shot leaves too little
+// time for a full landing, share the compression across the remaining
+// move instead of packing the entire push-off into a few frames.
 function landingClock(seconds,rise,end,limit=Infinity){
  if(!rise||seconds<=0)return seconds;
- const duration=Math.min(limit,rise+.53);
- if(duration<.65)return seconds*end/Math.max(.01,duration);
+ const duration=Math.max(.01,Math.min(limit,rise+.53));
+ if(seconds>=duration)return end+(seconds-duration);
+ const contact=Math.min(.15,.22*duration);
+ if(seconds<=contact)return seconds;
+ const u=(seconds-contact)/(duration-contact);
+ const quick=seconds+(end-duration)*u*u*(2-u);
+ if(duration<=.90)return quick;
  const plant=Math.min(duration*.72,rise-.10);
- if(seconds<=.42)return seconds;
- if(seconds<plant)return .42+.25*(seconds-.42)/Math.max(.01,plant-.42);
- return .67+(end-.67)*(seconds-plant)/(duration-plant);
+ if(plant<.55)return quick;
+ const settle=.25/(plant-.42),stand=(end-.67)/(duration-plant);
+ const full=seconds+(settle-1)*hinge(seconds-.42)+(stand-settle)*hinge(seconds-plant);
+ return quick+(full-quick)*ease(.90,1.24,duration);
 }
 
 // Follow a failed dive into the goal scene. The ball remains independent.

@@ -57,7 +57,9 @@ export function keeperSkillsPose(slot,cue,p,scale,keeper){
  const free=keeper?curve(.08,.23,keeper.seconds??0):1;
  // A save can begin mid-stride with zero blend. Transfer weight to the
  // save rig continuously, and clear the torso before glove contact.
- const approach=keeper?1-curve(0,.82,keeper.weight??1):1;
+ // A body block also fades out towards zero weight on recovery. That
+ // is a return to stance, not a second charge with both arms opening.
+ const approach=keeper?.gather&&keeper.seconds>=0?0:keeper?1-curve(0,.82,keeper.weight??1):1;
  const release=holding?0:free;
  const move=cue.reaction||key;
  switch(move){

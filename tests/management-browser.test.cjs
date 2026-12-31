@@ -193,7 +193,7 @@ async function market(p,w,click){
  assert.equal(await form.locator('[data-scout-budget]').getAttribute('aria-pressed'),'false');
  await click('[data-scout-more]');
  await field('ageMax').fill('23');await field('ovrMin').fill('65');await field('feeMax').fill('3800');
- assert.equal(await form.locator('[data-scout-more]').innerText(),'상세 조건 3');
+ assert.equal(await form.locator('[data-scout-more]').innerText(),'상세 검색 3');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await click('[data-scout-more]');await field('pos').selectOption('GK');await field('scope').selectOption('youth');
  assert.ok(await results.count());
@@ -208,6 +208,9 @@ async function market(p,w,click){
  const hit=p.locator('.scout-result[data-pid="'+target.id+'"]');
  await hit.locator('img.squad-sprite[src]').first().waitFor({state:'attached'});
  await hit.click();
+ const quick=p.locator('dialog.tm-market-dialog[open]');
+ await quick.locator('[data-market-profile="'+target.id+'"][data-market-team="ENG3-B"]').click();
+ await quick.waitFor({state:'hidden'});
  const profile=p.locator('dialog.squad-dialog[open]');
  await profile.locator('[data-profile-view=story]').click();
  await profile.locator('.fe-story-potential[data-potential-kind=unknown]').waitFor();

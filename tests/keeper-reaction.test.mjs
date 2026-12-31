@@ -213,3 +213,45 @@ test('a parry keeps the next read across minutes without anticipating the return
  assert.equal(before.windup,.18);assert.equal(sample(.01).event,second);
  assert.equal(first.contact.recoverBy,undefined);
 });
+
+test('a return save keeps the same shoulder and knee rig on either side of contact, including seeks',async()=>{
+ const {techniqueFor}=await import('../game/keeper-technique.mjs');
+ const e={keeperId:'k',type:'save',minute:38,at:.98,end:{x:.02,y:.53},
+  contact:{parry:true,reaction:.25,rise:1.02,x:.021,y:.50,height:.48}};
+ const second={...e,minute:39,at:.17,contact:{...e.contact,reaction:.53}};
+ const session={fixture:{report:{timeline:[e,second]}}};
+ const sample=t=>FIFOSMatchDisplay.keeperContact(session,39,38.17+t/5);
+ for(const t of [.61,-.002,0,.002,-.15]){
+  const read=sample(t);
+  assert.equal(read.event,second);
+  assert.equal(techniqueFor(read),'secondReach');
+  assert.ok(Math.abs(read.windup-.95*.45)<1e-8);
+ }
+ assert.equal(second.repeat,undefined);
+ e.keeperId='opposite';
+ assert.equal(techniqueFor(sample(.002)),'lowFlight');
+ e.keeperId='k';e.at=.35;
+ assert.equal(techniqueFor(sample(.002)),'lowFlight');
+});
+
+test('a shorter second-shot window smoothly retimes the landing without moving the glove at impact',()=>{
+ for(const dir of [-1,1])for(const side of [-1,1]){
+  const event={end:{x:.5+.005*dir,y:.5+.04*side},
+   contact:{x:.5,y:.5,height:.52,parry:true,rise:.87,reaction:.26}};
+  const pose=(seconds,recoverBy)=>savePose({event,seconds,recoverBy},{worldX:0,worldZ:0,dir},1.15);
+  const at=pose(.4,.65),near=pose(.4,.649);
+  assert.ok(Math.abs(at.seconds-near.seconds)<.003);
+  for(const limit of [.65,.84,1.12,1.4]){
+   assert.deepEqual(pose(0,limit),pose(0,1.4));
+   let prev=pose(0,limit);
+   for(let i=1;i<limit*60;i++){
+    const p=pose(i/60,limit);
+    assert.ok(p.seconds>prev.seconds&&p.seconds-prev.seconds<.054);
+    assert.ok(Math.abs(p.roll-prev.roll)<.16);
+    prev=p;
+   }
+   const rest=pose(limit,limit);
+   assert.equal(rest.weight,0);assert.equal(Math.abs(rest.offsetZ),0);
+  }
+ }
+});

@@ -67,6 +67,19 @@ for(let i=0;i<12;i++){
       assert.ok(!p.receiving&&!sample.restart&&!sample.trail&&sample.ball.height===0);
       assert.ok(p.duel.knockAge>=0&&p.duel.knockAge<=p.duel.knockDuration+1e-6);
       assert.ok(gap<1.8&&dx*p.dir>0,"a longer touch must stay on the ground ahead of the carrier");
+     }else if(p.position==="GK"&&gap>=1.1){
+      // A catch is measured at the gloves. Check the actual intercept,
+      // a short withdrawal to the chest, and the recorded shot clock.
+      const elapsed=e=>((m+1-e.minute)+sample.step/FIFOSSpatial.STEPS-
+       e.at*(e.minute===45?1+r.addedTime.first.minutes:e.minute===90?1+r.addedTime.second.minutes:1))*5;
+      const catchEvent=sample.ball.scoop?.event??r.timeline.findLast(e=>e.keeperId===p.id&&
+       e.type==="save"&&e.contact&&!e.contact.parry&&elapsed(e)>=-1e-6&&elapsed(e)<=.54);
+      assert.ok(catchEvent&&catchEvent.keeperId===p.id,"extended possession needs a real save");
+      const {end,contact}=catchEvent,t=sample.ball.scoop?.seconds??elapsed(catchEvent);
+      const u=Math.min(1,Math.max(0,t/(contact.gather||contact.claim?.39:.54)));
+      const pull=u*u*(3-2*u);
+      assert.ok(Math.abs(dx-((end.x-p.x)*105*(1-pull)+p.dir*.42*pull))<.005,"catch tracks glove horizontally");
+      assert.ok(Math.abs(dy-(end.y-p.y)*68*(1-pull))<.005,"catch tracks glove laterally");
      }else assert.ok(gap<1.1);
     }
    }

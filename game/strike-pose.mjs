@@ -42,7 +42,11 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
  const bend=(power?.18:pass?.078:.128)*brace;
  // Split the knee bend between hip and ankle to keep the sole flat.
  if(!plantIK){j[s].rotateX(-bend);j[s+1].rotateX(bend*2);j[s+2].rotateX(-bend);}
- j[6].rotateZ(-sign*brace*(curl?.105:.057));
+ // The grounded shot clip has already leaned the avatar and shifted
+ // the hip over the stud. Counterbalance the chest during compression,
+ // then let the shoulders travel across as the support heel lifts.
+ const counter=plantIK&&!fake&&!pass?ramp(-.25,-.115,t)*(1-ramp(-.035,.105,t)):0;
+ j[6].rotateZ(sign*(counter*(power?.085:.061)-brace*(curl?.105:.057)));
  j[7].rotateY(sign*((power?.255:.14)*load-(curl?.32:.155)*follow));
  if(!plantIK)j[sign>0?9:8].rotateZ(-sign*(brace*(power?.27:.15)+.13*follow));
  j[10].rotateY(sign*(.16*recoil-.09*load));

@@ -1293,7 +1293,7 @@
    const t=extra.travelTime,velocity=Math.min(15.5,d/t*1.035);
    b.z=2.05;b.vx=dx/d*velocity;b.vy=dy/d*velocity;b.vz=4.9*t-1.4/t;
   }
-  w.lastStrike={restart:extra.restart??extra.releaseRestart,time:w.time,playerId:p.id,kind,quick:!!extra.quick||!!extra.wall,through:!!extra.through,volley:!!extra.volley,header:!!extra.header,cross:!!(extra.cross||extra.header&&kind==="shot"),height:b.z,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
+  w.lastStrike={restart:extra.restart??extra.releaseRestart,time:w.time,playerId:p.id,kind,quick:!!extra.quick||!!extra.wall,through:!!extra.through,volley:!!extra.volley,header:!!extra.header,cross:!!extra.cross,height:b.z,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
   if(extra.through){
    w.lastStrike.loft=!!extra.loft;
    w.lastStrike.foot=p.preferredFoot==="L"?"L":"R";
@@ -3029,6 +3029,16 @@
  const headReach=p=>clamp(.0058*p.heightCm,.94,1.14);
  function headerContact(w,f,dx,dy,u){
   w.lastStrike.incomingYaw=Math.atan2(-dx,-dy);
+  // A diagonal lob and a wide cross can both reach the same forehead.
+  // Keep the source for the broadcast and the result, independent of
+  // the new shot's flight (it is never itself a cross).
+  if(w.lastStrike.kind==="shot"){
+   const delivery=f.cross?"cross":f.through?"lobThrough":f.keeperBall?"keeperBall":"loft";
+   w.lastStrike.cross=!!f.cross;
+   w.lastStrike.delivery=w.ball.flight.delivery=delivery;
+   w.lastStrike.deliveredBy=f.playerId;
+   if(!f.cross)w.lastStrike.early=(1-u)*DT;
+  }
   if(f.corner?.joiningId===w.lastStrike.playerId){
    const p=w.players.find(q=>q.id===f.corner.joiningId);
    skillMotion(w,p,"lastCorner",.52,Math.sign(dy)*p.dir||1);
@@ -3161,8 +3171,9 @@
    }
   }
   if(flight.header){
-   e.header=true;e.cross=true;e.origin.height=flight.startHeight*4;
-   e.crosserId=flight.assistId;
+   e.header=true;e.cross=flight.delivery==="cross";e.origin.height=flight.startHeight*4;
+   e.delivery=flight.delivery;
+   if(e.cross)e.crosserId=flight.assistId;
   }
   if(flight.restart){e.restart=flight.restart;e.decisionId=flight.decisionId;e.offenderId=flight.offenderId;}
   if(type==="miss"&&point.x>0&&point.x<W&&point.y>0&&point.y<H)e.blocked=true;events.push(e);w.phase=type==="goal"?"GOAL!":type==="save"?"골키퍼 선방":"슈팅 종료";
@@ -4252,8 +4263,11 @@
    const assisted=policy?.assistants?.length===2;
    const lateContact=assisted&&!inArea&&!ballFirst&&!shoulder&&gap>pressure?
     1+clamp((approach-1.25)*.055,0,.28):1;
+   // With no assistant signalling a late challenge, a trailing defender
+   // losing ground gets the normal contact rate unless the legs crossed.
+   const trailing=!assisted&&behind&&approach<=0&&!crossingLeg&&gap>pressure;
    const contactRisk=outOfReach?0:!inArea&&approach<.1&&pressure>1.5?.05:ballFirst?(inArea?.22:.20):shoulder?(inArea?.4:.25):pressure>1.65&&approach<1.25?.12:
-    approach>3.8&&gap>pressure+.25?(inArea?1.25:assisted?2.65:2.15):inArea?1:behind||approach>1.25?(assisted?1.60:1.45):.76;
+    approach>3.8&&gap>pressure+.25?(inArea?1.25:assisted?2.65:2.15):inArea?1:trailing?.76:behind||approach>1.25?(assisted?1.60:1.45):.76;
    if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(crossingLeg?1.45:1)*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*lateContact*(lateLeg ? clamp(1.55+(approach-1.25)*.23,1.55,2.55) : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
