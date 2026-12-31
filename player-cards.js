@@ -113,7 +113,8 @@
   const c=q.crop,w=q.sheetWidth,h=q.sheetHeight,validCrop=[w,h,c?.x,c?.y,c?.width,c?.height].every(Number.isFinite)&&c.width>0&&c.height>0&&c.x>=0&&c.y>=0&&c.x+c.width<=w&&c.y+c.height<=h;
   const col=Math.max(0,Math.min(2,Number(q.column)||0)),row=Math.max(0,Math.min(2,Number(q.row)||0));
   const grid=!validCrop||(w===c.width*3&&h===c.height*3&&c.x===col*c.width&&c.y===row*c.height);
-  const correction=grid&&root.FEPortraitBoundaries?.[id];
+  const dutch=grid&&validCrop&&root.FENetherlandsPortraitBoundaries?.[q.path]?.[row*3+col];
+  const correction=dutch||(grid&&!q.path.includes("/ned1/qa-")&&root.FEPortraitBoundaries?.[id]);
   const opaque=opaqueSlot(q,grid);
   const pts=opaque??correction?.[1]??audit.clips?.[id],fullCell=Array.isArray(pts)&&pts.length===8&&pts.every(v=>v===0||v===418)&&new Set(Array.from({length:4},(_,i)=>pts[2*i]+","+pts[2*i+1])).size===4;
   const traced=(grid||opaque)&&!fullCell&&Array.isArray(pts)&&pts.length>=6&&pts.length%2===0&&pts.every(v=>Number.isFinite(v)&&v>=0&&v<=418);

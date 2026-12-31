@@ -43,6 +43,7 @@ console.log("PASS",safe,"real card crown hints retain original image crops; mism
 
 // These Dutch portraits contain opaque backgrounds. One pair of atlases
 // uses a 4px inset, while three are shared unchanged with the challengers.
+global.window=global;require("../portrait-boundaries.js");
 const dutch=require("../data/netherlands-division-1.json").teams.flatMap(t=>t.players);
 const shared=require("../data/star-challenger-league.json").teams.flatMap(t=>t.players);
 require("../game/player-packs.js");
@@ -60,7 +61,9 @@ for(const p of dutch.filter(p=>/^NED1-(A-17|[EG]-0[1-9]|P-(0[1-9]|1[0-8]))$/.tes
  silhouettes++;
 }
 assert.equal(silhouettes,37);
-assert.equal(duplicates,19);
+assert.equal(duplicates,0);
+// The original challenger art remains intact, but newly isolated Dutch sheets cannot reuse it.
+assert(dutch.filter(p=>p.portraitQA==="nedqa17").every(p=>!shared.some(x=>x.portrait.path===p.portrait.path)));
 const mats=dutch.find(p=>p.id==="NED1-P-11");
 assert.doesNotMatch(portraitFrame({...mats.portrait,path:"public/assets/players/other.webp"},mats.id,base).guard,/clip-path/);
 assert.doesNotMatch(portraitFrame({...mats.portrait,column:2},mats.id,base).guard,/clip-path/);
