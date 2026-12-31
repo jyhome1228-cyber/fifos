@@ -212,3 +212,36 @@ html[data-forza-reduce-motion=true] #game-app .fe-ref *:after {animation:none!im
 #broadcast-penalty b{padding:.48em .64em;color:#081e34;background:#91e6ff;font-weight:900;font-style:italic}
 #broadcast-penalty span{padding:.48em .85em}
 #broadcast-penalty[data-phase="signal"] b{background:#ffda83}
+
+/* Scorer lower third: one image, two lines and the real assisting player.
+   No duplicated score, no separate skill name or extra team-status badge. */
+#game-app #broadcast-goal-flash .fe-goal-card {
+ box-sizing:border-box;display:grid;grid-template-columns:64px minmax(0,1fr);
+ width:min(100%,390px);min-height:66px;max-width:100%;overflow:hidden;
+ background:#102941f5;color:#fff;border:1px solid #91a9bb80;border-left:3px solid #8fd8ef;
+ box-shadow:0 3px 9px #03142755;text-align:left;line-height:1.25;
+ font-family:inherit;letter-spacing:-.025em;animation:fe-pitch-in .2s ease-out both
+}
+#game-app #broadcast-goal-flash .fe-goal-card[data-team=rival]{border-left-color:#d1dbe6}
+#game-app #broadcast-goal-flash .fe-goal-card[data-result=review]{border-left-color:#e5c17a}
+#game-app .fe-goal-photo {display:grid;place-items:center;min-width:0;align-self:stretch;overflow:hidden;background:#dce6ed}
+#game-app .fe-goal-photo .squad-portrait {position:relative;width:100%;height:auto;aspect-ratio:1!important;max-width:none;display:block;overflow:hidden;background:transparent;border-radius:0}
+#game-app .fe-goal-photo :is(.squad-initials,.fe-goal-initial){color:#244058;font-size:20px;font-weight:600}
+#game-app .fe-goal-photo .squad-portrait.portrait-missing{display:grid;place-items:center}
+#game-app .fe-goal-photo .squad-sprite[hidden],#game-app .fe-goal-photo img[hidden]{display:none!important}
+#game-app .fe-goal-info {display:grid;align-content:center;gap:3px;min-width:0;padding:7px 11px}
+#game-app .fe-goal-meta {display:flex;align-items:center;gap:7px;min-width:0;color:#d5e1eb;font-size:11px;font-weight:500;white-space:nowrap}
+#game-app .fe-goal-meta .fe-goal-label {flex:none;color:#9fe1f6;font-size:11px;font-weight:650;letter-spacing:.045em}
+#game-app .fe-goal-meta time {flex:none;color:#fff;font-size:12px;font-variant-numeric:tabular-nums;font-weight:650}
+#game-app .fe-goal-team,#game-app .fe-goal-name,#game-app .fe-goal-assist {min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#game-app .fe-goal-name {font-size:17px;color:#fff;line-height:1.2;font-weight:650;margin:0}
+#game-app .fe-goal-assist {font-size:11px;color:#d5e1eb;font-weight:450}
+@container(max-width:450px){
+ #game-app #broadcast-goal-flash .fe-goal-card {grid-template-columns:54px minmax(0,1fr);min-height:56px;width:min(calc(100% - 48px),300px);justify-self:start;margin-inline-end:48px}
+ #game-app .fe-goal-info {padding:5px 8px;gap:2px}
+ #game-app .fe-goal-name {font-size:14px}
+ #game-app .fe-goal-meta {font-size:10px;gap:5px}
+ #game-app .fe-goal-meta .fe-goal-label,#game-app .fe-goal-meta time,#game-app .fe-goal-assist {font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#game-app #broadcast-goal-flash .fe-goal-card{animation:none}}
+html[data-forza-reduce-motion=true] #game-app #broadcast-goal-flash .fe-goal-card{animation:none}

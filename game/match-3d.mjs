@@ -23,7 +23,7 @@ import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6
 import {contactPose,resetContact} from './contact-pose.mjs?v=carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
-import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
+import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
@@ -46,8 +46,12 @@ export function secondBallStep(cue,p,yaw){
  const side=(first?1:-1)*(cue.nx*Math.cos(yaw)-cue.ny*Math.sin(yaw));
  const lean=smooth(-cue.lead,-.04,t)*(1-smooth(.04,.29,t));
  const pressure=1-smooth(1.25,3.3,cue.gap);
- const brake=first?0:smooth(-.13,.07,t)*(1-smooth(.1,.44,t))*smooth(.3,5.4,cue.closing);
- const protect=first?smooth(-.09,.08,t)*(1-smooth(.18,.44,t))*pressure:0;
+ const brake=first?0:smooth(-.13,.07,t)*(1-smooth(cue.kind==="tackle"?.17:.1,.44,t))*smooth(.3,5.4,cue.closing);
+ const recover=cue.kind==="tackle";
+ // A deflected tackle needs one more controlled support step. The
+ // winner shields the roll; the late runner brakes rather than
+ // snapping straight onto the new owner's feet.
+ const protect=first?smooth(-.09,.08,t)*(1-smooth(recover?.23:.18,.44,t))*pressure:0;
  const target=Math.atan2((cue.x-.5)*105-p.worldX,(cue.y-.5)*68-p.worldZ);
  const open=clamp(angleDelta(yaw,target),-.78,.78)*smooth(-cue.lead,-.14,t)*(1-smooth(-.12,.04,t));
  return {first,open,lean,side,brake,protect};

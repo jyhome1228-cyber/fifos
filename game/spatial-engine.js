@@ -1489,6 +1489,26 @@
    return ahead>-.65&&ahead<8.5&&Math.abs(o.y+o.vy*.32-p.y)<3.25;
   });
  }
+ // Is there still a genuine forward run? Test the next two points
+ // along the carrier's intended direction and the nearest marker's
+ // future position. A free player should not reset into the back line.
+ function openForwardCorridor(p,opps,pressure){
+  const x=depth(p,p.dir);
+  if(p.row<2||x<52||x>86||pressure<4.15||p.vx*p.dir<1.1||
+     p.detail.approach==="possession"||Math.abs(p.y-34)>18||p.duel?.duration)return false;
+  const lane=clamp((34-p.y)*.18+p.vy*.19,-2.1,2.1);
+  for(const q of opps){
+   if(!q.row)continue;
+   for(const [m,dt] of [[3,.32],[6,.68]]){
+    if(Math.hypot(q.x+q.vx*dt-p.x-p.dir*m,q.y+q.vy*dt-p.y-lane*m/6)<3.2)return false;
+   }
+  }
+  return true;
+ }
+ function openFinish(p,c){
+  return p.row>=2&&c.clear&&c.forward>2&&c.d<19&&c.dy<12.2&&c.pressure>3.3&&
+   !needsTurn(p)&&!p.duel?.duration;
+ }
  function passChoice(p,mates,opps,rng,w=null,accept=null){
   let best=null,value=-Infinity,progress=null,reset=false;
   const d=p.dir,facing=depth(p,d),direct=p.detail.passing==="direct",short=p.detail.passing==="short";
@@ -1508,6 +1528,7 @@
   // Keep the reset available against pressure and for deliberate possession.
   const patient=p.detail.approach==="possession";
   const free=p.row>0&&!opps.some(o=>distance(o,p)<4.5),wideOpen=w&&!w.restart&&openFlank(p,opps);
+  const runway=w&&!w.restart&&!accept&&openForwardCorridor(p,opps,pressure);
   for(const q of mates){if(q.id===p.id)continue;const len=distance(p,q);if(len<4||len>(direct?51:short?27:40))continue;
    const breaking=q.row>=2&&q.vx*d>2&&depth(q,d)>facing+2;
    // Lead a runner into space, but shorten the lead if the player is
@@ -1617,6 +1638,7 @@
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
    if(w&&p.row&&!cutback){
+    if(runway&&gain< -2.5&&!switchPlay)continue;
     if(gain< -9&&(clearance<2.5||space<3.2||travel>24))continue;
     if(gain< -16&&(free||!q.row||travel>20||clearance<4||space<5||!isolatedPivot(p,w)))continue;
     if(free&&(gain< -(patient?9:6)||bounce&&gain<1&&p.hold<2.2))continue;
@@ -3143,7 +3165,7 @@
  // A second-ball contest requires two eligible chasers converging on the
  // same loose ball. The swept interception still decides who gets there.
  function secondBallContact(w,p,f,chasers,height,clear=false){
-  if(!p.row||!f||f.age<.25||height>.58||chasers[p.side]!==p||
+  if(!p.row||!f||f.age<(f.tackleSpill?.13:.25)||height>.58||chasers[p.side]!==p||
      !(f.kind==="loose"||f.kind==="clearance"||f.deflected))return;
   const q=chasers[other(p.side)],b=w.ball;
   if(!q||q.slipUntil>w.time||w.missed?.id===q.id&&w.time-w.missed.time<.25||
@@ -3154,7 +3176,7 @@
   // The late runner must be within a braking step, not just nearby.
   if(closing<.25||gap>1.16+.42*closing)return;
   const kind=f.deflected?(w.parry?.id===f.playerId?"parry":"block"):
-   f.kind==="clearance"?"clearance":f.rolling?"spill":"loose";
+   f.kind==="clearance"?"clearance":f.tackleSpill?"tackle":f.rolling?"spill":"loose";
   w.secondBall={id:p.id,otherId:q.id,time:w.time,kind,clear,
    x:b.x/W,y:b.y/H,height,reach,gap,closing,nx:(q.x-p.x)/space,ny:(q.y-p.y)/space,
    load:clamp(Math.hypot(b.vx-p.vx,b.vy-p.vy)/16,.18,1),lead:Math.min(.38,f.age-DT)};
@@ -3836,6 +3858,17 @@
  }
  // Record the approach before pickUp changes the carrier. Only a moving
  // defender cutting across the runner's path can sweep a boot sideways.
+ function tackleSpillVelocity(carrier,tackler,dx,dy,closing){
+  const gap=Math.max(.001,Math.hypot(dx,dy)),nx=dx/gap,ny=dy/gap;
+  const kick=clamp(3+closing*.56,4,8);
+  // The ball leaves the contact in pitch coordinates. Carry a small
+  // amount of the old roll transverse to the boot, not through it.
+  const approach=carrier.vx*nx+carrier.vy*ny;
+  const tx=carrier.vx-approach*nx,ty=carrier.vy-approach*ny;
+  const shift=clamp(Math.hypot(tx,ty)*.20,0,1.25),len=Math.max(.001,Math.hypot(tx,ty));
+  const vx=nx*kick+tx/len*shift,vy=ny*kick+ty/len*shift;
+  return {vx,vy};
+ }
  function tacklePose(w,p,o,kind,yaw,reach,closing){
   const pose=challengePose(w,p,o),stride=Math.hypot(o.vx,o.vy);
   const approach=stride>.35?Math.atan2(o.vx,o.vy):yaw;
@@ -4693,9 +4726,10 @@
      // A sliding boot knocks the ball loose. The tackler must rise
      // before entering the race for it again.
      w.challenge.spill=true;
-     const origin={x:b.x,y:b.y},speed=clamp(3+closing*.56,4,8);
-     Object.assign(b,{owner:null,side:threat.side,vx:dx/gap*speed,vy:dy/gap*speed,vz:.72,z:.07,
-      flight:{kind:"loose",side:threat.side,playerId:threat.id,age:0,origin}});
+     const origin={x:b.x,y:b.y},velocity=tackleSpillVelocity(owner,threat,dx,dy,closing);
+     Object.assign(b,{owner:null,side:threat.side,...velocity,vz:.72,z:.07,
+      flight:{kind:"loose",side:threat.side,playerId:threat.id,age:0,origin,tackleSpill:true}});
+     owner.duel=null;owner.knock=null;
      w.receipt=null;w.lastPass=null;w.phase="슬라이딩 태클";return;
     }
     pickUp(w,threat,{duration:.38,push:threat.vx*.052,open:threat.vy*.052});
@@ -4848,6 +4882,10 @@
       beatMarker(owner,beaten,opp.find(q=>q.id===beaten.marker))&&
       shoot(w,owner,opp,rng,null,true))return;
    if(surpriseShot(w,owner,chance,mates,opp,rng))return;
+   if(!chance.one&&!chance.through&&openFinish(owner,chance)){
+    if(owner.hold>.19&&shoot(w,owner,opp,rng))return;
+    w.phase="슈팅 준비";return;
+   }
    const transferring=owner.duel?.duration&&owner.hold-owner.duel.start<owner.duel.duration*.76&&pressure>1.45;
    // In space the carrier can take another stride as the run develops.
    // Keep the first-time finish, cross, wall pass and pressure escape.
@@ -4917,13 +4955,13 @@
     if(beatMarker(owner,trail,old)&&next){w.phase="연속 돌파 준비";return;}
    }
    if(driving){w.phase="드리블 전진";return;}
-   const route=w.attack?.mode;
+   const route=w.attack?.mode,runway=openForwardCorridor(owner,opp,pressure);
    const tempo=clamp(pressure<4?.78:owner.firstTouch&&owner.hold<.45?1.1:1,.75,1.1)*(1-Math.min(0,mentality(owner.tactic))*.22)*(owner.detail.tempo==="fast"?.47:owner.detail.tempo==="slow"?1.12:.68)*(owner.detail.approach==="counter"?.82:owner.detail.approach==="possession"?1.16:1)*
     (route==="vertical"?.88:route==="link"?1.14:1)*(1-flow(w,owner.side).chase*.18+flow(w,owner.side).protect*.13)*(1+mentalFor(owner,w,pressure).hesitation);
    // A central carrier advances through a supporting teammate when an open
    // outlet is genuinely available, rather than dribbling the entire pitch.
    if(!chance.one&&shotDist>40&&shotDist<79&&owner.hold>clamp(tempo*.82,.32,1.12)&&Math.abs(owner.y-34)<15){
-    const option=passChoice(owner,mates,opp,rng,w,q=>front(q.q)&&Math.abs(q.point.y-owner.y)>8&&q.gain>(pressure>4?-1:-6)&&q.clearance>2.4&&q.space>3&&
+    const option=passChoice(owner,mates,opp,rng,w,q=>front(q.q)&&Math.abs(q.point.y-owner.y)>8&&q.gain>(runway?1:pressure>4?-1:-6)&&q.clearance>2.4&&q.space>3&&
      (route!=="carry"||q.gain>3||q.space>6)),outlet=option&&option.value>5;
     if(outlet&&option.len<(owner.detail.passing==="direct"?36:owner.detail.passing==="short"?19:27)){executePass(w,owner,option,rng,"공격 전개 · 공간 패스");return;}
    }
@@ -5693,5 +5731,5 @@
   Object.defineProperty(sample,"players",{enumerable:true,configurable:true,get:()=>readPositions(packet)});
   if(sample.goalContact?.players?.motion)restoreSample(sample.goalContact);
  }
- root.FIFOSSpatial={cushionCarry,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
+ root.FIFOSSpatial={cushionCarry,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
 })(globalThis);

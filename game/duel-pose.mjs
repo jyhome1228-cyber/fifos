@@ -122,10 +122,14 @@ export function duelPose(slot,contact,p,players,heading,turn=0,settling=false){
  // head. The opponent holds a lower stance and follows the exposed side.
  if(measured){
   const guard=contact.shield===p.id,coil=weight*lateral*(.48+.52*pressure);
-  chest.rotateY((guard?-.19:.085)*coil);
-  spine.rotateX((guard?.052:.116)*weight*pressure);
-  head.rotateY((guard?.25:-.135)*coil);
-  head.rotateX(-.062*weight*pressure);
+  // The carrier puts the outside hip between opponent and ball while
+  // keeping the contact elbow tucked. The challenger follows the ribs
+  // instead of pushing with a straight arm or rotating through the body.
+  const brace=weight*pressure*(.65+.35*lock);
+  chest.rotateY((guard?-.25:.12)*coil);
+  spine.rotateX((guard?.076:.132)*brace);
+  head.rotateY((guard?.31:-.17)*coil);
+  head.rotateX(-.07*brace);
  }
  const armLoad=weight*(1-.28*rebound);
  arm(left,elbowL,1,lateral,load,armLoad);
