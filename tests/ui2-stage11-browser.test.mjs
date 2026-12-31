@@ -25,7 +25,7 @@ try{
  await click('[data-diary-view="agenda"]');await page.locator('.agenda-fixture').first().waitFor();await fits('agenda');await shot('agenda');await club('.agenda-match .cb-link');
  await click('[data-month]:not([disabled]):not([data-month="next"])[aria-pressed="false"]');await fits('month');await click('[data-month="next"]');
  await click('[data-diary-view="calendar"]');await page.locator('.week').waitFor();await fits('calendar');const upcoming=page.locator('.week .day.upcoming');if(await upcoming.count()){const bg=await upcoming.first().evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgb(23, 51, 76)');}await shot('calendar');await click('[data-diary-view="agenda"]');
- await menu('cups');await page.locator('.ko-tree').waitFor();await fits('domestic-cup');await shot('domestic-cup');
+ await menu('cups');await page.locator('.ko-tree').waitFor();await fits('domestic-cup');const cols=await page.locator('.cup-selector').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);assert.equal(cols,width<=760?2:6);await shot('domestic-cup');
  const others=page.locator('.cup-selector button[aria-pressed=false]');await others.first().click();await page.locator('.ko-toolbar [data-preview]').first().waitFor();await click('.ko-toolbar [data-preview][aria-pressed=false]');await fits('foreign-bracket');await shot('foreign-bracket');
  const bye=page.locator('.bye-list>summary');if(await bye.count()){await bye.first().click();await fits('byes');}
  await menu('europe');await page.locator('.europe-selector').waitFor();await fits('europe');await shot('europe');
@@ -45,7 +45,7 @@ try{
  assert.ok(scenario.groups>0&&scenario.rounds>0,JSON.stringify(scenario));
  const groups=page.locator('.europe-group-card');await groups.first().waitFor();
  if(await groups.first().getAttribute('open')===null)await groups.first().locator(':scope > summary').click();
- await groups.first().locator(':scope > details > summary').click();await fits('europe-groups');await shot('europe-groups');
+ await groups.first().locator(':scope > details > summary').click();await fits('europe-groups');await shot('europe-groups');await club('.europe-group-card[open] .cb-link:visible');
  await page.locator('.europe-knockout-round[open] .euro-knock-card').first().waitFor();await page.locator('.europe-knockout-round[open]').scrollIntoViewIfNeeded();await fits('europe-knockout');await shot('europe-knockout');
  await club('.euro-knock-card .cb-link:visible');
  
