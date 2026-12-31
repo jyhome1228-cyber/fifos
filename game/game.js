@@ -4260,7 +4260,7 @@ function slotRating(p,position){return Math.round(p.overall*lineup.fit(p,positio
 function knownIncidents(s){
  return s.spatialProgress==null?(s.fixture.report.incidents||[]).filter(e=>e.minute<=s.minute):spatialVisible(s).incidents;
 }
-function liveManagerPanel(s,labelsOnly=false){
+function liveManagerPanel(s,labelsOnly=false,reviewOnly=false){
  if(!s.paused||s.finished||(!s.uiManagerOpen&&!s.halftimeBreak)||announcingHalftime(s)||s.halftimeSubs)return "";
  const currentFitness=live.fitnessAt(s),p=s.plan,ss=lineup.slots(p.formation),by=new Map(s.team.players.map(x=>[x.id,x]));
  const out=s.selectedOut,slot=Number.isInteger(out)?ss[out]:null,reason=live.subReason(s),allowed=!reason,selected=s.selectedIn;
@@ -4269,6 +4269,13 @@ function liveManagerPanel(s,labelsOnly=false){
  const canConfirm=allowed&&slot&&leaving&&!has(leaving.id,"red")&&p.bench.includes(selected)&&lineup.fit(incoming,slot.position)>0;
  const condition=player=>Math.round(fitness.value(currentFitness,player.id));
  const card=(player,position,ovr,target,active,disabled,incident="")=>'<button type="button" class="broadcast-player '+(active?"active":"")+'" '+target+' aria-pressed="'+active+'" '+(disabled?"disabled":"")+'><span class="broadcast-player-photo">'+(labelsOnly?"":playerPortrait(window.FIFOSDevelopment?.withPortrait(player)||player))+'</span><span class="broadcast-player-info"><strong>'+esc(player.nameKo||player.name)+'</strong><small>'+esc(position)+' · 체력 '+Math.round(fitness.value(currentFitness,player.id))+'</small>'+incident+'</span><b>'+ovr+'</b></button>';
+ const last=s.changes?.findLast(c=>c?.type==="sub");
+ const cost=live.subWindowCost(s),signed=n=>n===0?"동일":(n>0?"+":"")+n;
+ const impact=canConfirm?"OVR "+signed(slotRating(incoming,slot.position)-slotRating(leaving,slot.position))+" · 체력 "+signed(condition(incoming)-condition(leaving))+" · "+(cost?"교체 기회 1회 사용":s.halftimeBreak?"기회 차감 없음":"추가 차감 없음"):"";
+ const hint=reason||(!slot?"교체할 선발 선수를 선택하세요.":!p.bench.some(id=>lineup.fit(by.get(id),slot.position))?slot.position+"에 투입할 후보가 없습니다. 다른 선발을 선택하세요.":canConfirm?impact:slot.position+" 적용 OVR 순으로 표시합니다. 투입할 후보를 선택하세요.");
+ const selectedCard=(label,player)=>'<div><small>'+label+'</small><strong>'+esc(player.nameKo||player.name)+'</strong><span>'+esc(slot.position)+' · OVR '+slotRating(player,slot.position)+' · 체력 '+condition(player)+'</span></div>';
+ const review='<div class="sub-review" role="status">'+(slot&&leaving?'<div class="sub-pair">'+selectedCard("나가는 선수",leaving)+(canConfirm?selectedCard("들어오는 선수",incoming):"")+'</div>':last?'<b>교체 완료 · '+esc(last.outName)+' → '+esc(last.inName)+'</b>':"")+'<p>'+esc(hint)+'</p></div>';
+ if(reviewOnly)return {review,canConfirm};
  const starters=p.ids.map((id,i)=>{const player=by.get(id),red=has(id,"red"),injured=has(id,"injury");return card(player,ss[i].position,Math.round(player.overall*lineup.fit(player,ss[i].position)),'data-live-out="'+i+'"',i===out,!allowed||red,red?'<small class="squad-unavailable">퇴장</small>':injured?'<small class="squad-unavailable">부상 · 교체 필요</small>':has(id,"yellow")?'<small class="sub-booked">경고 1장</small>':'');}).join("");
  const reserves=p.bench.map(id=>{
   const player=by.get(id),fit=slot?lineup.fit(player,slot.position):0;
@@ -4276,12 +4283,6 @@ function liveManagerPanel(s,labelsOnly=false){
  }).sort((a,b)=>slot?Number(!!b.fit)-Number(!!a.fit)||b.rating-a.rating||condition(b.player)-condition(a.player):0)
  .map(({player,fit,rating})=>card(player,player.position,rating,'data-live-in="'+esc(player.id)+'"',selected===player.id,!allowed||!fit,
   slot?'<small class="sub-fit">'+(fit?esc(lineup.fitLabel(fit)):"배치 불가")+'</small>':"")).join("")||'<p class="comp-note">남은 후보가 없습니다.</p>';
- const last=s.changes?.findLast(c=>c?.type==="sub");
- const cost=live.subWindowCost(s),signed=n=>n===0?"동일":(n>0?"+":"")+n;
- const impact=canConfirm?"OVR "+signed(slotRating(incoming,slot.position)-slotRating(leaving,slot.position))+" · 체력 "+signed(condition(incoming)-condition(leaving))+" · "+(cost?"교체 기회 1회 사용":s.halftimeBreak?"기회 차감 없음":"추가 차감 없음"):"";
- const hint=reason||(!slot?"교체할 선발 선수를 선택하세요.":!p.bench.some(id=>lineup.fit(by.get(id),slot.position))?slot.position+"에 투입할 후보가 없습니다. 다른 선발을 선택하세요.":canConfirm?impact:slot.position+" 적용 OVR 순으로 표시합니다. 투입할 후보를 선택하세요.");
- const selectedCard=(label,player)=>'<div><small>'+label+'</small><strong>'+esc(player.nameKo||player.name)+'</strong><span>'+esc(slot.position)+' · OVR '+slotRating(player,slot.position)+' · 체력 '+condition(player)+'</span></div>';
- const review='<div class="sub-review" role="status">'+(slot&&leaving?'<div class="sub-pair">'+selectedCard("나가는 선수",leaving)+(canConfirm?selectedCard("들어오는 선수",incoming):"")+'</div>':last?'<b>교체 완료 · '+esc(last.outName)+' → '+esc(last.inName)+'</b>':"")+'<p>'+esc(hint)+'</p></div>';
  const sub='<div class="broadcast-sub-summary"><span>남은 교체 '+(live.MAX_SUBS-s.subCount)+'명 · 기회 '+(live.MAX_WINDOWS-s.windows.length)+'회</span><span>'+(s.halftimeBreak&&!s.halftimeDeadline?"후반 자동 시작 중지":!cost&&allowed?"지금 추가 교체 시 기회 유지":"하프타임은 기회 차감 없음")+'</span></div>'+review+'<div class="broadcast-sub-grid"><div><h4>현재 선발</h4><div class="broadcast-player-list">'+starters+'</div></div><div><h4>후보</h4><div class="broadcast-player-list">'+reserves+'</div></div></div><div class="broadcast-sub-actions">'+button("교체 적용","live-sub","button primary",!canConfirm)+button(s.halftimeBreak?"후반 킥오프":"경기 계속","live-toggle","button secondary")+'</div>';
  return '<section class="broadcast-manager" id="broadcast-manager-panel"><div class="broadcast-panel-head"><h2>선수 교체</h2><span>일시정지 · '+formatLiveClock(s)+'</span></div>'+(s.actionError?'<p class="error" role="alert">'+esc(s.actionError)+'</p>':'')+sub+'</section>';
 }
@@ -5078,7 +5079,7 @@ function spatialRefresh(s,controls=false){
  if(reset||((!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey)){
   update("broadcast-highlights",highlightPanel(s.fixture,shownHighlights,true));s.spatialHighlightKey=highlightKey;s.spatialHighlightFixture=s.fixture;
  }
- if(cache.matchupMinute!==s.minute||reset||controls){
+ if((controls||el.querySelector("#broadcast-command .tl-detail")?.open)&&(cache.matchupMinute!==s.minute||reset||controls)){
   update("live-matchup",liveMatchupMarkup(s));cache.matchupMinute=s.minute;
  }
  if(controls){
@@ -5616,6 +5617,8 @@ function renderSpatialLive(s){
   s.eventDockKey=null;s.spatialAlertItem=null;
   mountMatchPitch(s,entry);
   if(s.recoveryView)syncMatchView(s,"2d");
+  // Import the tactical worker after the first pitch has mounted, before a manager needs it.
+  setTimeout(()=>{if(liveSession===s&&!s.finished&&!s.quick)window.FIFOSAI?.warmOrders?.();},350);
  }
  pitchController?.spatial?.(s,s.secondKickoffDeadline?46:s.minute||1,s.firstKickoffDeadline||s.secondKickoffDeadline?0:s.minute?s.spatialProgress:0,true);
  if(initial)pitchController?.setMode?.(s.matchView||"2d");
@@ -6140,9 +6143,22 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
 
 // Keep the pitch, clock, tactical controls and player thumbnails mounted
 // throughout selection. Reorder substitutes without reloading their images.
-function patchSubPanel(s){
+function patchSubPanel(s,focus){
  const node=el.querySelector("#broadcast-manager");
  if(!node||!s.spatialHTML||!node.querySelector(".broadcast-sub-grid"))return false;
+ // Candidate selection changes only the highlighted row and confirmation.
+ // Do not regenerate/re-sort all the starter and reserve cards on each tap.
+ if(focus==="in"){
+  const next=liveManagerPanel(s,true,true),review=node.querySelector(".sub-review"),confirm=node.querySelector('[data-action="live-sub"]');
+  if(!next||!review||!confirm)return false;
+  for(const row of node.querySelectorAll("[data-live-in]")){
+   const selected=row.dataset.liveIn===s.selectedIn;
+   if(row.classList.contains("active")!==selected){row.classList.toggle("active",selected);row.setAttribute("aria-pressed",String(selected));}
+  }
+  review.outerHTML=next.review;confirm.disabled=!next.canConfirm;
+  node.querySelector(".error")?.remove();delete s.spatialHTML["broadcast-manager"];
+  return true;
+ }
  const markup=liveManagerPanel(s,true);
  if(!markup)return false;
  const next=document.createElement("template");
@@ -6184,7 +6200,7 @@ function refreshSubSelection(s,focus){
  if(focus==="done"&&s.spatialHTML){
   spatialRefresh(s,true);
   refreshEventDock(s);
- }else if(!s.spatialHTML||!patchSubPanel(s))renderLive();
+ }else if(!s.spatialHTML||!patchSubPanel(s,focus))renderLive();
  if(offsets)lists().forEach((n,i)=>{n.scrollTop=offsets[i]||0;});
  else if(focus==="out"){const bench=lists()[1];if(bench)bench.scrollTop=0;}
  const target=el.querySelector(focus==="done"?'.broadcast-sub-actions [data-action="live-toggle"]':'[data-live-'+focus+'].active');
@@ -6250,14 +6266,13 @@ async function handleLive(b){
     s.orderPending=true;
     try{
      window.ForzaTouchline?.update(el.querySelector("#touchline"),s,s.frames?.length?spatialVisible(s):live.snapshot(s.fixture,s.minute));
-     const pending=live.setTactics(s,tactic,d,true);
-     // Selecting the active tactic returns the session synchronously.
-     // A temporary message would outlive an unchanged, cached panel.
-     const feedback=pending!==s&&el.querySelector(".live-command-feedback");
+     const changed=tactic!==oldTactic||JSON.stringify(details.normalize(d))!==JSON.stringify(oldDetail);
+     const feedback=changed&&el.querySelector(".live-command-feedback");
      if(feedback){
       feedback.textContent="전술 적용 중…";
       delete s.spatialHTML?.["broadcast-command"];
      }
+     const pending=live.setTactics(s,tactic,d,true);
      if(wasRunning&&s.frames?.length&&s.minute>0&&s.minute!==45&&s.minute<90&&s.spatialProgress<1){
       s.paused=false;
       if(!keepClock)spatialLoop(s);
@@ -6284,7 +6299,11 @@ async function handleLive(b){
  if(s.paused&&!s.finished){try{
   if(b.dataset.liveOut!==undefined){const idx=Number(b.dataset.liveOut);if(live.canSub(s)&&Number.isInteger(idx)&&s.plan.ids[idx]){s.selectedOut=idx;s.selectedIn=null;}return refreshSubSelection(s,"out");}
   if(b.dataset.liveIn){if(live.canSub(s)&&Number.isInteger(s.selectedOut)&&s.plan.bench.includes(b.dataset.liveIn))s.selectedIn=b.dataset.liveIn;refreshSubSelection(s,"in");
-   if(s.selectedIn&&s.spatialHTML)prepareReplacement(s,s.selectedOut,s.selectedIn,s.minute);
+   // Debounce speculative work while a manager compares several candidates.
+   if(s.selectedIn&&s.spatialHTML){
+    const index=s.selectedOut,id=s.selectedIn,minute=s.minute,fixture=s.fixture;
+    setTimeout(()=>{if(liveSession===s&&s.paused&&!s.orderPending&&s.fixture===fixture&&s.minute===minute&&s.selectedOut===index&&s.selectedIn===id)prepareReplacement(s,index,id,minute);},180);
+   }
    return;}
   if(b.dataset.action==="live-sub"){
    s.orderPending=true;
@@ -6503,6 +6522,10 @@ document.getElementById("game-logout")?.addEventListener("click",async()=>{
 el.addEventListener("forza-live-panel",()=>{
  if(state.page==="live"&&liveSession?.frames?.length)spatialRefresh(liveSession);
 });
+el.addEventListener("toggle",e=>{
+ if(state.page!=="live"||!liveSession?.spatialHTML||!e.target.matches?.("#broadcast-command .tl-detail")||!e.target.open)return;
+ const node=e.target.querySelector("#live-matchup");if(node){const html=liveMatchupMarkup(liveSession);if(node.innerHTML!==html)node.innerHTML=html;liveSession.spatialHTML.matchupMinute=liveSession.minute;liveSession.spatialHTML["live-matchup"]=html;}
+},true);
 el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});
 el.addEventListener("change",e=>{
  if(e.target.matches?.("[data-career-sort]")){

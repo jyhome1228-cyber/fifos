@@ -107,7 +107,7 @@
  // One preloaded, idle-expiring simulator per game tab. Never send the live
  // replay to it: reading 'players' would expand every packed position.
  const source=root.document?.currentScript?.src;
- let worker=null,busy=false,idle;
+ let worker=null,busy=false,idle,busyTask=null;
  function retire(){
   clearTimeout(idle);worker?.terminate();worker=null;
  }
@@ -122,7 +122,7 @@
     versions[url.pathname.split("/").pop()]=url.search;
    }
    worker.postMessage({versions});
-   idle=setTimeout(retire,30000);
+   idle=setTimeout(retire,60000);
   }catch{retire();}
  }
  function canPreviewOrder(){
@@ -185,7 +185,7 @@
      }
      replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
      clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
-     settled=true;idle=setTimeout(retire,30000);busy=false;resolve(run);
+     settled=true;idle=setTimeout(retire,60000);busy=false;resolve(run);
     }catch{fail();}
    };
    try{
@@ -200,9 +200,18 @@
   return {run:result,seed:cache.seed,segments:cache.segments};
  }
  async function runAsync(...args){
-  if(args[8]&&args[9]&&args[7]?.length&&!busy){
-   warmOrders();
-   if(worker)try{return await background(args);}catch{/* Preserve the cooperative path on restricted devices. */}
+  if(args[8]&&args[9]&&args[7]?.length){
+   // A speculative substitution may still own the worker. Wait off the
+   // main thread rather than running a second spatial simulation on it.
+   while(busyTask){const prior=busyTask;try{await prior;}catch{}if(busyTask===prior)break;}
+   if(!busy){
+    warmOrders();
+    if(worker){
+     const job=background(args);busyTask=job;
+     try{return await job;}catch{/* Preserve the cooperative path on restricted devices. */}
+     finally{if(busyTask===job)busyTask=null;}
+    }
+   }
   }
   const iter=runSteps(...args);
   // Let the button feedback paint before starting the first live segment.
