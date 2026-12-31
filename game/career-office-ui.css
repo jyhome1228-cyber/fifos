@@ -63,3 +63,12 @@
  #game-app .career-shell .menu-contracts .contract-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #game-app .career-shell .menu-contracts .contract-stats>span>b{font-size:16px}
 }
+
+/* Show the office and standings first; the fixture header belongs to the card. */
+#game-app .career-shell .focus-home>.focus-match{display:grid;gap:0;padding:0;border:1px solid #d7e0e8;border-radius:4px;background:#fff;box-shadow:none;overflow:hidden}
+#game-app .career-shell .focus-home>.focus-match>.competition-head{margin:0;border-bottom:1px solid #d7e0e8;background:#fff}
+#game-app .career-shell .focus-home>.focus-match>.prep-fixture{margin:0;border-radius:0;overflow:hidden}
+@media(min-width:1001px){
+ #game-app .career-shell .focus-home>.focus-match .prep-venue{min-height:0}
+ #game-app .career-shell .focus-home>.focus-match .prep-stadium{min-height:0}
+}

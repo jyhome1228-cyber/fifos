@@ -2930,7 +2930,7 @@ function careerHome(s,l,t,fixtures,next,current,guide=""){
  const offerCount=journeyState?.offers?.filter(o=>o.season===s.season&&o.expires>=s.round).length||0;
  const extrasOpen=journeyState?.fired||el.querySelector(".focus-career-extra")?.open?" open":"";
  const extras=journey||race||contract?'<details class="focus-details focus-career-extra"'+extrasOpen+'><summary><span>감독 커리어 · 구단 운영</span>'+(journeyState?.fired?'<b class="focus-warning">경질 · 새 구단 부임 필요</b>':journeyState?.warned?'<b class="focus-warning">성적 개선 요구</b>':offerCount?'<b>부임 제안 '+offerCount+'건</b>':"")+'</summary><div class="focus-details-body">'+journey+contract+race+'</div></details>':"";
- return '<div class="career-hub focus-home">'+matchHero+(guide?'<div class="focus-guide">'+guide+'</div>':coachAdvice||"")+issue+derbyBanner(s,next)+'<div class="focus-home-summary">'+currentRank+readiness+leagueCard+office+'</div>'+specialCompetitionHub(s)+objectives+extras+'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></div>';
+ return '<div class="career-hub focus-home">'+matchHero+(guide?'<div class="focus-guide">'+guide+'</div>':coachAdvice||"")+issue+derbyBanner(s,next)+'<div class="focus-home-summary">'+leagueCard+office+currentRank+readiness+'</div>'+specialCompetitionHub(s)+objectives+extras+'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></div>';
 }
 const CAREER_NAV=[
  {id:"home",label:"홈",target:"overview",tabs:["overview"]},
