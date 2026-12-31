@@ -376,3 +376,27 @@ test('a forward catch hands the ball back to the standing carry after recovery',
  assert.ok(pose(1.3).weight<.15);
  assert.equal(pose(1.34),null);
 });
+
+test('a keeper who guessed wrong checks back on landing without turning a miss into a catch',()=>{
+ for(const dir of [-1,1]){
+  const pkSide=-dir;
+  const pose=(lane,t)=>attemptPose({event:{restart:'penalty',pkSide,end:{y:.5+lane*.036,height:7.6},attempt:{rise:1.38}},seconds:t},{dir,worldZ:0},1);
+  const wrong=pose(dir,.38),right=pose(pkSide,.38);
+  assert.ok(wrong.wrong&&!right.wrong);
+  assert.ok(wrong.lift<right.lift);
+  assert.ok(Math.abs(wrong.yaw-dir*Math.PI/2)>Math.abs(right.yaw-dir*Math.PI/2));
+  assert.equal(wrong.point,undefined);
+  assert.ok(pose(dir,1.43).weight>0); // still pushing up after the dive
+  assert.equal(pose(dir,1.38+.53).weight,0);
+ }
+});
+
+test('a contacted high catch turns upfield only after bracing the landing',()=>{
+ const c={claim:true,height:2.4,x:.08,y:.48,yaw:0,hang:.31,impact:{strength:1,nx:1,ny:0}};
+ const event={contact:c,end:{x:c.x,y:c.y}};
+ const pose=seconds=>savePose({event,seconds},{dir:1,worldX:-44.1,worldZ:-1.36},1);
+ assert.equal(pose(.45).yaw,0);
+ assert.ok(pose(.68).yaw>0);
+ assert.ok(pose(.39).bend>pose(.74).bend);
+ assert.equal(pose(0).point.y,2.4);
+});

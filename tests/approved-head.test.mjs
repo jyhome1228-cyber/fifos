@@ -44,3 +44,36 @@ assert.equal(appearancePreset({id:'new',nationality:'Netherlands'}),null);
 assert.equal(applyAppearanceHair({appearancePreset:'A01',hairStyle:10},{cut:0}).cut,10);
 const original={outline:2,scale:1.03};assert.equal(applyAppearancePreset({id:'unassigned'},original),original);
 console.log('APPROVED_HEAD_PASS',JSON.stringify({vertices:d.positions.length/3,triangles:d.tri.length/3,collar:d.seamCount,outward,inward,presets:Object.keys(HEAD_PRESETS).length}));
+
+// Exercise the worker with the real bind pose, including a second fit
+// after the first set of transferable arrays has been detached.
+const {THREE:T}=await import('../game/3d-test/vendor/three-runtime.mjs');
+const {attachApprovedGeometry}=await import('../game/approved-head.mjs');
+let packet;
+globalThis.self={postMessage:(value,transfer)=>{packet=structuredClone(value,{transfer});}};
+try{
+ await import('../game/head-fit-worker.mjs');
+ self.onmessage({data:{raw,index}});
+ const base=new T.BufferGeometry();
+ base.setAttribute('position',new T.BufferAttribute(fit,3));
+ base.setAttribute('normal',new T.BufferAttribute(accessor(p.attributes.NORMAL),3));
+ base.setAttribute('uv',new T.BufferAttribute(accessor(p.attributes.TEXCOORD_0),2));
+ base.setAttribute('skinIndex',new T.BufferAttribute(joints,4));
+ base.setAttribute('skinWeight',new T.BufferAttribute(weights,4));
+ base.setIndex(new T.BufferAttribute(index,1));
+ for(let i=0;i<2;i++){
+  self.onmessage({data:{fit,face:data}});
+  const mesh=attachApprovedGeometry(T,base,packet);
+  assert.deepEqual(mesh.attributes.position.array.slice(fit.length),d.positions);
+  assert.deepEqual(mesh.attributes.normal.array.slice(fit.length),d.normals);
+  assert.deepEqual(mesh.attributes.uv.array.slice(fit.length/3*2),d.uv);
+  assert.deepEqual(mesh.index.array.slice(0,d.body.length),new mesh.index.array.constructor(d.body));
+  for(let j=0;j<d.tri.length;j++)assert.equal(mesh.index.array[d.body.length+j],d.tri[j]+fit.length/3);
+  for(const attr of [mesh.attributes.skinIndex,mesh.attributes.skinWeight]){
+   const values=attr.array;
+   for(let j=fit.length/3*4;j<values.length;j++)assert.equal(values[j],values[d.headSeed*4+j%4]);
+  }
+  mesh.dispose();
+ }
+ base.dispose();
+}finally{delete globalThis.self;}

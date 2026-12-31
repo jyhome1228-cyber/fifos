@@ -62,3 +62,25 @@ test("worker streams consecutive batches and transfers motion once",()=>{
  assert.equal(packets[0].batch[0][0].players.motion.length,2);
  assert.equal(frames[3][0].players.motion.length,2);
 });
+
+test("injury preview leaves the live XI alone until the medical exit and rechecks the bench",async()=>{
+ for(const changed of [false,true]){
+  const base=setup(),s=base.session;
+  Object.assign(s,{paused:false,spatialProgress:1,ownHome:true,fixture:{report:{incidents:[]}},plan:{ids:['hurt'],bench:['in','spare']},
+   team:{players:[{id:'in',position:'ST',overall:80},{id:'spare',position:'ST',overall:68}]}});
+  const scope={...base,live:{...base.live,canSub:q=>q.paused,fitnessAt:()=>({})},
+   lineup:{slots:()=>[{position:'ST'}],fit:()=>1},fitness:{value:()=>100},discipline:{removed:()=>false}};
+  vm.runInNewContext(source.slice(source.indexOf('function queueReplacement('),source.indexOf('function fatigueSub('))+
+   source.slice(source.indexOf('function injuryChange('),source.indexOf('function advanceMedical(')),scope);
+  const e={side:'home',playerId:'hurt'};
+  scope.injuryChange(s,e,true);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(s.subCount,0);assert.equal(s.paused,false);assert.deepEqual(base.calls,['in']);
+  if(changed)s.plan.bench=['spare'];
+  scope.injuryChange(s,e);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(s.subCount,1);assert.equal(s.fixture.id,changed?'spare':'in');
+  assert.equal(s.orderPending,false);assert.equal(s.paused,false);
+  assert.equal(base.calls.length,changed?2:1);
+ }
+});

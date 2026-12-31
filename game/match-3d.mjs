@@ -1,11 +1,11 @@
-import {applyTechnique,resetTechnique} from './keeper-technique.mjs?v=motion9-gk8-gk7';
+import {applyTechnique,resetTechnique} from './keeper-technique.mjs?v=motion10-motion9-gk8-gk7';
 import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-skills50r2-1';
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry} from './approved-head.mjs?v=fit2-approved-head1';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
@@ -20,12 +20,12 @@ import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardton
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=motion7-motion6-skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
-import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
@@ -543,7 +543,11 @@ export function carryStride(speed,duel,turn=0){
  if(!pace||duel?.kind==='shield'||duel?.kind==='feint')return 0;
  if(!duel?.knockDuration)return -.048*pace;
  const t=duel.knockAge,end=duel.knockDuration;
- return pace*(.125*smooth(.045,.28,t)*(1-smooth(end-.25,end,t))-.048);
+ // One compact step after contact, open up in the chase and gather
+ // before the next touch. Scale the envelope for shorter bursts.
+ const open=smooth(.035,Math.min(.29,end*.43),t);
+ const gather=smooth(Math.max(end*.54,end-.29),end,t);
+ return pace*(.143*open*(1-gather)-.048);
 }
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,withBall=false,guard=null,duel=null){
  const hold=guard?.weight||0;
@@ -711,6 +715,16 @@ export function kitPalette(material,rig,maxVectors,slim){
  };
  return true;
 }
+// Three traverses invisible children during the scene matrix update. A
+// rejected player has no shadow or labels that need fresh bone matrices.
+// Force a full traversal on the first visible frame, even after a seek.
+export class PitchRig extends T.Group{
+ updateMatrixWorld(force){
+  if(!this.visible){this.sleeping=true;return;}
+  super.updateMatrixWorld(force||this.sleeping);
+  this.sleeping=false;
+ }
+}
 export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
@@ -848,7 +862,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const library=new Map(),fitQueue=[];
  // Decode a single close-up asset at a time. A cut to a goal huddle
  // should never start several large image decodes on the same frame.
- let decodeTail=Promise.resolve();
+ let decodeTail=Promise.resolve(),faceStarts=0;
  function queueFace(id){
   const job=decodeTail.then(()=>{
    if(disposed)return;
@@ -859,24 +873,61 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  }
  let pilotRefreshPaused=null,scheduled=false,fitHandle=0;
  const faceAbort=new AbortController();
+ // One fit in flight. Keep copies of the common bind pose in the worker
+ // and never transfer a live skin or the shared decoded identity out of GL.
+ let fitter=null,fitBusy=false,fitDisabled=false,fitTimer=0;
+ function stopFitter(){
+  clearTimeout(fitTimer);fitter?.terminate();fitter=null;
+ }
  function scheduleFit(){
-  if(disposed||scheduled||!fitQueue.length)return;
+  if(disposed||scheduled||fitBusy||!fitQueue.length)return;
   scheduled=true;
   const run=()=>{
    scheduled=false;if(disposed)return;
-   const {slot,look,entry}=fitQueue.shift();
-   if(slot.look===look){
+   const job=fitQueue.shift(),{slot,look,entry}=job;
+   const valid=()=>!disposed&&slot.look===look&&slot.faceRequested===look;
+   if(!valid()){scheduleFit();return;}
+   const base=slot.shapes.high;
+   function complete(mesh){
+    if(disposed)return;
     try{
-     const g=collect(buildApprovedGeometry(T,slot.shapes.high,sourceMesh.geometry,entry.data));
-     if(slot.faceGeometry){resources.delete(slot.faceGeometry);slot.faceGeometry.dispose();}
-     slot.faceGeometry=g;slot.faceOwner=look;
-     slot.faceMaterials=[slot.standardMaterial,entry.material];
-     if(lastInput?.options.paused)pilotRefreshPaused?.();
+     if(valid()){
+      const g=collect(mesh?attachApprovedGeometry(T,base,mesh):
+       buildApprovedGeometry(T,base,sourceMesh.geometry,entry.data));
+      if(slot.faceGeometry){resources.delete(slot.faceGeometry);slot.faceGeometry.dispose();}
+      slot.faceGeometry=g;slot.faceOwner=look;
+      slot.faceMaterials=[slot.standardMaterial,entry.material];
+      if(lastInput?.options.paused)pilotRefreshPaused?.();
+     }
     }catch(e){console.warn('Face fit fallback',look.faceId,e);}
+    fitBusy=false;scheduleFit();
    }
-   scheduleFit();
+   if(fitDisabled||typeof Worker==='undefined'){complete();return;}
+   fitBusy=true;
+   const retry=()=>{
+    if(!fitBusy||disposed)return;
+    stopFitter();fitDisabled=true;fitBusy=false;
+    // Retry only the current identity, outside the error callback.
+    if(valid())fitQueue.unshift(job);
+    scheduleFit();
+   };
+   try{
+    if(!fitter){
+     fitter=new Worker(new URL('./head-fit-worker.mjs?v=motion10',import.meta.url),{type:'module'});
+     fitter.postMessage({raw:sourceMesh.geometry.attributes.position.array,index:base.index.array});
+    }
+    fitter.onmessage=({data})=>{
+     clearTimeout(fitTimer);
+     if(!data)return retry();
+     complete(data);
+    };
+    fitter.onerror=e=>{e.preventDefault();retry();};
+    fitter.onmessageerror=retry;
+    fitTimer=setTimeout(retry,4000);
+    fitter.postMessage({fit:base.attributes.position.array,face:entry.data});
+   }catch{retry();}
   };
-  fitHandle=window.requestIdleCallback?window.requestIdleCallback(run,{timeout:400}):setTimeout(run,32);
+  fitHandle=window.requestIdleCallback?window.requestIdleCallback(run,{timeout:180}):setTimeout(run,24);
  }
  function pilotLook(profile,look){
   const fitted=applyAppearanceHair(profile,look);
@@ -890,8 +941,29 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  }
  // The normal hair and kit stay resident. Only decode a head when it can
  // enter the close camera, and coalesce requests across repeated frames.
+ // A replacement inherits the slot, never the departing player's
+ // fitted mesh. Only the last user may release a shared face texture.
+ function retireFace(slot){
+  const id=slot.faceRequested?.faceId;
+  slot.faceRequested=slot.faceOwner=slot.faceMaterials=null;
+  if(slot.faceGeometry){
+   if(slot.skin.geometry===slot.faceGeometry)slot.skin.geometry=slot.shapes.low;
+   slot.skin.material=slot.standardMaterial;
+   resources.delete(slot.faceGeometry);slot.faceGeometry.dispose();slot.faceGeometry=null;
+  }
+  if(!id||players.some(p=>p.faceRequested?.faceId===id))return;
+  const task=library.get(id);
+  library.delete(id);
+  task?.then(entry=>{
+   if(!entry||disposed)return;
+   for(const r of [entry.material.map,entry.material]){
+    if(resources.delete(r))r.dispose();
+   }
+  });
+ }
  function requestFace(slot,look){
   if(!look.faceId||slot.faceRequested===look)return;
+  if(slot.faceRequested)retireFace(slot);
   slot.faceRequested=look;
   const id=look.faceId;
   if(!library.has(id))library.set(id,queueFace(id).then(result=>{
@@ -911,10 +983,14 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    return {material,data};
   }).catch(e=>{library.delete(id);if(!disposed)console.warn('Face asset fallback',id,e);}));
   library.get(id).then(entry=>{
-   if(!disposed&&entry&&slot.look===look){fitQueue.push({slot,look,entry});scheduleFit();}
+   if(!disposed&&entry&&slot.look===look&&slot.faceRequested===look){fitQueue.push({slot,look,entry});scheduleFit();}
   });
  }
  function useFace(slot,scoring){
+  // Sequence the first uploads instead of swapping four high meshes
+  // and maps together at the cut. Reuse fitted heads on subsequent frames.
+  if(!slot.faceRequested&&faceStarts<=0&&!scoring)return null;
+  if(!slot.faceRequested)faceStarts--;
   requestFace(slot,slot.look);
   if(!slot.faceGeometry||slot.faceOwner!==slot.look)return null;
   slot.skin.material=slot.faceMaterials;
@@ -1151,7 +1227,7 @@ function applyConstants(avatar,constants){
  let medics;
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame);cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
-  faceAbort.abort();library.clear();fitQueue.length=0;
+  stopFitter();faceAbort.abort();library.clear();fitQueue.length=0;
   if(scheduled){
    if(window.cancelIdleCallback)window.cancelIdleCallback(fitHandle);else clearTimeout(fitHandle);
   }
@@ -1413,7 +1489,7 @@ function applyConstants(avatar,constants){
     await yieldTask();
     if(stopped()){dispose();return null;}
    }
-   const avatar=cloneSkeleton(gltf.scene),root=new T.Group(),kit=i>=PLAYERS?refereeKit:i===0?kits.homeGK:i===11?kits.awayGK:i<11?kits.home:kits.away;
+   const avatar=cloneSkeleton(gltf.scene),root=new PitchRig(),kit=i>=PLAYERS?refereeKit:i===0?kits.homeGK:i===11?kits.awayGK:i<11?kits.home:kits.away;
    const jersey=document.createElement('canvas');jersey.width=kit.width;jersey.height=kit.height;
    const tex=collect(makeTexture(jersey,sourceMesh.material.map));
    const KitMaterial=software?T.MeshBasicMaterial:T.MeshLambertMaterial;
@@ -1554,6 +1630,7 @@ function applyConstants(avatar,constants){
  function fitPlayer(slot,p){
   if(slot.look?.id===p.id&&(!p.profile||slot.profileReady))return;
   pendingLooks.delete(slot);
+  if(slot.faceRequested)retireFace(slot);
   slot.profileReady=!!p.profile;
   const profile=p.profile||p;
   const reshape=look=>{
@@ -1570,6 +1647,7 @@ function applyConstants(avatar,constants){
    // their meshes and re-uploading every jersey on the same frame.
    pendingLooks.set(slot,()=>{
     if(!!slot.look.bald!==!!look.bald||slot.look.cut!==look.cut||slot.look.identity!==look.identity)reshape(look);
+    if(slot.faceRequested)retireFace(slot);
     slot.look=look;slot.number=null;
     fitPilotHair(slot,look);
    });
@@ -1781,7 +1859,8 @@ function applyConstants(avatar,constants){
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
    const groupShot=celebration&&huddleZoom(mode,cameraReduced);
-   const upgrade=auto&&!software&&(groupShot||deadBall||clock<=clearUntil);
+   const closeView=groupShot||deadBall||clock<=clearUntil;
+   const upgrade=auto&&!software&&!ordinaryRatio&&closeView&&!severe&&!graphicsFault;
    if(!force&&!forceFrame&&!paused&&waitingGPU(now,upgrade))return;
    // When returning from a user pause the last draw belongs to the
    // previous interval. Keep full wall-clock gaps during active play.
@@ -1809,12 +1888,16 @@ function applyConstants(avatar,constants){
    if(deadBall)clearUntil=clock+.18;
    // Enter the existing close-up resolution before its first texture
    // or mesh upgrade, rather than combining both GPU costs at 450 ms.
-   if(auto&&!graphicsFault&&!recoveringGPU&&(groupShot||clock<=clearUntil)){
+   if(auto&&!graphicsFault&&!recoveringGPU&&closeView&&!software&&!severe&&
+      (ordinaryRatio||!pendingRatio&&!pressure&&!slowWindows&&(!compact||stableWindows>=2))){
     // Change once on entry. No successive scale changes during the wall,
     // the run-up, or the held VAR/result pictures.
-    ordinaryRatio||=pixelRatio;
-    // Do not upscale a strained compact GPU at the very moment close-up meshes arrive.
-    if(!(software||severe||compact&&(pressure>0||slowWindows>0)))resolution(Math.max(ordinaryRatio,restartRatio(width,window.devicePixelRatio||1,guarded||severe||software)));
+    const target=Math.min(mobileCap(width,height),Math.max(pixelRatio,restartRatio(width,window.devicePixelRatio||1,guarded||mobile)));
+    if(target>pixelRatio+.025&&!ordinaryRatio){
+     ordinaryRatio=pixelRatio;
+     resolution(target);
+    }
+
     pendingRatio=0;
    }else if(!options.orderPending&&(ordinaryRatio||pendingRatio)){
     resolution(ordinaryRatio||pendingRatio);ordinaryRatio=pendingRatio=0;
@@ -1915,6 +1998,7 @@ function applyConstants(avatar,constants){
    playerFrustum.setFromProjectionMatrix(viewProjection);
    let portraitCount=0,portraitFaces=0,identityFaces=0,identityPlayers=0,contactHands=0,gazePlayers=0;
    facePaintBudget=software||severe?1:2;headWarmBudget=1;
+   faceStarts=compact||recoveringGPU?1:2;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
@@ -1988,10 +2072,11 @@ function applyConstants(avatar,constants){
     const scale=cameraScale*slot.shape.scale;
     // Reject only distant outfield runners, with a wider margin than
     // the final pose bounds. Rebind the gait on re-entry.
-    if(!official&&p.row&&!scorer&&!model.restart&&!options.medical&&!pk&&!challenge&&!contact&&
+    if(!official&&p.row&&!p.cheer&&!options.medical&&
+       (scorer||!model.restart&&!pk&&!challenge&&!contact)&&
        p.id!==b.carrierId&&p.id!==model.release?.playerId&&p.id!==model.trail?.receiver&&
-       Math.abs(p.worldX-b.worldX)+Math.abs(p.worldZ-b.worldZ)>16){
-     const pad=3*scale;
+       (scorer||Math.abs(p.worldX-b.worldX)+Math.abs(p.worldZ-b.worldZ)>16)){
+     const pad=(scorer?3.7:3)*scale;
      playerBounds.min.set(p.worldX-pad,-.5,p.worldZ-pad);
      playerBounds.max.set(p.worldX+pad,4*scale,p.worldZ+pad);
      if(!playerFrustum.intersectsBox(playerBounds)){
@@ -2319,8 +2404,12 @@ function applyConstants(avatar,constants){
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     if(chaseTouch||fastCarry){
-     const swing=Math.sin((slot.phase+.055)*Math.PI*2);
-     slot.avatar.rotation.y+=(.061*chaseTouch+.027*fastCarry)*swing;
+     const angle=(slot.phase+.055)*Math.PI*2;
+     const swing=Math.sin(angle);
+     slot.avatar.rotation.y+=(.074*chaseTouch+.032*fastCarry)*swing;
+     // The carrying shoulder dips on each support step, then rises as
+     // the trailing foot releases. Use travelled phase, never wall time.
+     slot.avatar.rotation.x+=(.018*chaseTouch+.011*fastCarry)*Math.sin(2*angle);
     }
     const tracking=freeRun&&!bracing&&!carrier&&!official&&p.position!=="GK";
     // Read the shoulders first, then open the hips towards the real exit.
@@ -2387,7 +2476,11 @@ function applyConstants(avatar,constants){
     // The reduced-motion, wide and behind-goal views hold their lens.
     // Don't decode and fit multiple heads for distant players there.
     const portraitView=groupShot||pixels>=(slot.fullKit?82:94);
-    const mate=scorer&&portraitView&&p.cheer===1&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
+    // Reserve the close camera for the scorer first. A teammate on
+    // the far side of the pitch still uses the regular distance LOD.
+    const groupMember=scorer&&portraitView&&p.cheer===1&&
+     (pixels>=48||Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<6);
+    const mate=scorer&&groupMember&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
      Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
     if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)hairDetail(slot,pixels,!!(scorer||options.medical||pk));
@@ -2414,7 +2507,7 @@ function applyConstants(avatar,constants){
     // Fit a single upcoming close head while the scorer and teammates
     // enter frame. The real close camera reuses that same buffer.
     if(!slot.faceGeometry&&scorer&&portraitView&&mode!=='wide'&&cheer<450&&headWarmBudget&&
-       (mainFace||p.cheer===1&&p.cheerSlot>0&&p.cheerSlot<4)){
+       (mainFace||groupMember&&p.cheerSlot>0&&p.cheerSlot<4)){
      const i=mainFace?0:p.cheerSlot,head=heads[i];
      // Stage only one expensive close asset per frame before the camera
      // settles. No prewarm canvas is attached to a distant player.
@@ -2432,7 +2525,7 @@ function applyConstants(avatar,constants){
       portraitGeometry(slot,i);headWarmBudget--;
      }
     }
-    const customHead=!official&&mode!=='wide'&&(portraitView&&(mainFace&&!!scorer||p.cheer===1)||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
+    const customHead=!official&&mode!=='wide'&&(portraitView&&mainFace&&!!scorer||groupMember||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
     if(customHead){
      if(slot.ears)slot.ears.visible=false;
      if(slot.hair)slot.hair.visible=false;
@@ -3258,7 +3351,7 @@ function applyConstants(avatar,constants){
    budget?.mark(after);
    // Distinguish pose/texture preparation, draw submission and GPU
    // fence/flush cost. Maxima are reported with the existing FPS window.
-   if(auto&&!forceFrame&&!paused&&!sameClock&&!reviewBreak&&!ordinaryRatio){
+   if(auto&&!forceFrame&&!paused&&!sameClock&&!reviewBreak){
     overruns=(after-drawStarted>42||now-lastDraw>88&&rendered)?overruns+1:0;
     if((overruns>=2||after-drawStarted>95)&&now>=recoverUntil){backOff(now);overruns=0;}
    }
@@ -3304,7 +3397,7 @@ function applyConstants(avatar,constants){
    if(!rendered||metrics.triangles!==triangles)host.dataset.triangles=String(triangles);
    if(!rendered||metrics.clock!==clock)host.dataset.clock=clock.toFixed(4);
    rendered++;metrics.players=active;metrics.visible=visible;metrics.rendered=rendered;metrics.draws=calls;metrics.triangles=triangles;metrics.clock=clock;
-   if(paused||!metricAt||forceFrame||sameClock||reviewBreak||ordinaryRatio){metricAt=now;frameTimes.length=0;}
+   if(paused||!metricAt||forceFrame||sameClock||reviewBreak){metricAt=now;frameTimes.length=0;}
    else if(lastDraw>-Infinity&&now>lastDraw)frameTimes.push(now-lastDraw);
    lastDraw=now;force=false;
    if(now-metricAt>=1200||auto&&frameTimes.length>=4&&now-metricAt>420){
@@ -3327,7 +3420,7 @@ function applyConstants(avatar,constants){
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
-      if(!software&&!pendingRatio&&!recoveringGPU&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
+      if(!software&&!ordinaryRatio&&!pendingRatio&&!recoveringGPU&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.gpuWaitMaxMs=String(metrics.maxBlockedMs||0);
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);

@@ -286,3 +286,23 @@ test("two joint shader keeps both active influences and rejects extra weights",a
  assert.match(shader.vertexShader,/skinIndex.y/);
  assert.doesNotMatch(shader.vertexShader,/skinIndex.[zw]/);
 });
+
+test("context loss during warmup releases the cancelled renderer before one recovery",async()=>{
+ const {display,mounts,changes,draws,timers,s}=setup(undefined,{performance});
+ display.setMode("3d");await settle();
+ const loss=Object.assign(Error("lost"),{code:"PITCH_GPU_LOST"});
+ mounts[0].options.onError(loss);
+ assert.equal(changes.at(-1),"waiting");
+ assert.ok(mounts[0].options.cancelled());
+ display.spatial(s,42,.65);
+ mounts[0].finish();await settle();
+ assert.equal(mounts[0].view.destroyed,1);
+ assert.equal(mounts.length,1);
+ const [[retry]]=timers;timers.clear();retry();await settle();
+ mounts[1].finish();await settle();
+ assert.deepEqual(draws,[.65]);
+ mounts[1].options.onError(loss);
+ assert.equal(changes.at(-1),"2d");
+ assert.equal(timers.size,0);
+ display.destroy();
+});

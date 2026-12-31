@@ -101,11 +101,22 @@ export function buildApprovedMeshData(data,raw,fit,indices){
 }
 export function buildApprovedGeometry(T,base,source,data){
  const d=buildApprovedMeshData(data,source.attributes.position.array,base.attributes.position.array,base.index.array);
+ return attachApprovedGeometry(T,base,d);
+}
+// The worker has no renderer. Only the final BufferGeometry belongs to Three.
+export function attachApprovedGeometry(T,base,d){
  const n=base.attributes.position.count,extra=d.positions.length/3,g=new T.BufferGeometry();
  for(const [name,a] of Object.entries(base.attributes)){
   const size=a.itemSize,arr=new a.array.constructor((n+extra)*size);arr.set(a.array);
-  for(let i=0;i<extra;i++)for(let k=0;k<size;k++)
-   arr[(n+i)*size+k]=name==='position'?d.positions[i*3+k]:name==='normal'?d.normals[i*3+k]:name==='uv'?d.uv[i*2+k]:a.array[d.headSeed*size+k];
+  const data=name==='position'?d.positions:name==='normal'?d.normals:name==='uv'?d.uv:null;
+  if(data)arr.set(data,n*size);
+  else{
+   // Every added vertex uses the same head joint and weights.
+   const start=n*size;
+   arr.copyWithin(start,d.headSeed*size,(d.headSeed+1)*size);
+   for(let block=size;block<extra*size;block*=2)
+    arr.copyWithin(start+block,start,start+Math.min(block,extra*size-block));
+  }
   g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
  }
  const Index=n+extra>=65535?Uint32Array:Uint16Array;

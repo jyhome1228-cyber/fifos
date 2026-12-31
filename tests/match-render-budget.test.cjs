@@ -162,3 +162,18 @@ test("jersey warmup transfers only a copy, closes late bitmaps and falls back wh
  assert.equal(await blocked,undefined);
  assert.equal(workers[2].ended,true);
 });
+
+test("an out-of-frame rig sleeps, then refreshes its entire pose before re-entry",async()=>{
+ const {PitchRig}=await import("../game/match-3d.mjs");
+ const {THREE:T}=await import("../game/3d-test/vendor/three-runtime.mjs");
+ const scene=new T.Scene(),root=new PitchRig(),hand=new T.Bone();
+ scene.add(root);root.add(hand);
+ hand.position.set(1,2,3);scene.updateMatrixWorld(true);
+ assert.equal(hand.matrixWorld.elements[12],1);
+ root.visible=false;
+ root.position.x=8;hand.position.x=-2;
+ for(let i=0;i<4;i++)scene.updateMatrixWorld(true);
+ assert.equal(hand.matrixWorld.elements[12],1);
+ root.visible=true;scene.updateMatrixWorld();
+ assert.equal(hand.matrixWorld.elements[12],6);
+});

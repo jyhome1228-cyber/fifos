@@ -114,6 +114,13 @@ export function applyTechnique(slot,pose,save){
    wing.rotateX(-(.12+.27*top)*scissor);
    chest.rotateY(side*.12*kick);
    head.rotateX(-.13*top*scissor);
+   // The eyes find the opposite corner before the torso turns back.
+   const check=w*ease(.055,.31,t)*(1-ease(.45,1.12,t));
+   if(pose.wrong)head.rotateY(-side*.36*check);
+   const brace=check*ease(.18,.46,t);
+   fold.rotateX(.24*brace);
+   boot.rotateX(-.12*brace);
+   back.rotateZ(-side*.09*brace);
   }
  }
  if(!pose.claim&&!pose.gather){

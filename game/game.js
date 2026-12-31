@@ -5309,7 +5309,7 @@ function injuryScene(s,event){
  const severe=event.games>=2;
  return {event,point:point||{x:.5,y:.5},opponent:best<1.9?opponent:null,severe,ms:0,duration:severe?8050:5750};
 }
-function injuryChange(s,e){
+function injuryChange(s,e,preview=false){
  if(e.side!==(s.ownHome?"home":"away"))return;
  const i=s.plan.ids.indexOf(e.playerId);
  if(i<0||s.minute>=90)return;
@@ -5322,8 +5322,12 @@ function injuryChange(s,e){
    (pos==="GK")===(p.position==="GK")&&!discipline.removed(s.fixture.report.incidents,p.id,s.minute));
   const score=p=>p.overall*lineup.fit(p,pos)+fitness.value(energy,p.id)*.15;
   const sub=available.sort((a,b)=>score(b)-score(a))[0];
-  if(sub)queueReplacement(s,i,sub.id);
- }catch(err){s.actionError=err.message;s.autoRefresh=true;}
+  if(!sub)return;
+  // The worker receives a draft at the injury boundary. Re-select the
+  // eligible bench player on exit, so a new order invalidates the draft.
+  if(preview)prepareReplacement(s,i,sub.id,s.minute,true);
+  else queueReplacement(s,i,sub.id);
+ }catch(err){if(preview)return;s.actionError=err.message;s.autoRefresh=true;}
  finally{s.paused=wasPaused;}
 }
 function advanceMedical(s,dt,visible){
@@ -5333,7 +5337,10 @@ function advanceMedical(s,dt,visible){
   const key=e.minute+"|"+e.playerId;
   if(s.medicalDone?.has(key))continue;
   const c=s.medicalScene??=injuryScene(s,e);
-  if(!c.started){c.started=true;clearSpatialPopup(s);stadiumCaption(s,e);window.ForzaStadium?.event(e);}
+  if(!c.started){
+   c.started=true;clearSpatialPopup(s);stadiumCaption(s,e);window.ForzaStadium?.event(e);
+   if(visible&&s.spatialProgress===1)injuryChange(s,e,true);
+  }
   c.ms+=Math.min(110,dt)*(1+.23*(sceneRate(s.speed)-1));
   const short=s.matchViewStatus!=="3d"||document.documentElement.dataset.forzaReduceMotion==="true"||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const duration=short?2100:c.duration;

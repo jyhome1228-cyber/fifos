@@ -205,10 +205,29 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   rig.left[3].rotateX(-.14*hands);rig.right[3].rotateX(-.14*hands);
   rig.left[4].rotateX(.12*hands);rig.right[4].rotateX(.12*hands);
  }
+ if(challenge.smother){
+  // The forearms take the impact. Keep the chin clear as the hips
+  // come down, then slide a knee beneath the chest before rising.
+  const absorb=w*smooth(.20,.36,t)*(1-smooth(.41,.69,t));
+  const tuck=w*smooth(.55,.73,t)*(1-smooth(.76,.93,t));
+  rig.head.rotateX(-.12*absorb);
+  rig.spine.rotateX(.075*absorb-.11*tuck);
+  rig.left[0].rotateX(-.15*tuck);
+  rig.left[1].rotateX(.23*tuck);
+ }
  if(air||penalty||spill){
   const twist=side*w*(.39*buckle+.22*spill+.30*roll*side);
   rig.chest.rotateY(twist);rig.head.rotateY(-.61*twist);
-  if(air)rig.head.rotateZ(-side*.29*buckle*w);
+  // A trapped boot folds behind the runner. The opposite palm brakes
+  // the fall, with a later contact for a hip-first aerial landing.
+  const arm=mirror?rig.right:rig.left;
+  const stop=w*smooth(air?.18:.11,air?.41:.30,t)*(1-smooth(.46,.70,t));
+  arm[3].rotateZ(-side*.16*stop);
+  arm[4].rotateX(-.24*stop);
+  if(air){
+   rig.head.rotateZ(-side*.29*buckle*w);
+   rig.spine.rotateY(-side*.16*stop);
+  }
   if(penalty){
    const snag=w*smooth(.01,.14,t)*(1-smooth(.18,.39,t));
    const leg=mirror?rig.left:rig.right;
