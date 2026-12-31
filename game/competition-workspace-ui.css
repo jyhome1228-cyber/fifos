@@ -118,3 +118,26 @@ dialog.cb-dialog :is(button,select),dialog.league-guide-dialog :is(button,select
 #game-app .euro-knock-team .comp-club{white-space:normal;min-width:0;overflow-wrap:anywhere}
 #game-app .euro-knock-card>small{display:block;padding:7px 10px;background:#f0f4f7;color:#466078;font-size:12px;text-align:center}
 @media(max-width:760px){#game-app .euro-knock-grid{grid-template-columns:minmax(0,1fr);padding:8px}}
+
+/* Final visual QA: 6 cups must sit in one row, and dark competition marks need a light surface. */
+#game-app .career-shell .menu-cups .cup-selector{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;border:0!important;background:transparent!important;padding:0!important
+}
+#game-app .career-shell .menu-cups .cup-selector>button{
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;flex-direction:column!important;gap:5px!important;padding:10px 12px!important;
+ background:#fff!important;color:#17334c!important;border:1px solid #c9d7e2!important;border-radius:4px!important;box-shadow:none!important;min-height:84px
+}
+#game-app .career-shell .menu-cups .cup-selector>button[aria-pressed=true],
+#game-app .career-shell .menu-europe .europe-selector>button[aria-pressed=true]{
+ color:#17334c!important;background:#e5eff6!important;border:2px solid #17334c!important;box-shadow:none!important
+}
+#game-app .career-shell .menu-cups .cup-selector>button[aria-pressed=true] small{color:#435f76!important}
+#game-app .career-shell .menu-cups .cup-selector>button:hover:not([aria-pressed=true]){background:#edf3f7!important;border-color:#92a9bd!important}
+#game-app .career-shell .menu-cups .cup-selector>button .cup-selector-mark{max-width:100%;object-fit:contain;object-position:left center}
+#game-app .career-shell .menu-cups .cup-selector>button:last-child{grid-column:auto!important}
+#game-app .career-shell .menu-europe .europe-selector>button{color:#17334c}
+#game-app .career-shell .menu-europe .europe-selector>button[aria-pressed=true] strong{color:#17334c}
+#game-app .career-shell .menu-schedule .agenda-fixture{padding-block:8px}
+#game-app .career-shell .menu-schedule .agenda-fixture time{padding-block:5px}
+@media(max-width:1100px){#game-app .career-shell .menu-cups .cup-selector{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){#game-app .career-shell .menu-cups .cup-selector{grid-template-columns:repeat(2,minmax(0,1fr))!important}#game-app .career-shell .menu-cups .cup-selector>button{min-height:63px;padding:7px 9px!important}}
