@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {writeFileSync} from 'node:fs';
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});
-const result=[],components=[],errors=[];
+const result=[],components=[],shell=[],errors=[];
 page.on('pageerror',e=>errors.push(String(e)));
 const button=name=>page.getByRole('button',{name,exact:true});
 try{
@@ -20,6 +20,59 @@ try{
  await button('이 구단 선택').click();
  await button('커리어 시작').click();
  await page.locator('.focus-home').waitFor({timeout:30000});
+ // Stage 3: navigate real career routes at all targeted viewport widths.
+ const aligned=async(route,titleSelector)=>{
+  const d=await page.evaluate(({route,titleSelector})=>{
+   const nav=document.querySelector('.hub-nav'),content=document.querySelector('.career-content');
+   const bar=document.querySelector('.focus-career-bar'),sub=document.querySelector('.focus-subnav');
+   const target=document.querySelector(titleSelector),box=e=>e?.getBoundingClientRect().toJSON();
+   const st=e=>e?getComputedStyle(e):null;
+   return {route,viewport:innerWidth,nav:box(nav),bar:box(bar),content:box(content),gutter:parseFloat(st(content).paddingLeft),
+    barGutter:parseFloat(st(bar).paddingLeft),subGutter:sub?parseFloat(st(sub).paddingLeft):null,sub:box(sub),
+    tabs:[...nav.querySelectorAll('button')].map(e=>({label:e.innerText.trim(),rect:box(e),radius:st(e).borderRadius})),
+    title:target?{text:target.textContent.trim(),font:st(target).fontSize,rect:box(target)}:null,
+    selected:[...nav.querySelectorAll('.active')].length};
+  },{route,titleSelector});
+  assert.equal(d.tabs.length,5);assert.equal(d.selected,1);assert.ok(Math.abs(d.barGutter-d.gutter)<1);
+  assert.ok(d.nav.left>=-1&&d.nav.right<=d.viewport+1);
+  assert.ok(d.tabs.every(t=>t.rect.left>=-1&&t.rect.right<=d.viewport+1&&t.rect.height>=43&&t.radius==='4px'));
+  assert.ok(Math.max(...d.tabs.map(t=>t.rect.width))-Math.min(...d.tabs.map(t=>t.rect.width))<2);
+  if(d.sub)assert.ok(Math.abs(d.subGutter-d.gutter)<1);
+  assert.ok(d.title&&d.title.text,'Missing actual page title: '+route);
+  assert.equal(d.title.font,d.viewport<=800?'18px':'20px');
+  assert.ok(d.title.rect.left>=-1&&d.title.rect.right<=d.viewport+1);
+  shell.push(d);
+ };
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await button('홈').click();
+  await aligned('home','.focus-home .focus-match h1');
+  await page.screenshot({path:'ui2-stage1-shell-home-'+width+'.png'});
+  await button('선수단').click();
+  await page.locator('.squad-menu-intro h1').waitFor();
+  await aligned('squad','.squad-menu-intro h1');
+  await page.screenshot({path:'ui2-stage1-shell-squad-'+width+'.png'});
+  await page.locator('.focus-subnav [data-tab="training"]').click();
+  await page.locator('.training-heading h1').waitFor();
+  await aligned('training','.training-heading h1');
+  await button('경기').click();
+  await page.locator('.focus-subnav [data-tab="schedule"]').click();
+  await aligned('schedule','.menu-intro h1');
+  await page.locator('.focus-more').click();
+  const menu=page.locator('dialog.focus-career-map[open]');
+  await menu.waitFor();
+  const rect=await menu.evaluate(e=>e.getBoundingClientRect().toJSON());
+  assert.ok(rect.left>=-1&&rect.right<=width+1);
+  await page.screenshot({path:'ui2-stage1-shell-menu-'+width+'.png'});
+  await menu.locator('[data-tab="club"]').click();
+  await page.locator('.club-heading h1').waitFor();
+  await aligned('club','.club-heading h1');
+  await button('영입').click();
+  await page.locator('.market>h2').waitFor();
+  await aligned('market','.market>h2');
+  assert.equal(await page.locator('.focus-subnav').count(),0,'Single-route market should not duplicate page title');
+  await page.screenshot({path:'ui2-stage1-shell-market-'+width+'.png'});
+ }
  await button('영입').click();
  await page.locator('.scout-result').first().waitFor({timeout:30000});
  await button('예산 이내').click();
@@ -102,10 +155,11 @@ try{
   await page.screenshot({path:'ui2-stage1-table-'+width+'.png'});
  }
  assert.deepEqual(errors,[]);
+ console.log('UI 2.0 shell QA',JSON.stringify(shell.map(({route,viewport,gutter,title,tabs})=>({route,viewport,gutter,title:title.font,tabs:tabs.map(t=>Math.round(t.rect.width))}))));
  console.log('UI 2.0 component QA',JSON.stringify(components));
  console.log('UI 2.0 responsive QA',JSON.stringify(result));
 }finally{
- writeFileSync('ui2-stage1-qa.json',JSON.stringify({result,components,errors},null,2));
+ writeFileSync('ui2-stage1-qa.json',JSON.stringify({result,components,shell,errors},null,2));
  if(result.length!==3)await page.screenshot({path:'ui2-stage1-failed.png'}).catch(()=>{});
  await browser.close();
 }
