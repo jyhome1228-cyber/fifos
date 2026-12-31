@@ -92,3 +92,9 @@
 #game-app #live-broadcast .pitch-end-alert{border:1px solid #7893ae;border-radius:4px;background:#132d45ed}
 #game-app #live-broadcast .pitch-end-alert .pitch-end-score{font-variant-numeric:tabular-nums}
 #game-app #live-broadcast .pitch-end-alert .half-advice-hold{border:1px solid #819bb2;border-radius:4px;background:#244660;color:white;min-height:38px}
+
+/* Keep text readable when the shared dark-match theme inherits white text. */
+#game-app .pm-shell .pm-top h1,#game-app .postmatch-shell .postmatch-header h1,#game-app #live-broadcast .broadcast-topbar h1{color:#172e45}
+#game-app .pm-shell .pm-top>div>span,#game-app .postmatch-shell .postmatch-header>span,#game-app #live-broadcast .broadcast-topbar .competition-label,#game-app #live-broadcast .broadcast-topbar .competition-label span{color:#526779}
+#game-app #live-broadcast .sub-pair>div,#game-app #live-broadcast .sub-pair strong,#game-app #live-broadcast .sub-review b{color:#172e45}
+#game-app #live-broadcast .sub-pair small,#game-app #live-broadcast .sub-pair span,#game-app #live-broadcast .sub-review p,#game-app #live-broadcast .broadcast-sub-summary span{color:#40596d}
