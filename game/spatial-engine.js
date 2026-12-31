@@ -279,8 +279,7 @@
  function planCounterRun(w,p,mates,opps){
   const d=p.dir,bd=depth(p,d),counter=w.counter;
   const fast=counter&&!counter.released&&counter.side===p.side&&w.time<counter.until;
-  if(w.runPlan&&(w.time>=w.runPlan.until||w.runPlan.owner!==p.id||
-    !mates.some(q=>q.id===w.runPlan.runner&&q.active)))w.runPlan=null;
+  if(w.runPlan&&w.time>=w.runPlan.until)w.runPlan=null;
   if(w.offball||w.runPlan||w.time-(w.lastRunPlan??-20)<(fast?4:8)||
      p.row<1||bd<(fast?36:44)||bd>74||p.hold<.16||p.hold>.75||p.vx*d<-.5||
      p.duel?.duration||!fast&&(p.detail.approach==="possession"||clearSpace(p,opps)<4.5))return;
@@ -289,7 +288,7 @@
   for(const q of mates){
    const x=depth(q,d),gap=line-x,forward=x-bd,len=distance(q,p);
    if(q===p||!front(q)||!(rowRunner(q)||middle(q)&&q.role!=="deep")||gap<2.0||gap>17||forward<1||forward>18||
-      len<7||len>29||q.vx*d<-.8||q.fatigue<36||Math.abs(q.y-p.y)<3)continue;
+      len<7||len>29||q.vx*d<-.8||Math.abs(q.y-p.y)<3)continue;
    const side=Math.sign(q.y-34)||Math.sign(q.y-p.y)||d;
    const y=clamp(lerp(q.y,34+side*(wing(q)?10:6),.52),7,H-7);
    const runX=Math.min(90,line-.9,x+Math.min(8,gap-.6));
@@ -304,8 +303,13 @@
    }
    if(space<3.8||clearance<(p.pass>=72&&space>4.8?1.9:2.55))continue;
    const score=Math.min(space,10)+clearance*.5+forward*.12+skillDelta(q.pace)*.05+affinity(q,"run")*1.1-len*.08;
-   if(score>value){value=score;const pause=clamp(.22+(p.firstTouch?.duration||0)*.25-(fast?.10:0)-affinity(q,"run")*.10,.10,.40);
-    best={owner:p.id,runner:q.id,x,fromY:q.y,y,start:w.time,readyAt:w.time+pause,until:w.time+2.05};}
+   if(score>value){value=score;
+    const guide=fast&&p.detail.approach==="counter"&&p.detail.tempo==="fast"&&q.fatigue>=36;
+    if(guide){
+     const pause=clamp(.20+(p.firstTouch?.duration||0)*.25-affinity(q,"run")*.10,.10,.40);
+     best={owner:p.id,runner:q.id,x,fromY:q.y,y,start:w.time,readyAt:w.time+pause,until:w.time+2.05};
+    }else best={owner:p.id,runner:q.id,y,until:w.time+1.85};
+   }
   }
   if(best){w.runPlan=best;w.lastRunPlan=w.time;}
  }
@@ -1096,6 +1100,26 @@
    if(w.sampleStep||[owner,runner,marker,partner].every(id=>!id||packet.lineup.some(p=>p.id===id&&p.row)))
     offball={owner,runner,marker,partner,phase,side,weight};
   }
+  // Even ordinary timed runs get the shoulder check and outside-foot
+  // plant when a real marker is nearby. Presentation only: no simulated
+  // position, pass decision or random draw is changed by this cue.
+  let runCue=null;
+  const planned=!offball&&!w.restart&&w.runPlan?.owner===b.owner&&w.time<w.runPlan.until?w.runPlan:null;
+  if(planned){
+   const q=w.players.find(p=>p.id===planned.runner&&p.active),p=w.players.find(p=>p.id===planned.owner&&p.active);
+   if(q?.row&&p?.row&&q.side===p.side){
+    let marker=null,gap=7.0;
+    for(const o of w.players)if(o.active&&o.row===1&&o.side!==q.side){
+     const dist=distance(o,q);if(dist<gap){gap=dist;marker=o;}
+    }
+    const age=w.time-(planned.start??planned.until-1.85);
+    const weight=ease((age+.1)/.30)*ease((planned.until-w.time)/.36);
+    if(marker&&weight>0&&distance(q,p)<31&&q.vx*q.dir>-.9){
+     const phase=age<.24?"check":q.vx*q.dir>1.8?"burst":"bend";
+     runCue={owner:p.id,runner:q.id,marker:marker.id,phase,side:Math.sign(q.y-marker.y)||Math.sign(q.y-p.y)||q.dir,weight};
+    }
+   }
+  }
   const missed=w.missed;
   const challenge=w.challenge&&w.time-w.challenge.time<1.5?w.challenge:null;
   // The final stride is a visual follow-through. It never lengthens the
@@ -1113,7 +1137,7 @@
   const footwork=action?.kind==="feint"&&action.age<.62?1:
    action?.knockDuration&&action.knockAge<action.knockDuration*.8?.6:0;
   return {...(w.motions?{motions:w.motions,motionClock:w.time}:{}),
-   ...(footwork?{footwork}:{}),...(defense?{defense}:{}),...(offball?{offball}:{}),
+   ...(footwork?{footwork}:{}),...(defense?{defense}:{}),...(offball?{offball}:{}),...(runCue?{runCue}:{}),
    ...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    ...(followThrough?{shoulderRecovery:{...hit,age:w.time-hit.time}}:{}),
    ...(w.secondBall&&!w.restart&&w.time-w.secondBall.time<.46&&
@@ -1628,7 +1652,7 @@
    // Value an onside diagonal run only with a clear passing corridor.
    const runner=front(q)&&(wing(q)||q.row===2)&&ahead>64&&angle<15&&
     depth(q,d)<=Math.max(facing,line)&&space>2.6&&clearance>2.3&&gain> -5;
-   const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time>=w.runPlan.readyAt&&w.time<w.runPlan.until&&depth(q,d)<=Math.max(line,facing)&&q.vx*d>1.3&&gain>5&&clearance>2.6&&space>3.2?7:0;
+   const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time>=(w.runPlan.readyAt??-Infinity)&&w.time<w.runPlan.until&&depth(q,d)<=line&&q.vx*d>1.3&&gain>5&&clearance>2.6&&space>3.2?7:0;
    // Read the weak side when the nearest attacker draws the cover.
    const weakSide=runner&&q.vx*d>1.3&&gain>1&&Math.abs(p.y-34)>5&&
     (p.y-34)*(point.y-34)<0&&space>3.2&&clearance>2.6&&ahead>70;
@@ -1782,7 +1806,7 @@
    if(back){executePass(w,p,back,rng,"원투패스");return true;}
   }
   const run=w.runPlan;
-  if(run?.owner===p.id&&w.time>=run.readyAt&&w.time<run.until&&p.hold>=.27&&p.hold<1.85&&pressure>2.4){
+  if(run?.owner===p.id&&w.time>=(run.readyAt??-Infinity)&&w.time<run.until&&p.hold>=.27&&p.hold<(run.readyAt!=null?1.85:1.6)&&pressure>2.4){
    const line=secondDefender(w.players,p.side,p.dir);
    const option=passChoice(p,mates,opponents,rng,w,c=>c.q.id===run.runner&&c.q.vx*p.dir>1.3&&depth(c.q,p.dir)<=Math.max(bd,line)-.18&&c.gain>5&&c.len<29&&(c.clearance>2.45||p.pass>=72&&c.len>13&&c.clearance>1.9&&c.space>4.5)&&c.space>3.0);
    if(option){executePass(w,p,option,rng,"침투 스루패스");return true;}
@@ -1836,7 +1860,7 @@
      runner.vx*p.dir>.55&&choice.gain>.5&&choice.clearance>2.05&&choice.space>3.0&&Math.abs(choice.point.y-34)>20){
    style="overlapPasses";phase="풀백 오버래핑 패스";
   }
-  const timedRun=w.runPlan?.owner===p.id&&w.runPlan.runner===runner.id&&w.time>=w.runPlan.readyAt&&w.time<w.runPlan.until&&
+  const timedRun=w.runPlan?.owner===p.id&&w.runPlan.runner===runner.id&&w.time>=(w.runPlan.readyAt??-Infinity)&&w.time<w.runPlan.until&&
     runner.vx*p.dir>1.3&&depth(runner,p.dir)<=Math.max(depth(w.ball,p.dir),secondDefender(w.players,p.side,p.dir))&&choice.gain>5;
   const quick=phase==="공격 연결 · 컷백"||phase==="원투패스"||phase==="컷백"||style==="oneTouchPasses";
   const combo=wall||phase==="원투패스";
@@ -2238,7 +2262,9 @@
   // A shield opens into a forward stride instead of rocking from foot
   // to foot. Stop the plan if a covering defender steps into its path.
   const exit=p.shieldExit;
-  const contact=shield&&move?.kind==="shield"&&marker&&gap>=1.10&&gap<2.6&&ahead<.15&&p.hold-shield.start>.2;
+  const hit=w.shoulder;
+  const contact=p.detail.approach==="counter"&&p.detail.tempo==="fast"&&hit?.shield===p.id&&
+   w.time-hit.time<.4&&shield&&move?.kind==="shield"&&marker&&gap>=1.10&&gap<2.6&&ahead<.15&&p.hold-shield.start>.2;
   if(!move?.duration&&(contact||exit&&p.hold<exit.until)){
    const previous=exit&&w.players.find(q=>q.id===exit.marker&&q.active);
    const lane=shieldReleaseLane(p,previous||marker,w.players,exit?.side);
@@ -2748,7 +2774,10 @@
   }
   const run=w.runPlan;
   if(own&&owner&&run?.owner===owner.id&&run.runner===p.id&&w.time<run.until&&!w.restart){
-   return timedRunTarget(w,p,owner,run,w.players);
+   if(run.readyAt!=null)return timedRunTarget(w,p,owner,run,w.players);
+   const line=secondDefender(w.players,p.side,d);
+   const margin=clamp(.85+Math.max(0,p.vx*d)*.22,.85,2.2);
+   return {x:fx(clamp(Math.min(91,line-margin),1,104),d),y:run.y};
   }
   // Keep distinct lanes after delivery. The intended receiver still
   // races for the actual ball. Others cover a flick-on or a clearance.

@@ -531,8 +531,9 @@
  // Unload a changed assignment instead of passing the pose to a new runner.
  function offballRun(model,a,b,t){
   const owner=model.ball.carrierId;
-  const left=a.ball.carrierId===owner&&a.offball?.owner===owner?a.offball:null;
-  const right=b.ball.carrierId===owner&&b.offball?.owner===owner?b.offball:null;
+  const ar=a.offball||a.runCue,br=b.offball||b.runCue;
+  const left=a.ball.carrierId===owner&&ar?.owner===owner?ar:null;
+  const right=b.ball.carrierId===owner&&br?.owner===owner?br:null;
   const same=left&&right&&left.runner===right.runner&&left.marker===right.marker&&left.side===right.side;
   const change=a.ball.carrierId!==b.ball.carrierId||left&&right&&!same;
   const cue=change||same?(t<.5?left:right):left||right;
@@ -1227,12 +1228,12 @@
     players.some(p=>p.id===check.runner&&p.duel?.markerId===check.id);
    if(reading||age>=0&&age<(check.duration??.62))model.recovery={...check,age};
   }
-  if((a.defense||b.defense||a.offball||b.offball)&&ball.carrierId&&seconds&&!discontinuous&&!setup&&!crossing&&!e&&!restart&&
+  if((a.defense||b.defense||a.offball||b.offball||a.runCue||b.runCue)&&ball.carrierId&&seconds&&!discontinuous&&!setup&&!crossing&&!e&&!restart&&
      !model.trail&&!ball.claim&&!ball.scoop&&!challenge?.foul&&!s.goalScene&&!s.medicalScene&&!s.ruling&&
      !s.penaltyRun&&!s.halftimeBreak&&!s.firstKickoffDeadline&&!s.secondKickoffDeadline&&!s.fulltimePending&&
      !(q===1&&(minute===45||minute===90))){
    if(a.defense||b.defense)defensivePair(model,a,b,t);
-   if((a.offball||b.offball)&&!secondBall&&!model.chest)offballRun(model,a,b,t);
+   if((a.offball||b.offball||a.runCue||b.runCue)&&!secondBall&&!model.chest)offballRun(model,a,b,t);
   }
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.
