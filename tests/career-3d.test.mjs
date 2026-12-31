@@ -73,10 +73,26 @@ function verifySaves(s){
    }
    const at=savePose(hit,p,scale);if(!at.gather)sides.add(at.kind);
    assert.ok(at.kind===2||at.kind===3);
-   assert.equal(at.time,.333);assert.equal(at.weight,1);
+   assert.equal(at.weight,1);
    assert.equal(gloveInfluence(at,true),1);
    assert.equal(gloveInfluence({...at,seconds:.3},true),e.contact.parry?0:1);
    assert.equal(gloveInfluence({...at,seconds:.3},false),0);
+   if(e.contact.smother){
+    // A forward smother has its own contact clock. It returns control
+    // to the standing carry when the goalkeeper gets back to his feet.
+    assert.ok(at.smother&&at.gather&&!at.parry);
+    assert.equal(at.time,0);assert.equal(at.age,0);
+    assert.equal(at.offsetX,0);assert.equal(at.offsetZ,0);
+    assert.equal(at.lift,0);assert.equal(at.roll,0);
+    assert.ok(Math.abs(at.yaw-p.dir*Math.PI/2)<=.641);
+    assert.equal(at.point.y,e.contact.height);
+    assert.ok(Math.abs(at.point.x-frame.ball.worldX)<1e-5);
+    assert.ok(Math.abs(at.point.z-frame.ball.worldZ)<1e-5);
+    assert.ok(savePose({...hit,seconds:e.contact.smother-.04},p,scale).weight<.15);
+    assert.equal(savePose({...hit,seconds:e.contact.smother},p,scale),null);
+    continue;
+   }
+   assert.equal(at.time,.333);
    if(e.contact.gather){
     assert.ok(at.gather&&at.crouch>0&&at.crouch<=1);
     assert.equal(at.roll,0);assert.equal(at.lift,0);

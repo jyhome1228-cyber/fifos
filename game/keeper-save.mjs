@@ -356,7 +356,8 @@ export function savePose(save,p,scale){
   const weight=ease(-windup,-.012,seconds)*(1-ease(1.12,hit.smother,seconds));
   const pitch=p.dir*Math.PI/2;
   const yaw=Math.atan2((e.end.x-hit.x)*105,(e.end.y-hit.y)*68);
-  return {smother:true,gather:true,kind:2,roll:0,lift:0,weight,time:0,age:seconds,seconds,windup,
+  // The forward dive is driven by contactPose, with no extra root shift.
+  return {smother:true,gather:true,kind:2,roll:0,lift:0,offsetX:0,offsetZ:0,weight,time:0,age:seconds,seconds,windup,
    yaw:pitch+clamp(turn(pitch,yaw),-.64,.64)*weight*(1-ease(.22,.74,seconds)),
    point:{x:(e.end.x-.5)*105,y:hit.height,z:(e.end.y-.5)*68}};
  }

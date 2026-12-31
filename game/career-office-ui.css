@@ -8,7 +8,6 @@
 #game-app .focus-home .focus-summary .focus-link:hover,#game-app .focus-home .focus-match .focus-link:hover{background:#e9eff4;border-color:#9caebd}
 #game-app .focus-home .focus-summary .focus-link:focus-visible,#game-app .focus-home .focus-match .focus-link:focus-visible{outline:2px solid #547590;outline-offset:2px}
 #game-app .focus-home .focus-alert{border:1px solid #dbbba6;border-radius:4px}
-#game-app .focus-home .focus-match{border:1px solid var(--s8-line);border-radius:4px;overflow:hidden}
 #game-app .focus-home .focus-match>.competition-head{padding:12px 16px;min-height:52px}
 #game-app .focus-home .focus-match h1{font-size:18px}
 #game-app .focus-home .focus-last-result{border:0;border-radius:4px;background:var(--s8-soft);padding:9px 10px}
@@ -64,8 +63,8 @@
  #game-app .career-shell .menu-contracts .contract-stats>span>b{font-size:16px}
 }
 
-/* Show the office and standings first; the fixture header belongs to the card. */
-#game-app .career-shell .focus-home>.focus-match{display:grid;gap:0;padding:0;border:1px solid #d7e0e8;border-radius:4px;background:#fff;box-shadow:none;overflow:hidden}
+/* Draw the home card edge inside the shared Home and Match fixture width. */
+#game-app .career-shell .focus-home>.focus-match{display:grid;gap:0;padding:0;border:0;outline:1px solid var(--s8-line);outline-offset:-1px;border-radius:4px;background:#fff;box-shadow:none;overflow:hidden}
 #game-app .career-shell .focus-home>.focus-match>.competition-head{margin:0;border-bottom:1px solid #d7e0e8;background:#fff}
 #game-app .career-shell .focus-home>.focus-match>.prep-fixture{margin:0;border-radius:0;overflow:hidden}
 @media(min-width:1001px){

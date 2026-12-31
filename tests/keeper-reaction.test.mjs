@@ -372,6 +372,7 @@ test('a forward catch hands the ball back to the standing carry after recovery',
  const event={end:{x:.08,y:.5},contact:{x:.072,y:.5,height:.14,reaction:.19,smother:1.34}};
  const pose=seconds=>savePose({event,seconds},{dir:1},1);
  assert.equal(pose(0).smother,true);
+ for(const seconds of [-.2,0,.4,1.3])assert.equal(Math.hypot(pose(seconds).offsetX,pose(seconds).offsetZ),0);
  assert.equal(pose(.5).weight,1);
  assert.ok(pose(1.3).weight<.15);
  assert.equal(pose(1.34),null);
