@@ -6,7 +6,7 @@ const C=FIFOSCore,R=FIFOSRoster,P=FIFOSPlayerPacks,J=FIFOSJourney;
 const raw=C.FILES.map(f=>require("../data/"+f+".json")),world=C.world(raw.map(FORZAPlayerProfiles.enrichLeague));
 const dutch=world.find(l=>l.id==="NED1"),en=world.find(l=>l.id==="ENG3"),club=en.teams[0];
 const expanded=dutch.teams.filter(t=>t.players.some(p=>p.rosterExpansion));
-assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));assert(expanded.some(t=>t.id==="NED1-C"));assert(expanded.some(t=>t.id==="NED1-D"));assert(expanded.some(t=>t.id==="NED1-E"));assert(expanded.some(t=>t.id==="NED1-F"));assert(expanded.some(t=>t.id==="NED1-G"));assert(expanded.some(t=>t.id==="NED1-H"));assert(expanded.some(t=>t.id==="NED1-I"));
+assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));assert(expanded.some(t=>t.id==="NED1-C"));assert(expanded.some(t=>t.id==="NED1-D"));assert(expanded.some(t=>t.id==="NED1-E"));assert(expanded.some(t=>t.id==="NED1-F"));assert(expanded.some(t=>t.id==="NED1-G"));assert(expanded.some(t=>t.id==="NED1-H"));assert(expanded.some(t=>t.id==="NED1-I"));assert(expanded.some(t=>t.id==="NED1-J"));
 require("../game/player-trait-index.js");require("../game/player-traits.js");
 for(const a of expanded){
 const newPlayers=a.players.filter(p=>p.rosterExpansion);
