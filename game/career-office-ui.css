@@ -1,0 +1,65 @@
+/* Stage 8: club command centre — scoped to career home. */
+#game-app .focus-home{--s8-navy:#17334c;--s8-line:#d7e0e8;--s8-soft:#edf2f5}
+#game-app .focus-home .focus-home-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#game-app .focus-home .focus-summary{padding:16px 18px;gap:12px;border:1px solid var(--s8-line);border-radius:4px;box-shadow:none}
+#game-app .focus-home .focus-summary>header{min-height:32px;gap:12px}
+#game-app .focus-home .focus-summary h2{font-size:17px;color:var(--s8-navy);font-weight:750}
+#game-app .focus-home .focus-summary .focus-link,#game-app .focus-home .focus-match .focus-link{border:1px solid var(--s8-line);border-radius:4px;padding:7px 10px;min-height:34px;background:white;color:var(--s8-navy);font-size:12px}
+#game-app .focus-home .focus-summary .focus-link:hover,#game-app .focus-home .focus-match .focus-link:hover{background:#e9eff4;border-color:#9caebd}
+#game-app .focus-home .focus-summary .focus-link:focus-visible,#game-app .focus-home .focus-match .focus-link:focus-visible{outline:2px solid #547590;outline-offset:2px}
+#game-app .focus-home .focus-alert{border:1px solid #dbbba6;border-radius:4px}
+#game-app .focus-home .focus-match{border:1px solid var(--s8-line);border-radius:4px;overflow:hidden}
+#game-app .focus-home .focus-match>.competition-head{padding:12px 16px;min-height:52px}
+#game-app .focus-home .focus-match h1{font-size:18px}
+#game-app .focus-home .focus-last-result{border:0;border-radius:4px;background:var(--s8-soft);padding:9px 10px}
+#game-app .focus-home .focus-last-result:hover{background:#e2eaf0}
+#game-app .focus-home .focus-readiness-links{border:0;justify-content:start;gap:8px;margin:0}
+#game-app .focus-home .s8-table{gap:5px;align-content:start}
+#game-app .focus-home .s8-table-head,#game-app .focus-home .s8-table-row{display:grid;grid-template-columns:38px minmax(0,1fr) 50px 50px;gap:8px;align-items:center;padding:8px 9px;min-width:0;font-variant-numeric:tabular-nums;text-align:center}
+#game-app .focus-home .s8-table-head{background:var(--s8-soft);border-radius:3px;color:#526779;font-size:12px;font-weight:650}
+#game-app .focus-home .s8-table-row{font-size:13px;min-height:40px;border:1px solid transparent;border-radius:4px;color:#2f485e}
+#game-app .focus-home .s8-table-row.is-own{background:#e7eef4;border-color:#aebfcd;color:var(--s8-navy)}
+#game-app .focus-home .s8-table-row>span:nth-child(2){display:flex;gap:8px;align-items:center;text-align:left;min-width:0}
+#game-app .focus-home .s8-table-head>span:nth-child(2){text-align:left}
+#game-app .focus-home .s8-table-row strong{font-size:13px;font-weight:650;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+#game-app .focus-home .s8-crest{width:24px;height:24px;flex:none;object-fit:contain}
+#game-app .focus-home .s8-office-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#game-app .focus-home .s8-office-block{background:#f3f6f8;border:1px solid var(--s8-line);border-radius:4px;padding:12px;display:grid;align-content:start;gap:8px;min-width:0}
+#game-app .focus-home .s8-office-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#game-app .focus-home .s8-office-head h3{font-size:15px;line-height:1.25;margin:0;color:var(--s8-navy);font-weight:750}
+#game-app .focus-home .s8-office-block>small{font-size:12px;color:#526779;line-height:1.4}
+#game-app .focus-home .s8-office-block>strong{font-size:25px;line-height:1.15;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--s8-navy)}
+#game-app .focus-home .s8-office-block>strong small{font-size:12px;letter-spacing:0;color:#526779}
+#game-app .focus-home .s8-office-block dl{margin:5px 0 0;display:grid;gap:8px}
+#game-app .focus-home .s8-office-block dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+#game-app .focus-home .s8-office-block dt{font-size:12px;color:#526779;line-height:1.4}
+#game-app .focus-home .s8-office-block dd{margin:0;text-align:right;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){#game-app .focus-home .focus-home-summary{grid-template-columns:1fr}}
+@media(max-width:540px){
+ #game-app .focus-home .focus-summary{padding:12px;gap:9px}
+ #game-app .focus-home .focus-summary h2{font-size:16px}
+ #game-app .focus-home .s8-office-grid{grid-template-columns:1fr}
+ #game-app .focus-home .s8-office-block{padding:12px}
+ #game-app .focus-home .s8-office-block>strong{font-size:24px}
+ #game-app .focus-home .s8-table-head,#game-app .focus-home .s8-table-row{grid-template-columns:28px minmax(0,1fr) 32px 38px;padding:7px 5px;gap:5px}
+ #game-app .focus-home .s8-table-row strong{font-size:12px}
+ #game-app .focus-home .focus-match>.competition-head{padding:9px 12px}
+ #game-app .focus-home .focus-summary .focus-link{min-height:40px}
+}
+
+/* Companion office pages: same navy, complete outlines and numerical rhythm. */
+#game-app .career-shell .menu-finance .fin,#game-app .career-shell .menu-contracts .desk-contract{gap:14px}
+#game-app .career-shell .menu-finance .fin-summary{border:1px solid #294962;border-radius:4px;background:#17334c;padding:18px;gap:16px}
+#game-app .career-shell .menu-finance .fin-summary b,#game-app .career-shell .menu-finance .fin-summary div:first-child b{color:#fff;font-variant-numeric:tabular-nums;font-size:22px}
+#game-app .career-shell .menu-finance .fin-summary span{font-size:12px;color:#d4e0eb}
+#game-app .career-shell .menu-finance .fin :is(article,section,details),#game-app .career-shell .menu-contracts .desk-contract,#game-app .career-shell .menu-club .menu-club-grid>.dash-card{border:1px solid #d7e0e8;border-radius:4px;box-shadow:none}
+#game-app .career-shell .menu-contracts .contract-stats{gap:10px}
+#game-app .career-shell .menu-contracts .contract-stats>span{padding:12px;background:#edf2f5;border:1px solid #d7e0e8;border-radius:4px;color:#526779;font-size:12px;min-width:0}
+#game-app .career-shell .menu-contracts .contract-stats>span>b{color:#17334c;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#game-app .career-shell .menu-club .menu-club-grid{gap:14px}
+@media(max-width:540px){
+ #game-app .career-shell .menu-finance .fin-summary{padding:12px;gap:12px}
+ #game-app .career-shell .menu-finance .fin-summary b,#game-app .career-shell .menu-finance .fin-summary div:first-child b{font-size:18px;overflow-wrap:anywhere}
+ #game-app .career-shell .menu-contracts .contract-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #game-app .career-shell .menu-contracts .contract-stats>span>b{font-size:16px}
+}

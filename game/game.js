@@ -1331,11 +1331,15 @@ function europePanel(s=state.career){
  }).join("")+'</div>';
 }
 function savedLineup(s,t){return discipline.plan(t,s.lineup,s.discipline,s.fitness);}
+// A lineup edit changes only placement, not the player or receipt ledger.
+function saveLineupOnly(previous,next){
+ const records=core.updateGrowth(careerStorage(),previous,next);
+ state.career=next;saves=records.filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
+}
 function persistTeam(changes){
- const prev=state.career,next={...prev,...changes};
- core.update(careerStorage(),prev,next);
- state.career=next;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;
- state.error="";readSaves();
+ const prev=state.career,next={...prev,...changes},placementOnly=Object.keys(changes).length===1&&Object.hasOwn(changes,"lineup");
+ if(placementOnly)saveLineupOnly(prev,next);else{core.update(careerStorage(),prev,next);state.career=next;readSaves();}
+ state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.error="";
 }
 function editorPlan(s,t){if(state.lineupDraft)return lineup.validate(discipline.eligible(t,s.discipline),state.lineupDraft);try{return savedLineup(s,t)}catch(e){const plan=discipline.plan(t,null,s.discipline,s.fitness);try{persistTeam({lineup:plan})}catch(err){state.error=err.message}return plan}}
 const kickerLabels={penalty:"페널티킥",freekick:"프리킥",corner:"코너킥"};
@@ -1510,7 +1514,7 @@ function lineupEdit(action,value){
  if(next!==plan){
   if(action==="squad-move"&&state.tab==="squad"&&!state.lineupDirty){const prev=state.career,saved={...prev,lineup:next};
    const moved=raw.players.filter(p=>squadRole(plan,p.id)!==squadRole(next,p.id)).sort((a,b)=>Number(b.id===value.id)-Number(a.id===value.id));
-   core.update(careerStorage(),prev,saved);state.career=saved;state.lineupDraft=null;rememberLineup(prev,plan,next,action,previousSlot,previousCandidate);state.squadNotice=moved.map(p=>(p.nameKo||p.name)+" "+SQUAD_ROLES[squadRole(plan,p.id)]+" → "+SQUAD_ROLES[squadRole(next,p.id)]).join(" · ")+" · 자동 저장 완료";readSaves();}
+   saveLineupOnly(prev,saved);state.lineupDraft=null;rememberLineup(prev,plan,next,action,previousSlot,previousCandidate);state.squadNotice=moved.map(p=>(p.nameKo||p.name)+" "+SQUAD_ROLES[squadRole(plan,p.id)]+" → "+SQUAD_ROLES[squadRole(next,p.id)]).join(" · ")+" · 자동 저장 완료";}
   else if(state.lineupDirty){state.lineupDraft=next;}
   else{
    const prev=state.career;
@@ -2917,11 +2921,16 @@ function careerHome(s,l,t,fixtures,next,current,guide=""){
  const missions=(M?.view?.(s,true)||"")+(M?.dailyView?.(s,true)||"")+(M?.seasonView?.(s,true)||"");
  const detailsOpen=el.querySelector(".focus-objectives")?.open?" open":"";
  const objectives='<details class="focus-details focus-objectives"'+detailsOpen+'><summary><span>시즌 목표 · 미션 및 보상</span>'+(pending?'<b class="focus-pending">보상 '+pending+'개</b>':"")+'</summary><div class="focus-details-body">'+seasonPlan+seasonOpening(s,l,t,own)+missions+(seasonPlan?"":window.FIFOSManagerBook?.mini(s)||"")+'</div></details>';
+ const budget=transferBudget(s),pay=window.ClubFinance?.payroll(s,t),terms=t.players.map(p=>window.ClubDesk?.terms(s,p)).filter(Boolean);
+ const expiring=s.settledContracts?0:terms.filter(x=>x.years===1&&!x.renewed&&!x.expired).length;
+ const ownIndex=rows.indexOf(own),snapshot=rows.filter((r,i)=>i<3||r.id===t.id||(ownIndex>=0&&Math.abs(i-ownIndex)===1));
+ const leagueCard='<section class="focus-summary s8-table" aria-label="리그 순위"><header><h2>리그 순위</h2>'+link("standings","전체 순위")+'</header><div class="s8-table-head"><span>순위</span><span>구단</span><span>경기</span><span>승점</span></div>'+snapshot.map((r,i)=>{const club=l.teams.find(x=>x.id===r.id);return '<div class="s8-table-row'+(r.id===t.id?' is-own':'')+'"><b>'+esc(r.rank??rows.indexOf(r)+1)+'</b><span>'+logo(club,"s8-crest")+'<strong>'+esc(club?.nameKo||club?.name||r.id)+'</strong></span><span>'+num(r.p||0)+'</span><b>'+num(r.points||0)+'</b></div>';}).join("")+'</section>';
+ const office='<section class="focus-summary s8-office" aria-label="구단 운영"><header><h2>구단 운영</h2>'+link("club","구단 정보")+'</header><div class="s8-office-grid"><div class="s8-office-block"><div class="s8-office-head"><h3>재정</h3>'+link("finance","재정 관리")+'</div><small>사용 가능 이적 예산</small><strong>'+num(budget.after)+' <small>EP</small></strong><dl><div><dt>보유 EP</dt><dd>'+num(budget.balance)+'</dd></div><div><dt>다음 리그 경기 급여</dt><dd>'+num(pay?.due||0)+' EP</dd></div></dl></div><div class="s8-office-block"><div class="s8-office-head"><h3>선수 계약</h3>'+link("contracts","계약 관리")+'</div><small>시즌 연봉 총액</small><strong>'+num(pay?.annual||0)+' <small>EP</small></strong><dl><div><dt>만료 예정</dt><dd class="'+(expiring?'focus-warning':'')+'">'+expiring+'명</dd></div><div><dt>만료 · 출전 불가</dt><dd class="'+(expired?'focus-warning':'')+'">'+expired+'명</dd></div></dl></div></div></section>';
  const journey=journeyPanel(s,l,t),race=legacyRace(s,l,t),contract=contractReviewBanner(s,t),journeyState=window.FIFOSJourney?.read(s);
  const offerCount=journeyState?.offers?.filter(o=>o.season===s.season&&o.expires>=s.round).length||0;
  const extrasOpen=journeyState?.fired||el.querySelector(".focus-career-extra")?.open?" open":"";
  const extras=journey||race||contract?'<details class="focus-details focus-career-extra"'+extrasOpen+'><summary><span>감독 커리어 · 구단 운영</span>'+(journeyState?.fired?'<b class="focus-warning">경질 · 새 구단 부임 필요</b>':journeyState?.warned?'<b class="focus-warning">성적 개선 요구</b>':offerCount?'<b>부임 제안 '+offerCount+'건</b>':"")+'</summary><div class="focus-details-body">'+journey+contract+race+'</div></details>':"";
- return '<div class="career-hub focus-home">'+matchHero+(guide?'<div class="focus-guide">'+guide+'</div>':coachAdvice||"")+issue+derbyBanner(s,next)+'<div class="focus-home-summary">'+currentRank+readiness+'</div>'+specialCompetitionHub(s)+objectives+extras+'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></div>';
+ return '<div class="career-hub focus-home">'+matchHero+(guide?'<div class="focus-guide">'+guide+'</div>':coachAdvice||"")+issue+derbyBanner(s,next)+'<div class="focus-home-summary">'+currentRank+readiness+leagueCard+office+'</div>'+specialCompetitionHub(s)+objectives+extras+'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></div>';
 }
 const CAREER_NAV=[
  {id:"home",label:"홈",target:"overview",tabs:["overview"]},
@@ -4178,7 +4187,13 @@ function dashboard(){
 }
 function paintDashboard(){
  if(!CAREER_NAV.some(n=>n.tabs.includes(state.tab))&&!(state.tab==="packs"&&window.FIFOSOperationsGuide?.packAllowed(state.career)))state.tab="overview";
- const s=state.career,l=careerLeague(s),t=l?.teams.find(x=>x.id===s.clubId);if(!t){state.error="현재 데이터에서 구단을 찾을 수 없습니다.";state.page="saves";return saveList()}
+ // Roster editors only display the managed club. Project that roster, not every
+ // player in the league, on each click, drag and filter operation.
+ const s=state.career,rosterEditor=["squad","lineup"].includes(state.tab);
+ const rawLeague=rosterEditor?seasonLeagues(s).find(x=>x.id===s.leagueId):null;
+ const l=rosterEditor&&rawLeague?{...rawLeague,teams:rawLeague.teams.map(x=>x.id===s.clubId?(window.FIFOSRoster?.withTeam(s,x)||x):x)}:careerLeague(s);
+ const t=l?.teams.find(x=>x.id===s.clubId);if(!t){state.error="현재 데이터에서 구단을 찾을 수 없습니다.";state.page="saves";return saveList()}
+ if(rosterEditor&&dashboardTeams)dashboardTeams.set(t.id,t);
  const fixtures=s.fixtures.filter(f=>f.home===t.id||f.away===t.id), next=nextExtra(s)||fixtures.find(f=>f.round>=s.round);let current;try{current=savedLineup(s,t)}catch{current=lineup.defaultPlan(t)}
 
  const guide=window.FIFOSOperationsGuide?.view(s,state.tab,state.trainingSection,t,state.lineupDirty,state.squadNotice)||window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"";
@@ -4209,7 +4224,21 @@ function paintDashboard(){
  if(["world","cups","europe"].includes(state.tab))body='<div class="league-guide-entry"><span><b>수석 코치</b> · '+(state.tab==="cups"?"국내 컵대회 진행 방식":state.tab==="europe"?"유럽대항전 출전 조건":"국가별 리그 구조와 승강제")+'</span>'+(window.FIFOSLeagueGuide?.button("리그·대회 안내",state.tab==="cups"?"cup":state.tab==="europe"?"europe":"league")||"")+'</div>'+body;
  if(["squad","market","training"].includes(state.tab)){const selected=compareItems(s);if(selected.length)body=(window.FORZAPlayerCompare?.entryBar(selected)||"")+body;}
  if(state.tab!=="overview")body=guide+body;
- el.innerHTML='<section class="workspace dashboard career-shell brand-shell" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
+ const shell='<section class="workspace dashboard career-shell brand-shell" data-career-view="'+esc(s.id)+'" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
+ const old=el.querySelector(".career-shell"),oldView=old?.querySelector(".menu-"+state.tab);
+ if(rosterEditor&&old?.dataset.careerView===String(s.id)&&oldView&&!old.querySelector("dialog[open]")){
+  const template=document.createElement("template");template.innerHTML=shell;
+  const fresh=template.content.firstElementChild,freshView=fresh.querySelector(".menu-"+state.tab);
+  // Keep identical player rows and decoded portraits during a same-tab edit.
+  // Match exact markup so changes in ability, selection or condition are never hidden.
+  const selector=".squad-board-row,.tac-pitch-player,.tac-roster-player,.tac-bench-player";
+  const pool=new Map();for(const row of oldView.querySelectorAll(selector)){const key=row.outerHTML;if(!pool.has(key))pool.set(key,[]);pool.get(key).push(row);}
+  for(const row of freshView.querySelectorAll(selector)){const prior=pool.get(row.outerHTML)?.shift();if(prior)row.replaceWith(prior);}
+  const photos=new Map();for(const img of oldView.querySelectorAll("img")){const key=img.outerHTML;if(!photos.has(key))photos.set(key,[]);photos.get(key).push(img);}
+  for(const img of freshView.querySelectorAll("img")){const prior=photos.get(img.outerHTML)?.shift();if(prior)img.replaceWith(prior);}
+  for(const part of [".career-bar",".career-subnav"]){const a=old.querySelector(part),b=fresh.querySelector(part);if(a&&b&&!a.isEqualNode(b))a.replaceWith(b);}
+  oldView.replaceWith(freshView);
+ }else el.innerHTML=shell;
  // Measure after all panels have mounted, once per browser frame.
  if(navAlignFrame==null)navAlignFrame=requestAnimationFrame(()=>{
   navAlignFrame=null;if(state.page==="dashboard")alignCareerNav();
