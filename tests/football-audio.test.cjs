@@ -24,7 +24,7 @@ test('only completed receptions tap softly, with no duplicate contact on pause, 
  session.paused=true;audio.action(session,release(3,'shot'));assert.equal(hits().length,2);
  session.paused=false;audio.action(session,{release:{...release(3,'shot').release,restart:'throw'}});assert.equal(hits().length,2);
  const e={type:'foul',decisionId:'same',minute:2,at:.8};audio.event(e);audio.event({...e,type:'freekick'});await new Promise(setImmediate);
- const pips=items.filter(x=>x.buffer?.id?.endsWith('pip8.mp3'));
+ const pips=items.filter(x=>x.buffer?.id?.endsWith('referee-short12.mp3'));
  assert.equal(pips.length,1);assert.ok(pips[0].volume<.12);
  audio.entry();ac.currentTime+=1;audio.action(session,release(1));assert.equal(hits().length,2);audio.action(session,release(2,'shot'));assert.equal(hits().length,3);
  const touch=time=>audio.action(session,{passTouch:time});

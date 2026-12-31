@@ -250,12 +250,37 @@
   }
   return Number.isFinite(second)?second:W;
  }
+ // A runner's braking distance matters more than a fixed offside margin.
+ // Forecast a stepping defence for the next two strides, but never treat
+ // that forecast as the referee's actual line at the instant of release.
+ function runLine(w,p,opps){
+  const d=p.dir,now=secondDefender(opps,p.side,d);
+  let first=-Infinity,second=-Infinity;
+  for(const q of opps)if(q.active&&q.side!==p.side){
+   const x=depth(q,d)+q.vx*d*.36;
+   if(x>=first){second=first;first=x;}else if(x>second)second=x;
+  }
+  return Math.max(W/2,depth(w.ball,d),Math.min(now,Number.isFinite(second)?second:now));
+ }
+ function timedRunTarget(w,p,owner,run,opps){
+  const d=p.dir,x=depth(p,d),line=runLine(w,p,opps);
+  const speed=Math.max(0,p.vx*d),margin=clamp(.60+speed*.16+speed*speed/(2*Math.max(3.8,p.burst)),.68,5.2);
+  const room=line-margin,age=w.time-run.start,turn=run.readyAt-run.start;
+  // Angle away from the marker first; do not charge across the line
+  // while the passer is settling a touch. Once ready, accelerate.
+  const bend=ease((age+.1)/Math.max(.35,turn+.22));
+  const ready=w.time>=run.readyAt&&owner.vx*d>-.8&&!chasingTouch(owner)&&
+    !(owner.firstTouch&&owner.hold<Math.min(.4,owner.firstTouch.duration));
+  const advance=ready?Math.min(91,room,Math.max(x+4,run.x+7)):Math.min(room,run.x+.65);
+  return {x:fx(clamp(advance,1,104),d),y:clamp(lerp(run.fromY,run.y,bend),3,H-3),ready};
+ }
  // Choose one runner during a turnover rather than sending the entire front
  // line forward. Read a real opening, then hold it for the next few strides.
  function planCounterRun(w,p,mates,opps){
   const d=p.dir,bd=depth(p,d),counter=w.counter;
   const fast=counter&&!counter.released&&counter.side===p.side&&w.time<counter.until;
-  if(w.runPlan&&w.time>=w.runPlan.until)w.runPlan=null;
+  if(w.runPlan&&(w.time>=w.runPlan.until||w.runPlan.owner!==p.id||
+    !mates.some(q=>q.id===w.runPlan.runner&&q.active)))w.runPlan=null;
   if(w.offball||w.runPlan||w.time-(w.lastRunPlan??-20)<(fast?4:8)||
      p.row<1||bd<(fast?36:44)||bd>74||p.hold<.16||p.hold>.75||p.vx*d<-.5||
      p.duel?.duration||!fast&&(p.detail.approach==="possession"||clearSpace(p,opps)<4.5))return;
@@ -264,7 +289,7 @@
   for(const q of mates){
    const x=depth(q,d),gap=line-x,forward=x-bd,len=distance(q,p);
    if(q===p||!front(q)||!(rowRunner(q)||middle(q)&&q.role!=="deep")||gap<2.0||gap>17||forward<1||forward>18||
-      len<7||len>29||q.vx*d<-.8||Math.abs(q.y-p.y)<3)continue;
+      len<7||len>29||q.vx*d<-.8||q.fatigue<36||Math.abs(q.y-p.y)<3)continue;
    const side=Math.sign(q.y-34)||Math.sign(q.y-p.y)||d;
    const y=clamp(lerp(q.y,34+side*(wing(q)?10:6),.52),7,H-7);
    const runX=Math.min(90,line-.9,x+Math.min(8,gap-.6));
@@ -279,7 +304,8 @@
    }
    if(space<3.8||clearance<(p.pass>=72&&space>4.8?1.9:2.55))continue;
    const score=Math.min(space,10)+clearance*.5+forward*.12+skillDelta(q.pace)*.05+affinity(q,"run")*1.1-len*.08;
-   if(score>value){value=score;best={owner:p.id,runner:q.id,y,until:w.time+1.85};}
+   if(score>value){value=score;const pause=clamp(.22+(p.firstTouch?.duration||0)*.25-(fast?.10:0)-affinity(q,"run")*.10,.10,.40);
+    best={owner:p.id,runner:q.id,x,fromY:q.y,y,start:w.time,readyAt:w.time+pause,until:w.time+2.05};}
   }
   if(best){w.runPlan=best;w.lastRunPlan=w.time;}
  }
@@ -656,7 +682,7 @@
   const slots=root.FIFOSLineup.slots(team.formation||"4-3-3"),d=dir(side,m),by=new Map(team.players.map(p=>[p.id,p]));
   return team.startingXI.map((id,i)=>{const p=by.get(id),slot=slots[i],prev=old?.find(q=>q.id===id)||old?.find(q=>q.side===side&&q.index===i),geometry=root.FIFOSLineup.pitchSlot(team.formation||"4-3-3",slot),row=geometry.roleRow,
    x=fx(geometry.depth,d),lane=geometry.lane,y=d>0?lane:H-lane,e=root.FIFOSTactics.execution(p,slot.position,p.tacticalRole||"normal",detail,tactic),ability=k=>clamp(e.stat(k)+(["passing","defending"].includes(k)?team.tacticalContext?.bonus||0:0),1,109);
-   return {id,style:styleProfile(p),styleReads:prev?.id===id?prev.styleReads||{}:{},duelTrail:prev?.id===id?prev.duelTrail:null,duelCount:prev?.id===id?prev.duelCount||0:0,mental:prev?.id===id&&prev.side===side&&prev.mental?prev.mental:mentalProfile(p,seed,side),errorAt:prev?.id===id&&prev.side===side?prev.errorAt??-1000:-1000,storyFoul:root.FIFOSPlayerTraits?.foul(p)??1,skills:p.matchSkills||[root.ForzaHidden?.signature(p)].filter(Boolean),side,index:i,setPieceTakers:team.setPieceTakers,row,role:e.role.role,roleFit:e.role.score,styleFit:e.style.score,roleExecution:e.role.execution,position:slot.position,preferredFoot:p.preferredFoot,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
+   return {id,style:styleProfile(p),styleReads:prev?.id===id?prev.styleReads||{}:{},duelTrail:prev?.id===id?prev.duelTrail:null,shieldExit:prev?.id===id?prev.shieldExit:null,duelCount:prev?.id===id?prev.duelCount||0:0,mental:prev?.id===id&&prev.side===side&&prev.mental?prev.mental:mentalProfile(p,seed,side),errorAt:prev?.id===id&&prev.side===side?prev.errorAt??-1000:-1000,storyFoul:root.FIFOSPlayerTraits?.foul(p)??1,skills:p.matchSkills||[root.ForzaHidden?.signature(p)].filter(Boolean),side,index:i,setPieceTakers:team.setPieceTakers,row,role:e.role.role,roleFit:e.role.score,styleFit:e.style.score,roleExecution:e.role.execution,position:slot.position,preferredFoot:p.preferredFoot,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
     heightCm:Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179,leadership:Number.isFinite(p.stats?.leadership)?ability("leadership"):75,pace:ability("pace"),burst:5.8+skillDelta(ability("pace"))*.045,pass:row===0?ability("kicking"):ability("passing"),shoot:ability("shooting"),dribble:ability("dribbling"),def:ability("defending"),physical:ability("physical"),reflexes:ability("reflexes"),handling:ability("handling"),keeper:ability("diving")*.28+ability("handling")*.20+ability("reflexes")*.32+ability("positioning")*.20,
     drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,drive:prev?.id===id?prev.drive||0:0,slipUntil:prev?.id===id?prev.slipUntil:undefined,hold:prev?.id===id?prev.hold:0,burstUntil:prev?.id===id?prev.burstUntil:0,burstSide:prev?.id===id?prev.burstSide:0,burstStart:prev?.id===id?prev.burstStart:0,knock:prev?.id===id?prev.knock:null,roll:prev?.id===id?prev.roll:null,cutOffset:prev?.id===id?prev.cutOffset:0,evade:prev?.id===id?prev.evade:0,duel:prev?.id===id&&prev.duel?{...prev.duel}:null,duelRead:prev?.id===id?prev.duelRead:null,firstTouch:prev?.id===id?prev.firstTouch:null,runIn:prev?.id===id?prev.runIn||0:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
@@ -876,7 +902,7 @@
    const x=Math.min(W/2-gap,base*.64+2,49);
    p.x=p.tx=p===taker?W/2-d*.75:fx(x,d);
    p.y=p.ty=p===taker?H/2:y;
-   p.burstUntil=0;p.duel=null;p.duelRead=null;p.duelTrail=null;p.duelCount=0;p.knock=null;p.roll=null;p.styleReads={};p.firstTouch=null;p.vx=p.vy=p.hold=p.think=0;
+   p.burstUntil=0;p.duel=null;p.duelRead=null;p.duelTrail=null;p.shieldExit=null;p.duelCount=0;p.knock=null;p.roll=null;p.styleReads={};p.firstTouch=null;p.vx=p.vy=p.hold=p.think=0;
   }
   return taker;
  }
@@ -1354,7 +1380,7 @@
   breakFromSet(w,p);
   if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,wall:old.wall,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};completed(w,old,p);}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
-  p.duel=null;p.duelRead=null;p.duelTrail=null;p.duelCount=0;p.knock=null;p.roll=null;p.styleReads={};p.firstTouch=null;p.followPass=null;w.runPlan=w.offball=null;
+  p.duel=null;p.duelRead=null;p.duelTrail=null;p.shieldExit=null;p.duelCount=0;p.knock=null;p.roll=null;p.styleReads={};p.firstTouch=null;p.followPass=null;w.runPlan=w.offball=null;
   p.spillAt=old?.rebound&&old.side!==p.side?w.time:null;
   // Meet a deflection on the side it arrives from before rolling it
   // onto the next stride. Do not move a spill through the runner's body.
@@ -1453,7 +1479,7 @@
    w.lastStrike.loft=!!extra.loft;
    w.lastStrike.foot=p.preferredFoot==="L"?"L":"R";
   }
-  if(kind==="pass")count(w,p.side,"passes");p.think=extra.wall?0:.7;w.runPlan=w.offball=null;p.duel=null;p.firstTouch=null;p.roll=null;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
+  if(kind==="pass")count(w,p.side,"passes");p.think=extra.wall?0:.7;w.runPlan=w.offball=null;p.shieldExit=null;p.duel=null;p.firstTouch=null;p.roll=null;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
  }
  // Displace the ball sideways relative to its straight flight, with zero
  // offset at both ends. Swept contacts and goal-line tests use the bent path.
@@ -1602,7 +1628,7 @@
    // Value an onside diagonal run only with a clear passing corridor.
    const runner=front(q)&&(wing(q)||q.row===2)&&ahead>64&&angle<15&&
     depth(q,d)<=Math.max(facing,line)&&space>2.6&&clearance>2.3&&gain> -5;
-   const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time<w.runPlan.until&&depth(q,d)<=line&&q.vx*d>1.3&&gain>5&&clearance>2.6&&space>3.2?7:0;
+   const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time>=w.runPlan.readyAt&&w.time<w.runPlan.until&&depth(q,d)<=Math.max(line,facing)&&q.vx*d>1.3&&gain>5&&clearance>2.6&&space>3.2?7:0;
    // Read the weak side when the nearest attacker draws the cover.
    const weakSide=runner&&q.vx*d>1.3&&gain>1&&Math.abs(p.y-34)>5&&
     (p.y-34)*(point.y-34)<0&&space>3.2&&clearance>2.6&&ahead>70;
@@ -1756,7 +1782,7 @@
    if(back){executePass(w,p,back,rng,"원투패스");return true;}
   }
   const run=w.runPlan;
-  if(run?.owner===p.id&&w.time<run.until&&p.hold>=.27&&p.hold<1.6&&pressure>2.4){
+  if(run?.owner===p.id&&w.time>=run.readyAt&&w.time<run.until&&p.hold>=.27&&p.hold<1.85&&pressure>2.4){
    const line=secondDefender(w.players,p.side,p.dir);
    const option=passChoice(p,mates,opponents,rng,w,c=>c.q.id===run.runner&&c.q.vx*p.dir>1.3&&depth(c.q,p.dir)<=Math.max(bd,line)-.18&&c.gain>5&&c.len<29&&(c.clearance>2.45||p.pass>=72&&c.len>13&&c.clearance>1.9&&c.space>4.5)&&c.space>3.0);
    if(option){executePass(w,p,option,rng,"침투 스루패스");return true;}
@@ -1810,7 +1836,7 @@
      runner.vx*p.dir>.55&&choice.gain>.5&&choice.clearance>2.05&&choice.space>3.0&&Math.abs(choice.point.y-34)>20){
    style="overlapPasses";phase="풀백 오버래핑 패스";
   }
-  const timedRun=w.runPlan?.owner===p.id&&w.runPlan.runner===runner.id&&w.time<w.runPlan.until&&
+  const timedRun=w.runPlan?.owner===p.id&&w.runPlan.runner===runner.id&&w.time>=w.runPlan.readyAt&&w.time<w.runPlan.until&&
     runner.vx*p.dir>1.3&&depth(runner,p.dir)<=Math.max(depth(w.ball,p.dir),secondDefender(w.players,p.side,p.dir))&&choice.gain>5;
   const quick=phase==="공격 연결 · 컷백"||phase==="원투패스"||phase==="컷백"||style==="oneTouchPasses";
   const combo=wall||phase==="원투패스";
@@ -2042,6 +2068,20 @@
     Math.abs(p.y-previous.y)>3.2&&distance(p,previous)>3.6&&
     depth(previous,p.dir)<depth(p,p.dir)+1.8);
  }
+ // Continue the carrier's real momentum away from a shoulder contact,
+ // not another skill roll. Pick a small clear exit from the near marker.
+ function shieldReleaseLane(p,marker,opps,side=0){
+  if(!marker||p.row<2||p.vx*p.dir<.55||depth(p,p.dir)<35||depth(p,p.dir)>82||(marker.x-p.x)*p.dir>.65)return null;
+  const away=side||Math.sign(p.y-marker.y)||Math.sign(34-p.y)||p.dir;
+  const x=p.x+p.dir*3.6,y=p.y+away*2.0;
+  if(y<2.5||y>H-2.5)return null;
+  for(const q of opps){
+   if(!q.active||q.side===p.side||!q.row||q===marker)continue;
+   if(Math.hypot(q.x+q.vx*.32-(p.x+p.dir*1.7),q.y+q.vy*.32-(p.y+away*.9))<1.7||
+      Math.hypot(q.x+q.vx*.55-x,q.y+q.vy*.55-y)<2.1)return null;
+  }
+  return {x,y,side:away};
+ }
  function carryLane(p,w,target){
   // Finish the stride on the chosen line. Never steer the ball sideways
   // in mid-roll. The normal challenge and loose-ball rules stay active.
@@ -2195,6 +2235,20 @@
    goal=lerp(goal,p.burstSide*width,push);
    target.x=lerp(target.x,clamp(p.x+p.dir*7,1,W-1),push);
   }
+  // A shield opens into a forward stride instead of rocking from foot
+  // to foot. Stop the plan if a covering defender steps into its path.
+  const exit=p.shieldExit;
+  const contact=shield&&move?.kind==="shield"&&marker&&gap>=1.10&&gap<2.6&&ahead<.15&&p.hold-shield.start>.2;
+  if(!move?.duration&&(contact||exit&&p.hold<exit.until)){
+   const previous=exit&&w.players.find(q=>q.id===exit.marker&&q.active);
+   const lane=shieldReleaseLane(p,previous||marker,w.players,exit?.side);
+   if(lane){
+    if(!exit)p.shieldExit={side:lane.side,marker:marker.id,until:p.hold+.6};
+    const amount=exit?ease((exit.until-p.hold)/.25):.65;
+    target.x=lerp(target.x,lane.x,.45*amount);
+    goal=lerp(goal,lane.side*2.0,.82*amount);
+   }else p.shieldExit=null;
+  }else p.shieldExit=null;
   p.duel=move;
   p.cutOffset=lerp(p.cutOffset||0,goal,.32+.18*control);
   // Shorten the forward stride while planting for a change of direction.
@@ -2694,10 +2748,7 @@
   }
   const run=w.runPlan;
   if(own&&owner&&run?.owner===owner.id&&run.runner===p.id&&w.time<run.until&&!w.restart){
-   const line=secondDefender(w.players,p.side,d);
-   // Leave a braking margin, even when defenders step up together.
-   const margin=clamp(.85+Math.max(0,p.vx*d)*.22,.85,2.2);
-   return {x:fx(clamp(Math.min(91,line-margin),1,104),d),y:run.y};
+   return timedRunTarget(w,p,owner,run,w.players);
   }
   // Keep distinct lanes after delivery. The intended receiver still
   // races for the actual ball. Others cover a flick-on or a clearance.
@@ -4889,10 +4940,12 @@
    const transferring=owner.duel?.duration&&owner.hold-owner.duel.start<owner.duel.duration*.76&&pressure>1.45;
    // In space the carrier can take another stride as the run develops.
    // Keep the first-time finish, cross, wall pass and pressure escape.
-   const unfolding=split&&split.phase!=="burst"&&w.time-split.start<.7&&
+   const waitingRun=w.runPlan?.owner===owner.id&&w.time<w.runPlan.readyAt;
+   const unfolding=(split&&split.phase!=="burst"&&w.time-split.start<.7||waitingRun)&&
     owner.hold<.9&&pressure>4.5&&shotDist<78&&owner.vx*d>.6&&owner.detail.tempo!=="fast";
    const turning=owner.firstTouch?.exit&&owner.hold<1.15&&pressure>1.23;
-   const driving=turning||transferring||unfolding||driveWindow(w,owner,opp,pressure,shotDist);
+   const recoveringContact=owner.shieldExit&&owner.hold<owner.shieldExit.until&&pressure>1.5&&shotDist<80;
+   const driving=turning||transferring||unfolding||recoveringContact||driveWindow(w,owner,opp,pressure,shotDist);
    if(!chance.one&&!chance.through){
     if(!driving&&chance.d>19&&personalPass(w,owner,mates,opp,rng,shotDist,pressure))return;
     if(!wideOpen&&w.lastPass?.wall&&shotDist<87&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;
@@ -5731,5 +5784,5 @@
   Object.defineProperty(sample,"players",{enumerable:true,configurable:true,get:()=>readPositions(packet)});
   if(sample.goalContact?.players?.motion)restoreSample(sample.goalContact);
  }
- root.FIFOSSpatial={cushionCarry,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
+ root.FIFOSSpatial={runLine,timedRunTarget,shieldReleaseLane,cushionCarry,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
 })(globalThis);

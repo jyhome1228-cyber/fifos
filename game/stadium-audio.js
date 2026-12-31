@@ -4,8 +4,8 @@
  try{on=localStorage.getItem("fe-stadium")!=="off"}catch{}
  const decoded={},buffers={},seen=new WeakSet(),active=new Set();
  const CROWD_LEVEL=.155;
- const tracks={kickoff:"offside",pip:"pip8",crowd:"stands8"};
- const matchSounds=["kickoff","pip","ref-long","crowd","goal","groan","post"];
+ const tracks={pip:"referee-short12","ref-long":"referee-long12",crowd:"stands8"};
+ const matchSounds=["pip","ref-long","crowd","goal","groan","post"];
  const allowed=()=>on&&!document.hidden;
  // Background sync runs every 250ms. A missing sound must not trigger
  // a download and decoder submission on each tick.
@@ -112,7 +112,7 @@
   source.connect(gain).connect(ctx.destination);
   active.add(source);
   source.onended=()=>{active.delete(source);if(source===cheer)cheer=null;if(source===groan)groan=null};
-  source.start(at,id==="goal"?.18:id==="kickoff"&&buffer===decoded.kickoff?.258:0);
+  source.start(at,id==="goal"?.18:0);
   if(length)source.stop(at+length+.01);
   else if(id==="goal")source.stop(at+4.66);
  }
@@ -150,7 +150,7 @@
  // Offset, sounding time, playback rate and gain. Use one audio clock for
  // every blast in the phrase so rendering stalls cannot alter the cadence.
  const phrases={
-  kickoff:[[0,.74,.86,.46]],
+  kickoff:[[0,.74,.98,.46]],
   halftime:[[0,.58,1.02,.41],[.84,.78,.99,.44]],
   final:[[0,.52,1.035,.41],[.75,.61,1.01,.43],[1.65,.92,.98,.46]],
   serious:[[0,.48,1.04,.49]]
@@ -195,7 +195,7 @@
   const anchor=Math.max(now,quietUntil,pipEnd+(boundary?.30:.08));
   const last=phrase[phrase.length-1],end=anchor+last[0]+last[1];
   for(const [delay,length,rate,level] of phrase)
-   play(kind==="kickoff"?"kickoff":"ref-long",level,rate,delay,length,anchor);
+   play("ref-long",level,rate,delay,length,anchor);
   if(kind==="serious")pipEnd=end;
   quietUntil=end+(kind==="kickoff"||!boundary?.08:.18);
   if(kind==="final")tailUntil=end+.28;

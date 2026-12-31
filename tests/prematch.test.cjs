@@ -17,7 +17,7 @@ const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage
 for(const n of ["referees","engine","competitions","world-season","legendary-league","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),finish:()=>{live.finish(liveSession);beginFulltime(liveSession)},render:()=>render()};
+ window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),goal:(e)=>goalPlayerMarkup(liveSession,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),finish:()=>{live.finish(liveSession);beginFulltime(liveSession)},render:()=>render()};
 `,ctx);
 const raw=require("../data/france-division-1.json"),league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(raw)])[0],team=league.teams[16],career=ctx.FIFOSCore.createCareer("테스트 감독",league,team.id,"pm-test");
 career.managerProfileId=ctx.FORZACoaches.profiles[0].id;
@@ -96,7 +96,9 @@ for(const [side,p] of [["home",homePlayer],["away",awayPlayer]]){
  const event={side,type:"goal",minute:10,playerId:p.id,playerName:"테스트 선수"};
  const own=started.fixture[side]===career.clubId, label=own?"내 구단":"상대 구단";
  const goal=ctx.__pm.alert(event,snapshot),red=ctx.__pm.alert({...event,type:"red"},snapshot);
- assert.ok(goal.includes(label+" 득점!")&&goal.includes("player-event-portrait")&&goal.includes("squad-portrait"),goal);
+ assert.equal(goal,"","goal is not duplicated in the old alert");
+ const card=ctx.__pm.goal(event);assert.match(card,/fe-goal-card/);assert.match(card,/fe-goal-name/);
+ assert.ok(card.includes("squad-portrait")&&card.includes(ctx.__pm.actor(event).name)&&card.includes("10′"),card);
  assert.ok(red.includes("퇴장")&&red.includes(label)&&red.includes("squad-portrait"),red);
  const feed=ctx.__pm.feed({...snapshot,events:[event]});
  assert.ok(feed.includes(label)&&feed.includes("문자 중계")&&feed.includes(own?"own-event":"rival-event"));
