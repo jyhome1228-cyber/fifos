@@ -272,3 +272,11 @@ test('huddle promotion is staggered only while a detailed close-up can safely wa
  assert.equal(keepHuddleLOD(205,true,true),false);
  assert.equal(keepHuddleLOD(180,false,true),false);
 });
+
+test("automatic goal closeups stagger new teammate portraits, not only expressions",()=>{
+ const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
+ assert.match(source,/goalFallbackBudget=1/);
+ assert.match(source,/if\(goalFallbackBudget<=0\)\{mate=false;mateDeferred=true;\}/);
+ assert.match(source,/mateDeferred\?slot.shapes.medium/);
+ assert.match(source,/groupShot&&auto&&\(software\|\|strained\)&&!mainFace\?pixels\*\.82:pixels/);
+});

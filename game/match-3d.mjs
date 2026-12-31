@@ -2198,7 +2198,7 @@ function applyConstants(avatar,constants){
    const strained=auto&&(recoveringGPU||severe||slowWindows>=2);
    const modest=compact||strained||software||!!groupShot;
    faceStarts=faceUploads=modest?1:2;
-   let promotedMate=false;
+   let promotedMate=false,goalFallbackBudget=1;
    // Start the scorer's own mesh before visiting any teammates. Avoid
    // generating a second temporary 512 px atlas while the fit is pending.
    if(scorer&&groupShot){
@@ -2738,7 +2738,7 @@ function applyConstants(avatar,constants){
     const groupMember=scorer&&portraitView&&p.cheer===1&&
      closeMate(pixels,Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<6,modest,slot.wasCloseMate);
     slot.wasCloseMate=!!groupMember;
-    const mate=scorer&&groupMember&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
+    let mate=scorer&&groupMember&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
      Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
     if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)hairDetail(slot,pixels,!!(options.medical||pk||scorer&&(!modest||p.cheer===2)));
@@ -2793,6 +2793,18 @@ function applyConstants(avatar,constants){
     // the field mesh until the pan or a paused inspection needs the face.
     const openingPan=software&&groupShot&&mainFace&&!forceFrame&&!paused&&cheer<450&&pixels<48;
     const customHead=!openingPan&&!official&&mode!=='wide'&&(portraitView&&mainFace&&!!scorer||groupMember||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
+    // Limit NEW fallback portraits as well as expression repaints.
+    // A jersey/face swap can force a synchronous canvas read and upload.
+    // Keep the existing correctly identified field mesh for a teammate
+    // for a frame rather than repainting the entire huddle together.
+    let mateDeferred=false;
+    if(groupShot&&auto&&!paused&&!forceFrame&&mate&&!customHead&&!pendingHead){
+     const f=faces[p.cheerSlot],ready=f?.owner===slot&&f.look===slot.look&&f.jersey===slot.jersey&&f.number===slot.number;
+     if(!ready||heads[p.cheerSlot]?.subject!==slot){
+      if(goalFallbackBudget<=0){mate=false;mateDeferred=true;}
+      else goalFallbackBudget--;
+     }
+    }
     if(customHead){
      if(slot.ears)slot.ears.visible=false;
      if(slot.hair)slot.hair.visible=false;
@@ -2803,15 +2815,20 @@ function applyConstants(avatar,constants){
      const mood=celebrationSmile(cheer,celebration.durationMs,p.cheerSlot,p.number,reduce,p.id);
      paintFace(slot,p.cheerSlot,mood,slot.jersey);
      slot.fullKit=false;
-    }else if(portraitShot||(!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
+    }else if(portraitShot||(!mateDeferred&&!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
      closeTexture(slot,mainFace?0:1,scorer?.id===p.id?celebrationSmile(cheer,celebration.durationMs,0,p.number,reduce,p.id):0);
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
-    const fullGeo=customHead|| (pendingHead&&(mate||portraitShot)?slot.shapes.high:mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
+    const fullGeo=customHead|| (pendingHead&&(mate||portraitShot)?slot.shapes.high:mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):mateDeferred?slot.shapes.medium:close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
     const groupSubject=groupLayout&&scorer&&p.cheer&&!options.medical&&(customHead||mate||portraitShot);
     const defer=!paused&&!forceFrame&&(strained||promotedMate);
-    const groupLOD=groupSubject&&keepHuddleLOD(pixels,slot.groupLOD,defer);
+    // Keep the scorer's high-detail face. On a constrained renderer the
+    // secondary player's medium-body layout is indistinguishable at
+    // this backing-buffer size, and avoids several thousand triangles
+    // being promoted during the same pan.
+    const groupPixels=groupShot&&auto&&(software||strained)&&!mainFace?pixels*.82:pixels;
+    const groupLOD=groupSubject&&keepHuddleLOD(groupPixels,slot.groupLOD,defer);
     if(groupSubject&&slot.groupLOD&&!groupLOD)promotedMate=true;
     slot.groupLOD=!!groupLOD;
     const geo=groupLOD?groupLayout(fullGeo):fullGeo;
