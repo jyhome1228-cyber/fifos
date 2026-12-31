@@ -132,6 +132,11 @@
  }
  function background(args){
   const [home,away,career,fixture,plan,tactic,detail,actions,,previous]=args;
+  // Keep historical seasons, transfer records and scouting data off the
+  // input thread. Only the match, morale and tactical models read this state.
+  const orderCareer={};
+  for(const key of ["id","season","round","clubId","leagueId","fitness","discipline","mindset","unrest","rolePractice","tacticalProgress","lineup","detailTactics"])orderCareer[key]=career[key];
+  if(career.careerDevelopment)orderCareer.careerDevelopment={leaders:career.careerDevelopment.leaders};
   const prior=replaySegments.get(previous);
   const last=actions.at(-1),played=last.minute-(last.step?1:0);
   const segments=prior?.career===career&&prior.plan===plan&&prior.tactic===tactic&&prior.detail===detail&&
@@ -189,7 +194,7 @@
     }catch{fail();}
    };
    try{
-    worker.postMessage({args:[home,away,{...career,fixtures:career.fixtures?.map(f=>f.report?{...f,report:undefined}:f)},{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
+    worker.postMessage({args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
    }catch{fail();}
   });
  }

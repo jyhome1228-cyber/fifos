@@ -126,6 +126,19 @@ function sanitizePlayerFilters(){
  const valid=new Set(activeLeague(players).filter(p=>state.playerClub==="all"||p.teamId===state.playerClub).map(playerNationKey));
  if(state.playerNationality!=="all"&&!valid.has(state.playerNationality))state.playerNationality="all";
 }
+// Match the responsive card grid. Keep the first visible player in
+// the new page when switching views or rotating the device.
+function directoryPageSize(){
+ if(state.playerView!=="cards")return 10;
+ const columns=matchMedia("(min-width:1280px)").matches?10:matchMedia("(min-width:1200px)").matches?8:
+  matchMedia("(max-width:620px)").matches?2:matchMedia("(max-width:850px)").matches?4:
+  matchMedia("(max-width:1150px)").matches?5:6;
+ return columns*4;
+}
+let lastPlayerPageSize=0;
+window.addEventListener("resize",()=>{
+ if($("player-results")&&lastPlayerPageSize!==directoryPageSize())playerResults();
+});
 function playerResults(){
  const ps=activeLeague(players).filter(p=>matchesSearch(playerSearchIndex.get(p.id)||"",state.playerSearch)
    &&(state.position==="all"||p.position===state.position)
@@ -133,7 +146,10 @@ function playerResults(){
    &&(state.playerNationality==="all"||playerNationKey(p)===state.playerNationality)
    &&(state.playerOVR==="all"||(p.overall>=Number(state.playerOVR)&&p.overall<Number(state.playerOVR)+10)));
  ps.sort((a,b)=>state.playerSort==="age"?a.age-b.age||b.overall-a.overall:state.playerSort==="name"?playerName(a).localeCompare(playerName(b),"ko"):b.overall-a.overall||playerName(a).localeCompare(playerName(b),"ko"));
- const pageSize=10,max=Math.max(1,Math.ceil(ps.length/pageSize));state.playerPage=Math.max(1,Math.min(max,state.playerPage));
+ const pageSize=directoryPageSize();
+ if(lastPlayerPageSize&&pageSize!==lastPlayerPageSize)state.playerPage=1+Math.floor((state.playerPage-1)*lastPlayerPageSize/pageSize);
+ lastPlayerPageSize=pageSize;
+ const max=Math.max(1,Math.ceil(ps.length/pageSize));state.playerPage=Math.max(1,Math.min(max,state.playerPage));
  $("player-count").textContent=fmt(ps.length)+"명";$("player-results").innerHTML=ps.length?(state.playerView==="cards"?playerCards(ps.slice((state.playerPage-1)*pageSize,state.playerPage*pageSize)):playerTable(ps.slice((state.playerPage-1)*pageSize,state.playerPage*pageSize))):emptyResults("검색 결과가 없습니다.","players");
  pager("pagination",state.playerPage,max,"data-page");
 }

@@ -5464,7 +5464,9 @@ function spatialPopup(s,e){
  broadcastAlert(e,item.visible);syncSpatialPopup(s);
 }
 function spatialNextMinute(s){
- fatigueSub(s,true);if(s.orderPending)return;live.tick(s);if(s.minute===90){s.finished=false;s.paused=false;}
+ if(!s.orderPending)fatigueSub(s,true);
+ if(s.orderPending&&s.minute>=(s.orderThrough??s.minute))return;
+ live.tick(s);if(s.minute===90){s.finished=false;s.paused=false;}
  // Start the immutable fatigue check two minutes before its boundary.
  // Always repeat eligibility at the boundary so a card, injury or new
  // manager instruction invalidates the preview.
@@ -5847,9 +5849,16 @@ function spatialLoop(s){
   const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
   const cinematic=!document.hidden,priorMinute=s.minute;
   let budget=elapsed(dt,cinematic&&s.matchViewStatus==="3d"&&!s.goalScene&&!s.ruling),refresh=false;
-  // Ease towards the last confirmed sample while a tactical change runs.
-  // Never advance into an unconfirmed minute or stop abruptly at its edge.
-  if(s.orderPending&&!s.ruling&&!s.goalScene)budget*=Math.min(1,Math.max(.02,(1-s.spatialProgress)*.45));
+  // Orders can play the verified prefix at normal speed. Keep substitutions
+  // and automatic changes on the original single-minute boundary.
+  if(s.orderPending&&!s.ruling&&!s.goalScene){
+   if(s.orderThrough){
+    // Only ease the last 900 ms of verified play on a slow device.
+    // Preserve a small tail even after a missed animation frame.
+    const left=(s.orderThrough-s.minute+1-s.spatialProgress)*SPATIAL_MINUTE_MS/s.speed;
+    if(left<900)budget=Math.min(budget*Math.pow(Math.max(0,left)/900,1.5),Math.max(0,left)*.5);
+   }else budget*=Math.min(1,Math.max(.02,(1-s.spatialProgress)*.45));
+  }
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
    if(s.medicalScene){
@@ -5888,7 +5897,9 @@ function spatialLoop(s){
    }else{
     // Only the already committed minute may play while the new plan is
     // calculated. Never reveal an event from the superseded next minute.
-    if(s.orderPending&&s.spatialProgress>=1)break;
+    if(s.minute>=(s.orderThrough??s.minute)){
+     if(s.orderPending&&s.spatialProgress>=1)break;
+    }
     // An injury, VAR or goal cut can interrupt the last sample of a
     // half. Deliver the period whistle before entering the next minute.
     // The same guard finishes 90+ when a cut resolves on the last tick.
@@ -5896,7 +5907,7 @@ function spatialLoop(s){
      if(s.minute===45&&!s.halftimeShown){pitchController?.spatial?.(s,45,1);beginHalftime(s);return;}
      if(s.minute===90){s.finished=true;s.paused=true;refresh=true;break;}
     }
-    if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);if(s.orderPending)break;refresh=true;}
+    if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);if(s.orderPending&&!s.orderThrough)break;refresh=true;}
     const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span;
     const events=current().events;
     let distance=Math.min(rulingDistance(s,span,packet),cinematic?goalDistance(s,events,span):Infinity);
@@ -6603,6 +6614,27 @@ function refreshSubSelection(s,focus){
  const target=el.querySelector(focus==="done"?'.broadcast-sub-actions [data-action="live-toggle"]':'[data-live-'+focus+'].active');
  if(target&&target!==document.activeElement)target.focus?.({preventScroll:true});
 }
+// A command near a packet boundary gets one additional immutable minute.
+// Never cross a period break, injury, or scheduled fatigue check.
+function runningOrder(s,tactic,d){
+ const m=s.minute,fixture=s.fixture;
+ const buffer=m>0&&m<89&&m!==44&&m!==45&&(m%5!==0||s.autoFatigue===false||s.subCount>=live.MAX_SUBS)&&
+  (1-s.spatialProgress)*SPATIAL_MINUTE_MS/s.speed<1150&&
+  !s.ruling&&!s.goalScene&&!s.medicalScene&&!s.penaltyScene&&!s.penaltyRun&&
+  !fixture.report.incidents?.some(e=>e.type==="injury"&&e.minute===m);
+ s.orderThrough=m+(buffer?1:0);
+ if(!buffer)return live.setTactics(s,tactic,d,true);
+ const draft={...s,minute:m+1,spatialProgress:0,paused:true};
+ return Promise.resolve(live.setTactics(draft,tactic,d,true)).then(async()=>{
+  // A fast worker can return before the clock reaches the chosen minute.
+  // Keep the current plan authoritative until then, including for substitutions.
+  while(s===liveSession&&state.page==="live"&&s.fixture===fixture&&s.minute===m&&!s.paused&&!s.finished&&spatialRAF!==null){
+   await new Promise(resolve=>window.requestAnimationFrame(resolve));
+  }
+  if(s!==liveSession||s.fixture!==fixture||s.minute!==m+1||s.finished)throw Error("경기 상태가 변경되었습니다.");
+  for(const key of ["tactic","detail","fixture","next","actions","changes","trace","frames"])s[key]=draft[key];
+ });
+}
 async function handleLive(b){
  const s=liveSession;if(!s)return;
  if(s.orderPending){
@@ -6669,13 +6701,13 @@ async function handleLive(b){
       feedback.textContent="전술 적용 중…";
       delete s.spatialHTML?.["broadcast-command"];
      }
-     const pending=live.setTactics(s,tactic,d,true);
+     const pending=keepClock&&changed?runningOrder(s,tactic,d):live.setTactics(s,tactic,d,true);
      if(wasRunning&&s.frames?.length&&s.minute>0&&s.minute!==45&&s.minute<90&&s.spatialProgress<1){
       s.paused=false;
       if(!keepClock)spatialLoop(s);
      }
      await pending;
-    }finally{s.orderPending=false;}
+    }finally{s.orderPending=false;delete s.orderThrough;}
    }else live.setTactics(s,tactic,d);
    if(oldTactic!==s.tactic||JSON.stringify(oldDetail)!==JSON.stringify(s.detail)){
     s.priorOrder=restore?null:{tactic:oldTactic,detail:oldDetail};
