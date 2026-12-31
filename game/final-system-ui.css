@@ -1,0 +1,96 @@
+/* UI 2.0 / stage 13 — final shared component contract.
+   Keep player artwork, club crests, pitch markers, match cinematics and pack effects intact.
+   The source palette/type/spacing tokens live in frame.css. */
+body.game {
+ --fe-final-page-gap:var(--fe-ui-space-4);
+ --fe-final-panel-pad:var(--fe-ui-space-4);
+ --fe-final-icon:20px;
+ --fe-final-hover:#e7eff6;
+ --fe-final-border-hover:#8da9c0;
+ --fe-final-backdrop:rgba(7,25,47,.72);
+}
+body.game #game-app .career-shell .career-content{font-size:var(--fe-ui-body);line-height:1.5}
+body.game #game-app .career-shell :is(.menu-intro,.office-section-title,.competition-head,.hub-panel-heading)>h1{font-size:var(--fe-ui-identity);line-height:1.3;letter-spacing:var(--fe-ui-tracking)}
+body.game #game-app .career-shell :is(.menu-intro,.competition-head,.hub-panel-heading,.office-card,.office-section-title)>h2{font-size:var(--fe-ui-section);line-height:1.4;letter-spacing:var(--fe-ui-tracking)}
+body.game #game-app .career-shell :is(.menu-intro,.competition-head,.hub-panel-heading,.office-section-title)>h3{font-size:var(--fe-ui-body);line-height:1.4}
+body.game #game-app .career-shell :is(.competition-head,.hub-panel-heading)>h2::before{display:none}
+body.game #game-app .career-shell :is(.competition-head,.hub-panel-heading,.office-section-title){gap:var(--fe-ui-space-2);min-width:0}
+body.game #game-app .career-shell :is(.menu-intro,.office-section-title,.competition-head,.hub-panel-heading) :is(h1,h2,h3){margin-block:0;overflow-wrap:anywhere;word-break:keep-all}
+body.game #game-app .career-shell :is(.menu-intro,.office-section-title,.competition-head,.hub-panel-heading) :is(small,p,.small-note){font-size:var(--fe-ui-label);line-height:1.5}
+body.game #game-app .career-shell :is(.career-menu-view,.focus-home){--panel-gap:var(--fe-final-page-gap)}
+body.game #game-app .career-shell :is(.dash-card,.hub-panel,.office-card):not(.match-prep,.pitch-card,.pack-stage,.hub-match-card){border-radius:var(--fe-panel-radius);box-shadow:none}
+body.game #game-app .career-shell :is(.career-nav,.focus-subnav) button{line-height:1.3;letter-spacing:var(--fe-ui-tracking)}
+body.game #game-app .career-shell .career-nav button>svg,
+body.game #game-app .career-map .map-body h3>svg,
+body.game .game-utility-actions .game-icon-btn>svg{width:var(--fe-final-icon);height:var(--fe-final-icon);flex:none;stroke-width:1.75}
+body.game #game-app .career-map .map-body h3>svg{box-sizing:content-box;padding:4px}
+body.game #game-app .career-shell :is(.career-menu-view,.focus-home) :is(.dash-card,.hub-panel) > :is(header,.competition-head,.hub-panel-heading){min-width:0}
+body.game #game-app :is(.career-shell,.career-setup) :is(.button,select,textarea,input[type="text"],input[type="search"],input[type="number"]){letter-spacing:var(--fe-ui-tracking)}
+/* Standard button geometry, full perimeter and no edge-only hover marks.
+   Tabs, roster cards, live tactics and custom pack art keep their own semantics. */
+@layer fe-controls {
+ body.game #game-app :is(.career-shell,.career-setup):not(.broadcast-shell) :is(button.button,a.button):not(.fe-card,.pack-stage-button,.card-reveal-button,.tac-pitch-player,.squad-board-row) {
+  border-radius:var(--fe-ui-radius)!important;box-shadow:none!important;line-height:1.35;
+  font-size:var(--fe-ui-body)!important;font-weight:var(--fe-ui-weight-action);
+  transition:background-color .12s ease,color .12s ease,border-color .12s ease!important;
+ }
+ body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):not(.danger,.destructive,.fe-card,.pack-stage-button,.card-reveal-button,.tac-pitch-player,.squad-board-row):is(.primary,.tm-search-submit) {
+  background:var(--fe-ui-action)!important;color:#fff!important;border:1px solid var(--fe-ui-action)!important;
+ }
+ body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):not(.primary,.tm-search-submit,.danger,.destructive,.active,.selected,[aria-pressed=true],.fe-card,.pack-stage-button,.card-reveal-button,.tac-pitch-player,.squad-board-row) {
+  border:1px solid var(--fe-ui-line)!important;
+ }
+ body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):not(.fe-card,.pack-stage-button,.card-reveal-button):disabled{
+  background:#e5eaf0!important;border-color:#cbd5df!important;color:#607184!important;opacity:1!important;
+ }
+ @media(hover:hover) and (pointer:fine){
+  body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):not(.danger,.destructive,.active,.selected,[aria-pressed=true],.fe-card,.pack-stage-button,.card-reveal-button,.tac-pitch-player,.squad-board-row,.primary,.tm-search-submit):hover:not(:disabled){
+   background:var(--fe-final-hover)!important;border-color:var(--fe-final-border-hover)!important;color:var(--fe-ui-ink)!important;box-shadow:none!important;filter:none!important;transform:none!important;
+  }
+  body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):is(.primary,.tm-search-submit):hover:not(:disabled){
+   background:var(--fe-ui-hover)!important;border-color:var(--fe-ui-hover)!important;box-shadow:none!important;filter:none!important;transform:none!important;
+  }
+ }
+ body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):active:not(:disabled){transform:none!important;box-shadow:none!important}
+ body.game #game-app :is(.career-menu-view,.career-setup,.pm-shell,.postmatch-shell,dialog.tm-market-dialog,dialog.squad-dialog) :is(select,input[type="text"],input[type="number"],input[type="search"],textarea){
+  font-family:var(--fe-ui-font)!important;font-size:var(--fe-ui-body)!important;font-weight:var(--fe-ui-weight-medium);
+  color:var(--fe-ui-ink)!important;background-color:#fff!important;border:1px solid var(--fe-ui-line)!important;border-radius:var(--fe-ui-radius)!important;
+  box-shadow:none!important;min-width:0;max-width:100%;min-height:var(--fe-ui-control);line-height:1.4;
+ }
+ body.game #game-app :is(.career-menu-view,.career-setup,.pm-shell,.postmatch-shell,dialog.tm-market-dialog,dialog.squad-dialog) select{
+  padding-inline:var(--fe-ui-space-3) 26px!important;cursor:pointer;
+ }
+ body.game #game-app :is(.career-menu-view,.career-setup,.pm-shell,.postmatch-shell,dialog.tm-market-dialog,dialog.squad-dialog) :is(select,input[type="text"],input[type="number"],input[type="search"],textarea):focus-visible{
+  border-color:var(--fe-ui-focus)!important;outline:2px solid var(--fe-ui-focus)!important;outline-offset:2px!important;
+ }
+ @media(max-width:760px){
+  body.game #game-app :is(.career-menu-view,.career-setup,.pm-shell,.postmatch-shell,dialog.tm-market-dialog,dialog.squad-dialog) :is(select,input[type="text"],input[type="number"],input[type="search"],textarea){font-size:16px!important;min-height:var(--fe-ui-touch)!important}
+  body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button):not(.fe-card,.pack-stage-button,.card-reveal-button){min-height:var(--fe-ui-touch)!important}
+ }
+}
+/* Use opaque, inexpensive modal dimming instead of recomputing a blurred page
+   underneath every player/finance/competition dialog. Special reveal art excluded. */
+body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dialog.cb-dialog,dialog.league-guide-dialog,dialog.fe-decision,dialog#player-transaction,dialog#game-settings,dialog#gift-box,dialog.career-save-sheet){
+ border-radius:var(--fe-panel-radius)!important;overscroll-behavior:contain;
+ max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+ font-family:var(--fe-ui-font);letter-spacing:var(--fe-ui-tracking);
+}
+body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dialog.cb-dialog,dialog.league-guide-dialog,dialog.fe-decision,dialog#player-transaction,dialog#game-settings,dialog#gift-box,dialog.career-save-sheet)::backdrop{
+ background:var(--fe-final-backdrop)!important;backdrop-filter:none!important;
+}
+body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dialog.cb-dialog,dialog.league-guide-dialog,dialog.fe-decision,dialog#player-transaction,dialog#game-settings) :is(header,.game-settings-head,.tm-dialog-header)>h2{
+ font-size:var(--fe-ui-section);line-height:1.4;letter-spacing:var(--fe-ui-tracking);
+}
+body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dialog.cb-dialog,dialog.league-guide-dialog,dialog.fe-decision,dialog#player-transaction,dialog#game-settings) :is(header,.game-settings-head,.tm-dialog-header)>button:not(.button){
+ min-width:40px;min-height:40px;flex-shrink:0;
+}
+@media(max-width:760px){
+ body.game{--fe-final-page-gap:var(--fe-ui-space-3);--fe-final-panel-pad:var(--fe-ui-space-3);--fe-final-icon:18px}
+ body.game #game-app .career-shell :is(.menu-intro,.office-section-title,.competition-head,.hub-panel-heading)>h1{font-size:18px}
+ body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dialog.cb-dialog,dialog.league-guide-dialog,dialog.fe-decision,dialog#player-transaction,dialog#game-settings,dialog#gift-box,dialog.career-save-sheet){max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dialog.cb-dialog,dialog.league-guide-dialog,dialog.fe-decision,dialog#player-transaction,dialog#game-settings) :is(header,.game-settings-head,.tm-dialog-header)>button:not(.button){min-height:44px;min-width:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button){transition:none!important}
+}
+html[data-forza-reduce-motion=true] body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button){transition:none!important}

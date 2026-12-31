@@ -9,7 +9,14 @@ let leagues=[],saves=[],liveSession=null,liveTimer=null,pitchController=null,tac
 let packPlayers=null,packRequest=null,packLoadError="",packTimer=null,packUI={collectionMode:"owned",filter:"all",error:"",reveal:null};
 const firstCareerRestricted=()=>{if(saves.length)return false;if(accountMode==="cloud")return accountInfo().welcomePending!==false;try{return localStorage.getItem("forza.firstCareerCreated")!=="1"}catch{return true}};
 const canStartLeague=l=>!!l?.ready&&core.CAREER_LEAGUE_IDS.includes(l.id)&&(!firstCareerRestricted()||l.id==="ENG3");
-const currentLeague=()=>leagues.find(l=>l.id===state.league), rawClub=id=>leagues.flatMap(l=>l.teams).find(t=>t.id===id)||legendaryTeams?.find(t=>t.id===id)||challengerTeams?.find(t=>t.id===id);
+const currentLeague=()=>leagues.find(l=>l.id===state.league);
+// Indexed source clubs: the league array is replaced after data loads, never
+// modified by a career. Special rosters remain independently loaded.
+let rawClubSource=null,rawClubIndex=new Map();
+const rawClub=id=>{
+ if(rawClubSource!==leagues){rawClubSource=leagues;rawClubIndex=new Map();for(const league of leagues)for(const team of league.teams)if(!rawClubIndex.has(team.id))rawClubIndex.set(team.id,team);}
+ return rawClubIndex.get(id)||legendaryTeams?.find(t=>t.id===id)||challengerTeams?.find(t=>t.id===id);
+};
 const seasonLeagues=s=>window.FIFOSWorldSeason.leagues(s,leagues);
 const careerLeague=s=>{const l=seasonLeagues(s).find(x=>x.id===s?.leagueId);return window.FIFOSRoster?.withLeague(s,l)||l;};
 // Resolve each roster once during a synchronous dashboard render. Do not
@@ -372,10 +379,10 @@ function clubTint(t){
 }
 function applyClubTheme(){
  const t=state.page==="wizard"&&state.step>=4?rawClub(state.club):["dashboard","live","prematch","match-loading","postmatch"].includes(state.page)?rawClub(state.career?.clubId):null;
- el.style.setProperty("--theme-brand",GAME_UI_NAVY.brand);
- el.style.setProperty("--theme-ui",GAME_UI_NAVY.ui);
+ if(el.style.getPropertyValue("--theme-brand")!==GAME_UI_NAVY.brand)el.style.setProperty("--theme-brand",GAME_UI_NAVY.brand);
+ if(el.style.getPropertyValue("--theme-ui")!==GAME_UI_NAVY.ui)el.style.setProperty("--theme-ui",GAME_UI_NAVY.ui);
  // Keep the existing layout and contrast rules; only the palette is fixed.
- el.dataset.clubTheme=t?"true":"false";
+ const themed=t?"true":"false";if(el.dataset.clubTheme!==themed)el.dataset.clubTheme=themed;
 }
 function crestFamily(t){const s=String(t?.crest?.shape||"");return /ROUND|OVAL|CIRCULAR|SEAL|GEAR/.test(s)?"round":/ANGULAR|OCTAGON|HEXAGON|PENNANT|CUT_CORNER/.test(s)?"angular":"shield";}
 function stadiumPhoto(t,cls="",decorative=false){
@@ -4222,13 +4229,14 @@ function dashboard(){
 }
 function paintDashboard(){
  if(!CAREER_NAV.some(n=>n.tabs.includes(state.tab))&&!(state.tab==="packs"&&window.FIFOSOperationsGuide?.packAllowed(state.career)))state.tab="overview";
- // Roster editors only display the managed club. Project that roster, not every
- // player in the league, on each click, drag and filter operation.
+ // Management tabs need only the managed roster. League identity, titles and
+ // standings use raw team IDs; full statistical/match views still project all squads.
  const s=state.career,rosterEditor=["squad","lineup"].includes(state.tab);
- const rawLeague=rosterEditor?seasonLeagues(s).find(x=>x.id===s.leagueId):null;
- const l=rosterEditor&&rawLeague?{...rawLeague,teams:rawLeague.teams.map(x=>x.id===s.clubId?(window.FIFOSRoster?.withTeam(s,x)||x):x)}:careerLeague(s);
+ const ownOnly=rosterEditor||["overview","finance","news","contracts","club","achievements","missions","rewards","hidden-skills","market","training","schedule"].includes(state.tab);
+ const rawLeague=ownOnly?seasonLeagues(s).find(x=>x.id===s.leagueId):null;
+ const l=ownOnly&&rawLeague?{...rawLeague,teams:rawLeague.teams.map(x=>x.id===s.clubId?(window.FIFOSRoster?.withTeam(s,x)||x):x)}:careerLeague(s);
  const t=l?.teams.find(x=>x.id===s.clubId);if(!t){state.error="현재 데이터에서 구단을 찾을 수 없습니다.";state.page="saves";return saveList()}
- if(rosterEditor&&dashboardTeams)dashboardTeams.set(t.id,t);
+ if(dashboardTeams){if(ownOnly)dashboardTeams.set(t.id,t);else for(const team of l.teams)dashboardTeams.set(team.id,team);}
  const fixtures=s.fixtures.filter(f=>f.home===t.id||f.away===t.id), next=nextExtra(s)||fixtures.find(f=>f.round>=s.round);let current;try{current=savedLineup(s,t)}catch{current=lineup.defaultPlan(t)}
 
  const guide=window.FIFOSOperationsGuide?.view(s,state.tab,state.trainingSection,t,state.lineupDirty,state.squadNotice)||window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"";
