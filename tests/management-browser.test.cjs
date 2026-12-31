@@ -112,7 +112,7 @@ async function more(p,w,click){
    await summary.click();assert.equal(await panel.evaluate(d=>d.open),false);
   }
  }
- await click('.career-nav [data-tab=market]');await wait(p,'.scout-result');
+ await click('.career-nav [data-tab=market]');await p.locator('.scout-result').first().waitFor();
  assert.equal(await p.locator('.focus-subnav').count(),0,'Single-route market has no redundant subnav');
  assert.equal(await p.locator('.career-nav [data-tab=cards],.focus-subnav [data-tab=cards],.focus-subnav [data-tab=legend-catalog]').count(),0);
  await click('.career-nav [data-tab=squad]');await wait(p,'.sq-banner');
