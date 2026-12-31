@@ -137,3 +137,33 @@
  #game-app #live-broadcast .sub-pair>div{align-content:start}
  #game-app #live-broadcast .broadcast-player-info strong{line-height:1.38}
 }
+
+
+/* Light match headers must never inherit dark-surface white controls from air.css.
+   Keep navigation visible in default, hover, and keyboard focus states. */
+body.game #game-app .pm-shell .pm-top .button.pm-cancel,
+body.game #game-app .pm-shell .pm-actions .button[data-action="prematch-back"],
+body.game #game-app #live-broadcast .broadcast-topbar .button.secondary,
+body.game #game-app #live-broadcast .broadcast-topbar .live-speeds button:not(.active){
+ color:var(--m9-navy);background:#fff;border:1px solid #a0b3c3;
+ border-radius:4px;box-shadow:none;min-height:44px;
+}
+body.game #game-app .pm-shell .pm-top .button.pm-cancel:enabled:hover,
+body.game #game-app .pm-shell .pm-actions .button[data-action="prematch-back"]:enabled:hover,
+body.game #game-app #live-broadcast .broadcast-topbar .button.secondary:enabled:hover,
+body.game #game-app #live-broadcast .broadcast-topbar .live-speeds button:not(.active):enabled:hover{
+ color:var(--m9-deep);background:#e7eff5;border-color:var(--m9-navy);
+}
+body.game #game-app .pm-shell .pm-top .button.pm-cancel:focus-visible,
+body.game #game-app .pm-shell .pm-actions .button[data-action="prematch-back"]:focus-visible,
+body.game #game-app #live-broadcast .broadcast-topbar .button.secondary:focus-visible,
+body.game #game-app #live-broadcast .broadcast-topbar .live-speeds button:not(.active):focus-visible{
+ outline:2px solid var(--m9-navy);outline-offset:2px;
+}
+@media(max-width:600px){
+ #game-app .pm-actions[data-step="0"]>.first-match-step-tip{order:-2}
+ #game-app .pm-actions[data-step="0"]>.match-view-picker{order:-1}
+ #game-app .pm-actions[data-step="0"]>div:first-child{flex:0 0 auto}
+ #game-app .pm-actions[data-step="0"]>.button{min-width:0;flex:1 1 0}
+ #game-app .pm-shell .pm-actions[data-step="1"]>div:first-child{flex-wrap:wrap}
+}

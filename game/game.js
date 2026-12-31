@@ -6219,18 +6219,21 @@ function startPrematchKickoff(s,skipSteps=false){
 function renderPrematch(){
  const s=liveSession;if(!s)return;
  const titles=["경기 프리뷰","선발 라인업","경기장 및 심판 안내"],next=["선발 확인","경기장 확인","킥오프"];
- el.innerHTML='<section class="workspace pm-shell" aria-labelledby="pm-stage-title"><header class="pm-top"><div><span>'+(s.fixture.cup?cupLabel(s.fixture):esc(s.league.nameKo||s.league.name)+' · '+cupLabel(s.fixture))+'</span><h1 id="pm-stage-title" tabindex="-1">'+titles[prematchStep]+'</h1></div><ol class="pm-steps" aria-label="경기 시작 준비 과정">'+PREMATCH_STAGES.map((label,i)=>'<li '+(i===prematchStep?'aria-current="step"':"")+' class="'+(i===prematchStep?"active":i<prematchStep?"done":"")+'">'+(i+1)+'. '+label+'</li>').join("")+'</ol>'+button("경기 준비로 돌아가기","prematch-cancel","button secondary pm-cancel")+'</header><div class="pm-content" data-pm-stage="'+prematchStep+'">'+[prematchPreview,prematchLineups,prematchVenue][prematchStep](s)+'</div><footer class="pm-actions" data-step="'+prematchStep+'"><div>'+(prematchStep>0?button("이전","prematch-back","button secondary"):"")+(prematchStep===1?button("선발 수정","prematch-edit","button secondary"):"")+'</div>'+matchViewButtons(s,true)+(prematchStep===0?button("바로 킥오프","prematch-direct","button secondary pm-direct"):"")+firstMatchAction(button(next[prematchStep],prematchStep===2?"prematch-kickoff":"prematch-next","button primary"),["preview","lineup","venue"][prematchStep],firstMatchGuideActive(s.previous))+'</footer></section>';
+ el.innerHTML='<section class="workspace pm-shell" aria-labelledby="pm-stage-title"><header class="pm-top"><div><span>'+(s.fixture.cup?cupLabel(s.fixture):esc(s.league.nameKo||s.league.name)+' · '+cupLabel(s.fixture))+'</span><h1 id="pm-stage-title" tabindex="-1">'+titles[prematchStep]+'</h1></div><ol class="pm-steps" aria-label="경기 시작 준비 과정">'+PREMATCH_STAGES.map((label,i)=>'<li '+(i===prematchStep?'aria-current="step"':"")+' class="'+(i===prematchStep?"active":i<prematchStep?"done":"")+'">'+(i+1)+'. '+label+'</li>').join("")+'</ol>'+button("경기 준비 나가기","prematch-cancel","button secondary pm-cancel")+'</header><div class="pm-content" data-pm-stage="'+prematchStep+'">'+[prematchPreview,prematchLineups,prematchVenue][prematchStep](s)+'</div><footer class="pm-actions" data-step="'+prematchStep+'"><div>'+button(prematchStep>0?"이전 단계":"뒤로가기","prematch-back","button secondary")+(prematchStep===1?button("선발 수정","prematch-edit","button secondary"):"")+'</div>'+matchViewButtons(s,true)+(prematchStep===0?button("바로 킥오프","prematch-direct","button secondary pm-direct"):"")+firstMatchAction(button(next[prematchStep],prematchStep===2?"prematch-kickoff":"prematch-next","button primary"),["preview","lineup","venue"][prematchStep],firstMatchGuideActive(s.previous))+'</footer></section>';
 }
 function handlePrematch(b){
  const s=liveSession;if(!s||state.page!=="prematch")return;
  if(b.dataset.matchView)return chooseMatchView(s,b.dataset.matchView);
  switch(b.dataset.action){
  case "prematch-next":if(prematchStep<2)prematchStep++;else return;break;
- case "prematch-back":if(prematchStep>0)prematchStep--;else return;break;
+ case "prematch-back":
+  if(prematchStep>0){prematchStep--;break;}
+  // At the first stage, Back exits preparation without starting the match.
+  // falls through
  case "prematch-cancel":case "prematch-edit":
   s.cancelled=true;
   window.ForzaStadium?.stop();
-  stopLiveTimer();stopLivePitch();liveSession=null;state.page="dashboard";if(s.challengerBase)state.tab="challenger";else if(s.legendaryBase)state.tab="legendary";if(b.dataset.action==="prematch-edit"){state.tab="lineup";const c=state.career;prematchReturn={id:c.id,round:c.round,season:c.season,legendary:!!s.legendaryBase,challenger:!!s.challengerBase};}return render();
+  stopLiveTimer();stopLivePitch();liveSession=null;prematchStep=0;prematchReturn=null;state.page="dashboard";if(s.challengerBase)state.tab="challenger";else if(s.legendaryBase)state.tab="legendary";if(b.dataset.action==="prematch-edit"){state.tab="lineup";const c=state.career;prematchReturn={id:c.id,round:c.round,season:c.season,legendary:!!s.legendaryBase,challenger:!!s.challengerBase};}return render();
  case "prematch-direct":
   return startPrematchKickoff(s,true);
  case "prematch-kickoff":

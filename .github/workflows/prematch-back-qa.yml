@@ -1,0 +1,40 @@
+name: Match preparation navigation QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'game/game.js'
+      - 'game/index.html'
+      - 'game/*css'
+      - 'tests/prematch.test.cjs'
+      - 'tests/prematch-back-browser.test.mjs'
+      - '.github/workflows/prematch-back-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1440, 390, 320]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/prematch.test.cjs
+        if: matrix.width == 1440
+      - run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 >/tmp/prematch-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8901/game/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/prematch-back-browser.test.mjs ${{ matrix.width }}
