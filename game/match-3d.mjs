@@ -623,7 +623,7 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
  const travel=angleDelta(slot.heading,yaw);
  const delta=hold?travel*(1-hold)+angleDelta(slot.heading,guard.yaw)*hold:travel;
  const pivot=smooth(1.1,2.6,Math.abs(delta));
- const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8)*(1-.32*load);
+ const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+(withBall?1.5:3)*pivot:3.8)*(1-.32*load);
  slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
  if(target===0&&slot.runSpeed<.08)slot.runSpeed=0;
  const acceleration=(slot.runSpeed-prev)/seconds;
@@ -634,7 +634,7 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
  const pace=target*.67+(prev+slot.runSpeed)*.165;
  // Gather the feet before changing direction, then open the stride as
  // the hips align. Only shorten steps while the runner is moving.
- const gather=withBall?smooth(.5,2.5,pace)*(.13*slot.cutLoad+.095*Math.max(0,-slot.drive)
+ const gather=withBall?smooth(.5,2.5,pace)*(.17*slot.cutLoad+.13*Math.max(0,-slot.drive)
   +.045*Math.max(0,slot.drive)*(1-smooth(2,5,pace))):0;
  const cycle=scale*(1-.13*slot.cutLoad-.07*Math.abs(slot.drive)-gather)*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
  const stride=hold?cycle*(1-hold)+scale*(1.03+.32*smooth(.55,2.9,pace))*hold:
@@ -1547,7 +1547,7 @@ function applyConstants(avatar,constants){
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   // Unlit software kits use shared normals. Lit kits still rebuild their
   // normals on the original mesh after each appearance change.
-  if(software||guarded||mobile)groupLayout=huddleLayout(lods.medium);
+  if(auto||software||guarded||mobile)groupLayout=huddleLayout(lods.medium);
   const field=software?{low:fieldLayout(lods.low),medium:fieldLayout(lods.medium)}:null;
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   let leftKick;
@@ -2050,7 +2050,8 @@ function applyConstants(avatar,constants){
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
    const groupShot=celebration&&huddleZoom(mode,cameraReduced);
-   const closeView=groupShot||deadBall||clock<=clearUntil;
+   const closeView=!groupShot&&(deadBall||clock<=clearUntil);
+   if(groupShot&&pendingRatio>pixelRatio)pendingRatio=0;
    const upgrade=auto&&!software&&!ordinaryRatio&&closeView&&!severe&&!graphicsFault;
    if(!force&&!forceFrame&&!paused&&waitingGPU(now,upgrade))return;
    // When returning from a user pause the last draw belongs to the
@@ -2092,7 +2093,11 @@ function applyConstants(avatar,constants){
 
     pendingRatio=0;
    }else if(!options.orderPending&&(ordinaryRatio||pendingRatio)){
-    resolution(ordinaryRatio||pendingRatio);ordinaryRatio=pendingRatio=0;
+    // Never allocate a larger framebuffer on the first goal shot.
+    // Keep a pending reduction, but postpone an automatic increase
+    // until live play returns. The mesh and texture quality stay intact.
+    const next=ordinaryRatio||pendingRatio;
+    if(!groupShot||next<pixelRatio-.025){resolution(next);ordinaryRatio=pendingRatio=0;}
    }
    lastInput={model,options};
    const chip=model.release?.chip?model.release:model.trail?.chip?model.trail:null;
@@ -2189,9 +2194,9 @@ function applyConstants(avatar,constants){
    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    playerFrustum.setFromProjectionMatrix(viewProjection);
    let portraitCount=0,portraitFaces=0,identityFaces=0,identityPlayers=0,contactHands=0,gazePlayers=0;
-   facePaintBudget=software||severe?1:2;headWarmBudget=1;
+   facePaintBudget=software||severe||groupShot?1:2;headWarmBudget=1;
    const strained=auto&&(recoveringGPU||severe||slowWindows>=2);
-   const modest=compact||strained||software;
+   const modest=compact||strained||software||!!groupShot;
    faceStarts=faceUploads=modest?1:2;
    let promotedMate=false;
    // Start the scorer's own mesh before visiting any teammates. Avoid
@@ -2208,7 +2213,7 @@ function applyConstants(avatar,constants){
    const late=modest&&!paused&&!forceFrame&&rendered&&gapBefore>64;
    if(late){faceStarts=0;faceUploads=0;}
    const reuse=(strained||software||guarded)&&!force&&!forceFrame&&!paused&&!cut&&
-    !pk&&!options.medical&&!model.restart&&!model.shoulderSet&&!model.shoulderRecovery&&!sameClock;
+    !pk&&!options.medical&&!model.restart&&!model.shoulderSet&&!model.shoulderRecovery&&(!sameClock||!!scorer);
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
@@ -3110,7 +3115,7 @@ function applyConstants(avatar,constants){
      const releaseBlend=runIn?1-slot.cushion*carryWeight:1-slot.cushion;
      // Only fit the close contact itself. A planted foot, or a leg
      // crossing above the ball, cannot steer an independent roll.
-     const fit=duel?.kind==="feint"?0:.23*(1-(b.coast||0))*touch.touchWeight;
+     const fit=duel?.kind==="feint"?0:.095*(1-(b.coast||0))*touch.touchWeight;
      const blend=fit*Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
      displayBall.touchFoot=touch.touchFoot;
      displayBall.touchPhase=touch.touchPhase;
@@ -3388,7 +3393,7 @@ function applyConstants(avatar,constants){
      enabled:control||braceStep||receiveStep||avoidStep,dt:physicsDt,fresh,sameClock,scale,ball:control?displayBall:null,radius,brace:avoidStep||braceStep||control&&strideLoad
     });
     const support=!planted&&freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
-     slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
+     (slot.runSpeed>.38||slot.anchor&&slot.drive<-.12)&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
     if(!support){slot.anchor=null;slot.stepX=slot.stepZ=slot.stepY=0;}
     else{
      const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
@@ -3744,7 +3749,7 @@ function applyConstants(avatar,constants){
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
-      if(!software&&!ordinaryRatio&&!pendingRatio&&!recoveringGPU&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
+      if(!software&&!ordinaryRatio&&!pendingRatio&&!recoveringGPU&&(!groupShot||next<pixelRatio)&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      // Match the four timings to this FPS sample. Preserve the
      // cumulative peaks separately for existing diagnostics.

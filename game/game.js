@@ -5670,6 +5670,13 @@ function spatialLoop(s){
     // Only the already committed minute may play while the new plan is
     // calculated. Never reveal an event from the superseded next minute.
     if(s.orderPending&&s.spatialProgress>=1)break;
+    // An injury, VAR or goal cut can interrupt the last sample of a
+    // half. Deliver the period whistle before entering the next minute.
+    // The same guard finishes 90+ when a cut resolves on the last tick.
+    if(s.spatialProgress>=1){
+     if(s.minute===45&&!s.halftimeShown){pitchController?.spatial?.(s,45,1);beginHalftime(s);return;}
+     if(s.minute===90){s.finished=true;s.paused=true;refresh=true;break;}
+    }
     if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);if(s.orderPending)break;refresh=true;}
     const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span;
     const events=current().events;

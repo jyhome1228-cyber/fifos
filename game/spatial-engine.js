@@ -676,10 +676,56 @@
  // Open-play touches. Each impulse chooses a ground line once, then
  // the ball rolls in pitch coordinates while the runner catches up.
  // Leave traps, special moves and longer knock-ons to their own contacts.
+ // A close-control impulse has a finite speed. During a check-step
+ // keep the previous world-space ball position and let it settle instead
+ // of jumping to the attack-facing boot when velocity approaches zero.
+ function cushionCarry(p,b,target,prev,limit=1.075){
+  const speed=Math.hypot(p.vx,p.vy),dx=target.x-b.x,dy=target.y-b.y;
+  const gap=Math.hypot(dx,dy),max=DT*(speed+2.5);
+  const step=Math.min(1,max/Math.max(.001,gap));
+  let sx=dx*step,sy=dy*step;
+  // A small amount of the old roll survives the touch. Fade it when
+  // the ball is already settled or would leave the playable envelope.
+  if(prev&&gap>.035){
+   const retain=.22*Math.min(1,gap/.22);
+   const nx=lerp(sx,prev.vx*DT,retain),ny=lerp(sy,prev.vy*DT,retain);
+   if(Math.hypot(b.x+nx-p.x,b.y+ny-p.y)<=limit){sx=nx;sy=ny;}
+  }
+  let x=clamp(b.x+sx,.12,W-.12),y=clamp(b.y+sy,.12,H-.12);
+  const reach=Math.hypot(x-p.x,y-p.y);
+  // The foot may already be stretched at the contact. Do not create a
+  // new long touch purely by damping a legal control step.
+  if(reach>limit&&Math.hypot(b.x-p.x,b.y-p.y)<=limit+.04){
+   x=lerp(p.x,x,limit/reach);y=lerp(p.y,y,limit/reach);
+  }
+  return {at:p.hold,x,y,vx:(x-b.x)/DT*.82,vy:(y-b.y)/DT*.82,
+   drag:.82,ticks:0,foot:prev?.foot||(p.preferredFoot==="L"?-1:1),age:DT,settling:true};
+ }
  function carryRoll(p,w){
   const b=w.ball,trap=p.firstTouch,speed=Math.hypot(p.vx,p.vy);
-  if(!p.row||p.duel||chasingTouch(p)||w.restart||b.z>.01||speed<1.45||
-     trap&&p.hold-(trap.start||0)<trap.duration)return null;
+  if(!p.row||p.duel||chasingTouch(p)||w.restart||b.z>.01)return null;
+  const prior=p.roll;
+  if(trap&&p.hold-(trap.start||0)<trap.duration){
+   // Preserve the measured impact and cushion in world coordinates,
+   // including diagonal passes received while changing direction.
+   if(!trap.incoming)return null;
+   const target=controlFoot(p);
+   const limit=1.05+Math.max(0,(trap.reach||0)-1.05)*(1-ease((p.hold-(trap.start||0))/DT));
+   const pace=Math.hypot(target.x-b.x,target.y-b.y);
+   // Straight receipts remain precisely on their measured instep path.
+   // Only a hard step across the body needs the extra damping.
+   if(pace<=DT*(speed+7.8))return null;
+   return cushionCarry(p,b,target,prior,limit);
+  }
+  if(speed<1.45){
+   if(!prior)return null;
+   const target=runningFoot(p),gap=distance(b,target);
+   // A normal short control step is already physically timed. Catch
+   // only the abrupt orientation reset: keep movement in pitch space
+   // when the old roll and the new boot are far apart.
+   if(gap<.92||!prior.settling&&Math.hypot(prior.vx,prior.vy)<1.3)return null;
+   return cushionCarry(p,b,target,prior);
+  }
   const ux=p.vx/speed,uy=p.vy/speed,dx=b.x-p.x,dy=b.y-p.y;
   // See a closing boot before committing to the next long stride.
   // Cushion across the body only when the ball is within playing reach.
@@ -696,7 +742,7 @@
    }
   }
   const prev=p.roll;
-  if(prev&&prev.at+DT===p.hold&&prev.ticks>0){
+  if(prev&&!prev.settling&&Math.abs(prev.at+DT-p.hold)<1e-7&&prev.ticks>0){
    const sx=prev.vx*DT,sy=prev.vy*DT;
    const lead=(dx+sx)*ux+(dy+sy)*uy;
    // A cut, a sudden brake, or catching up to the rolling ball calls
@@ -729,8 +775,11 @@
  }
  function foot(p){
   if(p.roll&&p.roll.at===p.hold)return {x:p.roll.x,y:p.roll.y};
+  return controlFoot(p);
+ }
+ function controlFoot(p){
   const normal=runningFoot(p),touch=p.firstTouch;
-  if(!touch)return normal;
+  if(!touch||!Number.isFinite(touch.dx)||!Number.isFinite(touch.dy))return normal;
   const age=p.hold-(touch.start||0);
   if(age>=touch.duration)return normal;
   const t=clamp(age/touch.duration,0,1),weight=1-t*t*(3-2*t);
@@ -5644,5 +5693,5 @@
   Object.defineProperty(sample,"players",{enumerable:true,configurable:true,get:()=>readPositions(packet)});
   if(sample.goalContact?.players?.motion)restoreSample(sample.goalContact);
  }
- root.FIFOSSpatial={restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
+ root.FIFOSSpatial={cushionCarry,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
 })(globalThis);
