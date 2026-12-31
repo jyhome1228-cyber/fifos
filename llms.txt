@@ -23,7 +23,7 @@ Official website: https://forzaeleven.com/
   A: 가상 구단을 선택해 선수단·포메이션·전술을 관리하고 리그 및 컵 시즌을 진행합니다. Source: https://forzaeleven.com/guide/
 
 ## Game rules and official references
-- 구단·선수 도감에는 유럽 6개국 19개 리그의 가상 구단 338팀과 시즌 시작 선수 9,036명이 있습니다. 새 커리어는 잉글랜드·독일·프랑스·이탈리아의 16개 리그 284개 구단에서 시작할 수 있습니다. 네덜란드와 스페인의 54개 구단은 AI 세계 리그 및 유럽 대항전 참가 대상으로 유지합니다. 커리어 진행 중에는 이적과 성장에 따라 달라집니다. Source: https://forzaeleven.com/database/
+- 구단·선수 도감에는 유럽 6개국 19개 리그의 가상 구단 338팀과 시즌 시작 선수 9,045명이 있습니다. 새 커리어는 잉글랜드·독일·프랑스·이탈리아의 16개 리그 284개 구단에서 시작할 수 있습니다. 네덜란드와 스페인의 54개 구단은 AI 세계 리그 및 유럽 대항전 참가 대상으로 유지합니다. 커리어 진행 중에는 이적과 성장에 따라 달라집니다. Source: https://forzaeleven.com/database/
 - 첫 커리어는 잉글랜드 3부 18개 구단 중 한 팀을 선택합니다. 다음 커리어부터는 게임에서 열린 리그를 선택할 수 있습니다. Source: https://forzaeleven.com/guide/#start
 - 보관 선수 카드 5장을 트레이드하면 평균 OVR -3 ~ +10 범위의 선수 1명을 얻습니다. Source: https://forzaeleven.com/guide/#growth
 - 새 커리어는 1,000 EP로 시작합니다. 경기에서 이기면 450 EP, 비기거나 지면 300 EP를 받습니다. Source: https://forzaeleven.com/events/#career-reward
