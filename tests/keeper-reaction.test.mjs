@@ -118,6 +118,14 @@ test('both low catches stay grounded through recovery on the skinned match mesh'
   a.play();a.paused=true;return a;
  });
  slot.chest=joint('chest');
+ const {supportCatch,resetCatch}=await import('../game/keeper-save.mjs');
+ const palms=['hand.R','hand.L'].map(joint),rest=palms.map(p=>p.quaternion.clone());
+ supportCatch(slot,new T.Vector3(0,1.23,.44),.14,null);
+ palms.forEach((p,i)=>assert.ok(p.quaternion.angleTo(rest[i])>.05));
+ resetCatch(slot);
+ palms.forEach((p,i)=>assert.deepEqual(p.quaternion.toArray(),rest[i].toArray()));
+ supportCatch(slot,new T.Vector3(0,.14,.5),.14,null);
+ assert.ok(!slot.heldPalms);
  for(const scale of [1.06,1.16,1.36])for(const side of [-1,1])for(const t of [.45,.65,.72,.85,.95,1.1,1.2]){
   avatar.scale.setScalar(scale);
   const p=savePose({event:{end:{x:.5,y:.5+side*.044},contact:{x:.5,y:.5,height:.315,parry:false,reaction:.39}},seconds:t},{dir:1,worldX:0,worldZ:0},scale)
@@ -178,4 +186,30 @@ test('ten shot techniques are distinct on both sides and restore the rig on a se
   }
   assert.equal(keys.size,10);assert.equal(poses.size,10);
  }
+});
+
+test('a high failed dive follows through in the air, with a mirrored look back and no ball target',()=>{
+ for(const dir of [-1,1])for(const side of [-1,1]){
+  const at=(t,height)=>attemptPose({event:{type:'goal',end:{y:.5},attempt:{
+   width:2.9,height,lead:.37,elapsed:.09,reach:1,side,rise:1.20
+  }},seconds:t-.09},{dir,worldZ:0},1.1);
+  const high=at(.15,2.3),low=at(.15,.27),landing=at(.49,2.3);
+  assert.ok(high.lift>low.lift&&landing.offsetZ*side>high.offsetZ*side);
+  assert.ok((landing.yaw-dir*Math.PI/2)*side*dir<0);
+  assert.equal(high.point,undefined);assert.equal(landing.point,undefined);
+  assert.equal(at(1.76,2.3).weight,0);
+ }
+});
+
+test('a parry keeps the next read across minutes without anticipating the return shot',()=>{
+ const first={keeperId:'k',minute:39,type:'save',at:.84,end:{x:.02,y:.53},
+  contact:{parry:true,gather:false,reaction:.25,rise:1.02}};
+ const second={...first,minute:40,at:.33,contact:{...first.contact,reaction:.18}};
+ const session={fixture:{report:{timeline:[first,second]}}};
+ const sample=t=>FIFOSMatchDisplay.keeperContact(session,40,39.33+t/5);
+ assert.equal(sample(-.21),null);
+ const before=sample(-.08);
+ assert.equal(before.event,second);assert.equal(before.repeat,true);
+ assert.equal(before.windup,.18);assert.equal(sample(.01).event,second);
+ assert.equal(first.contact.recoverBy,undefined);
 });

@@ -58,6 +58,26 @@ function bindClaim(avatar){
  return {arms,legs,spine,head,joints,target:avatar.position.clone()};
 }
 
+// The short scoop clip ends before the keeper sets the ball down.
+// Use the live carry height to release both palms, not the clip duration.
+export function supportCatch(slot,ball,radius,pose){
+ if(pose?.parry||pose?.claim||pose?.attempt)return;
+ const weight=ease(.42,1.02,ball.y)*(pose?ease(.06,.35,pose.seconds):1);
+ if(!weight)return;
+ const {avatar}=slot;
+ const rig=slot.claimRig??=bindClaim(avatar);
+ const rest=rig.palms??=rig.arms.flat().map(b=>[b,b.quaternion.clone()]);
+ for(const [bone,q] of rest)q.copy(bone.quaternion);
+ slot.heldPalms=rest;
+ avatar.worldToLocal(rig.target.copy(ball));
+ reachGloves(avatar,rig.arms,rig.target,radius/avatar.scale.x+.032,weight);
+}
+export function resetCatch(slot){
+ if(!slot.heldPalms)return;
+ for(const [bone,q] of slot.heldPalms)bone.quaternion.copy(q);
+ slot.heldPalms=null;
+}
+
 export function claimGloves(slot,pose,ball,radius,carrier){
  const {avatar,root}=slot,{seconds:t,weight:w,up,bend,parry}=pose;
  const {arms,legs,spine,head,joints,target}=slot.claimRig??=bindClaim(avatar);
@@ -142,7 +162,8 @@ export function attemptPose(save,p,scale,elapsed=0){
  const t=landingClock(timeAtPlane,a?.rise,1.42);
  // On a point-blank finish the ball may have crossed before the leg
  // pushes off. Let the effort continue into the goal reaction.
- const peak=a?.late?.21:pk?.005:.075;
+ const live=!!a?.rise&&!pk;
+ const peak=a?.late?.19:pk?.005:live?.045+.10*high:.075;
  // Load the outside leg, drive across the face of goal and let
  // the shoulder land before the body starts pushing back up.
  const start=pk?-lead:-lead+Math.min(.075,.19*lead);
@@ -154,14 +175,20 @@ export function attemptPose(save,p,scale,elapsed=0){
  const power=launch*(1-recover)*effort;
  // PK frames already include lateral movement. Blend towards a landing
  // point relative to the middle of the goal, not another full stride.
- const travel=pk?1.24+.26*land-side*(p.worldZ??0):.32+.54*width+.24*land;
+ // Drive off the outside foot. A high save stays airborne longer,
+ // a low one skids along the turf before the free knee folds underneath.
+ const glide=live?ease(.03,.39,t)*(1-ease(.51,1.13,t)):0;
+ const travel=pk?1.24+.26*land-side*(p.worldZ??0):
+  .32+.54*width+.24*land+glide*width*(.21+.18*(1-high));
+ const air=live?Math.sin(Math.PI*ease(-lead*.38,.35+.13*high,t)):0;
+ const look=live?ease(.13,.49,t)*(1-ease(.74,1.32,t)):0;
  const cushion=(a?.rise||pk)?.44*ease(.11,.43,t)*(1-ease(.62,1.04,t)):0;
  const roll=p.dir*side*power*((pk?1.01-.05*land:.87-.52*high+(.09+.52*high)*land)+cushion);
- return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2,roll,
+ return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2-p.dir*side*(a?.turn?.66:.23)*look,roll,high,
   weight:ease(-lead,a?.late?.18:0,t)*(1-recover)*effort,
   drive:pk?0:plant,side:-side*p.dir,push:ease(.54,.82,t)*(1-ease(.82,1.39,t)),
-  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.07+.28*high)*power*(1-land)-.045*plant),
-  offsetX:p.dir*(pk?.22:a.turn?-.38:a.late?.29:0)*power,offsetZ:side*power*travel,
+  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.07+.28*high)*power*(1-land)+.23*high*air*effort-.045*plant),
+  offsetX:p.dir*(pk?.22:a.turn?-.38:a.late?.29:live?.16*glide:0)*power,offsetZ:side*power*travel,
   time:.333*launch+.179*land+.58*recover,seconds:t};
 }
 

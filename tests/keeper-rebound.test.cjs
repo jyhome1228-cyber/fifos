@@ -107,3 +107,13 @@ test("a palm over the line follows the exit before the spare is released",()=>{
   assert.ok(Math.abs(ball.y*68-31)<.4&&ball.height>6&&ball.x>.99);
  }
 });
+
+test("the keeper tracks a live spill but never starts before the parry or after the catch",()=>{
+ const r=attempt("k18-0",.5),s={frames:r.frames,fixture:{report:r},ownHome:true};
+ const first=r.timeline[0],claim=r.frames[0].find(f=>f.scoop);
+ const sample=t=>FIFOSPitch.spatialFrame(s,1,t,{});
+ assert.equal(sample(first.at-.001).reboundKeeper,undefined);
+ const read=sample(first.at+.04).reboundKeeper;
+ assert.equal(read.id,first.keeperId);assert.ok(Math.abs(read.age-.2)<1e-6);
+ assert.equal(sample((claim.step*.1-claim.scoop.seconds+.15)/5).reboundKeeper,undefined);
+});

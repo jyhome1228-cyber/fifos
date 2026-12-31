@@ -91,9 +91,18 @@ export function applyTechnique(slot,pose,save){
   case 'stretch':
    rear.rotateX(.21*reach);fold.rotateX(.35*reach);hip.rotateX(-.12*reach);
    head.rotateZ(-side*.16*land);break;
-  case 'lastReach':
-   arm.rotateX(-.18*reach);wing.rotateZ(-side*.45*reach);
-   chest.rotateY(side*.21*land);fold.rotateX(.46*reach);break;
+  case 'lastReach':{
+   // Follow the missed ball with the eyes while the trailing arm
+   // cushions the landing. Do not give this pose an IK ball target.
+   const chase=w*ease(-.12,.16,t)*(1-ease(.19,.49,t));
+   const turn=w*ease(.10,.42,t)*(1-ease(.62,1.13,t));
+   const high=pose.high||0;
+   arm.rotateX(-(.18+.36*high)*chase);elbow.rotateX(-.17*chase);
+   wing.rotateZ(-side*.45*chase);wing.rotateX(-.28*land);
+   head.rotateY(-side*.42*turn);head.rotateX(-.24*high*chase+.15*land);
+   chest.rotateY(side*.21*land);fold.rotateX(.48*chase+.27*land);
+   rear.rotateX(-.21*land);hip.rotateX(.23*chase);break;
+  }
  }
  if(!pose.claim&&!pose.gather){
   // Cushion the outer shoulder, plant the free arm and step out of the

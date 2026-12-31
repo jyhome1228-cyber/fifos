@@ -204,3 +204,23 @@ test('a rejected GPU fence halts submissions and requests exactly one recovery',
   assert.equal(released,pipeline?1:0);
  }
 });
+
+test('a layout change waits for both queued frames without blocking or deleting a live fence',()=>{
+ let submitted=0,complete=0;
+ const freed=[];
+ const gate=frameBudget({
+  TIMEOUT_EXPIRED:1,WAIT_FAILED:2,fenceSync:()=>++submitted,
+  clientWaitSync:(id,flags,wait)=>{assert.equal(wait,0);return complete>=id?3:1;},
+  deleteSync:id=>freed.push(id)
+ },750,()=>assert.fail('healthy renderer should stay mounted'),true);
+ gate.mark(0);
+ assert.equal(gate.busy(10,true),true);
+ assert.equal(gate.busy(10),false);
+ gate.mark(10);
+ complete=1;
+ assert.equal(gate.busy(25,true),true);
+ assert.deepEqual(freed,[1]);
+ assert.equal(gate.busy(770,true),true);
+ complete=2;assert.equal(gate.busy(810,true),false);
+ gate.release();assert.deepEqual(freed,[1,2]);
+});

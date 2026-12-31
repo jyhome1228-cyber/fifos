@@ -1020,6 +1020,22 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  // Keep the rebound footwork alive between the first landing and
+  // the next shot. Only use past contacts, never the eventual receiver.
+  if(!restart&&!ball.claim&&!s.goalScene){
+   let nearest=2.85;
+   for(const shot of s.fixture.report.timeline){
+    if(shot.type!=="save"||!shot.contact?.parry||shot.minute>minute||
+       minute-shot.minute>1||(minute>45)!==(shot.minute>45))continue;
+    const age=(at+(shot.minute===minute?-shot.at*steps:
+     (1-shot.at)*(s.frames[minute-2]?.at(-1)?.step||root.FIFOSSpatial.STEPS)))*.1;
+    if(age<0||age>=nearest)continue;
+    nearest=age;
+    model.reboundKeeper={id:shot.keeperId,age,plant:shot.contact.rise??(shot.contact.brace?.46:.22)};
+   }
+   if(model.reboundKeeper&&ball.carrierId&&players.some(p=>p.id===ball.carrierId&&
+    p.side===players.find(k=>k.id===model.reboundKeeper.id)?.side))delete model.reboundKeeper;
+  }
   if(a.motions||b.motions)model.motions=skillCues(a,b,at);
   if(restart?.joiningId)model.phase="골키퍼 공격 가담 · 코너킥";
   // Blend the ball-centre offset at the sample edges, including the
