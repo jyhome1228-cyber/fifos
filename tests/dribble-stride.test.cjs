@@ -216,6 +216,75 @@ test('short-step lookahead stops at a change of owner, restart or ball flight',(
  assert.deepEqual(read(.19),cue);
 });
 
+// Continuous ground carry with a minimum halfway between two samples.
+// The velocity along X reverses at .9 s while the runner keeps moving across.
+function pivotClip(side=1){
+ const {w,carrier}=setup(1),report=run(w),id=carrier.id;
+ const frames=report.frames[0].slice(0,10).map(({step})=>{
+  const f=structuredClone(report.frames[0][0]),t=step*S.DT;
+  f.step=step;
+  const p=point(f,id);
+  delete p.duel;
+  Object.assign(p,{x:.5+(3-5*(t-.9)**2)/105,y:.5+side*.6*t/68,vx:10*(.9-t)/105,vy:side*.6/68});
+  Object.assign(f.ball,{x:p.x,y:p.y,carrierId:id,height:0});
+  return f;
+ });
+ const session={frames:[frames],fixture:{report},ownHome:true};
+ const seek=t=>point(FIFOSPitch.spatialFrame(session,1,t/(frames.at(-1).step*S.DT),{}),id);
+ return {frames,id,seek,pivot:t=>seek(t).carryCue?.pivot};
+}
+
+test('a stop and turn has one pitch-space plant on either side of the minimum, even on seek',()=>{
+ const {frames,pivot,seek}=pivotClip(),before=structuredClone(frames);
+ const min=pivot(.9),runner=seek(.9),mirror=pivotClip(-1).pivot(.9);
+ assert.ok(Math.abs(min.speed-.6)<1e-8&&Math.abs(min.arc)>2);
+ assert.ok(Math.abs(min.x-(runner.x-.5)*105)<1e-8&&Math.abs(min.z-(runner.y-.5)*68)<1e-8);
+ assert.ok(Math.abs(min.arc+mirror.arc)<1e-8&&Math.abs(min.z+mirror.z)<1e-8);
+ for(const t of [1.26,.55,.9,1.26]){
+  const cue=pivot(t);
+  assert.ok(Math.abs(cue.age-(t-.9))<1e-8);
+  assert.deepEqual({...cue,age:min.age},min);
+ }
+ assert.deepEqual(frames,before);
+});
+
+test('two stationary samples centre a held reversal but not a straight restart',()=>{
+ const {frames,id,pivot}=pivotClip(0);
+ // Same spot at .8 and 1.0 s, with a full stop between the moving samples.
+ for(const i of [4,5])point(frames[i],id).vx=0;
+ const middle=pivot(.9);
+ assert.equal(middle.speed,0);
+ assert.ok(Math.abs(middle.age)<1e-8&&Math.abs(Math.abs(middle.arc)-Math.PI)<1e-8);
+ assert.ok(Math.abs(middle.x-2.95)<1e-8&&Math.abs(middle.z)<1e-8);
+ for(const t of [1.1,.7]){
+  const cue=pivot(t);
+  assert.ok(Math.abs(cue.age-(t-.9))<1e-8);
+  assert.deepEqual({...cue,age:middle.age},middle);
+ }
+ for(const f of frames.slice(6))point(f,id).vx*=-1;
+ assert.equal(pivot(.9),undefined);
+});
+
+test('no pivot across interrupted carries, steady running or slow jitter',()=>{
+ const {frames,id,pivot}=pivotClip();
+ // Break the path outside the current interpolation pair, looking both ways.
+ for(const [i,t] of [[5,.72],[4,1.08]]){
+  const original=frames[i];
+  for(const stop of [f=>f.restart={},f=>f.trail={},f=>f.ball.carrierId='other',
+   f=>f.ball.height=.4,f=>point(f,id).duel={kind:'shield'}]){
+   frames[i]=structuredClone(original);
+   stop(frames[i]);
+   assert.equal(pivot(t),undefined);
+  }
+  frames[i]=original;
+  assert.ok(pivot(t));
+ }
+ for(const vx of [()=>3,i=>i%2?.08:-.08]){
+  frames.forEach((f,i)=>Object.assign(point(f,id),{vx:vx(i)/105,vy:0}));
+  assert.equal(pivot(.9),undefined);
+ }
+});
+
 test('touch preparation stays inside one uninterrupted possession on seek',()=>{
  const {w,carrier}=setup(1),report=run(w);
  const session={frames:report.frames,fixture:{report},ownHome:true};

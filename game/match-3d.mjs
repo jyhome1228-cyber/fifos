@@ -6,7 +6,7 @@ import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {runLoad as sampleRun,runPose,resetRunPose} from './run-balance.mjs?v=2';
 import {gatherStride,touchdown} from './plant-step.mjs?v=1';
 import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=plant1-side1b';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=control4-rhythm3-run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,rememberSlideFeet,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=pivot5-control4-rhythm3-run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch,runningPass,trapTime,trapWeight,meetInstep} from './receive-pose.mjs?v=setplay5-balltouch2-flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live07-live6-motion10-fit3-approved-head1-shirt5-fe5';
 import {selectFace,loadFace} from './face-library.mjs?v=f50d';
@@ -817,10 +817,23 @@ export function guardStride(slot,p,runner,pair,vx,vz,dt,fresh){
  }
  return g;
 }
-// Anticipate at most one simulation sample. The shoulders turn first,
-// then the pelvis accepts weight as the outside boot takes the load.
-// No displacement is written back to the carrier or the recorded ball.
-export function carryBalance(slot,cue,dt,reset=false){
+// A checked run can reverse while the distance-driven gait barely moves.
+// Open the trunk first, pivot over the outside boot and push into the exit.
+// The turn clock is shared by the head, pelvis and both feet.
+export function carryTurn(cue){
+ if(!cue)return null;
+ const {age,arc,entry,speed}=cue;
+ const strength=smooth(1.16,2.16,Math.abs(arc))*(1-smooth(1.6,2.6,speed));
+ const weight=strength*smooth(-.4,-.17,age)*(1-smooth(.18,.4,age));
+ if(!weight)return null;
+ const side=Math.sign(arc);
+ const load=weight*(1-smooth(.035,.235,age));
+ const drive=weight*smooth(-.035,.19,age);
+ const facing=entry+arc*smooth(-.24,.29,age);
+ const scan=arc*(smooth(-.36,.16,age)-smooth(-.24,.29,age))*weight;
+ return {age,side,weight,load,drive,facing,scan,x:cue.x,z:cue.z,mid:entry+.5*arc};
+}
+export function carryBalance(slot,cue,dt,reset=false,pivot=null){
  const state=slot.carryBalance??={brake:0,launch:0,turn:0,drop:0,lateral:0,forward:0,step:0};
  if(reset)state.brake=state.launch=state.turn=0;
  if(dt>0){
@@ -847,6 +860,15 @@ export function carryBalance(slot,cue,dt,reset=false){
  state.lateral=.044*turn;
  state.forward=.041*launch-.046*brake;
  state.step=.032*load;
+ state.pivot=pivot;
+ if(pivot){
+  state.ramp=Math.min(1,(reset?0:state.ramp||0)+dt*8);
+  const ramp=smooth(0,1,state.ramp);
+  pivot.weight*=ramp;pivot.load*=ramp;pivot.drive*=ramp;pivot.scan*=ramp;
+  state.drop=Math.max(state.drop,.106*pivot.load+.051*pivot.drive);
+  state.lateral=state.lateral*(1-pivot.weight)+pivot.side*(.065*pivot.drive-.057*pivot.load);
+  state.forward+=.044*pivot.drive-.026*pivot.load;
+ }else state.ramp=0;
  return state;
 }
 
@@ -3271,6 +3293,22 @@ function applyConstants(avatar,constants){
     const passStep=release?.runPass&&!release.sidePass&&!trap&&!keeper&&!scorer&&!tackling&&!falling&&!leaping&&!model.restart?
      runningPass(release,slot.heading+slot.open):null;
     let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:passStep?passStep.facing:release&&(!keeper||distributing)?strikeHeading(slot.heading+slot.open,release):slot.heading+slot.open;
+    const pivot=tapping&&!beat&&!p.duel&&!bracing&&!leaping&&!trap&&!model.trail&&
+     !options.medical&&!scorer&&carryTurn(p.carryCue?.pivot);
+    if(pivot){
+     const receipt=model.groundTouch?.id===p.id?model.groundTouch.age:1;
+     // Give a sliding interceptor a moment to get the trailing leg
+     // back under the hips before steering the torso into the cut.
+     const upright=glide?smooth(.025,.17,challenge.age-tackleEnd):1;
+     const guide=pivot.weight*smooth(.035,.26,receipt)*upright;
+     poseHeading+=angleDelta(poseHeading,pivot.facing)*guide;
+     // The receiver can still be facing the pass when the cut starts.
+     // Limit the turn rate through that handoff, including on a pause.
+     if(!fresh){
+      const prior=slot.root.rotation.y,limit=9.4*physicsDt;
+      poseHeading=prior+clamp(angleDelta(prior,poseHeading),-limit,limit);
+     }
+    }
     if(trap?.surface==="chest")poseHeading=chestHeading(poseHeading,trap,chestReturn?strikeCue:null);
     // Face the cross over the last strides. Do not accumulate the
     // wind-up rotation when a paused frame is redrawn.
@@ -3781,8 +3819,12 @@ function applyConstants(avatar,constants){
     // open. Special action rigs own the upper body during their clips.
     const canScan=!recovering&&!appealing&&!official&&!keeper&&setFeet<=.001&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
      !bracing&&!tackling&&!falling&&!release&&!model.restart&&!highBoot&&!scoopBoot&&!p.cheer;
-    const balancing=driving&&freeRun&&canScan&&!sliding&&!p.receiving&&!model.trail&&!slot.carryPose&&!duel&&!evade;
-    const weightShift=balancing?carryBalance(slot,p.carryCue,sameClock?0:physicsDt,fresh||!slot.balanced):null;
+    // During a first-touch turn, the receiving clip continues to own
+    // impact. Start loading the other leg as the instep gives.
+    const pivotStep=pivot&&!p.knees&&(!instepCue||instepCue.age>.045)&&
+     !inWall&&!throwing&&!preparing&&(!slot.action||slot.action.kind===1||slot.action.kind===LEFT_TRAP);
+    const balancing=driving&&(freeRun&&!p.receiving||pivotStep)&&canScan&&!sliding&&!model.trail&&!slot.carryPose&&!duel&&!evade;
+    const weightShift=balancing?carryBalance(slot,p.carryCue,sameClock?0:physicsDt,fresh||!slot.balanced,pivot):null;
     slot.balanced=balancing;
     // Layer movement before gaze and contact rigs so a head turn cannot
     // disable ground support. Release smoothly into the next kick.
@@ -3901,6 +3943,18 @@ function applyConstants(avatar,constants){
       joints[1][0].rotateX(-.65*pitch);
       joints[1][0].rotateY(.10*turn);
       joints[1][0].rotateZ(.047*turn);
+      if(pivot){
+       const {scan,side,load,drive}=pivot;
+       joints[0][0].rotateY(.34*scan);
+       joints[1][0].rotateY(.54*scan);
+       joints[0][0].rotateX(.082*load+.093*drive);
+       joints[1][0].rotateX(-.062*load-.074*drive);
+       // Spread the outside arm while braking, then swing it through.
+       const arm=side>0?2:4;
+       joints[arm][0].rotateZ(-side*.32*load);
+       joints[arm][0].rotateX(.22*load-.34*drive);
+       joints[arm+1][0].rotateX(-.26*load);
+      }
      }
      const glance=lookAtBall||slot.watchYaw;
      const shoulder=.12*slot.checkShoulder+.08*slot.firstTurn;
@@ -4311,7 +4365,7 @@ function applyConstants(avatar,constants){
     if(cutStep)correction=exitTurn;
     // Retain the previous plant through the preview, even on a burst.
     // The striking foot takes over after the last push from the turf.
-    const control=(freeRun||gathering)&&driving&&!bracing&&!sliding&&!model.trail&&!p.receiving&&
+    const control=((freeRun||gathering)&&!p.receiving||pivotStep&&weightShift)&&driving&&!bracing&&!sliding&&!model.trail&&
      !p.knees&&(!slot.groundPose||slot.groundPose===slot.markBones)&&!options.medical&&!official&&p.row>0;
     // The gaze layer owns only chest, head and arms. Its presence must
     // not suppress ankle IK or the weight transfer during a carry.
@@ -4320,7 +4374,7 @@ function applyConstants(avatar,constants){
     // runners. A marking or receiving action retains its own footwork.
     if(running&&!driving&&!correction&&!slot.carryPose&&(!slot.groundPose||slot.groundPose===slot.markBones)&&
        (slot.runSpeed>.38||strideState.stop>.045)&&(!budget||featured||pixels>19))correction=strideState;
-    const braceStep=(freeRun||cutStep)&&!p.knees&&!slot.carryPose&&!options.medical&&
+    const braceStep=(freeRun||cutStep||pivotStep)&&!p.knees&&!slot.carryPose&&!options.medical&&
      (correction||!slot.groundPose&&shoulderBrace);
     const receiveStep=(receiving||race)&&canScan&&freeRun&&slot.groundPose===slot.markBones&&range<14;
     // Leg clearance takes priority over normal carry balance and the
@@ -4474,6 +4528,8 @@ function applyConstants(avatar,constants){
      passCallPose(slot,model.passCall,poseHeading,snap.players.find(q=>q.id===model.passCall.owner),p);
     }
     poseShoulders(slot);
+    if(sliding&&challenge.intercept&&carrier&&p.carryCue?.pivot&&challenge.age>tackleEnd-.15)
+     rememberSlideFeet(slot,scale);
     if(!official&&modest&&!featured&&!bracing&&!driving&&!breaking&&!checking&&!race&&!trap&&!guard&&
        !instepCue&&!slot.action&&!slot.groundPose&&!slot.carryPose&&!p.duel&&range>14&&pixels<36&&
        p.id!==model.passCall?.id&&geo===slot.shapes.low&&!options.medical&&!model.restart){

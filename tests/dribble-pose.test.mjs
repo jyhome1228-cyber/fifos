@@ -1,9 +1,9 @@
-import {advanceRun,carryTouch,carryPlant,approachBeat,carryContact,gatherControl} from '../game/match-3d.mjs';
+import {advanceRun,carryTouch,carryPlant,approachBeat,carryContact,gatherControl,carryTurn,carryBalance} from '../game/match-3d.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
-import {dribblePose,resetDribble,escapeStep} from '../game/dribble-pose.mjs';
+import {dribblePose,resetDribble,rememberSlideFeet,escapeStep} from '../game/dribble-pose.mjs';
 import {recoveryPose,resetDuel} from '../game/duel-pose.mjs';
 import {refineGaits} from '../game/gait-pose.mjs';
 
@@ -245,6 +245,78 @@ test('short inside and outside touches keep the free ankle on its side, with a s
   assert.deepEqual(root.position,base);
   resetDribble(slot);dribblePose(slot,{enabled:false});
  }
+});
+
+test('the outside boot bears the turn while the eyes lead the exit, even at a standstill',()=>{
+ for(const sign of [-1,1])for(const hz of [30,60,120]){
+  const scale=1.16,dt=1/hz,entry=sign*2.5,arc=sign*2.76;
+  const x=-8,z=24,phase=sign>0?.26:.76;
+  const s={avatar,root,runSpeed:0,heading:entry,drive:0,bank:0,phase};
+  root.position.set(x,.004,z);avatar.scale.setScalar(scale);
+  const original=root.position.clone();
+  const ball=Object.freeze(new T.Vector3(x,.123,z+.75));
+  let anchor,low=0;
+  const sample=(age,tick,reset=false)=>{
+   const cue={age,entry,arc,speed:0,x,z};
+   const pivot=carryTurn(Object.freeze(cue));
+   const brace=carryBalance(s,null,tick,reset,pivot);
+   root.rotation.y=pivot.facing;
+   stride(phase,1.2);
+   const base=snapshot();
+   dribblePose(s,{dt:tick,enabled:true,scale,radius:.123,ball,brace,fresh:reset});
+   root.updateMatrixWorld(true);
+   const foot=feet[sign>0?1:0];
+   const stud=new T.Vector3(-sign*.015,.122,.103).applyMatrix4(foot.matrixWorld);
+   const free=feet[sign>0?0:1].getWorldPosition(new T.Vector3());
+   const pose=snapshot();
+   resetDribble(s);assert.deepEqual(snapshot(),base);
+   assert.deepEqual(root.position,original);
+   return {stud,pose,free,pivot,drop:brace.drop};
+  };
+  const steps=Math.round(.30*hz);
+  for(let i=-steps;i<=steps;i++){
+   const age=i/hz,shot=sample(age,dt,i===-steps);
+   if(age<-.1)assert.ok(shot.pivot.scan*sign>0);
+   if(Math.abs(age)<.056){
+    anchor??=shot.stud;
+    assert.ok(dist(anchor,shot.stud)<.015,'support drift '+dist(anchor,shot.stud));
+    assert.ok(shot.free.y>shot.stud.y+.08,'stepping boot clears the plant');
+    assert.ok(shot.drop>.074);
+    low=shot.drop;
+   }
+   if(i===0)assert.deepEqual(sample(age,0).pose,shot.pose);
+   if(i===steps)assert.ok(shot.drop<low*.5);
+  }
+  dribblePose(s,{enabled:false});
+ }
+ assert.equal(carryTurn({age:0,arc:.14,speed:0}),null);
+ assert.equal(carryTurn({age:0,arc:Math.PI,speed:4}),null);
+ assert.equal(carryTurn({age:.42,arc:Math.PI,speed:0}),null);
+});
+
+test('an intercepted ball allows one continuous step out of the slide and no pin across a seek',()=>{
+ const s={avatar,root,runSpeed:.6,phase:.65,drive:0,bank:0};
+ const scale=1.1;
+ root.position.set(4,0,8);root.rotation.y=0;avatar.scale.setScalar(scale);
+ stride(.65,1.2);
+ const ball=new T.Vector3(4,.13,8.6);
+ const position=()=>feet.map(f=>f.getWorldPosition(new T.Vector3()));
+ const before=position();
+ rememberSlideFeet(s,scale);
+ const next=(fresh)=>{
+  const pivot=carryTurn({age:-.06,arc:2.5,speed:.2,entry:0,x:4,z:8});
+  const brace=carryBalance(s,null,1/60,true,pivot);
+  dribblePose(s,{enabled:true,dt:1/60,scale,ball,brace,fresh});
+  const result=position();resetDribble(s);return result;
+ };
+ stride(.12,1.2);
+ root.rotation.y=.21;
+ const step=next(false);
+ for(let i=0;i<2;i++)assert.ok(before[i].distanceTo(step[i])<.093,'recovery boot snaps');
+ root.position.x=ball.x=14;
+ const seek=next(true);
+ for(const foot of seek)assert.ok(Math.abs(foot.x-14)<.55);
+ dribblePose(s,{enabled:false});
 });
 
 test('inside cut keeps either plant grounded while the hips pivot over a bent knee',()=>{

@@ -218,10 +218,68 @@ function clearBall(ball,radius,leg,scale,sin,cos,free){
  desired.x-=sin*back;desired.z-=cos*back;
 }
 
+// The runner may travel only a few centimetres during a half turn.
+// Let the outside stud bear the load in world space while the inside
+// knee clears the turf and opens towards the next touch.
+function turnStep(slot,leg,scale,turn,ball,radius,sin,cos,touch){
+ const {age,side,weight,mid}=turn,base=slot.root.position;
+ const blend=weight*smooth(-.26,-.105,age)*(1-smooth(.075,.25,age));
+ if(!blend)return 0;
+ const yaw=slot.root.rotation.y;
+ if(leg.sign===-side){
+  const width=-side*.19*scale,depth=-.073*scale;
+  shufflePoint.set(turn.x+Math.cos(mid)*width+Math.sin(mid)*depth,.166*scale,
+   turn.z-Math.sin(mid)*width+Math.cos(mid)*depth);
+  const dx=shufflePoint.x-base.x,dz=shufflePoint.z-base.z;
+  // Release the anchor before the ankle crosses the hip or the leg
+  // reaches full extension. The heel can swivel around the loaded stud.
+  const hold=blend*smooth(-.065,.075,leg.sign*(dx*cos-dz*sin)/scale)*
+   (1-smooth(.34,.54,Math.hypot(dx,dz)/scale));
+  const peel=smooth(.05,.22,age);
+  shuffleHeading.setFromAxisAngle(yAxis,yaw-side*.13)
+   .multiply(rotation.setFromAxisAngle(xAxis,2.24+.24*peel));
+  offset.set(leg.sign*.015,.122,.103).applyQuaternion(shuffleHeading).multiplyScalar(scale);
+  shufflePoint.x-=offset.x;shufflePoint.z-=offset.z;
+  shufflePoint.y+=.063*peel*scale;
+  target.slerp(shuffleHeading,hold);
+  desired.lerp(shufflePoint,hold);
+  return hold;
+ }
+ const ahead=(ball.x-base.x)*sin+(ball.z-base.z)*cos;
+ const across=side*((ball.x-base.x)*cos-(ball.z-base.z)*sin);
+ const reach=smooth(.055,.26,ahead/scale)*smooth(-.16,.11,across/scale);
+ const width=side*T.MathUtils.clamp(across/scale,.095,.29);
+ const extension=T.MathUtils.clamp((ahead-radius)/scale-.192,-.12,.31);
+ const sweep=smooth(-.17,.14,age);
+ const x=scale*T.MathUtils.lerp(side*.183,width,reach);
+ const z=scale*T.MathUtils.lerp(.145*sweep-.10,extension,reach);
+ // If the ball is still under the turning hip, step over it before
+ // presenting the instep. Do not push the ball away from its path.
+ const cross=1-smooth(.12,.32,Math.hypot(x-across*side,z-ahead)/scale);
+ shufflePoint.set(base.x+cos*x+sin*z,(.258+cross*.142-.044*reach)*scale,base.z-sin*x+cos*z);
+ shuffleHeading.setFromAxisAngle(yAxis,yaw+side*(.35-.18*sweep))
+  .multiply(rotation.setFromAxisAngle(xAxis,2.31));
+ const lift=blend*(1-touch*reach);
+ desired.lerp(shufflePoint,lift);
+ target.slerp(shuffleHeading,lift);
+ return 0;
+}
+
+// Seed the next step from the actual slide recovery, not from the
+// upright run clip. Any non-turn frame or a seek drops these targets.
+export function rememberSlideFeet(slot,scale){
+ const rig=slot.dribbleRig||bind(slot);
+ rig.scale=scale;
+ for(const leg of rig.legs){
+  leg.foot.getWorldPosition(leg.turnTarget??=V());
+  leg.turning=true;
+ }
+}
+
 export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,carry=1}){
  if(!enabled||slot.runSpeed<.38&&!brace){
   const rig=slot.dribbleRig;
-  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.landing=leg.pinned=leg.shuffleSet=leg.cutSet=false;}
+  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.landing=leg.pinned=leg.shuffleSet=leg.cutSet=leg.turning=false;}
   return false;
  }
  const rig=slot.dribbleRig||bind(slot);
@@ -247,10 +305,12 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
  }
  // Always solve the support side first. Keep both original boot targets
  // in world space while the pelvis moves, including the striking foot.
- const leftFirst=brace?.plantSide?brace.plantSide>0:slot.phase<.5;
+ const pivot=ball&&brace?.pivot;
+ const leftFirst=pivot?pivot.side<0:brace?.plantSide?brace.plantSide>0:slot.phase<.5;
  for(let j=0;j<2;j++){
   const leg=rig.legs[leftFirst?j:1-j];
   const plant=brace?.plantSide===leg.sign?brace.plant:0;
+  if(!pivot||reset)leg.turning=false;
   if(!plant)leg.cutSet=false;
   if(!jockey)leg.shuffleSet=false;
   const phase=(slot.phase+(leg.sign===1?0:.5))%1;
@@ -395,7 +455,27 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
    desired.x=leg.arrival.x-offset.x;
    desired.z=leg.arrival.z-offset.z;
   }
+  if(pivot){
+   const lock=turnStep(slot,leg,scale,pivot,ball,radius,sin,cos,touch);
+   load+=(1-load)*lock;
+  }
   if(avoid&&load<1&&playable)clearBall(ball,radius,leg,scale,sin,cos,motion*playable*(1-load));
+  if(pivot){
+   // When the stride wraps, the landing pin can be well behind the
+   // last touch. Step back to it over time, clearing the turf en route.
+   const previous=leg.turnTarget??=V();
+   if(leg.turning){
+    const limit=(3.2+1.1*slot.runSpeed)*dt*scale;
+    const gap=previous.distanceTo(desired);
+    if(gap>limit){
+     desired.y=Math.max(desired.y,(.166+.054*smooth(.05,.18,(gap-limit)/scale))*scale);
+     if(dt<=0)desired.copy(previous);
+     else desired.lerp(previous,1-limit/previous.distanceTo(desired));
+    }
+   }
+   previous.copy(desired);
+   leg.turning=true;
+  }
   if(phase>.76&&(dt>0||reset&&ball)){
    leg.landing=avoid&&!plant&&playable>.5;
    if(leg.landing)leg.arrival.set(leg.sign*.015,.101,.128).applyQuaternion(target).multiplyScalar(scale).add(desired);

@@ -772,6 +772,49 @@
    }
   }
  }
+ // Find the low point between two velocity samples. The same point in
+ // pitch space is used before and after the cut, even on a paused seek.
+ function pivotRunner(f,index,id){
+  const p=f?.players[index];
+  return p?.id===id&&f.ball.carrierId===id&&!f.trail&&!f.restart&&!p.duel&&
+   !f.ball.height&&p;
+ }
+ function carryPivot(samples,i,at,index,id){
+  let best;
+  for(let j=Math.max(0,i-3);j<=i+2;j++){
+   const a=samples[j],b=samples[j+1];
+   const p=pivotRunner(a,index,id),q=pivotRunner(b,index,id);
+   if(!p||!q)continue;
+   const x=p.vx*105,z=p.vy*68,dx=q.vx*105-x,dz=q.vy*68-z;
+   const change=dx*dx+dz*dz;
+   // Two stationary samples form a short hold. Centre the transfer
+   // between them when the flanking velocities confirm a reversal.
+   const held=change<1e-6&&x*x+z*z<.01;
+   if(!held&&!(change>.25))continue;
+   const t=held?.5:-(x*dx+z*dz)/change;
+   if(t<0||t>=1)continue;
+   const age=(at-lerp(a.step,b.step,t))*.1;
+   if(!(age>=-.4&&age<=.4)||best&&Math.abs(best.age)<=Math.abs(age))continue;
+   const speed=Math.hypot(x+t*dx,z+t*dz);
+   if(speed>2.6)continue;
+   const from=pivotRunner(samples[j-1],index,id)||p,to=pivotRunner(samples[j+2],index,id)||q;
+   const ix=from.vx*105,iz=from.vy*68,ox=to.vx*105,oz=to.vy*68;
+   const enter=Math.hypot(ix,iz),leave=Math.hypot(ox,oz);
+   if(enter<speed+.14||leave<speed+.45||Math.max(enter,leave)<1.6)continue;
+   const arc=Math.atan2(iz*ox-ix*oz,ix*ox+iz*oz);
+   if(!(Math.abs(arc)>1.16))continue;
+   let clear=true;
+   for(let k=Math.min(j,i);k<=Math.max(j+1,i+1);k++){
+    if(!pivotRunner(samples[k],index,id)){clear=false;break;}
+   }
+   if(!clear)continue;
+   const dt=(b.step-a.step)*.1;
+   best={age,arc,entry:Math.atan2(ix,iz),speed,
+    x:(stridePosition(p.x,q.x,p.vx,q.vx,t,dt)-.5)*105,
+    z:(stridePosition(p.y,q.y,p.vy,q.vy,t,dt)-.5)*68};
+  }
+  return best;
+ }
  function carryTap(s,minute,i,at,id,model){
   const frames=s.frames[minute-1];
   let nearest,skip=0;
@@ -937,6 +980,8 @@
     else if(!duel&&!a.restart&&!b.restart){
      const next=nextControl(samples,i,at,index,p.id);
      if(next)carryCue.next=next;
+     const pivot=carryPivot(samples,i,at,index,p.id);
+     if(pivot)carryCue.pivot=pivot;
     }
    }
    return {...p,duel,carryCue,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
