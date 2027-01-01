@@ -834,7 +834,11 @@
    const bend=touch.bend*4*weight*(1-weight);
    x-=bend*touch.dy;y+=bend*touch.dx;
   }
-  x=clamp(x,.12,W-.12);y=clamp(y,.12,H-.12);
+  // A live pass can meet the receiving boot inside the usual 12 cm
+  // dribble margin. Preserve its measured position on the contact tick
+  // so the incoming path and the first possession sample meet exactly.
+  const margin=age===0&&Number.isFinite(touch.reach)?0:.12;
+  x=clamp(x,margin,W-margin);y=clamp(y,margin,H-margin);
   // Incoming momentum and the side-step can add up on a diagonal touch.
   // Preserve that direction, but keep a controlled ball within one stride.
   const reach=Math.hypot(x-p.x,y-p.y);
