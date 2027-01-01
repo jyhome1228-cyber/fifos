@@ -34,8 +34,10 @@ const base=process.env.CAREER_QA_URL||'http://127.0.0.1:8765/game/';
   await p.screenshot({path:'office-achievements-'+width+'.png'});
   // Opening a popup from an office route preserves its underlying DOM and route.
   await p.evaluate(()=>{window.__officeUnderlay=document.querySelector('.career-content');window.scrollTo(0,100)});
-  const beforeScroll=await p.evaluate(()=>scrollY);
+  // Playwright may scroll the non-sticky subnav into view before clicking. Measure the position at actual opening.
+  await p.locator('.career-subnav [data-tab=missions]').scrollIntoViewIfNeeded();
   await click('.career-subnav [data-tab=missions]');await popup.waitFor();
+  const beforeScroll=await popup.evaluate(d=>d._scroll.y);
   assert.equal(await p.evaluate(()=>state.tab),'achievements');
   assert.ok(await p.evaluate(()=>window.__officeUnderlay===document.querySelector('.career-content')));
   for(const group of ['daily','season','debut']){
@@ -45,7 +47,9 @@ const base=process.env.CAREER_QA_URL||'http://127.0.0.1:8765/game/';
   await popup.locator('.office-popup-bar [data-tab=rewards]').click();await popup.locator('.reward-vault').waitFor();await fit('rewards');
   await p.screenshot({path:'office-reward-'+width+'.png'});
   await p.keyboard.press('Escape');await popup.waitFor({state:'detached'});assert.equal(await p.evaluate(()=>state.tab),'achievements');
-  assert.ok(Math.abs(beforeScroll-await p.evaluate(()=>scrollY))<=2,'restore page scroll on close');
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const afterScroll=await p.evaluate(()=>scrollY);
+  assert.ok(Math.abs(beforeScroll-afterScroll)<=2,'restore page scroll on close: '+beforeScroll+' -> '+afterScroll);
   await click('.career-subnav [data-tab=rewards]');await popup.waitFor();
   // A real appointment claim must increase EP once and remain recorded.
   const before=await ep();await popup.locator('[data-onboard-claim=appointment]').click();const receipt=p.locator('dialog.fe-mission-reward[open]');await receipt.waitFor();

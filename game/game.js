@@ -2736,7 +2736,10 @@ function closeOfficePopup(d=officePopup(),navigate=false){
   if(dirty)render();
   const focus=opener?.isConnected?opener:el.querySelector('.career-subnav [data-tab="'+d.dataset.officeTab+'"]')||el.querySelector("[data-open-menu]");
   focus?.focus({preventScroll:true});
-  window.scrollTo({top:y,left:x,behavior:"instant"});
+  const restore=()=>window.scrollTo({top:y,left:x,behavior:"instant"});
+  restore();
+  // Native dialog focus restoration can settle on the next frame.
+  requestAnimationFrame(()=>{if(state.page==="dashboard"&&state.tab===route&&state.career?.id===id&&!officePopup())restore();});
  }
 }
 function managerOffice(c,t,l){
