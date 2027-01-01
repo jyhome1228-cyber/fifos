@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {adaptiveRatio,frameBudget,sustainedBudget,huddleZoom} from '../game/match-3d.mjs';
+import {pitchResolution,resolutionSample,resolutionStep,holdResolution,frameBudget,huddleZoom} from '../game/match-3d.mjs';
 import {apronGeometry} from '../game/pitch-details.mjs';
 
 test('only a lens moving into the huddle preloads distant portraits',()=>{
@@ -27,29 +27,33 @@ test('stadium apron faces upward and leaves the entire grass surface clear',()=>
  g.dispose();
 });
 
-test('sustained overload caps large buffers without reducing narrow screens further',()=>{
- assert.equal(sustainedBudget(1440,true),460/1440);
- assert.equal(sustainedBudget(390,true),1);
- assert.equal(sustainedBudget(1440,false),Infinity);
+test('only graphics recovery applies the emergency 460-pixel cap',()=>{
+ const recovered=pitchResolution(1440,810,2,{recovery:true});
+ assert.equal(recovered.start,460/1440);
+ assert.equal(recovered.top,recovered.floor);
+ const narrow=pitchResolution(390,244,2,{mobile:true});
+ assert.equal(narrow.floor,1.6);
+ assert.equal(resolutionStep(narrow.start,-1,narrow),narrow.start);
+ assert.equal(pitchResolution(1440,810,1,{full:true}).floor,1);
 });
-test('a single hitch leaves both modes alone and the full renderer retains its width target',()=>{
- for(const compact of [false,true]){
-  assert.equal(adaptiveRatio(900,.78,1,0,compact,1),.78);
-  assert.equal(adaptiveRatio(390,1,1,0,compact,1),1);
+test('a single GPU hitch leaves desktop and phone targets alone',()=>{
+ for(const mobile of [false,true]){
+  const b=pitchResolution(900,510,2,{full:true,mobile});
+  const direction=resolutionSample({stable:0,strained:0},{fps:12,p95:180,frames:8,busy:6});
+  assert.equal(direction,0);
+  assert.equal(resolutionStep(b.start,direction,b),b.start);
  }
- assert.equal(adaptiveRatio(900,.78,2,0,false,1),620/900);
- assert.equal(adaptiveRatio(390,1,3,0,false,1),1);
 });
-test('compact rendering under load respects the 15% step, lower bound and four-window recovery',()=>{
- assert.equal(adaptiveRatio(900,.78,2,0,true,1),.663);
- assert.equal(adaptiveRatio(390,1,3,0,true,1),.85);
- assert.equal(adaptiveRatio(390,1.25,3,0,true,3),1);
- assert.equal(adaptiveRatio(390,.60,3,0,true,1),.55);
- assert.equal(adaptiveRatio(390,.55,3,0,true,1),.55);
- assert.equal(adaptiveRatio(390,1,0,3,true,3),1);
- assert.equal(adaptiveRatio(390,1,0,4,true,3),1.125);
- assert.equal(adaptiveRatio(390,1,0,4,true,1),1);
- assert.equal(adaptiveRatio(390,1.25,0,4,true,3),1.25);
+test('compact rendering respects the six percent step, floor and four-window recovery',()=>{
+ const b=pitchResolution(540,300,3,{mobile:true});
+ assert.equal(b.start,1.6);
+ assert.equal(b.floor,b.start*.84);
+ assert.equal(resolutionStep(b.start,-1,b),b.start*.94);
+ assert.equal(resolutionStep(b.floor,-1,b),b.floor);
+ const history={stable:0,strained:0},good={fps:30,p95:40,frames:14,busy:0};
+ for(let i=0;i<3;i++)assert.equal(resolutionSample(history,good),0);
+ assert.equal(resolutionStep(b.floor,resolutionSample(history,good),b),b.floor*1.06);
+ assert.equal(resolutionStep(b.top,1,b),b.top);
 });
 test('stadium worker shares a warmup, replaces stale club colours and falls back on failure',async()=>{
  const calls=[],released=[];
@@ -108,21 +112,21 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
  assert.deepEqual(released,[1,2,3,4]);
 });
 
-test('review waits do not cause a post-VAR resolution drop, real slow frames still do',async()=>{
- const {restartRatio,renderBudget,softwareReliefRatio}=await import('../game/match-3d.mjs');
- assert.equal(restartRatio(1193,1,true)*1193,864);
- assert.equal(restartRatio(352,1,true),1);
+test('VAR gaps and CPU delays leave resolution alone while sustained GPU pressure remains measurable',()=>{
  const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
  const start=source.indexOf('if(paused||!metricAt||forceFrame'),end=source.indexOf('const renderTime=',start);
  assert.ok(start>0&&end>start);
- const ctx={mobileCap:()=>Infinity,adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
-  paused:false,forceFrame:false,recoveringGPU:false,sameClock:false,groupShot:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
-  width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
+ const bounds=pitchResolution(1440,810,2,{full:true});
+ const ctx={resolutionSample,resolutionStep,bounds,auto:true,host:{dataset:{}},
+  paused:false,forceFrame:false,recoveringGPU:false,sameClock:false,severe:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
+  pixelRatio:bounds.start,pendingRatio:0,software:false,graphicsFault:false,firstPresented:null,
   peakPrep:3,peakSubmit:4,peakFence:.5,peakResize:2,windowGap:8,windowPrep:3,windowSubmit:4,windowFence:.5,
-  softwareRelief:false,softwareReliefRatio,closeView:false,
-  stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
- const step=(ms,reviewBreak=false)=>{
-  ctx.now+=ms;ctx.reviewBreak=reviewBreak;
+  samples:{stable:0,strained:0},gpuFrames:0,heldWindow:false,after:5,submitStarted:1,
+  stableWindows:0,slowWindows:0,metrics:{},now:1};
+ const step=(ms,reviewBreak=false,waitedGPU=false,closeView=false)=>{
+  ctx.now+=ms;ctx.reviewBreak=reviewBreak;ctx.waitedGPU=waitedGPU;
+  ctx.protect=holdResolution({},{ruling:reviewBreak},closeView);
+  ctx.stamp=ctx.now;
   vm.runInNewContext(source.slice(start,end),ctx);
  };
  for(let i=0;i<50;i++)step(16);
@@ -133,23 +137,26 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.equal(ctx.host.dataset.frameCosts,'8,3,4,1');assert.equal(ctx.windowGap,0);
  step(16,true);step(1650,true);step(1850,true);
  for(let i=0;i<30;i++)step(16);
- assert.equal(ctx.pressure,0);
+ assert.equal(ctx.samples.strained,0);
  assert.equal(ctx.pendingRatio,0);
- for(let i=0;i<14;i++)step(105);
- assert.ok(ctx.pendingRatio>0&&ctx.pendingRatio<ctx.pixelRatio);
- // Software pressure must stay visible through a close-up. The existing
- // one-shot relief may only run after that close-up, and never twice.
- Object.assign(ctx,{software:true,softwareRelief:false,softwareReliefRatio,closeView:true,
-  pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
- for(let i=0;i<15;i++)step(225);
+ step(16,true);
+ for(let i=0;i<15;i++)step(105);
+ assert.ok(ctx.metrics.fps<10);
+ assert.equal(ctx.pendingRatio,0);
+ for(let i=0;i<10;i++)step(105,false,true);
+ assert.equal(ctx.samples.strained,2);
+ assert.equal(ctx.pendingRatio,0);
+ for(let i=0;i<5;i++)step(105,false,true);
+ assert.equal(ctx.pendingRatio,ctx.pixelRatio*.94);
+ // A close-up still reports the load. No software frame may dip below
+ // the initial density, even after the protected camera has ended.
+ ctx.bounds=pitchResolution(1193,680,1,{software:true});
+ Object.assign(ctx,{software:true,pixelRatio:ctx.bounds.start,pendingRatio:0});
+ for(let i=0;i<16;i++)step(225,false,true,true);
  assert.ok(ctx.metrics.fps<5);
+ assert.equal(ctx.samples.strained,0);
  assert.equal(ctx.pendingRatio,0);
- ctx.closeView=false;
- for(let i=0;i<8;i++)step(225);
- assert.equal(ctx.softwareRelief,true);
- assert.equal(ctx.pendingRatio,softwareReliefRatio(ctx.width,ctx.pixelRatio));
- ctx.pixelRatio=ctx.pendingRatio;ctx.pendingRatio=0;
- for(let i=0;i<8;i++)step(225);
+ for(let i=0;i<16;i++)step(225,false,true);
  assert.equal(ctx.pendingRatio,0);
 });
 

@@ -63,6 +63,25 @@ function setup(minute,{paused=false,injury=false,verified=1}={}){
   finish:()=>resolve({result:fixture("save"),frames:updated,trace:[]}),fail:()=>reject(Error("worker failed"))};
 }
 
+// Observe every draw through contact. The shot clock controls the speed of
+// the approach, but the report still owns the precise moment of the save.
+function checkSaveAtContact(h,minute,limit){
+ const {s}=h;
+ let sawApproach=false;
+ for(let frame=0;frame<limit;frame++){
+  h.advance();
+  assert.ok(s.minute<=minute,"never skip the contact minute");
+  if(s.minute===minute&&s.spatialProgress>=.1-1e-6){
+   assert.ok(sawApproach,"show the approach before contact");
+   assert.deepEqual(h.cues,["save"],"reveal the new save on the first draw at contact");
+   return;
+  }
+  if(s.minute===minute)sawApproach=true;
+  assert.deepEqual(h.cues,[],"do not reveal the save during its approach");
+ }
+ assert.fail("the shot did not reach contact at 4x");
+}
+
 test("live orders play the verified minute then reveal only the updated future",async()=>{
  for(const m of [10,75]){
   const h=setup(m),{s}=h;
@@ -82,7 +101,9 @@ test("live orders play the verified minute then reveal only the updated future",
   assert.equal(s.minute,m+1);
   // This shot is at .10, so its .12 approach already began in the
   // previous minute. Only one 16 ms draw can play after the worker wait.
-  assert.ok(Math.abs(s.spatialProgress-16/(3400/1.2))<1e-6,"do not repay time held at the boundary");
+  // At the boundary the approach is halfway through its .04 easing ramp.
+  const base=3000/s.speed,flight=1000+.66*base;
+  assert.ok(Math.abs(s.spatialProgress-16/((base+flight)/2))<1e-6,"do not repay time held at the boundary");
   h.advance(40);
   assert.deepEqual(h.cues,["save"]);
   assert.equal(s.next.fixtures[0],s.fixture);
@@ -98,9 +119,8 @@ test("a buffered instruction can play one extra immutable minute, never a second
  assert.ok(Math.abs(s.spatialProgress-(55*16-675)/750)<1e-6);
  h.advance(70);assert.equal(s.minute,12);assert.equal(s.spatialProgress,1);
  assert.deepEqual(h.cues,[]);
- h.finish();await command;h.advance(17);
- assert.deepEqual(h.cues,[],"do not reveal the save during its approach");
- h.advance();
+ h.finish();await command;
+ checkSaveAtContact(h,13,10);
  assert.equal(s.minute,13);assert.deepEqual(h.cues,["save"]);
 });
 
@@ -197,16 +217,17 @@ test("early packets extend the verified clock without committing a provisional r
  h.advance(10);h.stream(12);
  assert.equal(s.fixture,h.initial);
  assert.equal(s.orderThrough,10);
- h.advance(50);
+ h.advance(34);
  assert.equal(s.minute,11);
  assert.equal(s.orderThrough,12);
  assert.ok(s.frames[10][0].updated);
+ assert.ok(s.spatialProgress<.1);
  assert.deepEqual(h.cues,[]);
- h.advance(4);
+ checkSaveAtContact(h,11,10);
  assert.deepEqual(h.cues,["save"]);
  assert.equal(s.actions.length,0);
  assert.equal(s.next.fixtures[0],h.initial);
- h.advance(120);
+ h.advance(95);
  assert.equal(s.minute,12);
  assert.ok(s.spatialProgress>0&&s.spatialProgress<1,"save recovery uses its own clock");
  h.advance(16);
@@ -322,10 +343,13 @@ test("a validated stream removes the extra 4x minute for early orders but keeps 
  const order=early.click({liveTactic:"attacking"});
  assert.equal(early.calls[0].minute,73);
  early.stream(75);
- early.advance(44);
- assert.equal(early.s.minute,73,"finish the shot approach before the boundary");
- early.advance(2);
+ early.advance(42);
+ assert.equal(early.s.minute,73,"keep the original minute until the boundary");
+ assert.ok(early.s.spatialProgress>=.98&&early.s.spatialProgress<1);
+ early.advance();
  assert.equal(early.s.minute,74);
+ assert.ok(early.s.spatialProgress>0&&early.s.spatialProgress<.1);
+ assert.deepEqual(early.cues,[]);
  assert.equal(early.s.orderPlayback.playingPlan.tactic,"attacking");
  early.finish();await order;
  assert.equal(early.s.tactic,"attacking");

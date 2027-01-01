@@ -71,7 +71,7 @@ test("a full 3D result refreshes the saved list, keeps recalls and does not retr
   const storage={getItem(){reads++;if(unreadable&&writes)throw Error("read failed");return raw;},setItem(k,value){writes++;raw=value;}};
   const session={matchView:"3d",previous,team:{},finished:true,fulltimeShown:true,fixture:next.fixtures[0],initialPlan:{ids:[]}};
   const ctx=vm.createContext({state,window:{},liveSession:session,pendingReplacements:new WeakSet(),postMatch:null,
-   accountMode:"local",saves:[],careerStorage:()=>storage,live:{forStorage:()=>next},core:{...core,read:()=>assert.fail("must use readback")},
+   accountMode:"local",menuClubs:null,saves:[],careerStorage:()=>storage,live:{forStorage:()=>next},core:{...core,read:()=>assert.fail("must use readback")},
    FIFOSPlayerPacks:{recallLegends(p){recalls++;return p;}},rawClub(){},stopLiveTimer(){},closeFulltime(){},stopLivePitch(){},
    ownCupVictory:()=>false,crown:()=>null,cupSave:c=>c,payMatch:c=>c,firstMatchGuideActive:()=>false,render(){}});
   vm.runInContext([part("readSaves","welcomePhoto"),part("commitLive","patchSubPanel"),part("showPostmatch","renderPostmatch")].join("\n"),ctx);

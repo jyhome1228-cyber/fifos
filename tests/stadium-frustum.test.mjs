@@ -28,6 +28,11 @@ function frame(x,z,width=10){
 test('only visible technical areas run, with independent culling for warm-ups and shadow reuse after cuts',()=>{
  const {stands,benches,shadows}=field(),api=stands.userData;
  const tally=()=>benches.reduce((n,b)=>n+(b.visible?b.userData.people:0),0);
+ const drawn=()=>benches.reduce((n,{visible,geometry:g})=>{
+  if(!visible)return n;
+  const {start,count}=g.drawRange;
+  return n+g.userData.spans.filter(s=>s.element>=start&&s.element<start+count).length;
+ },0);
  const versions=()=>benches.map(m=>m.geometry.attributes.position.version);
  assert.equal(benches.length,4);
  assert.equal(tally(),32);
@@ -39,12 +44,18 @@ test('only visible technical areas run, with independent culling for warm-ups an
  for(const side of [-1,1]){
   api.cullPitch(frame(10*side,-38,10));api.updateBenches(6);
   assert.equal(tally(),13);
+  assert.equal(drawn(),13);
   assert.equal(shadows.count,13);
   api.cullPitch(frame(25*side,-38,8));api.updateBenches(9);
-  assert.equal(shadows.count,3);
+  // One of the three runners is outside this narrow view. His shadow
+  // must come back with him when the camera cuts to the full bench.
   assert.equal(tally(),3);
+  assert.equal(drawn(),2);
+  assert.equal(shadows.count,2);
   api.cullPitch(frame(20*side,-38,36));api.updateBenches(10);
   assert.equal(tally(),16);
+  assert.equal(drawn(),16);
+  assert.equal(shadows.count,16);
   for(const m of benches)assert.equal(m.visible,Math.sign(m.geometry.boundingBox.min.x)===side);
  }
  api.cullPitch(null);api.updateBenches(15);
