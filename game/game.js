@@ -5079,7 +5079,7 @@ let spatialRAF=null,spatialLast=null,halftimeTimer=null,fulltimeTimer=null;
 function stopLiveTimer(){if(liveTimer!==null){clearTimeout(liveTimer);liveTimer=null;}if(spatialRAF!==null){window.cancelAnimationFrame?.(spatialRAF);spatialRAF=null;}spatialLast=null;if(halftimeTimer!==null){clearTimeout(halftimeTimer);halftimeTimer=null;}}
 let broadcastIncidentTimers=[];
 function clearBroadcastIncidents(){broadcastIncidentTimers.forEach(clearTimeout);broadcastIncidentTimers=[];}
-function stopLivePitch(){clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();pitchController?.destroy?.();pitchController=null;}
+function stopLivePitch(keepOrders=false){if(!keepOrders&&liveSession?.frames)window.FIFOSAI?.releaseOrders?.(liveSession.frames);clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();pitchController?.destroy?.();pitchController=null;}
 // Reveal the engine's real events only as the animated shot reaches its outcome.
 function broadcastVisible(s,events,revealed,decisionCount=Infinity,incidentCount=Infinity){
  if(revealed>=events.length&&decisionCount===Infinity&&incidentCount===Infinity)return live.snapshot(s.fixture,s.minute);
@@ -6213,7 +6213,8 @@ function renderSpatialLive(s,resumeKickoff=false){
  if(s.spatialProgress===undefined){s.spatialProgress=1;s.spatialRevealed=0;s.spatialDecisions=0;}
  if(initial){
   const entry=stagedPitch;stagedPitch=null;
-  stopLivePitch();
+  // Switching presentation keeps the live replay and its worker warm.
+  stopLivePitch(true);
   // Populate the shell once with the revealed prefix. Rebuilding every
   // panel after mounting the pitch costs a second layout at kickoff.
   const visible=spatialVisible(s);shownHighlights=visible.events;
@@ -6245,7 +6246,7 @@ function renderLive(events=[],tick=false){
  const s=liveSession;if(!s)return;if(s.frames?.length)return renderSpatialLive(s);clearBroadcastIncidents();
  const art=window.FORZAHighlights,stages=tick?(art?.decisionStages(s.fixture.report,s.minute)||[]):[];
  const initial=!el.querySelector("#live-broadcast");
- if(initial){shownHighlights=live.snapshot(s.fixture,s.minute).events;stopLivePitch();window.FORZAHighlights?.warm(base);el.innerHTML=liveFrame();window.ForzaTouchline?.update(el.querySelector("#touchline"),s,live.snapshot(s.fixture,s.minute));mountMatchPitch(s);}
+ if(initial){shownHighlights=live.snapshot(s.fixture,s.minute).events;stopLivePitch(true);window.FORZAHighlights?.warm(base);el.innerHTML=liveFrame();window.ForzaTouchline?.update(el.querySelector("#touchline"),s,live.snapshot(s.fixture,s.minute));mountMatchPitch(s);}
  else{
   const set=(id,html)=>{const n=el.querySelector("#"+id);if(n)n.innerHTML=html;};
   const visible=tick&&(events.length||stages.length)?broadcastVisible(s,events,0,0):null;

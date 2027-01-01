@@ -969,7 +969,19 @@
   return worldState({official:{x:48,y:42,vx:0,vy:0,burst:6},players,ball:{...point,z:0,vx:0,vy:0,vz:0,owner:null,side,flight:null},
    restart:{kind:"kickoff",side,point,left:.5,takerId:taker.id},lastPass:null,phase:"킥오프 준비",time:0});
  }
- function nearest(list,point){let best=null,bd=Infinity;for(const p of list){const d=distance(p,point);if(d<bd){bd=d;best=p;}}return best;}
+ function nearest(list,point,exclude=null){
+  let best=null,bd=Infinity;
+  for(const p of list){
+   if(p===exclude)continue;
+   const dx=p.x-point.x;
+   if(Math.abs(dx)>=bd)continue;
+   const dy=p.y-point.y;
+   if(Math.abs(dy)>=bd)continue;
+   const d=Math.hypot(dx,dy);
+   if(d<bd){bd=d;best=p;}
+  }
+  return best;
+ }
  // The referee follows a diagonal behind play, outside the passing lane.
  // Separate state keeps the official out of selection, possession and offside.
  const flagDuration=1.55;
@@ -2096,7 +2108,15 @@
     vx-=turn*p.vy;vy+=turn*p.vx;
    }
   }
-  const dvx=vx-p.vx,dvy=vy-p.vy,a=Math.hypot(dvx,dvy),k=a>p.burst*dt?p.burst*dt/a:1;
+  const dvx=vx-p.vx,dvy=vy-p.vy,limit=p.burst*dt;
+  // Steady runners usually need only a small correction. The sum of
+  // absolute components bounds its length; near the limit keep the exact
+  // original acceleration and rounding used for turns and hard braking.
+  let k=1;
+  if(Math.abs(dvx)+Math.abs(dvy)>=limit*.99){
+   const a=Math.hypot(dvx,dvy);
+   if(a>limit)k=limit/a;
+  }
   p.vx+=dvx*k;p.vy+=dvy*k;p.x=clamp(p.x+p.vx*dt,.65,W-.65);p.y=clamp(p.y+p.vy*dt,line,H-line);
  }
  // Choose once for this encounter, independent of match RNG and frame rate.
@@ -3137,7 +3157,7 @@
    // Look up the last passer once while the ball is in flight. A
    // missing passer is valid after a send-off or a substitution.
    if(!owner&&plan.passer===undefined)
-    plan.passer=b.flight?.playerId==null?null:w.players.find(q=>q.id===b.flight.playerId&&q.active)||null;
+    plan.passer=b.flight?.playerId==null?null:plan.sides.byId.get(b.flight.playerId)||null;
    const ballCarrier=owner||plan.passer;
    if(ballCarrier&&(row>=3||wing(p)&&row>=2||middle(p)&&row>=2)&&bd>36){
     const run=attackRun(p,w,ballCarrier,bd,tx);tx=lerp(tx,run.x,bd>60?.93:.65);ty=lerp(ty,run.y,bd>60?.85:.55);
@@ -3163,8 +3183,8 @@
     ty=lerp(ty,34,weak?.24:.06);
     if(boxCover)ty=lerp(ty,34+clamp((b.y-34)*.45,-6,6)+(p.ay<34?-3:3),.55*boxCover);
     let threat=null,score=0,marked=null,markScore=0;
-    for(const q of w.players){
-     if(!q.active||q.side===p.side||q===owner||!front(q))continue;
+    for(const q of plan.sides.runners[other(p.side)]){
+     if(q===owner)continue;
      const run=-q.vx*d,gap=depth(q,d)-depth(p,d),lateral=Math.abs(q.y-p.y);
      // Track a dangerous striker before the pass arrives. The centre back
      // in their channel shades the receiver, while the other holds shape.
@@ -3180,8 +3200,8 @@
      const nextY=q.y+q.vy*anticipation;
      const cost=Math.abs(nextY-p.y)+Math.abs(gap)*.3;
      let covered=false;
-     for(const mate of w.players){
-      if(mate===p||!mate.active||mate.side!==p.side||mate.row!==1||mate===press)continue;
+     for(const mate of plan.sides.backs[p.side]){
+      if(mate===p||mate===press)continue;
       if(Math.abs(nextY-mate.y)+Math.abs(q.x-mate.x)*.3+.75<cost){covered=true;break;}
      }
      if(covered&&!dangerousCarrier(q))continue;
@@ -3229,7 +3249,7 @@
    if(row===1&&fullback(p)&&p.detail.fullbacks==="normal"&&ment>=0&&owner?.row>=2&&
       bd>34&&bd<78&&(p.ay-34)*(b.y-34)>0&&Math.abs(b.y-34)>8&&
       affinity(p,"delivery")>=.43&&flow(w,p.side).protect<.40&&
-      w.players.filter(q=>q.active&&q.side===p.side&&q.row===1&&q!==p&&depth(q,d)<bd-6).length>=2){
+      plan.sides.backs[p.side].filter(q=>q!==p&&depth(q,d)<bd-6).length>=2){
     tx=Math.max(tx,Math.min(bd+1,supportLine(w,p,plan)-1.5,85));
     ty=lerp(ty,34+Math.sign(p.ay-34)*27,.55);
    }
@@ -3425,8 +3445,12 @@
     const pace=(6.875+skillDelta(p.pace)*.054)*(.78+.22*p.fatigue/100);
     // Price the turn from the runner's current velocity. A runner at full
     // speed in the opposite direction cannot reverse in the next tick.
+    // The margin can never be below distance minus pace*time and
+    // the ball allowance (1.55 m). Rebound bonuses add at most .64 m.
+    const dx=x-p.x,dy=y-p.y,limit=gap+pace*t+2.25;
+    if(Math.abs(dx)>limit||Math.abs(dy)>limit)continue;
     const travel=Math.min(.5*p.burst*t*t,pace*Math.max(.1,t-.45));
-    const dx=x-p.x,dy=y-p.y,dist=Math.hypot(dx,dy);
+    const dist=Math.hypot(dx,dy);
     const margin=Math.max(dist-pace*t,
      Math.hypot(dx-p.vx*inertia,dy-p.vy*inertia)-travel)-(f?.deflected?1.2:1.55);
     // Small commitment bonus prevents two runners exchanging roles
@@ -3454,7 +3478,7 @@
   const aim=landing?f.point:loose?{x:clamp(b.x+b.vx*.32,1,W-1),y:clamp(b.y+b.vy*.32,1,H-1)}:b;
   const chase={support:{},aim:landing||loose?aim:null,meet:{}};
   for(const side of ["home","away"]){
-   const list=sides[side].filter(p=>p.row>0);
+   const list=sides.field[side];
    const receiver=f?.kind==="pass"&&f.age<(f.travelTime??1.5)+.25?list.find(p=>p.id===f.receiver):null;
    // Read dangerous through passes from their trajectory. Send only the
    // first interceptor and keep the second defender goal-side.
@@ -3465,7 +3489,7 @@
    chase[side]=receiver||meet?.player||nearest(list,aim);
    chase.meet[side]=meet||aim;
    if(chase.aim){
-    const helper=nearest(list.filter(p=>p!==chase[side]),chase.meet[side]);
+    const helper=nearest(list,chase.meet[side],chase[side]);
     if(helper&&distance(helper,chase.meet[side])<18)chase.support[side]=helper;
    }
   }
@@ -4823,15 +4847,33 @@
    movePlayer(w,p,plan,check,urgent);
   }
  }
+ // Membership is stable between the same boundaries used for the active
+ // list. Keep references in lineup order: ties and in-step marking depend
+ // on that order, and the referenced positions change during every step.
+ function makeSides(){
+  return {home:[],away:[],field:{home:[],away:[]},backs:{home:[],away:[]},
+   runners:{home:[],away:[]},byId:new Map(),changed:true};
+ }
+ function refreshSides(sides,players,roster){
+  players.length=sides.home.length=sides.away.length=0;
+  sides.field.home.length=sides.field.away.length=0;
+  sides.backs.home.length=sides.backs.away.length=0;
+  sides.runners.home.length=sides.runners.away.length=0;
+  sides.byId.clear();
+  for(const p of roster)if(p.active){
+   players.push(p);sides[p.side].push(p);
+   if(p.row>0)sides.field[p.side].push(p);
+   if(p.row===1)sides.backs[p.side].push(p);
+   if(front(p))sides.runners[p.side].push(p);
+   if(!sides.byId.has(p.id))sides.byId.set(p.id,p);
+  }
+  sides.changed=false;
+ }
  function step(w,minute,index,rng,events,incidents,decisions,policy,players,sides){
   w.time+=DT;const b=w.ball;
   // Membership only changes on a minute boundary, a card or a command
   // during added time. Keep these lists out of the replay snapshots.
-  if(index===1||sides.changed){
-   players.length=sides.home.length=sides.away.length=0;
-   for(const p of w.players)if(p.active){players.push(p);sides[p.side].push(p);}
-   sides.changed=false;
-  }
+  if(index===1||sides.changed)refreshSides(sides,players,w.players);
   if(w.parry&&w.time-w.parry.time>2.6&&!b.flight?.rebound)w.parry=null;
   if(w.secure&&w.secure.id!==b.owner)w.secure=null;
   if(w.scoop&&w.scoop.keeperId!==b.owner)w.scoop=null;
@@ -4840,21 +4882,25 @@
    const r=w.restart;
    if(r.left<2.15)delete r.contact;
    if(!players.some(p=>p.id===r.takerId)){
-    const newTaker=nearest(sides[r.side].filter(p=>p.row>0),r.point);
+    const newTaker=nearest(sides.field[r.side],r.point);
     r.takerId=newTaker.id;newTaker.x=newTaker.tx=W/2-newTaker.dir*.75;newTaker.y=newTaker.ty=34;
    }
    if((r.left-=DT)<=1e-8)centrePass(w,r,players);
    return;
   }
-  const owner=b.owner==null?undefined:players.find(p=>p.id===b.owner);if(b.owner&&!owner)b.owner=null;
+  const owner=b.owner==null?undefined:sides.byId.get(b.owner);if(b.owner&&!owner)b.owner=null;
   if(w.receipt?.marginM>1e-8&&owner?.id!==w.receipt.playerId){
    flag(w,w.receipt.call,minute,index/STEPS,decisions);return;
   }
   const chasers=w.restart||owner?{support:{}}:pursuit(sides,b);
   const defend=other(b.side);
   let first,second,closest=Infinity,backup=Infinity;
-  for(const p of sides[defend])if(p.row>0){
-   const gap=distance(p,b);
+  for(const p of sides.field[defend]){
+   const dx=p.x-b.x;
+   if(Math.abs(dx)>=backup)continue;
+   const dy=p.y-b.y;
+   if(Math.abs(dy)>=backup)continue;
+   const gap=Math.hypot(dx,dy);
    if(gap<closest){second=first;backup=closest;first=p;closest=gap;}
    else if(gap<backup){second=p;backup=gap;}
   }
@@ -4889,8 +4935,8 @@
    if(dest){line=Math.max(2.5,depth(dest,d)-1.6);y=lerp(dest.y,34,.09);}
    ax=fx(line,d);ay=y;
    best=Infinity;
-   for(const q of sides[defend]){
-    if(q.row!==1||q===press||q.slipUntil>w.time||q===cover&&distance(q,b)<3)continue;
+   for(const q of sides.backs[defend]){
+    if(q===press||q.slipUntil>w.time||q===cover&&distance(q,b)<3)continue;
     const cost=Math.hypot(q.x-ax,q.y-ay)+(q.position==="CB"?0:3)-(q.id===w.anchor?1.6:0);
     if(cost<best){anchor=q;best=cost;}
    }
@@ -4904,8 +4950,8 @@
    ix=fx(clamp(bd-6,4,21),d);
    iy=34+clamp((b.y-34)*.61,-10,10);
    let best=Infinity;
-   for(const q of sides[defend]){
-    if(q.row!==1||q===press||q===anchor||q.slipUntil>w.time)continue;
+   for(const q of sides.backs[defend]){
+    if(q===press||q===anchor||q.slipUntil>w.time)continue;
     const cost=Math.hypot(q.x-ix,q.y-iy)+(q.position==="CB"?0:2);
     if(cost<best){best=cost;insideCover=q;}
    }
@@ -4967,7 +5013,7 @@
   if(scheme)for(const p of players)if(scheme.starts[p.id]&&(corner||p.row||scheme.joiningId===p.id)){
    const target=cornerTarget(p,w,scheme);p.tx=target.x;p.ty=target.y;p.think=0;
   }
-  movePlayers(w,players,{owner,press,cover,support,individual,closest,doubleCover,chasers,minute,corner,set,scheme,split,overload,offside:null,passer:undefined,
+  movePlayers(w,players,{sides,owner,press,cover,support,individual,closest,doubleCover,chasers,minute,corner,set,scheme,split,overload,offside:null,passer:undefined,
    anchor,ax,ay,insideCover,ix,iy,screen,screenX,screenY});
   const keeperHit=separate(players,w);
   // Only the active ball phase needs to inspect this tick. Keep
@@ -5496,8 +5542,16 @@
   let intercept=null,interceptT=2,edgeT=1,interceptDistance=Infinity;
   if(b.x<0||b.x>W)edgeT=Math.min(edgeT,clamp(((b.x<0?0:W)-old.x)/(dx||1),0,1));
   if(b.y<0||b.y>H)edgeT=Math.min(edgeT,clamp(((b.y<0?0:H)-old.y)/(dy||1),0,1));
+  // Only outfielders outside the entire swept segment can be skipped.
+  // Leave 3 m for the largest read radius (2.502 m), stretched blocks,
+  // and every skill trigger. A keeper or trick marker can still produce
+  // a replay cue without touching the ball.
+  const left=Math.min(old.x,b.x)-3,right=Math.max(old.x,b.x)+3;
+  const top=Math.min(old.y,b.y)-3,bottom=Math.max(old.y,b.y)+3;
+  const trickMarker=f?.trick?f.markerId:null;
   // Close-range shots may reach the line within the first time step.
   if(f?.kind==="shot"||f?.trick||f?.age>.12||!f)for(const p of players){
+   if(p.row&&p.id!==trickMarker&&(p.x<left||p.x>right||p.y<top||p.y>bottom))continue;
    // A lunging player can still block a shot but cannot trap a pass until planted.
    if(f?.kind!=="shot"&&w.missed?.id===p.id&&w.time-w.missed.time<.25)continue;
    if(p.slipUntil>w.time||w.shotLanding?.id===p.id&&w.time-w.shotLanding.at<.55)continue;
@@ -6221,7 +6275,7 @@
   w.score=previous?.score||{home:0,away:0};
   w.scoreOffset=previous?.scoreOffset||opts.scoreOffset||{home:0,away:0};
   w.firstLeg=previous?.firstLeg??!!opts.firstLeg;
-  const active=[],sides={home:[],away:[]};
+  const active=[],sides=makeSides();
   for(let minute=after+1;minute<=end;minute++){
    w.addedMinute=addedMinute;if(addedMinute)w.foulMinute=null;
    const rng=root.FIFOSMatch.rng(seed+"|spatial|"+minute),samples=[],events=[];

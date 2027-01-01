@@ -109,7 +109,22 @@
  const source=root.document?.currentScript?.src;
  let worker=null,workerEpoch=0,busy=false,idle,busyTask=null;
  function retire(){
-  clearTimeout(idle);worker?.terminate();worker=null;
+  clearTimeout(idle);
+  if(worker){
+   worker.onmessage=worker.onmessageerror=worker.onerror=null;
+   worker.terminate();worker=null;
+  }
+ }
+ // Teardown may race the last preview. Let its promise finish so a
+ // committed order never hangs or starts a fallback on the UI thread.
+ function releaseOrders(frames){
+  if(!frames)return;
+  replaySegments.delete(frames);
+  const current=worker;
+  if(!current)return;
+  if(!busy){retire();return;}
+  const close=()=>{if(worker===current&&!busy)retire();};
+  busyTask?.then(close,close);
  }
  function warmOrders(){
   if(worker){
@@ -118,7 +133,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-orders5-contact",source));
+   worker=new Worker(new URL("order-worker.js?v=pacing8-motion6-24-story16-quick16-orders5-contact",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -225,10 +240,11 @@
    // contiguous chunks and keep the previous replay live until commit.
    let timer=setTimeout(fail,12000),cursor=played;
    const restored=[];
+   let prefixSnapshot;
    const validPrefix=result=>{
     const snapshot=root.FIFOSLive?.snapshot;
     return played===0||!snapshot||!fixture.report||
-     JSON.stringify(snapshot(fixture,played))===JSON.stringify(snapshot(result,played));
+     (prefixSnapshot??=JSON.stringify(snapshot(fixture,played)))===JSON.stringify(snapshot(result,played));
    };
    worker.onerror=worker.onmessageerror=fail;
    worker.onmessage=async({data})=>{
@@ -335,22 +351,52 @@
  // segment. roles() rebuilds skill, lineup, tactical and fitness data
  // from the new teams. Keep the movement and mental state it inherits,
  // including the old slot used to position an incoming substitute.
- function orderCheckpoint(world){
-  const players=world.players.map(p=>({
-   id:p.id,side:p.side,index:p.index,subAt:p.subAt,
-   x:p.x,y:p.y,vx:p.vx,vy:p.vy,tx:p.tx,ty:p.ty,
-   mental:p.mental,styleReads:p.styleReads,errorAt:p.errorAt,
-   think:p.think,drive:p.drive,slipUntil:p.slipUntil,hold:p.hold,
-   burstUntil:p.burstUntil,burstSide:p.burstSide,burstStart:p.burstStart,
-   knock:p.knock,roll:p.roll,cutOffset:p.cutOffset,evade:p.evade,
-   duel:p.duel,duelRead:p.duelRead,duelTrail:p.duelTrail,
-   shieldExit:p.shieldExit,duelCount:p.duelCount,firstTouch:p.firstTouch,
-   runIn:p.runIn,shotCount:p.shotCount,lastShot:p.lastShot
-  }));
-  // Metrics are already in the report. The next minute recomputes
-  // marking assignments and both sides' matchups before movement.
-  return structuredClone({...world,players,metrics:undefined,markTargets:undefined,
+ function orderCheckpoint(world,packed=false){
+  // Only the running player's numeric channels change every tick. Store
+  // them together without rounding, constructing role objects only when
+  // a new command actually branches at this minute. Optional moves stay
+  // separate and keep their exact null / undefined / object semantics.
+  const values=new Float64Array(world.players.length*19),sheets=[];
+  let i=0;
+  for(const p of world.players){
+   values[i++]=p.x;values[i++]=p.y;values[i++]=p.vx;values[i++]=p.vy;
+   values[i++]=p.tx;values[i++]=p.ty;values[i++]=p.errorAt;values[i++]=p.think;
+   values[i++]=p.drive;values[i++]=p.hold;values[i++]=p.burstUntil;
+   values[i++]=p.burstSide;values[i++]=p.burstStart;values[i++]=p.cutOffset;
+   values[i++]=p.evade;values[i++]=p.duelCount;values[i++]=p.runIn;
+   values[i++]=p.shotCount;values[i++]=p.lastShot;
+   sheets.push([p.id,p.side,p.index,p.subAt,p.mental,p.styleReads,p.slipUntil,
+    p.knock,p.roll,p.duel,p.duelRead,p.duelTrail,p.shieldExit,p.firstTouch]);
+  }
+  // Slice the mutable graph once. The motion buffer is already private.
+  const copy=structuredClone({...world,players:sheets,metrics:undefined,markTargets:undefined,
    matchup:undefined,oppositionOrders:undefined});
+  copy.orderMotion=values;
+  return packed?copy:resumeOrderWorld(copy);
+ }
+ function resumeOrderWorld(copy){
+  if(!copy?.orderMotion)return copy;
+  const values=copy.orderMotion;
+  let i=0;
+  copy.players=copy.players.map(([id,side,index,subAt,mental,styleReads,slipUntil,
+   knock,roll,duel,duelRead,duelTrail,shieldExit,firstTouch])=>({
+   id,side,index,subAt,x:values[i++],y:values[i++],vx:values[i++],vy:values[i++],
+   tx:values[i++],ty:values[i++],mental,styleReads,errorAt:values[i++],think:values[i++],
+   drive:values[i++],slipUntil,hold:values[i++],burstUntil:values[i++],
+   burstSide:values[i++],burstStart:values[i++],knock,roll,
+   cutOffset:values[i++],evade:values[i++],duel,duelRead,duelTrail,shieldExit,
+   duelCount:values[i++],firstTouch,runIn:values[i++],shotCount:values[i++],lastShot:values[i++]
+  }));
+  delete copy.orderMotion;
+  return copy;
+ }
+ // The report is mutable during added time, while roles, matchup and
+ // metrics in the end-of-segment world will all be rebuilt on resume.
+ function checkpointResult(result){
+  if(!result.spatialState?.players)return structuredClone({...result,frames:[]});
+  const data=structuredClone({...result,frames:[],spatialState:undefined});
+  data.spatialState=orderCheckpoint(result.spatialState,true);
+  return data;
  }
  // A tactical instruction can end a segment before the next AI decision.
  // Ship only the requested world, never a whole archive of minute states.
@@ -470,7 +516,7 @@
    if(worlds||stream){
     options.onOrderMinute=part=>{
      const through=part.minute;
-     if(worlds&&part.world&&through<endMinute&&through<=archiveUntil)worlds.set(through,orderCheckpoint(part.world));
+     if(worlds&&part.world&&through<endMinute&&through<=archiveUntil)worlds.set(through,orderCheckpoint(part.world,true));
      if(!stream||through!==first&&through!==second)return;
      const shots=timeline.concat(part.timeline);
      const goals=side=>shots.filter(e=>e.type==="goal"&&e.side===side).length;
@@ -483,7 +529,8 @@
    }
    const cached=reuse&&reusable&&segmentThrough(prior.segments?.get(minute),minute,endMinute);
    const r=cached?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
-   const entry=save&&(cached||{until:endMinute,worlds,data:structuredClone({...r,frames:[]})});
+   if(cached)resumeOrderWorld(r.spatialState);
+   const entry=save&&(cached||{until:endMinute,worlds,data:checkpointResult(r)});
    if(entry)segments.set(minute,entry);
    if(!initial)initial=r.report;final=r.report;
    const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
@@ -501,6 +548,7 @@
     // Carry the exact normalized stoppage events, fatigue and world across
     // later instructions. The active simulation must own its mutable copy.
     const half=structuredClone(cached.half);
+    resumeOrderWorld(half.spatialState);
     ({timeline,decisions,incidents,base,homeRecords,awayRecords,spatialState}=half);
     spatialMetrics[44]=half.metrics;possessions[44]=half.possession;
     addedTime.first=half.info;trace.at(-1).endBase={...base};
@@ -567,7 +615,8 @@
     // uncommon packets so the normal command and bench logic stays intact.
     if(entry&&minute===45&&!actions.some(e=>e.minute===45&&e.step)){
      entry.half=structuredClone({timeline,decisions,incidents,base,homeRecords,awayRecords,
-      spatialState,metrics:spatialMetrics[idx],possession:possessions[idx],info});
+      metrics:spatialMetrics[idx],possession:possessions[idx],info});
+     entry.half.spatialState=orderCheckpoint(spatialState,true);
     }
    }
    // Stoppage time must finish appending samples before transfer.
@@ -583,6 +632,6 @@
   report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={canPreviewOrder,warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
+ root.FIFOSAI={releaseOrders,canPreviewOrder,warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
 })(globalThis);
 
