@@ -149,7 +149,11 @@ export function sculpt(base,positions,shape,look){
    const seam=band(.626,.688,.728,.96,y)*fade(.028,.224,ax)*(1-fade(.234,.30,ax));
    u=x*(1+.046*shoulder-.037*waist-.024*hips+bulk*(.72*chest+.6*waist+.45*hips))-.029*side*seam;
    w=z*(1+.105*chest-.033*waist-.025*hips+bulk*(.85*chest+.72*waist+.4*hips));
-   v+=.005*trap+.003*cap;
+   v+=.003*trap+.006*cap;
+   // Keep the outer shoulder round through the turn into the sleeve.
+   const deltoid=band(.124,.176,.219,.268,ax)*band(1.297,1.386,1.451,1.492,y);
+   u+=side*.006*deltoid;
+   w+=(z+.006)*.21*deltoid;
    v+=.009*band(.11,.155,.191,.24,ax)*band(1.36,1.42,1.45,1.50,y);
    u+=side*(.004+bulk*.018)*cap;
    w+=z*(.065*cap+.028*trap);

@@ -605,3 +605,82 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
  layout(approved).addEventListener('dispose',()=>released++);
  approved.dispose();medium.dispose();assert.equal(released,1);
 }
+
+// Exercise the real shirt topology after fitting the two auxiliary joints.
+// Sample a ring around each sleeve in 3D, independent of camera angle.
+{
+ const {prepareShoulders,poseShoulders}=await import('../game/shoulder-rig.mjs');
+ const {twoJointRig}=await import('../game/match-3d.mjs');
+ const template=cloneSkeleton(avatar),source=skinOf(template);
+ source.geometry=source.geometry.clone();
+ const {position,skinIndex:j,skinWeight:w}=source.geometry.attributes;
+ const rings=[5,8].map(arm=>{
+  const ids=[];
+  for(let i=0;i<position.count;i++){
+   if(Math.abs(position.getY(i)-1.44715)<.0001&&j.getX(i)===arm)ids.push(i);
+  }
+  assert.equal(ids.length,26);
+  return ids;
+ });
+ const original=position.array.slice();
+ prepareShoulders(source);
+ const fitted=position.array.slice();
+ prepareShoulders(source);
+ assert.deepEqual(position.array,fitted);
+ assert.equal(source.skeleton.bones.length,19);
+ assert.ok(twoJointRig(w));
+ for(let i=0;i<position.count;i++){
+  assert.ok(Math.abs(w.getX(i)+w.getY(i)-1)<1e-6);
+  assert.ok(j.getX(i)<19&&j.getY(i)<19);
+  if(original[i*3+1]<1.30||original[i*3+1]>1.54)
+   for(let a=0;a<3;a++)assert.equal(position.array[i*3+a],original[i*3+a]);
+ }
+ const model=cloneSkeleton(template),root=new T.Group(),skin=skinOf(model);
+ root.add(model);
+ const slot={avatar:model,root,skin};
+ const xyz=position.clone();
+ sculpt(position,xyz,buildFor({id:'sleeve-test'}));
+ skin.geometry=skin.geometry.clone().setAttribute('position',xyz);
+ const point=new T.Vector3();
+ // Opposite points on a cross-section must stay separated even when
+ // the outer seam and the top of the chest are facing the camera.
+ const edges=rings.map(ids=>{
+  const result=[];
+  for(const i of ids){
+   const a=new T.Vector3().fromBufferAttribute(xyz,i);
+   let diameter=0,other;
+   for(const k of ids){
+    const d=point.fromBufferAttribute(xyz,k).distanceTo(a);
+    if(d>diameter){diameter=d;other=k;}
+   }
+   result.push([i,other,diameter]);
+  }
+  return result;
+ });
+ const at=i=>skin.applyBoneTransform(i,new T.Vector3().fromBufferAttribute(xyz,i));
+ const cap=skin.skeleton.bones[17];
+ assert.notEqual(cap,source.skeleton.bones[17]);
+ poseShoulders(slot);
+ const rest=cap.position.clone();
+ let min=1;
+ for(const style of ['wings','fists','sky','jump','badge','clap','ear','corner','knees','punch']){
+  for(let i=1;i<350;i+=2){
+   celebratePose(slot,i/100,true,{celebrationStyle:style});
+   poseShoulders(slot);
+   root.updateMatrixWorld(true);
+   if(style==='sky'&&i===121)assert.ok(cap.position.y>rest.y+.03);
+   for(const ring of edges)for(const [a,b,width] of ring)min=Math.min(min,at(a).distanceTo(at(b))/width);
+  }
+ }
+ assert.ok(min>.55,'collapsed sleeve '+min);
+ resetCelebration(slot);poseShoulders(slot);
+ assert.ok(cap.position.equals(rest),'seek back to neutral');
+ assert.ok(source.skeleton.bones[17].position.equals(source.skeleton.bones[5].position));
+ for(const side of [-1,1]){
+  const behind={x:side*.62,z:-.53,height:179,weight:1};
+  celebratePose(slot,2.8,true,{cheerVariant:0,join:1,huddle:[behind]});
+  assert.equal(slot.celebrationContacts,0,'no shoulder tap behind the player');
+  resetCelebration(slot);
+ }
+ console.log('PASS: ten celebrations, both sleeves, independent clavicles and rear reach limit');
+}

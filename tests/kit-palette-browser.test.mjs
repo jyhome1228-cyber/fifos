@@ -14,18 +14,21 @@ try{
  const result=await page.evaluate(async base=>{
   const {THREE:T,GLTFLoader,cloneSkeleton}=await import(base+'3d-test/vendor/three-runtime.mjs');
   const {kitPalette,twoJointRig,bindTwoJoints,fieldLayout}=await import(base+'match-3d.mjs');
+  const {prepareShoulders,poseShoulders}=await import(base+'shoulder-rig.mjs');
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1.6,1.6,1.45,-1.45,.1,20);
   camera.position.set(0,1,6); camera.lookAt(0,1,0);
   const renderer=new T.WebGLRenderer({antialias:false}),gl=renderer.getContext();
   const target=new T.WebGLRenderTarget(384,320);
   renderer.setRenderTarget(target);
   const model=(await new GLTFLoader().loadAsync(base+'3d-test/assets/player-03.glb')).scene;
+  model.traverse(node=>{if(node.isSkinnedMesh)prepareShoulders(node);});
   scene.add(new T.AmbientLight(0xffffff,2));
   const avatars=[-1,1].map(side=>{
    const actor=cloneSkeleton(model);
    scene.add(actor);actor.position.x=.7*side;
    let mesh;actor.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
    const slim=twoJointRig(mesh.geometry.attributes.skinWeight),rig=mesh.skeleton;
+   if(!slim||rig.bones.length!==19)throw Error('unexpected shoulder rig');
    const Kit=side===1?T.MeshBasicMaterial:T.MeshLambertMaterial;
    const stock=new Kit({color:side===1?0x44aaff:0xff5522});
    if(slim)stock.onBeforeCompile=bindTwoJoints;
@@ -49,6 +52,8 @@ try{
    for(const a of avatars){
     a.actor.rotation.y=a.side*(.24+i*.13);
     a.joint.rotation.x=.19*i*a.side;
+    a.actor.getObjectByName('upper_armL').rotateZ(.21);
+    poseShoulders({skin:a.mesh});
    }
    const stock=render('stock'),before=uploads,fast=render('fast');
    fastUploads+=uploads-before;
@@ -88,6 +93,7 @@ try{
       if(prop==='rotation')node.quaternion.fromArray(values,k*4);
       else node[prop==='translation'?'position':'scale'].fromArray(values,k*3);
      }
+     poseShoulders({skin:mesh});
      mesh.geometry=ref;const before=render('fast');
      mesh.geometry=packed;const after=render('fast');
      if(!before.some((v,i)=>i%4!==3&&v!==0))throw Error('empty clip '+action);

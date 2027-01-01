@@ -1,5 +1,6 @@
 // A broadcast cutaway. Sampled from elapsed presentation time, never match RNG.
 import {THREE as T,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
+import {poseShoulders} from './shoulder-rig.mjs?v=shoulder1';
 import {contactPose,resetContact} from './contact-pose.mjs?v=flow18-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 const ease=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 // Integral of smoothstep velocity. Multiplying distance by ease overshoots
@@ -240,6 +241,7 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
     reach(patient,outside,target,ease(3.7,4.68,t));
    }
   }
+  for(const actor of actors)if(actor.root.visible)poseShoulders(actor);
   const visible=players.map(p=>p.root.visible),showBall=ball.visible,showGround=ground.visible;
   players.forEach(p=>p.root.visible=false);ball.visible=ground.visible=false;unit.visible=true;
   lens.aspect=camera.aspect;lens.updateProjectionMatrix();

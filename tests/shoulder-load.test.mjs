@@ -8,13 +8,15 @@ const require=createRequire(import.meta.url);
 for(const mod of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+mod+".js");
 const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
 const detail=FIFOSTactics.normalize(),options={seed:"shoulder",homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced"};
-function contest(closing,tangent){
+function contest(closing,tangent,allowFollowUp=true){
  const world=S.run(home,away,{...options,endMinute:0}).world;
  world.restart=null;
  for(const p of world.players)Object.assign(p,{x:(p.side==="home"?5:55)+p.index*4,y:p.side==="home"?7:61,vx:0,vy:0,think:0});
  const p=world.players[6],q=world.players[17];
  Object.assign(p,{x:50,y:34,vx:4,vy:closing});
  Object.assign(q,{x:50,y:35.24,vx:4-tangent,vy:-closing});
+ // Isolate recovery from the next reach using the normal post-step cooldown.
+ if(!allowFollowUp)world.replant={id:q.id,until:world.time+.8};
  Object.assign(world.ball,{x:p.x+.75,y:p.y,owner:p.id,side:p.side});
  const report=S.run(home,away,{...options,endMinute:1,captureFrames:true,previous:world});
  const session={frames:report.frames,team:home,opponent:away,ownHome:true,fixture:{report}};
@@ -61,7 +63,7 @@ test('a matched run holds the shoulder, a brush releases, and only opponents can
 });
 
 test('only an applied shoulder impulse carries through separation, until another challenge takes over',()=>{
- const strong=contest(2,0),brush=contest(.4,0),trip=contest(2,4);
+ const strong=contest(2,0,false),brush=contest(.4,0,false),trip=contest(2,0);
  assert.ok(strong.hit.impulse>.8&&strong.hit.otherImpulse>.8);
  assert.ok(strong.hit.otherImpulse>strong.hit.impulse);
  assert.equal(brush.hit.impulse,0);

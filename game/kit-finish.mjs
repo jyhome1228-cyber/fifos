@@ -21,13 +21,18 @@ export function finishKit({data,width,height},hex,shortHex){
    const k=(j*width+i)*4,r=data[k],g=data[k+1],b=data[k+2];
    const lum=.24*r+.46*g+.30*b;
    const x=(i+.5)*1312/width,back=x>656,d=Math.abs(x-(back?983:327));
-   const blue=b>r*1.09&&b>g*1.05&&b-r>7;
+   // The scan bakes a very dark armpit into the inside of each sleeve.
+   // Keep that fold in the fabric colour as the arm rotates into view.
+   const under=y>228&&y<357&&d>85&&d<156?
+    clamp((d-85)/24)*clamp((156-d)/32)*clamp((y-228)/42)*clamp((357-y)/35):0;
+   const blue=b>r*1.09&&b>g*1.05&&b-r>7||under>0&&lum<47&&b>=r;
    let base=shirt,edge=trim,weight=0,shade=clamp(.12+.88*lum/48,.47,1.43);
    if(y<593&&blue){
     // Follow the original raglan cut, including the oblique sleeve openings.
     const panel=clamp((d-58-(y-194)*.57)/11)*clamp((353-y)/34);
     const side=clamp((d-84-Math.abs(y-418)*.16)/12)*clamp((y-290)/45);
     shade*=1-.12*panel-.26*side;
+    shade+=under*Math.max(0,.83-shade)*.84;
     // Preserve highlights over the rib cage and diagonal tension at the hem.
     const fold=clamp((y-405)/85)*clamp((574-y)/34)*clamp((115-d)/28);
     // Alternating light and occlusion along curving tension lines,
@@ -43,7 +48,9 @@ export function finishKit({data,width,height},hex,shortHex){
     if(y<258){
      const rim=back?181+d*.028:182+34*Math.sqrt(Math.max(0,1-(d/52)**2));
      if(d<53)weight=.92*stripe(y-rim,5);
-     if(d>51&&d<127)weight=Math.max(weight,.79*stripe(y-203-(d-52)*.46,4.2)*clamp((127-d)/12));
+     // Taper into the upper chest before the projected stripe wraps
+     // around the independent sleeve island.
+     if(d>51&&d<105)weight=Math.max(weight,.74*stripe(y-203-(d-52)*.41,3.6)*clamp((105-d)/21));
     }
     if(y>302&&y<390&&d>123){
      const cuff=y-356+(d-149)*.42;

@@ -5,6 +5,12 @@ const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();
 const shoulder=Q(), forearm=Q(), wrist=Q(), frame=new T.Matrix4();
 const wristPitch=Q(),wristAxis=new T.Vector3(1,0,0),wristRoll=new T.Vector3(0,1,0);
+// Player 03 uses the same local +Y axis for both arm segments.
+const forearmRoll=.65;
+const armAxes=[-1,1].map(side=>({
+ upper:Q().setFromAxisAngle(wristRoll,side*1.26),
+ lower:Q().setFromAxisAngle(wristRoll,side*forearmRoll)
+}));
 const target=V(),local=V(),gaze=V(),shoulderPoint=V(),worldToChest=new T.Matrix4();
 const clamp=T.MathUtils.clamp;
 
@@ -64,12 +70,18 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  elbow.copy(reach).multiplyScalar(along).addScaledVector(outward,Math.sqrt(Math.max(0,first*first-along*along)));
  pointAlong(elbow,shoulder);
  pointAlong(reach.multiplyScalar(distance).sub(elbow),forearm);
+ // The elbow plane determines aim but the scan's local roll differs from
+ // that plane. Match the upper arm and forearm about their long axes so
+ // the two sides of the sleeve do not nearly cancel during skinning.
+ const axes=armAxes[side<0?0:1];
+ shoulder.multiply(axes.upper);
+ forearm.multiply(axes.lower);
  a.quaternion.slerp(shoulder,weight);
  b.quaternion.slerp(shoulder.invert().multiply(forearm),weight);
  // The hand is a rigid mitten mesh (no individual finger bones).
  // Keep the palm aligned with the forearm, with only modest natural
  // flexion. Extreme pronation belongs in the forearm, not the wrist.
- wrist.setFromAxisAngle(wristRoll,side*clamp(twist*.43,-.54,.54));
+ wrist.setFromAxisAngle(wristRoll,side*(clamp(twist*.43,-.54,.54)-forearmRoll));
  wrist.multiply(wristPitch.setFromAxisAngle(wristAxis,-.07+.10*salute));
  c.quaternion.slerp(wrist,weight);
 }
@@ -236,7 +248,7 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   // the very same point. The torso's yaw is intentionally not assumed.
   const radius=.215*clamp(partner.width??partner.height/179,.84,1.26)*cameraScale;
   const lateral=primary?.035:(p.cheerSlot===2?.065:-.065);
-  target.set(partner.x-dx/d*radius+dz/d*lateral,1.36*scale+.012*Math.sin(9*t),
+  target.set(partner.x-dx/d*radius+dz/d*lateral,1.413*scale+.012*Math.sin(9*t),
    partner.z-dz/d*radius-dx/d*lateral);
   local.copy(target).applyMatrix4(worldToChest);
   const side=primary?(local.x<0?-1:1):(p.cheerSlot===2?1:-1);
@@ -250,7 +262,10 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   // Reject unreachable targets, rather than letting the hands tunnel
   // through a shirt or stretching the arm to catch a distant player.
   const gap=local.length();
-  const reachWeight=(1-smooth(.51,.72,gap))*smooth(.13,.24,gap);
+  // If a partner is behind this shoulder, relax that arm instead of
+  // rotating it backwards to hit a point outside the player's reach.
+  const facing=smooth(-.245,-.075,local.z);
+  const reachWeight=facing*(1-smooth(.51,.72,gap))*smooth(.13,.24,gap);
   if(blend*reachWeight<.025)continue;
   local.x=side*Math.max(-.075,side*local.x);
   local.y=clamp(local.y,-.28,.25);
@@ -499,7 +514,11 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   const wide=!style||style==="wings"||style==="knees";
   const clearance=wide?1:smooth(1.67,2.01,t);
   const settle=w*clamp(Math.max(p.join||0,(p.crowd||0)*clearance),0,1);
-  if(settle)for(let i=0;i<=3;i+=3)arm(bones,i,i===0?-1:1,settle*.94,.115,-.38,.13,.25);
+  if(settle)for(let i=0;i<=3;i+=3){
+   const side=i===0?-1:1;
+   const sway=Math.sin(4*t+variant*.93)*side;
+   arm(bones,i,side,settle,.066+.014*sway,-.532+.009*sway,.116+.037*sway,.25);
+  }
   slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
  }
  slot.celebrationGaze=lookAtPartner(slot,bones,p,primary,t,w,cameraScale);
