@@ -94,7 +94,7 @@ export function sidePassPose(slot,release,scale,radius){
  j[7].rotateY(clamp(turn,-1.7,1.7)*(.105*scan+.125*set+.115*follow));
  j[8].rotateY(clamp(turn,-1.45,1.45)*(.69*scan+.14*set+.34*follow));
  j[8].rotateX(.18*set-.085*scan-.065*follow);
- j[sign===1?10:9].rotateZ(sign*(.19*set+.09*follow));
+ j[sign===1?10:9].rotateZ(-sign*(.19*set+.09*follow));
  const clearance=pulse(-.36,-.285,.295,.375,t);
  if(!clearance)return;
  const plant=pulse(-.211,-.052,.041,.199,t);

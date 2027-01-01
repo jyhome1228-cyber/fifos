@@ -3,7 +3,7 @@ import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=carry9-skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
-import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=side1';
+import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=side1b';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8-pad9-flex10';
@@ -457,6 +457,13 @@ export function crossContact(ball,instep,release,scale,radius){
  ball.z+=dz*shift;
 }
 const cornerDelivery=release=>release?.kind==="pass"&&release.restart==="corner";
+// Player 03's local arm axes are mirrored. Positive rotation on the
+// right moves the elbow away from the ribs. The left turns oppositely.
+export function openReceivingArms(joints,amount){
+ joints[2][0].rotateZ(amount);
+ joints[4][0].rotateZ(-amount);
+}
+
 // Meet a lofted ball face-on. Only the instant of impact needs the
 // exact angle. Give the next stride back as the ball approaches the boot.
 export function chestHeading(heading,trap,next=null){
@@ -3155,8 +3162,7 @@ function applyConstants(avatar,constants){
       const brace=(.30+.13*load-.095*drop)*chestLean;
       joints[0][0].rotateX((-.17-(.065+.12*load)*give+.28*drop)*chestLean);
       joints[1][0].rotateX((.09+.35*drop+.08*give)*chestLean);
-      joints[2][0].rotateZ(-brace);
-      joints[4][0].rotateZ(brace);
+      openReceivingArms(joints,brace);
      }else if(thighLift){
       // Lift just one thigh to cushion the ball, while the opposite
       // supporting leg keeps the player's weight over the grass.
@@ -3165,15 +3171,13 @@ function applyConstants(avatar,constants){
       joints[leg+1][0].rotateX(1.03*thighLift);
       joints[0][0].rotateX(-.07*thighLift);
       joints[1][0].rotateX(.23*thighLift);
-      joints[2][0].rotateZ(-.24*thighLift);
-      joints[4][0].rotateZ(.24*thighLift);
+      openReceivingArms(joints,.24*thighLift);
      }else if(slot.receiveSet>.01){
       // Lean into the trap and raise the arms just enough for balance.
       // The existing trap clip still owns the foot and ball positions.
       const brace=slot.receiveSet;
       joints[0][0].rotateX(.085*brace);
-      joints[2][0].rotateZ(-.17*brace);
-      joints[4][0].rotateZ(.17*brace);
+      openReceivingArms(joints,.17*brace);
      }
      if(exitTurn&&canScan){
       const {bank,plant}=exitTurn;

@@ -1,4 +1,4 @@
-import {mirrorKickClip,strikeHeading} from '../game/match-3d.mjs';
+import {mirrorKickClip,strikeHeading,openReceivingArms} from '../game/match-3d.mjs';
 import {sidePassPose,resetSidePass} from '../game/side-pass-pose.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -148,5 +148,22 @@ test('the last stride clears the grass on entry and returns smoothly to the spri
    if(last)for(let i=0;i<2;i++)assert.ok(knees[i].distanceTo(last[i])<.32);
    last=knees;
   }
+ }
+});
+
+test('both elbows and wrists open away from the ribs during chest control',()=>{
+ const joints=['chest','head','upper_armR','forearmR','upper_armL','forearmL']
+  .map(name=>[avatar.getObjectByName(name)]);
+ const v=new T.Vector3();
+ const clearance=()=>['forearmR','handR','forearmL','handL'].map((name,i)=>{
+  avatar.getObjectByName(name).getWorldPosition(v);
+  return joints[0][0].worldToLocal(v).x*(i<2?-1:1);
+ });
+ for(const phase of [.1,.35,.58,.84]){
+  pose(-.4,phase,1,2.8);
+  const before=clearance();
+  openReceivingArms(joints,.36);
+  const after=clearance();
+  after.forEach((x,i)=>assert.ok(x>before[i]+.025&&x>.185,'outward clearance '+i+' '+x));
  }
 });

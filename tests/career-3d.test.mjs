@@ -207,7 +207,16 @@ const strikes=new Set();
 for(const packet of s.frames){
  for(const sample of packet)if(sample.release){
   const kick=sample.release,heading=strikeHeading(kick.yaw+Math.PI,{...kick,age:0});
-  assert.ok(Math.cos(heading-kick.yaw)>.999);
+  if(kick.sidePass){
+   // The inside boot sends the ball across the stride. The hips must
+   // open toward the target without rotating the runner off that line.
+   const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+   const run=kick.sidePass.runYaw,open=delta(run,heading),turn=delta(run,kick.yaw);
+   assert.equal(kick.kind,'pass');
+   assert.ok(open*turn>0&&Math.abs(open)<=.380001);
+   assert.ok(Math.abs(delta(heading,kick.yaw))>.45);
+   assert.equal(kick.foot,turn>0?'R':'L');
+  }else assert.ok(Math.cos(heading-kick.yaw)>.999);
   if(kick.kind==="shot"&&!kick.header){
    const stride=kick.yaw+.85;
    const facing=age=>strikeHeading(stride,{...kick,age});
