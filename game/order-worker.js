@@ -6,6 +6,7 @@ self.packedOrderReplay=true;
 const replays=new Map();
 let nextKey=0;
 self.onmessage=({data})=>{
+ if(data.clearReplays===true){replays.clear();return;}
  if(data.versions){
   const modules=["player-trait-index","player-traits","referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","mindset","career-development"];
   importScripts(...modules.map(name=>name+".js"+(data.versions[name+".js"]||"")));

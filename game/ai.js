@@ -108,7 +108,19 @@
  // replay to it: reading 'players' would expand every packed position.
  const source=root.document?.currentScript?.src;
  let worker=null,workerEpoch=0,busy=false,idle,busyTask=null;
+ // A second match often starts before V8 has time to optimise a fresh
+ // worker. Only retain the idle interpreter, never the old match data.
+ let parked=false;
+ function leavePage(){if(parked&&!busy)retire();}
+ function visibilityChanged(){if(root.document?.hidden)leavePage();}
+ function unpark(){
+  if(!parked)return;
+  parked=false;
+  root.removeEventListener?.("pagehide",leavePage);
+  root.document?.removeEventListener?.("visibilitychange",visibilityChanged);
+ }
  function retire(){
+  unpark();
   clearTimeout(idle);
   if(worker){
    worker.onmessage=worker.onmessageerror=worker.onerror=null;
@@ -117,23 +129,38 @@
  }
  // Teardown may race the last preview. Let its promise finish so a
  // committed order never hangs or starts a fallback on the UI thread.
- function releaseOrders(frames){
+ function releaseOrders(frames,finished=false){
   if(!frames)return;
   replaySegments.delete(frames);
   const current=worker;
   if(!current)return;
-  if(!busy){retire();return;}
+  if(!busy){
+   if(finished&&!parked&&!root.document?.hidden){
+    // Messages on this channel are FIFO. Clear both preview branches
+    // before another fixture can post work, even with an identical seed.
+    try{
+     current.postMessage({clearReplays:true});
+     parked=true;
+     root.addEventListener?.("pagehide",leavePage);
+     root.document?.addEventListener?.("visibilitychange",visibilityChanged);
+     clearTimeout(idle);idle=setTimeout(retire,15000);
+     return;
+    }catch{/* A disconnected worker must be replaced. */}
+   }
+   retire();return;
+  }
   const close=()=>{if(worker===current&&!busy)retire();};
   busyTask?.then(close,close);
  }
  function warmOrders(){
+  unpark();
   if(worker){
    if(!busy){clearTimeout(idle);idle=setTimeout(retire,60000);}
    return;
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=pacing8-motion6-24-story16-quick16-orders5-contact",source));
+   worker=new Worker(new URL("order-worker.js?v=pacing8b-motion6-24-story16-quick16-orders5-contact",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};

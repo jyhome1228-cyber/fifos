@@ -5079,7 +5079,7 @@ let spatialRAF=null,spatialLast=null,halftimeTimer=null,fulltimeTimer=null;
 function stopLiveTimer(){if(liveTimer!==null){clearTimeout(liveTimer);liveTimer=null;}if(spatialRAF!==null){window.cancelAnimationFrame?.(spatialRAF);spatialRAF=null;}spatialLast=null;if(halftimeTimer!==null){clearTimeout(halftimeTimer);halftimeTimer=null;}}
 let broadcastIncidentTimers=[];
 function clearBroadcastIncidents(){broadcastIncidentTimers.forEach(clearTimeout);broadcastIncidentTimers=[];}
-function stopLivePitch(keepOrders=false){if(!keepOrders&&liveSession?.frames)window.FIFOSAI?.releaseOrders?.(liveSession.frames);clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();pitchController?.destroy?.();pitchController=null;}
+function stopLivePitch(keepOrders=false){if(!keepOrders&&liveSession?.frames)window.FIFOSAI?.releaseOrders?.(liveSession.frames,!!liveSession.finished);clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();pitchController?.destroy?.();pitchController=null;}
 // Reveal the engine's real events only as the animated shot reaches its outcome.
 function broadcastVisible(s,events,revealed,decisionCount=Infinity,incidentCount=Infinity){
  if(revealed>=events.length&&decisionCount===Infinity&&incidentCount===Infinity)return live.snapshot(s.fixture,s.minute);
