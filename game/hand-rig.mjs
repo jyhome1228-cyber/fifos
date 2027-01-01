@@ -183,13 +183,16 @@ export function poseHands(slot,style,t,weight,variant,primary){
   curl(b,j,across,g);
   const index=g-point*1.94*amount;
   curl(b,j+2,across,index>0?index*(.8+.2*index):index);
-  const close=g>0?smooth(.04,1,g):g*.21;
+  // Flatten the thumb against its own palm plane at clap contact.
+  // The back of the thumb must clear both the index and the other hand.
+  const flat=style==='clap'||(!primary&&variant===1);
+  const close=g>0?smooth(.04,1,g):g*(flat?.37:.21);
   // Open the thumb web while the fingers pass, then lay the thumb
   // across the outside of the fist. Reverse that order on release.
   const lay=smooth(.81,1,g);
   thumbBase(b[j+4],i,smooth(.12,.95,close));
   b[j+4].quaternion.setFromAxisAngle(across,.36*close+.31*lay*(1-lay))
-    .multiply(roll.setFromAxisAngle(normal,.052*close-.470*lay))
+    .multiply(roll.setFromAxisAngle(normal,.052*(flat?Math.max(close,0):close)-.470*lay))
     .multiply(roll.setFromAxisAngle(along,(i?1:-1)*.397*lay));
  }
 }
