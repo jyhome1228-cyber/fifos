@@ -1,7 +1,7 @@
 // Player 03 has separate shirt and sleeve surfaces. Give the outer chest
 // and sleeve cap a common moving support, without reparenting the IK arms.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
-import {fitHands} from './hand-rig.mjs?v=hands3-arms6';
+import {fitHands} from './hand-rig.mjs?v=hands3-arms6-grip7';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 const direction=new T.Vector3();
 

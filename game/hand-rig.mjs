@@ -1,5 +1,5 @@
 // Player 03 has a palm and five separate digit islands, all bound to
-// the same wrist. Reuse the original indices at every detail level.
+// the same wrist. Keep the original field and huddle indices.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const hands=[-1,1].map((side,i)=>({
@@ -8,6 +8,17 @@ const hands=[-1,1].map((side,i)=>({
  across:new T.Vector3(.932568,0,side*.360994).normalize(),
  normal:new T.Vector3(-.360994,0,side*.932568).normalize()
 }));
+
+// The original four rings run from the web to the pad. Keep the
+// winding, UVs and triangles (including the compact index buffers).
+// Each entry is little, ring, middle, index. Distances in mm in the
+// palm plane, with increasing depth toward the inside of the hand.
+const fingers=[
+ {u:[-20,-22.9,-22.8,-22],y:[71,90,109,117.5],z:[-1,3,16,28],width:.91},
+ {u:[-7,-7.8,-7.7,-7.3],y:[74,94,115,125],z:[-2,3,17,29],width:1},
+ {u:[7.2,8.3,8,7.5],y:[75,96,118,127],z:[-2,3,18,31.2],width:1.04},
+ {u:[20,24,23.8,22.7],y:[73,93,113,120.5],z:[-1,3,18,33],width:.99}
+];
 
 // The stock palette accepts up to 32 joints. Each hand needs five:
 // two for the middle, ring and little fingers together, two for the
@@ -18,6 +29,11 @@ export function fitHands(geometry,bones,inverse){
  for(const {hand,start} of hands){
   for(let i=start;i<start+348;i++)if(j.getX(i)!==hand||w.getX(i)!==1)return;
  }
+ // Bake contact shadows at fit time. White is neutral on the rest of
+ // the kit, including any later head swap. No per-frame texture work.
+ const color=new T.BufferAttribute(new Uint8Array(3*p.count).fill(255),3,true);
+ geometry.setAttribute('color',color);
+ const shade=(i,s)=>color.setXYZ(i,s,.94*s+.06*s*s,.9*s+.1*s*s);
  const v=new T.Vector3();
  for(const {hand,start,suffix,across,normal} of hands){
   const mount=(name,parent,x,y,z)=>{
@@ -47,27 +63,36 @@ export function fitHands(geometry,bones,inverse){
    j.setXY(i,hand,hand-1);w.setXY(i,.88,.12);
    j.setXY(i-52,hand-1,hand);w.setXY(i-52,.94,.06);
   }
-  // The curled pads in the scan face the back of each hand. Reflect
-  // just the digit strips through the palm, reversing each ring to
-  // preserve triangle winding (including the decimated index sets).
-  const source=p.array.slice(start*3,(start+348)*3);
+  const sign=suffix==='R'?1:-1;
+  const thumbStrip=p.array.slice((start+292)*3,(start+348)*3);
   for(let k=0;k<348;k++){
    const i=start+k;
-   // Broaden the metacarpals from the existing wrist seam. Scale the
-   // short fingers around the same joint without changing arm length.
-   const n=k>=292?14:12,r=(k-(k>=292?292:100))%n;
-   const read=k<100||r===0?k:k+n-2*r;
-   v.fromArray(source,read*3).applyMatrix4(inverse[hand]);
-   if(k>=100){
-    v.reflect(normal);
-    if(k<292&&(k-100)%48>=36){
-     // Ease the tip towards the nail so the extended index ends
-     // in line with the first joint and the closed pad tucks in.
-     const sign=suffix==='R'?-1:1;
-     v.addScaledVector(normal,-sign*.0035);
-     v.y+=.003;
-    }
+   if(k>=100&&k<292){
+    const d=fingers[Math.floor((k-100)/48)],row=Math.floor((k-100)%48/12);
+    const a=2*Math.PI*((k-100)%12)/12,edge=sign*Math.cos(a),back=Math.sin(a);
+    // Round off the nail and the pad, with a thicker section over the
+    // middle joint. Lean each section with the flexor side of the finger.
+    const angle=[.14,.48,.94,1.29][row];
+    const radius=[10.8,8.75,7.2,4.2][row]*d.width;
+    const u=d.u[row]+edge*[8.5,7.71,7.38,4.30][row]*d.width;
+    const y=d.y[row]+radius*back*Math.sin(angle);
+    const z=d.z[row]-radius*back*Math.cos(angle);
+    v.set(0,y*.001,0).addScaledVector(across,sign*u*.001)
+      .addScaledVector(normal,-sign*z*.001).applyMatrix4(bind);
+    p.setXYZ(i,v.x,v.y,v.z);
+    const joint=k>=244?index:root;
+    const t=[.43,.14,.92,1][row];
+    j.setXY(i,row===0?joint:joint+1,row===0?hand:joint);
+    w.setXY(i,t,1-t);
+    shade(i,[.86,.99,.90,.96][row]*(1-.35*edge*edge-.13*Math.max(0,-back)));
+    continue;
    }
+   if(k>=292){
+    // Reflect the scanned thumb into the palm and reverse each ring
+    // to keep the outward-facing winding on mirrored hands.
+    const r=(k-292)%14;
+    v.fromArray(thumbStrip,3*(k-292+(r?14-2*r:0))).applyMatrix4(inverse[hand]).reflect(normal);
+   }else v.fromBufferAttribute(p,i).applyMatrix4(inverse[hand]);
    // Carry a little forearm roll through the broad heel of the palm.
    // The tucked first row follows the radius; the next row bridges the
    // wrist and knuckles. Leave the digit pivots and thumb pad untouched.
@@ -86,32 +111,49 @@ export function fitHands(geometry,bones,inverse){
    if(f>0){
     v.addScaledVector(across,.105*f*v.dot(across));
     v.x*=1+.115*f;v.z*=1+.115*f;v.y*=1+.16*f;
-    v.applyMatrix4(bind);
-    p.setXYZ(i,v.x,v.y,v.z);
    }
-   // Palm (5 x 20), four fingers (4 x 12 each), thumb (4 x 14).
-   // Both sides have the same strip order, mirrored across the body.
-   if(k<100)continue;
-   if(k>=292){
-    const t=[.24,.65,1,1][Math.floor((k-292)/14)];
-    j.setXY(i,thumb,hand);w.setXY(i,t,1-t);
+   if(k<100){
+    // Raise the metacarpal heads on the back and slope the outside
+    // edge toward the shorter little finger.
+    const u=sign*v.dot(across)*1000;
+    const back=Math.max(0,sign*v.dot(normal)*60);
+    const bulge=Math.cos((Math.abs(u)-7.6)*Math.PI/7.6);
+    const rise=smooth(.04,.078,v.y);
+    v.addScaledVector(across,sign*.0035*smooth(15,30,u)*(1-.65*rise));
+    v.y+=rise*(.0018*bulge-.006*smooth(9,28,-u));
+    v.addScaledVector(normal,sign*rise*back*(.001+.0016*bulge));
+    shade(i,1-rise*(.12+.09*back*(1-bulge)));
    }else{
-    const row=Math.floor((k-100)%48/12),joint=k>=244?index:root;
-    // Pin the web to the palm, then roll the pad over the knuckle.
-    const t=[.38,.16,.90,1][row];
-    j.setXY(i,row===0?joint:joint+1,row===0?hand:joint);
-    w.setXY(i,t,1-t);
+    const row=Math.floor((k-292)/14),edge=Math.cos((k-292)*Math.PI/7);
+    const u=sign*v.dot(across);
+    if(row===3)v.addScaledVector(across,-sign*(u-.0366)*.19);
+    if(row===1)v.addScaledVector(across,sign*(u-.0386)*.2);
+    v.addScaledVector(across,sign*[0,-.002,.004,-.002][row]);
+    v.y-=[0,.001,.006,.003][row];
+    v.addScaledVector(normal,sign*[0,-.005,-.002,.0084][row]);
+    const t=[.24,.65,1,1][row];
+    j.setXY(i,thumb,hand);w.setXY(i,t,1-t);
+    shade(i,[.85,.94,.99,.95][row]*(1-.26*edge*edge));
    }
+   v.applyMatrix4(bind);
+   p.setXYZ(i,v.x,v.y,v.z);
   }
  }
 }
 
-const roll=new T.Quaternion();
+// The base of the thumb travels with opposition. Always derive it from
+// the bind pose so rewinding or ending mid-gesture leaves no drift.
+const roll=new T.Quaternion(),along=new T.Vector3(0,1,0);
+function thumbBase(bone,i,reach){
+ const {across}=hands[i];
+ bone.position.copy(across).multiplyScalar((i?-1:1)*(.023+.0116*reach));
+ bone.position.y=.031-.0095*reach;
+}
 function curl(bones,j,axis,g){
  // Zero is the model's half-open running hand. Negative grip flattens
  // the pads for a tap. The second joint finishes closing slightly later.
- bones[j].quaternion.setFromAxisAngle(axis,g>0?.872*g:.175*g);
- bones[j+1].quaternion.setFromAxisAngle(axis,g>0?1.205*g*(.72+.28*g):.662*g);
+ bones[j].quaternion.setFromAxisAngle(axis,g>0?1.018*g:.175*g);
+ bones[j+1].quaternion.setFromAxisAngle(axis,g>0?1.30*g*(.71+.29*g):.662*g);
 }
 
 export function poseHands(slot,style,t,weight,variant,primary){
@@ -139,15 +181,22 @@ export function poseHands(slot,style,t,weight,variant,primary){
   const amount=weight*drop*(1-smooth(.04,.84,pat));
   const g=grip*amount-.70*pat;
   curl(b,j,across,g);
-  curl(b,j+2,across,g-point*1.94*amount);
+  const index=g-point*1.94*amount;
+  curl(b,j+2,across,index>0?index*(.8+.2*index):index);
   const close=g>0?smooth(.04,1,g):g*.21;
-  b[j+4].quaternion.setFromAxisAngle(across,.544*close)
-    .multiply(roll.setFromAxisAngle(normal,-.494*close));
+  // Open the thumb web while the fingers pass, then lay the thumb
+  // across the outside of the fist. Reverse that order on release.
+  const lay=smooth(.81,1,g);
+  thumbBase(b[j+4],i,smooth(.12,.95,close));
+  b[j+4].quaternion.setFromAxisAngle(across,.36*close+.31*lay*(1-lay))
+    .multiply(roll.setFromAxisAngle(normal,.052*close-.470*lay))
+    .multiply(roll.setFromAxisAngle(along,(i?1:-1)*.397*lay));
  }
 }
 
 export function relaxHands(slot){
  const b=slot.skin?.skeleton?.bones;
  if(b?.[21]?.name!=='knucklesR')return;
+ thumbBase(b[25],0,0);thumbBase(b[30],1,0);
  for(let j=21;j<31;j++)b[j].quaternion.identity();
 }

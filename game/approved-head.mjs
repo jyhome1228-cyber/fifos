@@ -1,3 +1,4 @@
+import {handDetailSize,roundHandJoints} from './hand-detail.mjs?v=grip7';
 // Approved original head, joined in bind space to the game's existing rig.
 // Preserve the body indices, jersey atlas and exact original collar boundary.
 export const PILOT_ID='ENG1-P-20';
@@ -133,8 +134,9 @@ export function buildApprovedGeometry(T,base,source,data){
 // The worker has no renderer. Only the final BufferGeometry belongs to Three.
 export function attachApprovedGeometry(T,base,d){
  const n=base.attributes.position.count,extra=d.positions.length/3,g=new T.BufferGeometry();
+ const hands=handDetailSize(base);
  for(const [name,a] of Object.entries(base.attributes)){
-  const size=a.itemSize,arr=new a.array.constructor((n+extra)*size);arr.set(a.array);
+  const size=a.itemSize,arr=new a.array.constructor((n+extra+hands)*size);arr.set(a.array);
   const data=name==='position'?d.positions:name==='normal'?d.normals:name==='uv'?d.uv:null;
   if(data)arr.set(data,n*size);
   else{
@@ -154,12 +156,13 @@ export function attachApprovedGeometry(T,base,d){
   }
   g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
  }
- const Index=n+extra>=65535?Uint32Array:Uint16Array;
- const indices=new Index(d.body.length+d.tri.length);
- indices.set(d.body);
- for(let i=0;i<d.tri.length;i++)indices[d.body.length+i]=n+d.tri[i];
+ const body=hands?roundHandJoints(g,n+extra,d.body):d.body;
+ const Index=n+extra+hands>=65535?Uint32Array:Uint16Array;
+ const indices=new Index(body.length+d.tri.length);
+ indices.set(body);
+ for(let i=0;i<d.tri.length;i++)indices[body.length+i]=n+d.tri[i];
  g.setIndex(new T.BufferAttribute(indices,1));
- g.addGroup(0,d.body.length,0);g.addGroup(d.body.length,d.tri.length,1);
+ g.addGroup(0,body.length,0);g.addGroup(body.length,d.tri.length,1);
  g.boundingSphere=base.boundingSphere?.clone()||null;
  g.userData.approvedHead={vertices:extra,triangles:d.tri.length/3,collarPoints:d.seamCount};
  return g;
