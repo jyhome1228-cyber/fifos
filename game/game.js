@@ -7193,7 +7193,7 @@ el.addEventListener("click",async e=>{if(careerLoading||missionSaving)return;
  const b=e.target.closest("button");if(!b||b.disabled)return;
  if(state.page==="live")return handleLive(b);
  if(state.page==="dashboard"){
-  if(b.hasAttribute("data-office-popup-close"))return closeOfficePopup();
+  if(b.dataset.officePopupClose!==undefined)return closeOfficePopup();
   if(["missions","rewards"].includes(b.dataset.tab))return showOfficePopup(b.dataset.tab,b);
   if(b.dataset.tab&&officePopup()&&CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))closeOfficePopup(officePopup(),true);
  }

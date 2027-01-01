@@ -13,6 +13,7 @@ async function run(baseline){
  const shot=async n=>{if(!baseline)await page.screenshot({path:'stage13-'+n+'-'+width+'.png'})};
  const fits=async label=>{const g=await page.evaluate(()=>({w:innerWidth,s:document.documentElement.scrollWidth}));if(!baseline)assert.ok(g.s<=g.w+2,label+' '+JSON.stringify(g));};
  async function tab(name,capture){
+  if(!baseline&&await page.locator("dialog.office-popup[open]").count())await click("[data-office-popup-close]");
   let target;
   if(name==='overview')target=page.locator('.career-nav [data-tab="overview"]').first();
   else {
@@ -24,7 +25,7 @@ async function run(baseline){
   await page.locator(name==='overview'?'.focus-home':'.menu-'+name).first().waitFor({timeout:45000});
   metrics.push({name,...ms});await fits(name);
   if(capture&&!baseline){
-   const info=await page.evaluate(()=>{const root=document.querySelector('.career-content'),visible=x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0;
+   const info=await page.evaluate(()=>{const root=document.querySelector('dialog.office-popup[open]')||document.querySelector('.career-content'),visible=x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0;
     const rows=[...root.querySelectorAll('h1,h2,button.button,select')].filter(visible).slice(0,25);
     return rows.map(x=>{const s=getComputedStyle(x),r=x.getBoundingClientRect();return {tag:x.tagName,cls:String(x.className).slice(0,60),size:s.fontSize,radius:s.borderRadius,height:Math.round(r.height),border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],shadow:s.boxShadow}});});
    styles.push({name,info});await shot(name);
