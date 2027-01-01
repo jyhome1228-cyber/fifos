@@ -46,7 +46,12 @@ for(const key of kinds)test('contact, trajectory and equipped skill agree for '+
    assert.ok(hit.height>=.78&&hit.height<=1.89);
    assert.ok(!attempt(key,seed,side,true,true).timeline.some(e=>e.shotSkill===key));
   }
-  if(key==='outsideShot')assert.equal(Math.sign(hit.curl),side==='home'?1:-1);
+  if(key==='outsideShot'){
+   // This setup strikes from the runner's right and bends left. The
+   // outside edge of the left boot produces the same spin as a right instep.
+   assert.equal(Math.sign(hit.curl),side==='home'?1:-1);
+   assert.equal(hit.foot,'L');
+  }
   if(key==='knuckle'){
    assert.ok(!hit.curl);
    assert.ok(r.frames[0].some(f=>f.trail?.knuckle));
@@ -84,7 +89,8 @@ test('wide finesse bows outward then returns to the same goal chord in both halv
    const hit=shot.release,dir=side==='home'?1:-1,arc=Math.sign(hit.y-.5);
    if(Math.abs(hit.y-.5)*S.H<=3)continue;
    assert.equal(Math.sign(hit.curl),arc);
-   assert.equal(hit.foot,arc*dir>0?'L':'R');
+   // Positive pitch Y is the right-hand side of a striker facing +X.
+   assert.equal(hit.foot,arc*dir>0?'R':'L');
    assert.ok(Math.abs(hit.curl)>=2.2&&Math.abs(hit.curl)<=4.8,JSON.stringify(hit));
    const samples=r.frames[0].filter(f=>f.trail?.shot&&f.trail.x===hit.x&&f.trail.y===hit.y);
    const offsets=samples.map(f=>{
@@ -107,6 +113,76 @@ test('wide finesse bows outward then returns to the same goal chord in both halv
    break;
   }
   assert.ok(found,side+' flank '+flank);
+ }
+});
+test('a wide instep opens into the actual launch tangent and keeps sidespin until the keeper or line',async()=>{
+ const {THREE:T}=await import('../game/3d-test/vendor/three-runtime.mjs');
+ const {leftFootRelease,ballRotation}=await import('../game/match-3d.mjs');
+ let saves=0;
+ for(const side of ['home','away'])for(const flank of [-17,-9,9,17]){
+  const dir=side==='home'?1:-1,sign=Math.sign(flank),arc=sign*dir;
+  let measured=false;
+  for(let seed=0;seed<16;seed++){
+   const r=attempt('curl','strike-'+seed,side,true,false,['curl'],flank<0?'R':'L',78,flank);
+   const f=r.frames[0].find(a=>a.release?.shotSkill==='curl');
+   const e=r.timeline.find(e=>e.shotSkill==='curl'&&!e.blocked);
+   if(!f||!e)continue;
+   const session={frames:r.frames,fixture:{report:r},ownHome:true};
+   const start=(f.step-10*f.release.age)/S.STEPS;
+   const frame=u=>FIFOSPitch.spatialFrame(session,1,start+(e.at-start)*u,{});
+   const hit=frame(0),first=frame(.005);
+   const dx=(first.ball.x-hit.ball.x)*S.W,dy=(first.ball.y-hit.ball.y)*S.H;
+   assert.ok(dy*arc>0&&dx*dir>0,'the first step must leave the boot outwards');
+   assert.ok(Math.cos(hit.release.yaw-Math.atan2(dx,dy))>.9998,'boot must face the outgoing ball');
+   assert.equal(leftFootRelease(hit.release),flank<0);
+   const axis=new T.Vector3();
+   for(const u of [.005,.55,.995]){
+    const sample=frame(u);
+    assert.ok(sample.trail?.bend*arc>0);
+    const angle=ballRotation(axis,dx,dy,.12,.8,1/60,sample.trail);
+    assert.ok(angle>0&&axis.y*sign>.90,'the spin must turn the ball back from the selected side');
+   }
+   if(e.type==='save'){
+    saves++;
+    assert.ok(!frame(1.005).trail?.bend,'a save ends the shot spin at glove contact');
+   }
+   const end=frame(1).ball;
+   assert.ok(Math.hypot((end.x-e.end.x)*S.W,(end.y-e.end.y)*S.H)<1e-6);
+   measured=true;break;
+  }
+  assert.ok(measured,side+' '+flank);
+ }
+ assert.ok(saves>0);
+});
+test('wide insteps keep a continuous heading and speed through the last partial step',()=>{
+ // One shot reaches the line, two meet a glove between samples, and one
+ // clears the post. Include a very short final segment in both directions.
+ for(const [side,spot,flank,seed] of [
+  ['home',82,-14,0],['home',81,11,28],['away',86,-8,2],['away',90,8,2]
+ ]){
+  const r=attempt('curl','strike-'+seed,side,true,false,['curl'],flank<0?'L':'R',spot,flank);
+  const f=r.frames[0].find(q=>q.release?.shotSkill==='curl');
+  const e=r.timeline.find(q=>q.shotSkill==='curl'&&!q.blocked);
+  assert.ok(f&&e);
+  const s={frames:r.frames,fixture:{report:r},ownHome:true};
+  const start=(f.step-10*f.release.age)/S.STEPS;
+  const step=(e.at-start)/120,dt=step*S.STEPS*S.DT;
+  const point=i=>FIFOSPitch.spatialFrame(s,1,start+i*step,{}).ball;
+  const dir=side==='home'?1:-1;
+  let prev=point(0),heading,speed;
+  for(let i=1;i<=120;i++){
+   const now=point(i),dx=dir*(now.x-prev.x)*S.W,dy=dir*Math.sign(flank)*(now.y-prev.y)*S.H;
+   const yaw=Math.atan2(dy,dx),pace=Math.hypot(dx,dy)/dt;
+   if(i===1)assert.ok(yaw>0&&yaw<.29);
+   else{
+    assert.ok(yaw<heading&&heading-yaw<3.3*dt,'one continuous turn through the glove or line');
+    assert.ok(Math.abs(pace-speed)<.06,'no sudden acceleration or braking');
+   }
+   heading=yaw;speed=pace;prev=now;
+  }
+  assert.ok(heading<0);
+  assert.ok(Math.abs(prev.height-e.end.height)<1e-6);
+  if(e.type==='save')assert.equal(e.end.height,4*e.contact.height);
  }
 });
 test('a shaped long shot or one-on-one lob consumes just one finishing bonus',()=>{

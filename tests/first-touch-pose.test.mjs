@@ -1,6 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readPass,turnTouch,followPass} from '../game/receive-pose.mjs';
+import {readPass,turnTouch,followPass,runningPass,trapWeight} from '../game/receive-pose.mjs';
+
+test('on a running square pass the eyes lead the stride and the ankle opens before the hips turn',()=>{
+ for(const sign of [-1,1])for(const yaw of [0,3.05,-3.0]){
+  const cue={kind:'pass',yaw:yaw+sign*Math.PI/2,runPass:{yaw,speed:5.6}};
+  const sample=age=>runningPass({...cue,age},yaw);
+  const scan=sample(-.33),load=sample(-.125),strike=sample(0),release=sample(.17);
+  assert.equal(scan.facing,yaw);
+  assert.ok(scan.head*sign>1&&scan.chest*sign>.12);
+  assert.ok(load.head*sign<.5&&load.pitch>.10);
+  assert.ok((strike.facing-yaw)*sign>.3&&(strike.facing-yaw)*sign<.55);
+  assert.ok(strike.pitch>.22&&strike.weight<.72);
+  assert.ok(release.head*sign>.8&&release.pitch===0);
+  assert.equal(sample(.51).facing,yaw);
+  assert.equal(sample(.51).head,0*sign);
+  assert.deepEqual(sample(0),strike);
+  for(const special of [{restart:'freekick'},{loft:true},{direct:true},{kind:'shot'},{runPass:null}])
+   assert.equal(runningPass({...cue,...special,age:0},yaw),null);
+ }
+});
+
+test('the receiving boot keeps its first contact and gives the next stride back to the runner',()=>{
+ const fast=age=>trapWeight({age,load:.8,rollX:5.6/105,rollY:0});
+ const still=age=>trapWeight({age,load:.8,rollX:.8/105,rollY:0});
+ assert.ok(fast(0)>.75&&fast(.2)<.24&&fast(.12)>fast(.2));
+ assert.equal(still(0),still(.2));
+ assert.ok(still(.2)>.85);
+});
 
 test('check the closing shoulder once, then return to the arriving pass',()=>{
  const p={side:'home',dir:1,worldX:0,worldZ:0,speed:0};

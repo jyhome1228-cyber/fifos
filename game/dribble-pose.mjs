@@ -221,7 +221,10 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
   const stance=motion*smooth(0,land,phase)*(1-smooth(roll,lift,phase));
   const touch=ball?.touchFoot===leg.sign?(ball.touchWeight||0)*motion*smooth(.68,.84,phase)*(1-smooth(.95,1,phase)):0;
   if(reset||phase>=lift||phase<land*.45)leg.pinned=false;
-  if(!stance&&!touch&&!rig.shift.lengthSq()&&!brace)continue;
+  // Preserve the ball's trajectory when a trailing boot brushes it.
+  // Only a free swing yields. A bearing stud cannot slide sideways.
+  const avoid=ball&&!stance&&!touch&&ball.y<radius+.018;
+  if(!stance&&!touch&&!avoid&&!rig.shift.lengthSq()&&!brace)continue;
   leg.foot.updateWorldMatrix(true,false);
   const matrix=leg.foot.matrixWorld;
   ankle.setFromMatrixPosition(matrix);
@@ -267,8 +270,20 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
    desired.sub(ankle).clampLength(0,.16*scale).multiplyScalar(touch).add(ankle);
   }else{
    leg.pinned=false;
-   if(!rig.shift.lengthSq()&&!brace)continue;
    desired.copy(ankle);target.copy(boot);
+   if(avoid){
+    offset.set(0,.19,.035).applyMatrix4(matrix);
+    const dx=offset.x-ball.x,dz=offset.z-ball.z,h=offset.y-ball.y;
+    const distance=Math.hypot(dx,dz);
+    const space=Math.sqrt(Math.max(0,(radius+.072*scale)**2-h*h));
+    if(distance<space){
+     // Draw the ankle back and a little outwards with a bounded
+     // correction. Do not knock the ball ahead a second time.
+     const x=dx-.028*sin+.014*leg.sign*cos,z=dz-.028*cos-.014*leg.sign*sin;
+     const amount=Math.min(.065*scale,space-distance)*motion/Math.max(.012,Math.hypot(x,z));
+     desired.x+=amount*x;desired.z+=amount*z;
+    }else if(!rig.shift.lengthSq()&&!brace)continue;
+   }else if(!rig.shift.lengthSq()&&!brace)continue;
   }
   if(brace&&!touch&&weight<1){
    // The swing crosses phase zero before the studs bear full weight.
@@ -317,6 +332,7 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
 const drive=[2.55,-.06,-.004,.191,-.061,.006,.103];
 const lace=[2.43,-.16,-.004,.191,-.061,-.005,.103];
 const inside=[2.34,-.60,.016,.182,-.055,-.032,.101];
+const square=[2.34,-1.45,.033,.158,-.035,.037,.106];
 const wrap=[2.30,-.85,.025,.172,-.047,-.038,.108];
 const outside=[2.38,.64,-.024,.183,-.052,.044,.104];
 const scoop=[2.38,-.05,-.004,.191,-.061,.013,.081];
@@ -324,7 +340,8 @@ const scoop=[2.38,-.05,-.004,.191,-.061,.013,.081];
 function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
  const t=strike.age;
  if(t<=-.112||t>=.218&&!step)return;
- const blend=smooth(-.112,-.024,t)*(1-smooth(.024,.116,t));
+ const pass=strike.kind==='pass';
+ const blend=smooth(pass?-.092:-.112,-.024,t)*(1-smooth(.024,pass?.094:.116,t));
  leg.foot.updateWorldMatrix(true,false);
  ankle.setFromMatrixPosition(leg.foot.matrixWorld);
  boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
@@ -345,7 +362,8 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
   target.slerp(boot,1-step);
  }else if(blend){
   const powerful=strike.farDrive||strike.longRange||strike.shotSkill==='knuckle';
-  const profile=strike.chip?scoop:strike.shotSkill==='outsideShot'?outside:
+  const sideFoot=pass&&strike.runPass&&Math.cos(strike.yaw-strike.runPass.yaw)<.54;
+  const profile=pass?(sideFoot?square:inside):strike.chip?scoop:strike.shotSkill==='outsideShot'?outside:
    strike.curl?wrap:powerful?drive:strike.placed?inside:lace;
   const [pitch,opening,x,y,z,side,height]=profile;
   const r=radius/scale,back=strike.halfVolley?r*.90:Math.sqrt(Math.max(0,r*r-side*side-(height-r)**2));
@@ -353,7 +371,9 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
   offset.set(x*sign,y,z).applyQuaternion(target);
   // Pass through the ball at a positive speed. The swing stays on a
   // shallow arc, with a shorter, earlier toe lift for a chipped finish.
-  const travel=t*(strike.chip?5.3:powerful?8.4:strike.placed?6.6:7.5);
+  // A first-time wall pass briefly redirects the rolling ball. It has
+  // a lower, shorter follow-through than driving a shot at goal.
+  const travel=t*(pass?(strike.quick?4.1:4.95):strike.chip?5.3:powerful?8.4:strike.placed?6.6:7.5);
   const rise=travel*travel*.54+t*smooth(-.015,.015,t)*(strike.chip?1.8:.18);
   const lateral=sign*(side+(profile===wrap?-.65:profile===outside?.54:0)*t);
   desired.set((strike.x-.5)*105+scale*(sx*(travel-back)+sz*lateral),
@@ -401,13 +421,14 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  const t=strike.age;
  // Roll off the forefoot before that foot advances. The knee unwinds
  // with the hip while the planted stud stays at the same pitch point.
- const short=strike.placed&&!strike.farDrive;
- const landing=smooth(short?-.25:-.31,-.117,t);
- const exit=smooth(short?.087:.093,short?.225:.255,t);
+ const pass=strike.kind==='pass',short=pass||strike.placed&&!strike.farDrive;
+ const run=pass&&strike.runPass,pace=run?smooth(1.45,5.8,run.speed):0;
+ const landing=pass?smooth((strike.quick?-.173:-.228)+.033*pace,-.08+.039*pace,t):smooth(short?-.25:-.31,-.117,t);
+ const exit=smooth((short?.087:.093)-.047*pace,(short?.225:.255)-.047*pace,t);
  const lift=smooth(.073,short?.14:.16,t)*(1-smooth(short?.14:.16,short?.253:.315,t));
  const weight=landing*(1-exit);
  const land=short?.207:.242;
- const step=smooth(.116,land,t)*(1-smooth(land+.052,land+.17,t));
+ const step=pass?0:smooth(.116,land,t)*(1-smooth(land+.052,land+.17,t));
  if(!(weight||lift||step)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
  const sign=leftFoot?-1:1;
  const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V(),
@@ -422,7 +443,12 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
   leg.knee=leg.foot.parent;leg.hip=leg.knee.parent;
   leg.a=leg.knee.position.length();leg.b=leg.foot.position.length();
  }
- const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
+ // Keep the support leg on the runner's own side of the ball. At right
+ // angles a plant computed from the outgoing ray would cross the legs.
+ const approach=run?run.yaw:strike.yaw,sx=Math.sin(approach),sz=Math.cos(approach);
+ const angle=run?Math.atan2(Math.sin(strike.yaw-approach),Math.cos(strike.yaw-approach)):0;
+ const x=run?(strike.x-run.x)*105:0,z=run?(strike.y-run.y)*68:0;
+ const reach=x*sx+z*sz,across=x*sz-z*sx;
  const load=1-smooth(-.09,.08,t),roll=smooth(.027,.175,t);
  const root=slot.root.position;
  leg.rest.copy(root);
@@ -431,6 +457,14 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  root.x+=(sz*side+sx*advance)*weight*scale;
  root.z+=(sz*advance-sx*side)*weight*scale;
  root.y-=.031*load*weight*scale;
+ if(run){
+  // Take the final half-step along the run, never along the pass.
+  // Let the hips catch a long touch before opening the inside ankle.
+  const stride=(.145*smooth(.40,.84,reach/scale)+.085*smooth(1.51,2.25,Math.abs(angle)))*scale;
+  const lean=T.MathUtils.clamp(.60*across,-.16,.16)-sign*.035*scale;
+  root.x+=(sx*stride+sz*lean)*weight;
+  root.z+=(sz*stride-sx*lean)*weight;
+ }
  // As the swinging leg lowers, carry the pelvis across to it. Let the
  // knee absorb the impact before straightening into the next stride.
  const compression=smooth(land-.063,land+.045,t)*(1-smooth(land+.045,land+.17,t));
@@ -441,14 +475,19 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  leg.foot.updateWorldMatrix(true,false);
  ankle.setFromMatrixPosition(leg.foot.matrixWorld);
  boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
- target.setFromAxisAngle(yAxis,strike.yaw+sign*(.065+roll*(short?.06:.12))).multiply(flat);
+ target.setFromAxisAngle(yAxis,approach+.19*angle+sign*(.065+roll*(short?.06:.12))).multiply(flat);
  // Lock the actual forefoot stud on the skinned boot. Its load-bearing
  // pitch is steeper than the running clip, then the heel leaves first.
  target.multiply(rotation.setFromAxisAngle(xAxis,.06+.26*roll));
  offset.set(sign*.015,.1894,.0479).applyQuaternion(target).multiplyScalar(scale);
- const width=sign*.274,back=strike.chip?.235:.194;
- desired.set((strike.x-.5)*105+(sz*width-sx*back)*scale,.004*scale,
-             (strike.y-.5)*68-(sx*width+sz*back)*scale).sub(offset);
+ const width=sign*(pass?.235:.274),back=pass?.237:strike.chip?.235:.194;
+ if(run){
+  const advance=T.MathUtils.clamp(reach-.28*scale,.018*scale,.178*scale);
+  const lateral=sign*.158*scale+T.MathUtils.clamp(across*.47,-.094,.094);
+  desired.set((run.x-.5)*105+sx*advance+sz*lateral,.004*scale,
+              (run.y-.5)*68+sz*advance-sx*lateral).sub(offset);
+ }else desired.set((strike.x-.5)*105+(sz*width-sx*back)*scale,.004*scale,
+                   (strike.y-.5)*68-(sx*width+sz*back)*scale).sub(offset);
  // Take excess reach through the hips instead of hyperextending a knee.
  fold.setFromMatrixPosition(leg.hip.matrixWorld).sub(desired);
  const distance=fold.length(),limit=(leg.a+leg.b-.026)*scale;
@@ -458,7 +497,7 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
   const dy=Math.min(.082*scale,Math.max(0,(distance-limit)*.45));
   const span=Math.hypot(fold.x,fold.z);
   const reach=Math.sqrt(Math.max(0,limit*limit-(fold.y-dy)**2));
-  const pull=-weight*Math.min(.26*scale,Math.max(0,span-reach))/Math.max(.001,span);
+  const pull=-weight*Math.min((pass?.185:.26)*scale,Math.max(0,span-reach))/Math.max(.001,span);
   fold.set(fold.x*pull,-weight*dy,fold.z*pull);
   root.add(fold);ankle.add(fold);
   leg.hip.updateWorldMatrix(true,false);
@@ -479,5 +518,6 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  if(!weight&&!step&&desired.y>=height)return;
  desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift+step)*4);
  solve(leg,scale);
- strikeContact(leg.swing,strike,scale,sign,radius,sx,sz,leg.rest,step,land);
+ // Only the striking instep swings through the true outgoing line.
+ strikeContact(leg.swing,strike,scale,sign,radius,run?Math.sin(strike.yaw):sx,run?Math.cos(strike.yaw):sz,leg.rest,step,land);
 }

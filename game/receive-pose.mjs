@@ -1,3 +1,5 @@
+import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+
 // Read the flight in metres/second. No future decisions or target pass
 // are consulted, so an intercepted pass still produces a natural check.
 const limit=(x,n)=>Math.min(n,Math.max(-n,x));
@@ -71,4 +73,114 @@ export function followPass(old,target,dt){
  // A paused redraw changes neither the stance nor the planted foot.
  const t=Math.min(.15,Math.max(0,dt));
  return old+limit((target-old)*(1-Math.exp(-10*t)),3.6*t);
+}
+
+// Check the lane one stride before the plant, then look down at the ball
+// and pick up the receiver again on the follow-through. The recorded
+// approach stays fixed when the next AI target changes during release.
+export function runningPass(cue,heading){
+ const run=cue?.runPass;
+ if(!run||cue.kind!=='pass'||cue.restart||cue.direct||cue.header||cue.loft||cue.cross)return null;
+ const t=cue.age,angle=delta(run.yaw,cue.yaw),pace=smooth(1.45,5.8,run.speed);
+ const examine=smooth(-.55,-.33,t)*(1-smooth(-.285,-.095,t));
+ const load=smooth(cue.quick?-.22:-.31,-.03,t)*(1-smooth(.048,.305,t));
+ const follow=smooth(.015,.145,t)*(1-smooth(.20,.50,t));
+ const hips=run.yaw+limit(angle*(.48-.21*pace),.65);
+ const facing=heading+delta(heading,hips)*load;
+ const chest=limit(angle,.98)*(.16*examine+.22*load+.18*follow);
+ const head=limit(angle,1.38)*(.78*examine+.12*load+.61*follow);
+ const pitch=.23*smooth(-.245,-.043,t)*(1-smooth(.004,.15,t));
+ // Limit the authored standing kick to the contact step. Preserve the
+ // gait when moving into or away from the planted boot at sprint pace.
+ return {facing,chest,head,pitch,weight:.84-.15*pace};
+}
+
+export function trapWeight(cue){
+ const speed=Math.hypot((cue.rollX||0)*105,(cue.rollY||0)*68);
+ const moving=smooth(1.35,5.2,speed);
+ const recover=smooth(.025,.235,cue.age);
+ return (.64+.28*cue.load)*(1-moving*(.10+.73*recover));
+}
+
+// The Trap clip reaches full extension at .20 s. Leave the first 30 ms
+// for the supporting step and let the leg give after impact.
+export function trapTime(age){
+ return age<0?(age+.15)*(4/3):.20+age;
+}
+
+const V=()=>new T.Vector3(),Q=()=>new T.Quaternion();
+const origin=V(),joint=V(),ankle=V(),target=V(),aim=V(),pole=V(),bend=V(),deltaLeg=V();
+const inverse=Q(),rotation=Q(),boot=Q(),frame=new T.Matrix4();
+function pointBone(bone,from,to){
+ bone.parent.getWorldQuaternion(inverse).invert();
+ from.applyQuaternion(inverse).normalize();
+ to.applyQuaternion(inverse).normalize();
+ bone.quaternion.premultiply(rotation.setFromUnitVectors(from,to));
+}
+
+// Fit the chosen leg to one recorded world-space impact. Do not follow
+// the moving ball, alter the player's root or move the supporting foot.
+export function meetInstep(foot,root,cue,scale,radius,weight,left){
+ if(!(weight>0))return;
+ const knee=foot.parent,hip=knee.parent,t=cue.age;
+ foot.updateWorldMatrix(true,false);
+ origin.setFromMatrixPosition(hip.matrixWorld);
+ joint.setFromMatrixPosition(knee.matrixWorld);
+ ankle.setFromMatrixPosition(foot.matrixWorld);
+ boot.setFromRotationMatrix(frame.extractRotation(foot.matrixWorld));
+ const x=(cue.x-.5)*105,z=(cue.y-.5)*68;
+ const yaw=Number.isFinite(cue.yaw)?cue.yaw:Math.atan2(x-ankle.x,z-ankle.z);
+ const nx=Math.sin(yaw),nz=Math.cos(yaw),m=foot.matrixWorld.elements;
+ // A receiver running onto a pass can meet it on the heel or flank.
+ // Project onto Player 03's boot axis instead of sweeping the same toe
+ // through the ball regardless of which way the player is running.
+ const heel=1-smooth(-.45,.45,(nx*m[4]+nz*m[6])/scale);
+ const point=target.set(0,.19-.116*heel,.035+.026*heel).applyMatrix4(foot.matrixWorld);
+ const distance=Math.hypot(x-point.x,z-point.z);
+ weight*=1-smooth(.82,1.2,distance);
+ if(!weight)return;
+ const load=cue.load??0;
+ const give=(.025+.067*load)*smooth(0,.095,t);
+ const gap=radius+.052*scale+give;
+ // The yaw points toward the sender. Cushion in the direction of travel
+ // and open toward an available exit only once the ball has arrived.
+ const sweep=cue.exit&&!cue.spill?.055*smooth(0,.115,t):0;
+ // A running trap is not a stop. Release the boot along the measured
+ // roll over the first few centimetres rather than dragging it back
+ // toward the original contact point as the pelvis moves past it.
+ const vx=(cue.rollX||0)*105,vz=(cue.rollY||0)*68,speed=Math.hypot(vx,vz);
+ const age=Math.min(.135,Math.max(0,t));
+ const guide=smooth(1.25,4.1,speed)*Math.min(.76*age*(1-.74*age),.44*scale/Math.max(.01,speed));
+ const tx=x-nx*gap+(sweep?cue.exit.dx*sweep:0)+vx*guide;
+ const tz=z-nz*gap+(sweep?cue.exit.dy*sweep:0)+vz*guide;
+ const sx=Math.sin(root.rotation.y),sz=Math.cos(root.rotation.y),side=left?1:-1;
+ const across=side*((tx-root.position.x)*sz-(tz-root.position.z)*sx);
+ const clear=side*Math.max(0,.061*scale-across);
+ target.set(tx+sz*clear-point.x,0,tz-sx*clear-point.z).clampLength(0,.46*scale);
+ target.multiplyScalar(weight).add(ankle);
+ // Keep the original sole angle and height. Shorten a stretched reach
+ // horizontally so neither the studs nor the knee have to snap straight.
+ const a=origin.distanceTo(joint),b=joint.distanceTo(ankle);
+ const span=Math.max(origin.distanceTo(ankle),a+b-.004*scale);
+ const available=Math.sqrt(Math.max(0,span*span-(target.y-origin.y)**2));
+ const reach=Math.hypot(target.x-origin.x,target.z-origin.z);
+ if(reach>available){
+  target.x=origin.x+(target.x-origin.x)*available/reach;
+  target.z=origin.z+(target.z-origin.z)*available/reach;
+ }
+ aim.subVectors(ankle,origin).normalize();
+ pole.subVectors(joint,origin);
+ pole.addScaledVector(aim,-pole.dot(aim)).normalize();
+ const length=deltaLeg.subVectors(target,origin).length();
+ deltaLeg.normalize();
+ pole.applyQuaternion(rotation.setFromUnitVectors(aim,deltaLeg));
+ const along=(a*a-b*b+length*length)/(2*length);
+ bend.copy(deltaLeg).multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
+ pointBone(hip,joint.sub(origin),bend);
+ foot.updateWorldMatrix(true,false);
+ joint.setFromMatrixPosition(knee.matrixWorld);
+ ankle.setFromMatrixPosition(foot.matrixWorld);
+ pointBone(knee,ankle.sub(joint),target.sub(joint));
+ knee.getWorldQuaternion(inverse).invert();
+ foot.quaternion.multiplyQuaternions(inverse,boot);
 }

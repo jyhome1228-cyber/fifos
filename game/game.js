@@ -1783,6 +1783,7 @@ function highlightEvents(f,observed=null){
 function shotContext(e){
  if(e.woodwork)return (e.curl?"감아차기 · ":"")+(e.woodwork==="bar"?"크로스바":"골포스트")+" 맞고 아웃";
  if(e.chip)return "1대1 칩슛";
+ if(e.fromFreeKick)return e.header?"프리킥 헤더":e.volley?"프리킥 발리":"프리킥 연결";
  if(e.volley)return "발리 슈팅";
  if(e.curl&&!e.restart)return "감아차기";
  if(e.restart==="corner")return e.header?"코너킥 헤더":"코너킥";
@@ -1822,7 +1823,7 @@ function refereeDecisionText(e){
  const actor=e.playerName?" · "+e.playerName:"";
  if(e.type==="offside")return "오프사이드"+actor;
  if(e.type==="penalty"||e.type==="freekick"){
-  const title=e.type==="penalty"?"페널티킥":e.direct?"직접 프리킥":"프리킥";
+  const title=e.type==="penalty"?"페널티킥":e.direct?"직접 프리킥":e.delivery?"프리킥 세트피스":"프리킥";
   return title+(e.offenderName?" · "+e.offenderName+" "+foulCause(e):"");
  }
  if(e.type==="var"){
@@ -1830,7 +1831,7 @@ function refereeDecisionText(e){
   if(e.subject==="goal")return (checking?"득점 장면 판독 중":cancelled?"득점 취소 · 오프사이드":"득점 인정")+actor;
   return (checking?"페널티킥 여부 확인 중":cancelled?"판정 번복 · 박스 밖 프리킥":"페널티킥 판정 확정")+(e.offenderName?" · "+e.offenderName:"");
  }
- return (e.type==="corner"?"코너킥":e.type==="freekick"?(e.direct?"직접 프리킥":"프리킥"):"페널티킥")+actor;
+ return (e.type==="corner"?"코너킥":e.type==="freekick"?(e.direct?"직접 프리킥":e.delivery?"프리킥 세트피스":"프리킥"):"페널티킥")+actor;
 }
 function decisionLog(f){const list=f.report?.decisions||[];if(!list.length)return "";return '<div class="match-changes"><h3>주요 판정 · 세트피스</h3>'+list.map(e=>'<div class="broadcast-event"><b>'+eventMinute(e)+'</b><span class="broadcast-event-kind">'+(e.type==="var"?"VAR":e.type==="offside"?"OFF":e.type==="freekick"?"FK":e.type==="corner"?"CK":"PK")+'</span><div><strong>'+esc(refereeDecisionText(e))+'</strong><small>'+esc(eventActor(f,e).t?.nameKo||"")+'</small></div></div>').join("")+'</div>';}
 function resultComparisonColors(h,a){
@@ -5547,10 +5548,76 @@ function rulingDistance(s,span,{decisions,incidents}){
  }
  return Math.max(0,(at-s.spatialProgress)*span);
 }
+// One simulated minute contains five seconds of football. Keep following
+// the shot on the live clock, including the goalkeeper, ball and runners.
+// An event at 18:59 must not lose its rebound at 19:00. Reconstruct each
+// window from the report so pause, seek and tactical edits own no timers.
+function shotWindows(s,minute){
+ const windows=[],span=minuteSpan(s,minute);
+ if(!s.frames?.length)return windows;
+ function include(e){
+  if(!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||
+     (minute>45)!==(e.minute>45)||e.restart==="penalty")return;
+  const at=e.minute===minute?e.at*span:
+   e.minute<minute?(e.at-1)*minuteSpan(s,e.minute):span+e.at*minuteSpan(s,e.minute);
+  // Both confirmed and provisional goals use the same approach. The
+  // existing celebration and PK directors own their post-contact time.
+  const goal=e.type==="goal"||e.type==="var";
+  const save=e.type==="save",parry=save&&e.contact?.parry;
+  const tail=goal ? 0 : e.blocked ? .12 : e.woodwork||e.nearMiss ? .20 : save&&!parry ? .22 : .18;
+  const peak=e.blocked?3500:e.woodwork?5450:e.nearMiss?5100:save?4350:4650;
+  const start=at-.12,settle=at+tail,end=settle+(goal?0:.06);
+  if(end>0&&start<span)windows.push({start,at,settle,end,peak});
+ }
+ for(const e of s.fixture.report.timeline)if(e.type==="goal"||e.type==="save"||e.type==="miss")include(e);
+ for(const e of s.fixture.report.decisions||[])if(e.type==="var"&&e.subject==="goal"&&e.result!=="confirmed")include(e);
+ return windows;
+}
+// Start on the recorded set-piece formation, not on the preceding foul.
+// Follow the service only until its first touch; a clearance, shot or
+// break in play then owns the next sample. Each packet can begin mid-run.
+function deliveryWindows(samples,span){
+ const windows=[],steps=samples?.at(-1)?.step;
+ if(!steps)return windows;
+ let active;
+ for(const {step,restart,trail} of samples){
+  const setup=restart?.kind==="freekick"&&restart.delivery;
+  const cross=trail?.restart==="freekick"&&trail.cross&&!trail.shot;
+  if(!active&&!setup&&!cross)continue;
+  const now=step*span/steps;
+  if(!active){
+   active={start:now,at:span,settle:span,end:span,peak:3600};
+   windows.push(active);
+  }
+  if(cross)active.at=Math.min(active.at,now);
+  if(!setup&&!cross){
+   active.at=Math.min(active.at,now);
+   active.settle=Math.max(active.at,now-.06);
+   active.end=now;active=null;
+  }
+ }
+ return windows;
+}
 // Keep the approach, contact and fall moving at a readable rate at every
 // replay speed. In added time at/contactAt are fractions of the entire span.
-function contactStep(progress,span,packet,rate,distance){
+function contactStep(progress,span,packet,rate,distance,speed){
  const {decisions,incidents,events}=packet;
+ let watching=false;
+ const now=progress*span;
+ for(const cue of packet.windows){
+  if(now>=cue.end-1e-7)continue;
+  if(now<cue.start-1e-7){distance=Math.min(distance,cue.start-now);continue;}
+  watching=true;
+  // Ease back to the selected speed while the keeper recovers or a new
+  // ball is supplied. Overlapping rebounds share time instead of queuing.
+  const approach=now<cue.at-1e-7,settling=now>=cue.settle-1e-7;
+  const until=approach?cue.at:settling?cue.end:cue.settle;
+  const scale=1/(1+.10*Math.max(0,speed-2));
+  const weight=settling?Math.min(1,(cue.end-now)/.06):1;
+  const target=(approach?3400:cue.peak)*scale;
+  rate=Math.max(rate,rate+(target-rate)*weight);
+  distance=Math.min(distance,until-now);
+ }
  for(const shot of events){
   if(!Number.isFinite(shot.at))continue;
   const until=(shot.at-progress)*span;
@@ -5585,7 +5652,7 @@ function contactStep(progress,span,packet,rate,distance){
    }
   }
  }
- return {rate,distance};
+ return {rate,distance,watching};
 }
 function showRuling(s,event,stage){
  window.ForzaStadium?.event(event,stage);
@@ -5900,7 +5967,8 @@ function spatialLoop(s){
   const report=s.fixture.report,minute=s.minute;
   if(packet?.minute!==minute||packet.report!==report){
    const here=e=>e.minute===minute;
-   packet={report,minute,events:report.timeline.filter(here),incidents:(report.incidents||[]).filter(here),decisions:(report.decisions||[]).filter(here)};
+   const windows=shotWindows(s,minute).concat(deliveryWindows(s.frames?.[minute-1],minuteSpan(s,minute)));
+   packet={report,minute,events:report.timeline.filter(here),incidents:(report.incidents||[]).filter(here),decisions:(report.decisions||[]).filter(here),windows};
   }
   return packet;
  };
@@ -5948,6 +6016,10 @@ function spatialLoop(s){
     if(cinematic)s.penaltyRun=scene;
     budget=0;refresh=true;
    }else if(s.goalScene){
+    // The first rendered frames still belong to the ball and net. A
+    // late draw must not jump straight to the celebration close-up.
+    if(cinematic&&s.frames?.length&&s.matchViewStatus==="3d"&&s.goalScene.style&&s.goalScene.elapsedMs<900)
+     budget=Math.min(budget,125);
     const left=cinematic?Math.max(0,s.goalScene.durationMs-s.goalScene.elapsedMs):0;
     if(budget<left){s.goalScene.elapsedMs+=budget;break;}
     const review=s.goalScene.review;
@@ -5984,7 +6056,13 @@ function spatialLoop(s){
       rate+=(3150-rate)*(a+(b-a)*x*x*(3-2*x));
      }
     }
-    if(cinematic&&(events.length||packet.decisions.length||packet.incidents.length))({rate,distance}=contactStep(s.spatialProgress,span,packet,rate,distance));
+    if(cinematic&&(events.length||packet.windows.length||packet.decisions.length||packet.incidents.length)){
+     const step=contactStep(s.spatialProgress,span,packet,rate,distance,s.speed);
+     rate=step.rate;distance=step.distance;
+     // A slow RAF may span an entire save. Show successive moving samples
+     // rather than consuming both contact and the restart in that frame.
+     if(step.watching)budget=Math.min(budget,125);
+    }
     // Preserve the run-up across minute boundaries, even at 4x.
     const fromSpot=cinematic&&s.penaltyUntil!=null&&playedClock(s)<s.penaltyUntil;
     if(fromSpot){

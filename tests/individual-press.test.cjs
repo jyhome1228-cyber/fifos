@@ -12,7 +12,7 @@ function withProfile(keys,fn){
  globalThis.FIFOSPlayerTraits={...F,entries:p=>p.id===marker?keys.map(id=>({id,level:3})):[]};
  try{return fn()}finally{globalThis.FIFOSPlayerTraits=saved}
 }
-function duel(keys,{mirror=false,lead=0,pressing="normal",order=false}={}){
+function duel(keys,{mirror=false,lead=0,pressing="normal",order=false,lateContact=false}={}){
  return withProfile(keys,()=>{
   const [home,away]=mirror?[defense,attack]:[attack,defense],side=mirror?"home":"away";
   const opts={seed:"read-0",homeDetails:T.normalize(),awayDetails:T.normalize(),homeTactic:"balanced",awayTactic:"balanced",trackAnalysis:true};
@@ -30,6 +30,12 @@ function duel(keys,{mirror=false,lead=0,pressing="normal",order=false}={}){
   const find=id=>w.players.find(p=>p.id===id),r=find(runner);
   put(r,57,31,2.5);r.hold=.3;
   put(find(marker),61.2,32.8,-1);put(find(cover),61.2+lead,29.2,-1);
+  if(lateContact){
+   // Exercise the booking on an actual late step across the runner.
+   // A press from four metres out may end cleanly without a whistle.
+   Object.assign(r,{vx:3.4*d,tx:r.x+5*d,think:1});
+   Object.assign(find(marker),{x:r.x+.8*d,y:r.y+1.1*d,vx:-2*d,vy:-2*d,tx:r.x-1.2*d,ty:r.y-.9*d,think:1});
+  }
   w.time=10;w.restart=null;
   Object.assign(w.ball,{owner:r.id,x:r.x+.65*d,y:r.y,side:r.side});
   const result=S.run(home,away,{...opts,previous:w,endMinute:1,captureFrames:true});
@@ -64,8 +70,8 @@ test("a booking and fatigue restrain a presser; a position swap carries the play
  }).world.players.find(p=>p.id===marker));
  const fresh=kickoff().pressDrive,booked=kickoff({incidents:[{type:"yellow",minute:1,playerId:marker}]});
  assert.ok(booked.pressDrive<fresh);
- const inPlay=duel(eager);
- assert.ok(inPlay.incidents.some(e=>e.type==="yellow"&&e.playerId===marker));
+ const inPlay=duel(eager,{lateContact:true});
+ assert.ok(inPlay.incidents.some(e=>e.type==="yellow"&&e.playerId===marker&&e.contactEvidence?.closing>0));
  assert.equal(inPlay.player.pressDrive,booked.pressDrive);
  const awayFitness={[marker]:50},tired=kickoff({awayFitness});
  assert.ok(tired.pressDrive<fresh);

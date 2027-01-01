@@ -106,7 +106,7 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
 });
 
 test('review waits do not cause a post-VAR resolution drop, real slow frames still do',async()=>{
- const {restartRatio,renderBudget}=await import('../game/match-3d.mjs');
+ const {restartRatio,renderBudget,softwareReliefRatio}=await import('../game/match-3d.mjs');
  assert.equal(restartRatio(1193,1,true)*1193,864);
  assert.equal(restartRatio(352,1,true),1);
  const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
@@ -116,6 +116,7 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
   paused:false,forceFrame:false,recoveringGPU:false,sameClock:false,groupShot:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
   width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
   peakPrep:3,peakSubmit:4,peakFence:.5,peakResize:2,windowGap:8,windowPrep:3,windowSubmit:4,windowFence:.5,
+  softwareRelief:false,softwareReliefRatio,closeView:false,
   stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
  const step=(ms,reviewBreak=false)=>{
   ctx.now+=ms;ctx.reviewBreak=reviewBreak;
@@ -135,9 +136,15 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.ok(ctx.pendingRatio>0&&ctx.pendingRatio<ctx.pixelRatio);
  // Late fences must still show up in telemetry on software renderers,
  // without forcing another expensive backing store resize mid-attack.
- Object.assign(ctx,{software:true,pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
+ Object.assign(ctx,{software:true,closeView:true,pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
  for(let i=0;i<15;i++)step(225);
  assert.ok(ctx.metrics.fps<5);
+ assert.equal(ctx.pendingRatio,0);
+ ctx.closeView=false;
+ for(let i=0;i<8;i++)step(225);
+ assert.equal(ctx.pendingRatio,softwareReliefRatio(ctx.width,ctx.pixelRatio));
+ ctx.pixelRatio=ctx.pendingRatio;ctx.pendingRatio=0;
+ for(let i=0;i<8;i++)step(225);
  assert.equal(ctx.pendingRatio,0);
 });
 

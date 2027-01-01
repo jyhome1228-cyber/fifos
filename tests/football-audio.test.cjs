@@ -54,9 +54,9 @@ test('the actual pitch exposes a controlled pass only at the receiver contact st
    if(!f.passTouch||seen.has(f.passTouch.time))continue;
    seen.add(f.passTouch.time);
    assert.ok(f.ball.carrierId);
-   const step=f.step-Math.round(f.passTouch.age*10),steps=frames.at(-1).step;
+   const step=f.step-f.passTouch.age*10,steps=frames.at(-1).step;
    if(step<=0)continue;
-   if(step%2)between++;
+   if(Math.abs(step-2*Math.round(step/2))>1e-6)between++;
    const at=value=>FIFOSPitch.spatialFrame(s,i+1,value/steps).passTouch;
    assert.notEqual(at(step-.25),f.passTouch.time);
    assert.equal(at(step),f.passTouch.time);

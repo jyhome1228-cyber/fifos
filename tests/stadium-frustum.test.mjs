@@ -5,14 +5,15 @@ import {buildGround} from '../game/pitch-details.mjs';
 
 function field(){
  // Atlas pixels are irrelevant to bounds. Use actual Three geometry, the two
- // animated nets and the same instance transforms as the match renderer.
+ // animated nets and the same articulated figures as the match renderer.
  const old=globalThis.document,noop=()=>{};
  const ctx={beginPath:noop,moveTo:noop,lineTo:noop,stroke:noop,scale:noop,fillText:noop,fillRect:noop};
  globalThis.document={createElement:()=>({getContext:()=>ctx})};
  try{
   const scene=new T.Scene();
   const stands=buildGround(scene,{}, {},true,{grass:{},lower:{},visitors:{}});
-  return {stands,benches:stands.children.filter(m=>m.isInstancedMesh),
+  return {stands,benches:stands.children.filter(m=>m.userData.people),
+   shadows:stands.children.find(m=>m.isInstancedMesh),
    posts:scene.children.find(m=>m.material?.vertexColors),
    net:scene.children.find(m=>m.isMesh&&m.material.transparent)};
  }finally{
@@ -24,59 +25,90 @@ function frame(x,z,width=10){
  camera.position.set(x,2,z+7);camera.lookAt(x,2,z);camera.updateMatrixWorld();
  return new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
 }
-test('only visible team benches are submitted and all staff return after a medical camera cut',()=>{
- const {stands,benches}=field();
- const tally=()=>benches.reduce((n,b)=>n+(b.visible?b.count:0),0);
+test('only visible technical areas run, with independent culling for warm-ups and shadow reuse after cuts',()=>{
+ const {stands,benches,shadows}=field(),api=stands.userData;
+ const tally=()=>benches.reduce((n,b)=>n+(b.visible?b.userData.people:0),0);
+ const versions=()=>benches.map(m=>m.geometry.attributes.position.version);
  assert.equal(benches.length,4);
- const count=tally();
- assert.equal(count,26*3+24*10+2*8);
- stands.userData.cullPitch(frame(0,0));
+ assert.equal(tally(),32);
+ const before=versions();
+ api.cullPitch(frame(0,0));api.updateBenches(3);
  assert.equal(tally(),0);
+ assert.equal(shadows.visible,false);
+ assert.deepEqual(versions(),before);
  for(const side of [-1,1]){
-  stands.userData.cullPitch(frame(10*side,-38,13));
-  assert.equal(tally(),count/2);
-  for(const m of benches)assert.equal(m.visible,Math.sign(m.boundingBox.min.x)===side);
+  api.cullPitch(frame(10*side,-38,10));api.updateBenches(6);
+  assert.equal(tally(),13);
+  assert.equal(shadows.count,13);
+  api.cullPitch(frame(25*side,-38,8));api.updateBenches(9);
+  assert.equal(shadows.count,3);
+  assert.equal(tally(),3);
+  api.cullPitch(frame(20*side,-38,36));api.updateBenches(10);
+  assert.equal(tally(),16);
+  for(const m of benches)assert.equal(m.visible,Math.sign(m.geometry.boundingBox.min.x)===side);
  }
- stands.userData.cullPitch(null);
- assert.equal(tally(),count);
- const disposed=new Set();
- for(const b of benches)b.addEventListener('dispose',()=>disposed.add(b));
- stands.userData.disposeBenches();
- assert.equal(disposed.size,4);
+ api.cullPitch(null);api.updateBenches(15);
+ assert.equal(tally(),32);
+ assert.equal(shadows.count,32);
+ let disposed=0;
+ shadows.addEventListener('dispose',()=>disposed++);
+ api.disposeBenches();
+ assert.equal(disposed,1);
 });
-test('bench LOD follows projected head size without changing instances, close shots or medical cuts',()=>{
+test('distant bench silhouettes have a lower triangle budget, hysteresis and clean disposal after cuts',()=>{
  const {stands,benches}=field();
  const camera=new T.PerspectiveCamera(35,1.8,.3,400);
- camera.position.set(0,2,44);
- camera.updateMatrixWorld();
+ camera.position.set(0,2,44);camera.updateMatrixWorld();
  const view=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- const faces=benches.filter(m=>m.name.endsWith('Round'));
- const count=()=>benches.reduce((sum,m)=>sum+(m.visible?m.count*m.geometry.index.count/3:0),0);
- const full=faces[0].geometry;
- const matrices=benches.map(m=>m.instanceMatrix.version);
- assert.equal(count(),282*12+52*80);
- for(const m of benches)assert.equal(m.geometry.attributes.position.count,faces.includes(m)?42:8);
+ const count=()=>benches.reduce((sum,m)=>sum+(m.visible?m.geometry.index.count/3:0),0);
+ const geometry=()=>benches.map(m=>m.geometry);
+ const matches=list=>benches.every((m,i)=>m.geometry===list[i]);
+ const full=geometry(),total=count();
  const cut=px=>stands.userData.cullPitch(view,px);
  cut(700);
- assert.equal(count(),282*12+52*20);
- const far=faces[0].geometry;
- assert.equal(far.attributes.position.count,12);
- cut(880);
- assert.ok(faces.every(m=>m.geometry===far));
- cut(1200);
- assert.ok(faces.every(m=>m.geometry===full));
- cut(880);
- assert.ok(faces.every(m=>m.geometry===full));
- cut(700);
- stands.userData.cullPitch(null,700);
- assert.ok(faces.every(m=>m.geometry===full));
- assert.deepEqual(benches.map(m=>m.instanceMatrix.version),matrices);
+ const far=geometry();
+ assert.ok(count()>0&&count()<16000&&count()<total/4);
+ cut(1600);assert.ok(matches(far));
+ cut(2100);assert.ok(matches(full));
+ cut(1600);assert.ok(matches(full));
+ cut(700);stands.userData.cullPitch(null,700);assert.ok(matches(full));
  let disposed=0;
- far.addEventListener('dispose',()=>disposed++);
- cut(700);
- stands.userData.disposeBenches();
- assert.equal(disposed,1);
- assert.ok(faces.every(m=>m.geometry===full));
+ for(const g of far)g.addEventListener('dispose',()=>disposed++);
+ cut(700);stands.userData.disposeBenches();
+ assert.equal(disposed,4);assert.ok(matches(full));
+});
+test('coach round trip, pacing manager, seated players and warm-ups stay within their own area across frames',()=>{
+ const {stands,benches,shadows}=field(),api=stands.userData;
+ const point=new T.Matrix4(),center=i=>{
+  shadows.getMatrixAt(i,point);return new T.Vector3().setFromMatrixPosition(point);
+ };
+ const position=()=>benches[0].geometry.attributes.position;
+ const ball={worldX:15,worldZ:10};
+ api.updateBenches(.1,ball,false);
+ const start=position().array.slice(),coach=center(1),manager=center(0),seat=center(4),runner=center(13);
+ api.updateBenches(6,ball,false);
+ assert.ok(Math.abs(manager.x-center(0).x)>3);
+ assert.ok(center(1).z>coach.z+1.5);
+ assert.ok(center(13).distanceTo(runner)>12);
+ assert.ok(center(4).distanceTo(seat)<.01);
+ assert.ok(position().array.some((v,i)=>v!==start[i]));
+ api.updateBenches(18,ball,false);
+ assert.ok(center(1).distanceTo(coach)<.01);
+ for(let t=0;t<24;t+=.5){
+  api.updateBenches(t,ball,false,{event:{side:'home'},elapsedMs:850});
+  for(const mesh of benches){
+   const box=new T.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);
+   assert.ok(mesh.geometry.boundingBox.containsBox(box),mesh.name+' at '+t);
+   if(mesh.userData.people===3)assert.ok(box.min.z>-40.74&&box.max.z< -37.35);
+  }
+ }
+ api.updateBenches(.1,ball,false);
+ assert.ok(position().array.every((v,i)=>v===start[i]));
+ api.updateBenches(3,ball,true);
+ const version=position().version;
+ api.updateBenches(8,{worldX:-25,worldZ:0},true);
+ assert.equal(position().version,version);
+ api.disposeBenches();
 });
 test('only the net hit by the ball needs a subdivided back, even after a camera cut',()=>{
  const {stands,net}=field(),g=net.geometry,rest=4*6,full=(3+40*16)*6;

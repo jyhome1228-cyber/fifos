@@ -37,6 +37,33 @@ function penaltyView(p,ball,aspect,zoom,eye,target,tmp){
  tmp.set(tx-dir*(21-5*run)*spread,.9+(5.1-2*run)*spread,tz+(10.8-run-pan)*spread);
  if(step===1)eye.copy(tmp);else eye.lerp(tmp,step);
 }
+// Frame the real spot, the three-metre run-up and the receiving line.
+// Solve the four edges of the viewing cone in pitch metres. This keeps
+// both posts visible from either wing even on a narrow touch display.
+function deliveryView(k,ball,aspect,zoom,eye,target){
+ const x=(k.x-.5)*105,z=(k.y-.5)*68,side=x>0?1:-1,box=side*43;
+ const span=Math.max(10,Math.hypot(box-x,z));
+ const t=ease(clamp(Math.hypot(ball.x-x,ball.z-z)/span,0,1));
+ const tx=box+(x-box)*.49*(1-t),tz=z*.47*(1-t)+ball.z*.26*t;
+ target.set(tx,1.14,tz);
+ const yaw=-side*(.56+.46*Math.abs(z)/34)*(1-.54*t);
+ const ex=Math.sin(yaw),ez=Math.cos(yaw),sin=.45,cos=Math.sqrt(1-sin*sin);
+ const h=Math.tan(16*Math.PI/180),w=h*aspect;
+ let range=34;
+ function include(px,py,pz){
+  const dx=px-tx,dz=pz-tz,dy=py-1.14,along=dx*ex+dz*ez;
+  range=Math.max(range,along*cos+dy*sin+Math.max(
+   Math.abs(dx*ez-dz*ex)/(.88*w),Math.abs(dy*cos-along*sin)/(.83*h)));
+ }
+ const approachX=(x-box)*(1+3.2/span)*(1-t),approachZ=z*(1+3.2/span)*(1-t);
+ include(box+approachX,0,approachZ);include(box+approachX,2,approachZ);
+ for(let flank=-1;flank<=1;flank+=2){
+  include(side*52.5,2.44,flank*3.66);include(side*52.5,0,flank*3.66);
+  include(side*34,0,flank*9);include(side*44,2,flank*10);
+ }
+ range*=1/Math.min(1+.10*t,zoom);
+ eye.set(tx+ex*range*cos,1.14+range*sin,tz+ez*range*cos);
+}
 export function matchCamera(camera) {
  const aim=vec(), eye=vec(), target=vec(), ball=vec(), projected=vec(), safe=vec(), prev=vec();
  const aimLead=vec(),orbit=vec(),orbitLead=vec(),wanted=vec();
@@ -73,6 +100,8 @@ export function matchCamera(camera) {
    const depth=Math.max(22,Math.abs(end-sx)*1.34)*scale;
    target.set((sx+end)*.5,1.3,sz*.45);
    eye.set(target.x-Math.sign(end)*depth*.36,1.3+depth*.29,target.z+depth);
+  }else if(mode==="broadcast"&&frame.delivery){
+   deliveryView(frame.delivery,ball,aspect,zoom,eye,target);
   }else if(corner){
    // Start above the touchline with both posts and the run-up in frame.
    // Swing in the same direction as the cross, without flipping ends when

@@ -6,7 +6,7 @@ const detail=FIFOSTactics.normalize();
 
 // A centre-back stretches to cut out a fast through pass. The runner
 // was level when the pass left the midfielder's foot.
-function throughBall(side,{pressure=true,offside=false,recent=false,clean=false}={}){
+function throughBall(side,{pressure=true,offside=false,recent=false,clean=false,gap=1.1}={}){
  // Same run with a clean touch or a miskick. All later decisions
  // (including the switch in possession and shot) use normal match RNG.
  const seed="press-"+(side==="home"?(clean?13:50):(clean?10:28));
@@ -21,7 +21,9 @@ function throughBall(side,{pressure=true,offside=false,recent=false,clean=false}
  for(const p of own)put(p,25+p.index*2,6+p.index*4);
  for(const p of opp)put(p,32+p.index*2,8+p.index*4);
  put(own[0],3,34);put(opp[0],102,34);put(passer,63,34);
- put(marker,85,35.25,-.6);put(runner,offside?87.5:84.8,34,4.5);
+ // A stationary defender can stretch to 1.16 m. Put him within the
+ // stretched contact window and check the old 1.25 m miss separately.
+ put(marker,85,34+gap,-.6);put(runner,offside?87.5:84.8,34,4.5);
  const origin={x:x(64),y:34};
  const passLine=S.passLine(w.players,passer,origin);
  put(runner,87.35,pressure?34:50,4.5);
@@ -34,6 +36,12 @@ function throughBall(side,{pressure=true,offside=false,recent=false,clean=false}
  return {runner,marker,play};
 }
 for(const side of ["home","away"]){
+ test(side+" a flat-footed defender cannot control a pass beyond his reach",()=>{
+  const {marker,play}=throughBall(side,{gap:1.25});
+  const first=play().frames[0][1];
+  assert.notEqual(first.ball.carrierId,marker.id);
+  assert.equal(first.lapse,undefined);
+ });
  test(side+" pressure creates a live ball, then a real one-on-one with the keeper",()=>{
   const {runner,marker,play}=throughBall(side);
   const run=play(),frames=run.frames[0],first=frames[1];

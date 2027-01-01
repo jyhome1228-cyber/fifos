@@ -79,9 +79,24 @@ for(const dir of [1,-1])test('wing '+dir+': an early knock-on needs pace, contro
  assert.equal(early({approach:'possession'}),0);
 });
 
+for(const dir of [1,-1])test('a covering slide interrupts the long carry and frees the ball '+dir,()=>{
+ const {w,carrier}=setup(dir);
+ carrier.hold=.22;
+ const packet=run(w).frames[0];
+ const i=packet.findIndex(f=>f.challenge?.kind==='tackle'&&f.challenge.slide);
+ assert.ok(i>0&&i<=20);
+ assert.equal(packet[i-1].ball.carrierId,carrier.id);
+ assert.equal(packet[i].challenge.victim,carrier.id);
+ assert.ok(packet[i].challenge.spill);
+ assert.equal(packet[i].ball.carrierId,null);
+});
+
 for(const dir of [1,-1])test('continuous carry '+dir+' builds speed across touches and brakes on approach',()=>{
  const {w,carrier}=setup(dir);
  carrier.hold=.22;
+ // Leave a full four seconds before the covering fullback can slide in.
+ // Move the runner, target and ball together to preserve his initial stride.
+ carrier.x-=5*dir;carrier.tx-=5*dir;w.ball.x-=5*dir;
  const packet=run(w).frames[0];
  const speeds=packet.slice(0,21).map(f=>{
   assert.equal(f.ball.carrierId,carrier.id);

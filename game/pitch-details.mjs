@@ -1,47 +1,56 @@
-import {rearPanel,animateNet} from './goal-net.mjs?v=balance7-net1';
+import {netPanel,animateNet} from './goal-net.mjs?v=balance7-net1-live4';
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
-import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19-bench2';
+import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19-bench2-live4';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
 }
 function addNetting(scene,stands,posts){
- const net=atlas(128,128,ctx=>{
-  ctx.strokeStyle='rgba(238,243,235,.95)';ctx.lineWidth=2.2;
+ // A fine shaded strand and a small highlight on each knot. Mipmaps keep
+ // the weave legible without turning several overlapping faces opaque.
+ const net=atlas(256,256,ctx=>{
   ctx.beginPath();
-  for(let i=8;i<128;i+=16){ctx.moveTo(i,0);ctx.lineTo(i,128);ctx.moveTo(0,i);ctx.lineTo(128,i);}ctx.stroke();
+  for(let i=16;i<256;i+=32){ctx.moveTo(i,0);ctx.lineTo(i,256);ctx.moveTo(0,i);ctx.lineTo(256,i);}
+  ctx.strokeStyle='rgba(126,146,152,.60)';ctx.lineWidth=3.2;ctx.stroke();
+  ctx.strokeStyle='#f3f6ef';ctx.lineWidth=1.7;ctx.stroke();
+  ctx.fillStyle='#ffffff';
+  for(let y=16;y<256;y+=32)for(let x=16;x<256;x+=32)ctx.fillRect(x-1.65,y-1.65,3.3,3.3);
  });
  net.wrapS=net.wrapT=T.RepeatWrapping;
- const vertices=[],uv=[],indices=[],panels={},bounds=[],flat={};
- function netQuad(a,b,c,d,w,h){
-  const k=vertices.length/3;indices.push(k,k+1,k+2,k+3,k+4,k+5);
-  for(const p of [a,b,c,a,c,d])vertices.push(...p);
-  uv.push(0,0,w,0,w,h,0,0,w,h,0,h);
- }
+ const vertices=[],uv=[],indices=[],panels={},bounds=[],flat={},grids={};
+ const faces=[0,-1,1,2];
  for(const side of [-1,1]){
-  const front=52.5*side,back=54.75*side,top=53.56*side;
-  const first=indices.length;
-  for(const z of [-3.66,3.66])netQuad([front,.04,z],[back,.04,z],[top,2.44,z],[front,2.44,z],1.9,2.5);
-  netQuad([front,2.44,-3.66],[front,2.44,3.66],[top,2.44,3.66],[top,2.44,-3.66],7,1.1);
-  // The resting back is planar, with affine UVs. Keep the same side and
-  // roof faces and span the back with just its four existing corner vertices.
-  flat[side]=indices.slice(first);
-  const {start,cols,rows}=panels[side]=rearPanel(vertices,uv,indices,side);
-  const lastRow=start+rows*(cols+1);
-  flat[side].push(start,start+cols,lastRow+cols,start,lastRow+cols,lastRow);
-  // Reserve 1 m in both x directions for the animated rear panel.
-  bounds.push(new T.Box3().setFromPoints([vec(front-side,0,-3.7),vec(back+side,2.48,3.7)]));
+  panels[side]={};grids[side]={};flat[side]=[];
+  for(const face of faces){
+   const grid=grids[side][face]=[];
+   const panel=panels[side][face]=netPanel(vertices,uv,grid,side,face);
+   flat[side].push(...panel.flat);
+  }
+  // Allow a pocket to extend past the back, roof or either side curtain.
+  bounds.push(new T.Box3().setFromPoints([vec(52.5*side,0,-4.4),vec(55.5*side,3.2,4.4)]));
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
- const mat=new T.MeshBasicMaterial({map:net,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false,toneMapped:false});
- // Moving left | resting right | resting left | moving right. Any single
- // end or pair on screen fits one contiguous range, even during impact.
- const full=indices.length/2,rest=flat[1].length;
- indices.splice(full,0,...flat[1],...flat[-1]);
- g.setIndex(indices);g.setDrawRange(full,2*rest);g.computeBoundingSphere();g.boundingSphere.radius+=.8;
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage));
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ const mat=new T.MeshBasicMaterial({map:net,side:T.DoubleSide,transparent:true,opacity:.93,depthWrite:false,toneMapped:false});
+ // One draw for either end or both. Each range includes only one fine
+ // grid. The three unstruck faces and the other goal retain their flat quads.
+ const rest=flat[1].length;
+ function movingEnd(side,face){
+  for(const other of faces)indices.push(...(other===face?grids[side][other]:panels[side][other].flat));
+ }
+ for(const face of faces){
+  const start=indices.length;
+  movingEnd(-1,face);
+  const full=indices.length-start;
+  indices.push(...flat[1],...flat[-1]);
+  movingEnd(1,face);
+  panels[-1][face].range=panels[1][face].range={start,full};
+ }
+ g.setIndex(indices);g.setDrawRange(panels[-1][0].range.full,2*rest);g.computeBoundingSphere();g.boundingSphere.radius+=.8;
  const netMesh=new T.Mesh(g,mat);
  // The two per-end boxes below replace the shared midfield sphere test.
  netMesh.frustumCulled=posts.frustumCulled=false;
@@ -58,10 +67,11 @@ function addNetting(scene,stands,posts){
   const left=!frustum||frustum.intersectsBox(bounds[0]);
   const right=!frustum||frustum.intersectsBox(bounds[1]);
   netMesh.visible=left||right;
-  const leftHit=moving===panels[-1],rightHit=moving===panels[1];
-  if(left&&right)g.setDrawRange(leftHit?0:full,leftHit||rightHit?full+rest:2*rest);
-  else if(left)g.setDrawRange(leftHit?0:full+rest,leftHit?full:rest);
-  else g.setDrawRange(rightHit?full+2*rest:full,rightHit?full:rest);
+  const {start,full}=moving?.range||panels[-1][0].range;
+  const leftHit=moving?.side===-1,rightHit=moving?.side===1;
+  if(left&&right)g.setDrawRange(leftHit?start:start+full,moving?full+rest:2*rest);
+  else if(left)g.setDrawRange(leftHit?start:start+full+rest,leftHit?full:rest);
+  else g.setDrawRange(rightHit?start+full+2*rest:start+full,rightHit?full:rest);
   // Flags extend to the touchlines, well outside each net's box.
   const west=!frustum||frustum.intersectsBox(ends[0]);
   const east=!frustum||frustum.intersectsBox(ends[1]);
@@ -122,6 +132,7 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
    triangle(vec(x,1.36,flagZ),vec(x+.49,1.48,flagZ+.07),vec(x,1.18,flagZ),red);
   }
   bar(vec(x,2.44,-3.66),vec(x,2.44,3.66));bar(vec(side*53.56,2.44,-3.66),vec(side*53.56,2.44,3.66),.03);
+  bar(vec(side*54.75,.04,-3.66),vec(side*54.75,.04,3.66),.018);
  }
  const posts=new T.BufferGeometry();
  for(const [name,array] of [['position',positions],['normal',normals],['color',colorsArray]])posts.setAttribute(name,new T.Float32BufferAttribute(array,3));
