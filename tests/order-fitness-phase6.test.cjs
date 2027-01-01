@@ -4,13 +4,14 @@ const fs=require("node:fs"),vm=require("node:vm");
 const source=fs.readFileSync(require.resolve("../game/ai.js"),"utf8");
 
 test("a worker order sends only the two squads but keeps complete, stable fitness snapshots", async t=>{
- let worker,input;
+ let worker,input,received;
  class Worker{
   constructor(){worker=this;}
   terminate(){}
   postMessage(message){
    if(message.versions)return;
-   input=structuredClone(message.args[2].fitness);
+   received=structuredClone(message.args[2]);
+   input=received.fitness;
   }
  }
  const ctx={document:{currentScript:{src:"https://example.org/game/ai.js"},scripts:[]},
@@ -23,9 +24,20 @@ test("a worker order sends only the two squads but keeps complete, stable fitnes
  Object.assign(fitness,{sub:78,starter:93,away:82});
  const original={...fitness};
  let early;
- const pending=ctx.FIFOSAI.runAsync(...clubs,{fitness},{},{},"balanced",{},[{minute:0}],true,
+ const discipline=Object.fromEntries(Array.from({length:500},(_,i)=>["other"+i,{yellows:3}]));
+ discipline.away={injury:4};
+ const career={fitness,discipline,mindset:{sub:{morale:13},other4:{trust:15}},
+  unrest:{starter:{level:2},other4:{level:1}},rolePractice:{levels:{role:74},receipts:["history"]},
+  tacticalProgress:{cohesion:71,styles:{press:20},lastXI:["starter"],receipts:["history"]}};
+ const pending=ctx.FIFOSAI.runAsync(...clubs,career,{},{},"balanced",{},[{minute:0}],true,
   new Array(2),p=>early=p.trace[0]);
  assert.deepEqual(input,{sub:78,starter:93,away:82});
+ assert.deepEqual(received.discipline,{away:{injury:4}});
+ assert.deepEqual(received.mindset,{sub:{morale:13}});
+ assert.deepEqual(received.unrest,{starter:{level:2}});
+ assert.deepEqual(received.rolePractice,{levels:{role:74}});
+ assert.deepEqual(received.tacticalProgress,{cohesion:71,styles:{press:20},lastXI:["starter"]});
+ assert.equal(Object.keys(career.discipline).length,501);
  const send=data=>worker.onmessage({data:structuredClone(data)});
  const batch=[[{players:{motion:new Float64Array(4)}}]];
  const trace=[{base:input,endBase:{...input,sub:71,starter:68}}];

@@ -179,7 +179,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=live07b-pacing8b-motion6-24-story16-quick16-orders5-contact",source));
+   worker=new Worker(new URL("order-worker.js?v=live08-live07b-pacing8b-motion6-24-story16-quick16-orders5-contact",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -270,6 +270,21 @@
   for(const key of ["id","season","round","clubId","leagueId","fitness","discipline","mindset","unrest","rolePractice","tacticalProgress","lineup","detailTactics"])orderCareer[key]=career[key];
   const fitness=orderFitness(home,away,career.fitness);
   if(fitness)orderCareer.fitness=fitness.squad(career.fitness);
+  // These dictionaries are read only by player ID. Never clone the
+  // league's entire disciplinary history into a match or its previews.
+  if(home.players&&away.players){
+   const players=[...home.players,...away.players];
+   for(const key of ["discipline","mindset","unrest"]){
+    const records=career[key];
+    if(records)orderCareer[key]=Object.fromEntries(players.filter(p=>Object.hasOwn(records,p.id)).map(p=>[p.id,records[p.id]]));
+   }
+  }
+  // Settlement receipts do not affect familiarity, cohesion or role levels.
+  if(career.rolePractice)orderCareer.rolePractice={levels:career.rolePractice.levels};
+  if(career.tacticalProgress){
+   const {cohesion,styles,lastXI}=career.tacticalProgress;
+   orderCareer.tacticalProgress={cohesion,styles,lastXI};
+  }
   if(career.careerDevelopment)orderCareer.careerDevelopment={leaders:career.careerDevelopment.leaders};
   const prior=replaySegments.get(previous);
   const last=actions.at(-1),played=last.minute-(last.step?1:0);
@@ -483,6 +498,18 @@
   data.spatialState=orderCheckpoint(result.spatialState,true);
   return data;
  }
+ // A cached report can be mutated by added time and ratings. Its world is
+ // separately packed and immutable. Keep that reference until simulation
+ // actually resumes, skipping every superseded checkpoint in the prefix.
+ function readCheckpoint(data){
+  if(!data.spatialState?.orderMotion)return structuredClone(data);
+  const result=structuredClone({...data,spatialState:undefined});
+  result.spatialState=data.spatialState;
+  return result;
+ }
+ function writableWorld(state){
+  return state?.orderMotion?resumeOrderWorld(structuredClone(state)):state;
+ }
  // A tactical instruction can end a segment before the next AI decision.
  // Ship only the requested world, never a whole archive of minute states.
  function segmentThrough(segment,start,end){
@@ -623,12 +650,12 @@
       incidents:part.incidents.filter(e=>e.minute<=through).sort((a,b)=>a.minute-b.minute||(a.at??0)-(b.at??0)),
       spatialMetrics:spatialMetrics.concat(part.teamMetrics),addedTime,changes};
      const partial={minute,end:through,base,homeModel:hm,awayModel:am,homeTactic:homeState.tactic,awayTactic:awayState.tactic};
-     onFrames(frames.concat(part.frames),{through,trace:[...trace,partial],result:{homeGoals:goals("home"),awayGoals:goals("away"),report}});
+     onFrames(frames.concat(part.frames),{through,trace:[...trace,partial],result:{homeGoals:goals("home"),awayGoals:goals("away"),report}},part.frames);
     };
    }
    const cached=reuse&&reusable&&segmentThrough(prior.segments?.get(minute),minute,endMinute);
-   const r=cached?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
-   if(cached)resumeOrderWorld(r.spatialState);
+   if(!cached&&spatial)options.spatialState=writableWorld(spatialState);
+   const r=cached?readCheckpoint(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
    const entry=save&&(cached||{until:endMinute,worlds,data:checkpointResult(r)});
    if(entry)segments.set(minute,entry);
    if(!initial)initial=r.report;final=r.report;
@@ -646,12 +673,12 @@
    if(minute===45&&cached?.half){
     // Carry the exact normalized stoppage events, fatigue and world across
     // later instructions. The active simulation must own its mutable copy.
-    const half=structuredClone(cached.half);
-    resumeOrderWorld(half.spatialState);
+    const half=readCheckpoint(cached.half);
     ({timeline,decisions,incidents,base,homeRecords,awayRecords,spatialState}=half);
     spatialMetrics[44]=half.metrics;possessions[44]=half.possession;
     addedTime.first=half.info;trace.at(-1).endBase={...base};
    }else if(spatial&&(minute===45||minute===90)){
+    spatialState=writableWorld(spatialState);
     const info=addedTimeFor(minute,timeline,incidents,decisions,changes),span=1+info.minutes,idx=minute-1;
     addedTime[minute===45?"first":"second"]=info;
     // Keep the public event minute at 45/90 for legacy saves. Each packet

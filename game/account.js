@@ -136,7 +136,9 @@ async function drain(s){
 function schedule(s){publish(s);backup(s);if(!s.timer)s.timer=setTimeout(()=>{s.timer=null;flush(s);},250);}
 function makeSession(uid,loaded,user){
  const s={uid,user,slots:loaded,pending:new Map(),error:"",busy:false,timer:null,backupTail:Promise.resolve(),backupFailed:false};
- s.storage={getItem:key=>key===core.SAVE_KEY?core.encode(s.slots.flatMap(x=>x.record?[x.record]:[]).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))):null,
+ const careers=()=>s.slots.flatMap(x=>x.record?[x.record]:[]).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+ s.storage={getItem:key=>key===core.SAVE_KEY?core.encode(careers()):null,
+  readCareersJson:()=>JSON.stringify(careers()),
  setItem(key,raw){
   if(key!==core.SAVE_KEY||!current(s)||phase!=="cloud")throw Error("계정 저장소가 연결되지 않았습니다.");
   if(s.claiming)throw Error("업적 보상 저장 중입니다.");
@@ -161,7 +163,7 @@ function makeSession(uid,loaded,user){
    if(!entry||!same(entry.record,previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");
    if(!core.validSave(next)||next.id!==previous.id)throw Error("커리어 저장 상태가 일치하지 않습니다.");
    entry.record=next;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record:next,expected:old?.expected??entry.revision});
-   schedule(s);return s.slots.flatMap(x=>x.record?[x.record]:[]).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+   schedule(s);return careers();
   }};
  return s;
 }

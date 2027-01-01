@@ -84,8 +84,8 @@
   });
   return output.finish();
  }
- function encode(records){
-  const json=JSON.stringify(records);
+ function encode(records){return encodeJson(JSON.stringify(records));}
+ function encodeJson(json){
   if(json.length<10000)return json;
   const counts=new Map(),ranked=[];
   visitTokens(json,(from,to)=>{
@@ -102,12 +102,37 @@
   const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)])),packed=PREFIX+JSON.stringify(dictionary)+"\n"+packTokens(json,map);
   return packed.length<json.length?packed:json;
  }
- function decode(raw){
-  if(!raw.startsWith(PREFIX))return raw;
+ function packetHeader(raw){
   const split=raw.indexOf("\n",PREFIX.length);
   if(split<0)throw Error("저장 압축 데이터 손상");
   const dictionary=JSON.parse(raw.slice(PREFIX.length,split));
   if(!Array.isArray(dictionary)||dictionary.length>2048||dictionary.some(v=>typeof v!=="string"))throw Error("저장 압축 사전 손상");
+  return {split,dictionary};
+ }
+ // Compare the complete decoded text directly to the previous career. Avoid
+ // allocating another decompressed season and hundreds of thousands of
+ // replacement fragments just to test equality. Mismatches still use the
+ // regular parser for older formats, migrations and multiple save slots.
+ function matchesPacket(raw,json){
+  if(!raw.startsWith(PREFIX))return raw===json;
+  const {split,dictionary}=packetHeader(raw);
+  let j=0;
+  for(let i=split+1;i<raw.length;i++){
+   const code=raw.charCodeAt(i);
+   if(code!==MARK.charCodeAt(0)){
+    if(code!==json.charCodeAt(j++))return false;
+    continue;
+   }
+   const token=dictionary[raw.charCodeAt(++i)-256];
+   if(token===undefined)throw Error("저장 압축 토큰 손상");
+   if(!json.startsWith(token,j))return false;
+   j+=token.length;
+  }
+  return j===json.length;
+ }
+ function decode(raw){
+  if(!raw.startsWith(PREFIX))return raw;
+  const {split,dictionary}=packetHeader(raw);
   const output=tokenSink(raw,split+1);
   for(let i=raw.indexOf(MARK,split+1);i!==-1;i=raw.indexOf(MARK,i+2)){
    const v=dictionary[raw.charCodeAt(i+1)-256];
@@ -116,13 +141,30 @@
   }
   return output.finish();
  }
- function read(storage){const raw=storage.getItem(SAVE_KEY);return raw?parseRecords(decode(raw)):[];}
+ function read(storage){
+  // The account adapter already has the slots in memory. Still parse a
+  // detached JSON snapshot, without packing and unpacking all three slots.
+  if(typeof storage.readCareersJson==="function")return parseRecords(storage.readCareersJson());
+  const raw=storage.getItem(SAVE_KEY);
+  return raw?parseRecords(decode(raw)):[];
+ }
+ function storeRecords(storage,records,readback){
+  const json=JSON.stringify(records),packed=encodeJson(json);
+  storage.setItem(SAVE_KEY,packed);
+  // Synchronous postmatch refresh only. Check the actual bytes again so a
+  // concurrent tab or an account change wins. No season cache survives it.
+  if(readback)return current=>{
+   if(current!==storage)return read(current);
+   const raw=current.getItem(SAVE_KEY);
+   return raw===packed?parseRecords(json):raw?parseRecords(decode(raw)):[];
+  };
+ }
  function parseRecords(json){const arr=JSON.parse(json);if(!Array.isArray(arr)||!arr.every(validSave))throw Error("저장 데이터가 손상되었거나 지원하지 않는 버전입니다.");// Freeze win tickets earned under the original pricing on first load.
  for(const c of arr)if(c.legacyWinTickets===undefined)c.legacyWinTickets=c.fixtures.filter(f=>Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&((f.home===c.clubId&&f.homeGoals>f.awayGoals)||(f.away===c.clubId&&f.awayGoals>f.homeGoals))).length;
  for(const c of arr)if(root.ClubDesk&&Object.values(c.contracts||{}).some(x=>x?.expired||x?.years===0))c.discipline=root.ClubDesk.contractDiscipline(c);
  return arr;}
  function write(storage,career){if(!validSave(career))throw Error("저장할 수 없는 커리어입니다.");const nameError=managerNameError(career.manager);if(nameError)throw Error(nameError);const existing=read(storage);if(existing.some(s=>s.id===career.id))throw Error("이미 존재하는 커리어입니다.");storage.setItem(SAVE_KEY,encode([...existing,career]));}
- function persist(storage,previous,next,transition=false,appointment=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||(!appointment&&previous.clubId!==next.clubId)||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");
+ function persist(storage,previous,next,transition=false,appointment=false,readback=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||(!appointment&&previous.clubId!==next.clubId)||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");
   // The cloud adapter can update one slot with the same stale-write,
   // account and pending-revision guards. Do not encode/decode all three
   // seasons twice per match. Preserve the detached, normalised snapshot
@@ -136,22 +178,21 @@
   // A canonical one-slot local save can be compared exactly without
   // parsing its entire season and stringifying it again. Fall through
   // for migrations, legacy JSON formatting and all multi-slot records.
-  const raw=storage.getItem(SAVE_KEY),json=raw?decode(raw):"";
-  if(previous.legacyWinTickets!==undefined&&
+  const raw=storage.getItem(SAVE_KEY);
+  if(raw&&previous.legacyWinTickets!==undefined&&
      !(root.ClubDesk&&Object.values(previous.contracts||{}).some(x=>x?.expired||x?.years===0))&&
-     json===JSON.stringify([previous])){
+     matchesPacket(raw,JSON.stringify([previous]))){
    root.FIFOSGrowth?.initialize?.(next,previous);
-   storage.setItem(SAVE_KEY,encode([next]));
-   return;
+   return storeRecords(storage,[next],readback);
   }
-  const records=raw?parseRecords(json):[],idx=records.findIndex(s=>s.id===previous.id);
+  const records=raw?parseRecords(decode(raw)):[],idx=records.findIndex(s=>s.id===previous.id);
   if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");
   root.FIFOSGrowth?.initialize?.(next,previous);
   records[idx]=next;
-  storage.setItem(SAVE_KEY,encode(records));
+  return storeRecords(storage,records,readback);
  }
  function appoint(storage,previous,league,id,world){const next=root.FIFOSJourney.move(previous,league,id,world);persist(storage,previous,next,false,true);return next;}
- function update(storage,previous,next){return persist(storage,previous,next);}
+ function update(storage,previous,next,readback=false){return persist(storage,previous,next,false,false,readback);}
  // Training changes only a small ledger. Reuse the saved compression dictionary,
  // or update the cloud slot directly, without repeatedly encoding the full season.
  function updateGrowth(storage,previous,next){

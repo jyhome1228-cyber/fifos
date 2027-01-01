@@ -57,6 +57,14 @@ export function prepareShoulders(skin){
    }
    continue;
   }
+  // Carry the hinge down the proximal forearm. Dropping its weight
+  // straight to zero at the next row left a ledge on a bent arm.
+  if(p.count===6035&&((i>=2406&&i<2484)||(i>=2911&&i<2989))){
+   const right=i<2484,row=Math.floor((i-(right?2406:2911))/26);
+   const t=row===0?.43:row===1?.21:.07;
+   j.setY(i,right?19:20);w.setXY(i,1-t,t);
+   continue;
+  }
   if(y>1.10&&y<1.23){
    const upper=p.getX(i)<0?5:8,near=j.getX(i);
    if((near===upper&&j.getY(i)===upper+1)||(near===upper+1&&j.getY(i)===upper)){

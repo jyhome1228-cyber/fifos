@@ -136,7 +136,7 @@ function accountStatusBar(){
 // Warm the sign-in SDK alongside league data. Only start auth after the catalog is ready.
 let accountModule;
 function loadAccountModule(){
- return accountModule??=import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1-prizes31-finalqa1-inbox2-growthfast-delete1-careergift2-sync28").catch(err=>{accountModule=null;throw err});
+ return accountModule??=import("./account.js?v=live08-20261225-cloud2-welcome1-forza-quietsave1-prizes31-finalqa1-inbox2-growthfast-delete1-careergift2-sync28-postmatch8").catch(err=>{accountModule=null;throw err});
 }
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
@@ -291,8 +291,8 @@ el.addEventListener("submit",async e=>{
  }
 });
 
-function readSaves(){try{
- const storage=careerStorage();saves=core.read(storage).filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
+function readSaves(readback){try{
+ const storage=careerStorage();saves=(readback?readback(storage):core.read(storage)).filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
  // Gate mode is read-only. Apply the identical recall to every slot of the
  // selected local or authenticated cloud account, using normal conflict checks.
  if(accountMode==="local"||accountMode==="cloud"){
@@ -6114,6 +6114,24 @@ function clearGoalScene(s){
  s.goalScene=null;
  const node=el.querySelector("#broadcast-goal-flash");if(node)node.innerHTML="";
 }
+// Use wall time for the impact, then the user's 4x match clock for the
+// reaction when a live instruction and a regular goal share a boundary.
+// The renderer still gets the entire motion timeline, including the huddle.
+// Return only *wall* milliseconds that the restart can actually consume.
+function advanceGoalClock(s,budget,visible){
+ const scene=s.goalScene;
+ if(!visible)return budget;
+ const near=s.goalOrderMinute===s.minute||s.goalOrderMinute===s.minute-1&&s.minute!==46;
+ const quick=near&&s.speed===4&&s.matchViewStatus==="3d"&&scene.style&&scene.style!=="corner"&&
+  !scene.review&&!scene.event.provisional&&scene.event.restart!=="penalty";
+ const left=Math.max(0,scene.durationMs-scene.elapsedMs);
+ const impact=quick?Math.min(left,Math.max(0,460-scene.elapsedMs)):left;
+ const rate=quick?sceneRate(s.speed):1;
+ const cost=impact+(left-impact)/rate;
+ if(budget>=cost)return budget-cost;
+ scene.elapsedMs+=budget<=impact?budget:impact+(budget-impact)*rate;
+ return -1;
+}
 function goalDistance(s,events,span){
  // Stop at the exact goal crossing, not in a slow-motion approach zone.
  const e=events.find((event,index)=>index>=s.spatialRevealed&&event.type==="goal");
@@ -6281,10 +6299,10 @@ function spatialLoop(s){
     if(cinematic)s.penaltyRun=scene;
     budget=0;refresh=true;
    }else if(s.goalScene){
-    const left=cinematic?Math.max(0,s.goalScene.durationMs-s.goalScene.elapsedMs):0;
-    if(budget<left){s.goalScene.elapsedMs+=budget;break;}
+    const remaining=advanceGoalClock(s,budget,cinematic);
+    if(remaining<0)break;
     const review=s.goalScene.review;
-    budget-=left;clearGoalScene(s);refresh=true;
+    budget=remaining;clearGoalScene(s);refresh=true;
     if(review){showRuling(s,review,"checking");break;}
     // A late celebration frame may straddle the restart. Only the
     // remainder belongs to open play and must pass through its clock.
@@ -6937,7 +6955,7 @@ function beginFulltime(s,afterAlerts=false){
  if(!el.querySelector("#match-fulltime")){commitLive();return;}
  fulltimeTimer=setTimeout(()=>{fulltimeTimer=null;if(liveSession===s&&state.page==="live"&&s.finished)commitLive();},duration);
 }
-function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s||!s.finished)return;try{
+function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s||!s.finished)return;let readback;try{
  // Retain the final report and trace for a save retry, not the replay buffers.
  if(s.matchView==="3d"&&!s.quick)window.FIFOSAI?.releaseOrderCache?.(true);
  stopLivePitch();s.frames=[];
@@ -6952,7 +6970,7 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
  if(missions&&s.team?.players?.length)saved=missions.syncSeason(missions.visit(saved),s.team.players);
  saved.quickLeft=s.quick?Math.max(0,quickLeft(s.previous)-1):2;
  const newFinal=tournament?.champion===s.previous.clubId&&tournament.rounds.length>(s.previous.crownCup?.rounds.length||0)?tournament.rounds.at(-1).fixtures[0]:null;
- s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;if(s.quick)saveCareerEdit(s.previous,saved);else core.update(careerStorage(),s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
+ s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;if(s.quick)saveCareerEdit(s.previous,saved);else readback=core.update(careerStorage(),s.previous,saved,true);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next,readback);
  if(s.cupFinal)crownShow(s.cupFinal,true)
 }
 
@@ -7264,6 +7282,7 @@ async function handleLive(b){
      window.ForzaTouchline?.update(el.querySelector("#touchline"),s,s.frames?.length?spatialVisible(s):live.snapshot(s.fixture,s.minute));
      const changed=tactic!==oldTactic||JSON.stringify(details.normalize(d))!==JSON.stringify(oldDetail);
      if(changed)discardReplacement(s,keepClock);
+     if(changed&&wasRunning&&s.frames?.length&&s.minute>0&&!s.halftimeBreak)s.goalOrderMinute=s.minute;
      const feedback=changed&&el.querySelector(".live-command-feedback");
      if(feedback){
       feedback.textContent="전술 적용 중…";
@@ -7290,7 +7309,7 @@ async function handleLive(b){
     const stamp=applied?{...s,minute:applied.minute,stoppageMinute:applied.stoppageMinute,spatialProgress:0}:s;
     s.commandNotice=formatLiveClock(stamp)+" · "+(restore?"이전 전술 다시 적용 · "+label:label+" 적용");
    }
-  }catch(err){s.actionError=err.message||"감독 지시 실패";}
+  }catch(err){delete s.goalOrderMinute;s.actionError=err.message||"감독 지시 실패";}
   if(s!==liveSession||state.page!=="live")return;
   s.paused=!wasRunning;
   // Keep the running pitch and its frame clock. Refresh only the controls
@@ -7379,7 +7398,7 @@ async function handleLive(b){
  }
 }
 
-function showPostmatch(fixture,saved){
+function showPostmatch(fixture,saved,readback){
  const wasQuick=!!liveSession?.quick,celebrate=!wasQuick&&!liveSession?.fulltimeShown;
  // Saving has succeeded. Pending UI callbacks need no replay buffers.
  if(liveSession){
@@ -7387,7 +7406,7 @@ function showPostmatch(fixture,saved){
   liveSession.frames=[];liveSession.trace=[];
   window.FIFOSAI?.releaseOrderCache?.();
  }
- postMatch={fixture,firstMatchGuide:firstMatchGuideActive(liveSession?.previous||state.career)};state.career=saved;state.error="";state.reportRound=null;state.tab="match";state.page="postmatch";liveSession=null;if(!wasQuick)readSaves();render();
+ postMatch={fixture,firstMatchGuide:firstMatchGuideActive(liveSession?.previous||state.career)};state.career=saved;state.error="";state.reportRound=null;state.tab="match";state.page="postmatch";liveSession=null;if(!wasQuick)readSaves(readback);render();
  if(celebrate&&!fixture.kicks&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
   el.insertAdjacentHTML?.("beforeend",finalScene(fixture));
   const scene=el.querySelector(".final-scene");

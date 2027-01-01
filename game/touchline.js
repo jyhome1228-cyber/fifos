@@ -111,6 +111,10 @@
   else if(playing){title=label;stamp="반영 중";message="선수들이 새 지시를 따르고 있습니다.";mode="playing";}
   else if(s.orderPending){title="감독 지시";stamp="";message="지시를 전달하고 있습니다.";}
   else if(s.finished){title="경기 종료";message="경기 결과에서 전술 변경 기록을 볼 수 있습니다.";}
+  else if(s.goalScene&&last&&last.minute>=s.goalOrderMinute&&
+          (minute===s.goalOrderMinute||minute===s.goalOrderMinute+1&&minute!==46)){
+   title=label;stamp="적용";mode="applied";message="경기가 재개되면 새 전술로 플레이합니다.";
+  }
   else if(cue){
    mode="decision";title="수석 코치";stamp=cue.key&&cue.key!==active?names[cue.key]+" 제안":label;
    message=cue.text;

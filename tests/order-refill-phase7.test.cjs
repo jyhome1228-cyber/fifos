@@ -15,7 +15,17 @@ test("slow tactical workers refill verified replay without crossing half-time or
   const msgs=[];
   let now=0;
   const self={postMessage(payload,transfer){msgs.push(structuredClone(payload,{transfer}));}};
-  vm.runInNewContext(source,{self,FIFOSAI,performance:{now(){now+=delay;return now;}}});
+  let cleared=0;
+  const ai={simulateOrder(data,emit){
+   return FIFOSAI.simulateOrder(data,(frames,progress,segment)=>{
+    emit(frames,progress,segment);
+    if(progress){
+     assert.ok(segment.length&&segment.every(m=>m===null),"release the generator's original packets as soon as sent");
+     cleared++;
+    }
+   });
+  }};
+  vm.runInNewContext(source,{self,FIFOSAI:ai,performance:{now(){now+=delay;return now;}}});
   const minute=actions.at(-1).minute;
   self.onmessage({data:{args:[...params,actions,true,new Array(90)],seed:previous.seed,segments:previous.segments,progress:true}});
   const progress=[],frames=[];
@@ -31,7 +41,7 @@ test("slow tactical workers refill verified replay without crossing half-time or
     progress.push(msg.progress);
    }
   }
-  assert.equal(cursor,90);
+  assert.equal(cursor,90);assert.equal(cleared,progress.length);
   const run=msgs.at(-1).run;
   for(const p of progress){
    assert.deepEqual(FIFOSLive.snapshot({report:{...run.result.report,...p.result.report}},p.through),FIFOSLive.snapshot(run.result,p.through));

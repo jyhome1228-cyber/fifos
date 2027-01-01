@@ -16,6 +16,13 @@ test("frequent orders still simulate only unplayed minutes after the twelfth seg
  let previous=FIFOSAI.run(...args,history.slice(0,10),true);
  const reference=FIFOSAI.run(...args,history,true);
  const original=FIFOSSpatial.runSteps,calls=[];
+ const clone=globalThis.structuredClone;
+ let restored=0;
+ globalThis.structuredClone=(value,...args)=>{
+  if(value?.orderMotion||value?.spatialState?.orderMotion)restored++;
+  return clone(value,...args);
+ };
+ t.after(()=>{globalThis.structuredClone=clone;});
  FIFOSSpatial.runSteps=function*(h,a,options){
   calls.push(options.afterMinute);
   return yield* original(h,a,options);
@@ -23,9 +30,10 @@ test("frequent orders still simulate only unplayed minutes after the twelfth seg
  t.after(()=>{FIFOSSpatial.runSteps=original;});
  for(let i=10;i<history.length;i++){
   const minute=history[i].minute;
-  calls.length=0;
+  calls.length=0;restored=0;
   const next=FIFOSAI.run(...args,history.slice(0,i+1),true,previous.frames);
   assert.equal(calls[0],minute);
+  assert.equal(restored,1,"only the world actually resumed needs a private copy");
   assert.ok(calls.every(start=>start>=minute),JSON.stringify(calls));
   assert.ok(next.frames.slice(0,minute).every((packet,k)=>packet===previous.frames[k]));
   previous=next;

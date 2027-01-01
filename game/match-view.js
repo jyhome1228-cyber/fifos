@@ -860,6 +860,10 @@
    ball.carrierId=beforeKick?from.carrierId:null;
    trail=beforeKick?a.trail:b.trail;
   }
+  // A sampled kick at the end of the step bypasses the split above.
+  // Keep possession through the glance and plant, up to boot contact.
+  if(release?.sidePass&&release.age<0&&from.carrierId===release.playerId&&!restart&&!setup)
+   ball.carrierId=release.playerId;
   // Split at glove or boot impact so a rebound cannot cut the corner
   // between samples. Only a keeper contact can credit a save.
   const deflection=!crossing&&windowEvents.shots.find(e=>(e.type==="save"&&e.contact||e.bootBlock||e.blocked&&e.end?.height!=null)&&inSegment(e));
@@ -1292,14 +1296,24 @@
   }
   // Split the incoming parabola at the actual sternum contact. The ball
   // then loses most of its speed, drops under gravity and rejoins the boot.
-  const chestIndex=a.chest?i:b.chest?i+1:i+2;
-  const chestFrame=samples[chestIndex]||(minute!==45&&s.frames[minute]?.[1]);
+  let chestIndex=a.chest?i:i+1,chestFrame=samples[chestIndex];
+  // Frames are 200 ms apart. A late contact in the next pair can first
+  // appear three samples ahead, including across the minute boundary.
+  if(!chestFrame?.chest&&a.trail?.receiver&&!a.trail.shot&&!a.trail.cross){
+   for(;chestIndex<=i+3;chestIndex++){
+    chestFrame=chestIndex<samples.length?samples[chestIndex]:
+     minute!==45&&minute!==90&&s.frames[minute]?.[chestIndex-samples.length+1];
+    if(!chestFrame||chestFrame.restart)break;
+    if(chestFrame.chest?.id===a.trail.receiver)break;
+    if(chestFrame.trail?.receiver!==a.trail.receiver){chestFrame=null;break;}
+   }
+  }
   if(chestFrame?.chest&&!restart&&!e&&!setup){
    const cue=chestFrame.chest,stamp=chestFrame.step+(chestIndex>=samples.length?steps:0);
    const delta=cue.age+(at-stamp)*.1,age=Math.abs(delta)<1e-7?0:delta;
    const startAge=age-(at-fromStep)*.1;
    const duration=cue.duration;
-   if(age>=-.2&&age<duration){
+   if(age>=(cue.surface==="chest"?-.35:-.2)&&age<duration){
     model.chest={...cue,age};
     if(age<0&&startAge+seconds>=-1e-7){
      const u=clamp(1-age/startAge,0,1);
@@ -1309,20 +1323,21 @@
     }else if(age>=0){
      const u=clamp(age/duration,0,1);
      if(startAge<0){
-      const blend=clamp(age/Math.max(.00001,startAge+seconds),0,1);
+      const end=Math.max(.00001,startAge+seconds);
+      const blend=cue.surface==="chest"?clamp(smooth(u)/smooth(clamp(end/duration,0,1)),0,1):clamp(age/end,0,1);
       ball.x=lerp(cue.x,to.x,blend);ball.y=lerp(cue.y,to.y,blend);
      }
      ball.height=4*(cue.height*(1-u)+4.9*duration*duration*u*(1-u));
      ball.carrierId=cue.id;model.phase=cue.surface==="thigh"?"허벅지 트래핑":"가슴 트래핑";model.trail=null;
     }
-   }else if(startAge<duration&&age>=duration&&!split&&to.height===0)ball.height=0;
+   }else if(startAge<duration&&age>=duration&&(split?at<hit:to.height===0))ball.height=0;
   }
   // Measure only live open-play passes. A split launch uses the actual
   // boot contact, not the half-step while the passer still owned the ball.
   if(trail?.receiver&&!trail.shot&&!trail.cross&&!trail.restart&&!restart&&!ball.carrierId&&seconds>0){
    const start=split&&at>=hit?release:from;
    const span=start===from?seconds:(toStep-hit)*.1;
-   model.incomingPace=clamp(Math.hypot((to.x-start.x)*105,(to.y-start.y)*68)/Math.max(.01,span),6,36);
+   model.incomingPace=model.chest?.pace??clamp(Math.hypot((to.x-start.x)*105,(to.y-start.y)*68)/Math.max(.01,span),6,36);
   }
   // Show the decoy step only for the marker who committed to this runner.
   // Preserve the final balancing stride over sample and minute boundaries.

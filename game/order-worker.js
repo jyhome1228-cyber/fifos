@@ -38,6 +38,10 @@ self.onmessage=({data})=>{
   replays.delete(data.cacheKey);
   replays.set(data.cacheKey,cached);
  }
+ // A committed order will evict the least recent branch on completion.
+ // Drop it before building the new archive. A cancelled preview must
+ // leave both existing branches usable, so wait for those to finish.
+ if(!data.previewId&&replays.size>1)replays.delete(replays.keys().next().value);
  // Worker-local only. Slow commands may continue feeding playback
  // while the complete result is pending validation on the main thread.
  if(data.progress&&!data.previewId&&typeof performance!=="undefined"){
@@ -46,7 +50,7 @@ self.onmessage=({data})=>{
  }
  const action=data.args[7].at(-1);
  let cursor=action.minute-(action.step?1:0);
- function emit(frames,progress){
+ function emit(frames,progress,segmentFrames){
   while(cursor<frames.length){
    const start=cursor,buffers=new Set();
    // Keep an extended 45th/90th minute separate from adjacent packets.
@@ -70,7 +74,14 @@ self.onmessage=({data})=>{
    self.postMessage({start,batch},[...buffers]);
    frames.fill(null,start,cursor);
   }
-  if(progress)self.postMessage({progress});
+  if(progress){
+   // Progress receives a concatenated view. Clearing that array alone
+   // retained every sent sample in the generator's original segment.
+   // Stoppage packets never stream early, so no more samples are appended
+   // to these minutes. Keep their indices for future progress boundaries.
+   segmentFrames?.fill(null);
+   self.postMessage({progress});
+  }
  }
  // Only report liveness after a simulation step actually returned.
  // The clock never advances gameplay and no partial result is published.

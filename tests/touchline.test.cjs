@@ -318,3 +318,16 @@ test('Live ambience backs off on network errors and never sends an HTTP error pa
   assert.equal(attempts,2);tick();await flush();assert.equal(attempts,3);
   assert.equal(decodes,0);
 });
+
+test('a confirmed order stays visible during the goal, while an unconfirmed one never claims success',()=>{
+ const n=touchlineNode(),s=session({minute:23,goalOrderMinute:22,goalScene:{},orderPending:true,
+   changes:[{type:'tactics',minute:23}],spatialProgress:.67});
+ TL.update(n,s,visible());
+ assert.notEqual(n.dataset.mode,'applied');
+ s.orderPending=false;
+ TL.update(n,s,visible());
+ assert.equal(n.dataset.mode,'applied');
+ assert.match(n.querySelector('[data-tl-message]').textContent,/재개/);
+ s.actionError='취소';TL.update(n,s,visible());
+ assert.equal(n.dataset.mode,'error');
+});

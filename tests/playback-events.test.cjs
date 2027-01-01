@@ -124,3 +124,39 @@ test("a late VAR crossing is held through the verdict before one halftime whistl
   assert.deepEqual(cues.map(e=>e[0]),["goal","checking","result","half"]);
  }
 });
+
+test("4x tactical cut keeps the impact, full reaction and restart clock without waiting out the whole cut",()=>{
+ const matches=[12,13,11,undefined];
+ for(const input of matches){
+  const {s,cues,frame,now,score}=replay(4,13,[goal]);
+  s.goalOrderMinute=input;
+  for(let n=0;n<65&&!s.goalScene;n++)frame();
+  const start=now(),scene=s.goalScene;
+  assert.ok(scene?.style);
+  frame(300);assert.equal(scene.elapsedMs,300);
+  frame(160);assert.equal(scene.elapsedMs,460);
+  const overlap=input===12||input===13;
+  frame(100);assert.equal(scene.elapsedMs,overlap?660:560);
+  const total=overlap?460+(scene.durationMs-460)/2:scene.durationMs;
+  frame(total-(now()-start)-24);
+  assert.ok(s.goalScene);
+  assert.equal(scene.durationMs-scene.elapsedMs,overlap?48:24);
+  frame(32);
+  assert.equal(s.goalScene,null);
+  assert.equal(score(),1);assert.deepEqual(cues.map(c=>c[0]),['goal']);
+  assert.ok(Math.abs((s.spatialProgress-goal.at)*750-8)<1e-6);
+ }
+});
+
+test("a pending order never compresses VAR, penalties, corner runs, reduced motion or the opposite half",()=>{
+ const ctx=vm.createContext({Math});
+ vm.runInContext(section('const SPATIAL_MINUTE_MS=','// A hidden browser tab')+section('function advanceGoalClock(','function goalDistance('),ctx);
+ for(const config of [{speed:1},{speed:2},{minute:46,goalOrderMinute:45},{matchViewStatus:'2d'},
+   {scene:{style:'corner'}},{scene:{review:{}}},{scene:{event:{provisional:true}}},{scene:{event:{restart:'penalty'}}},{scene:{style:undefined}}]){
+  const state={speed:4,minute:23,goalOrderMinute:22,matchViewStatus:'3d',...config};
+  const scene=state.goalScene={event:goal,style:'wings',durationMs:3100,elapsedMs:900,...config.scene};
+  assert.equal(ctx.advanceGoalClock(state,220,true),-1);
+  assert.equal(scene.elapsedMs,1120);
+  assert.equal(ctx.advanceGoalClock(state,2010,true),30);
+ }
+});

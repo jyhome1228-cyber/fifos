@@ -133,3 +133,21 @@ test("leaving or hiding the page immediately disposes a parked worker; a failed 
   assert.equal(listeners.size+timers.size,0);
  }
 });
+
+test("committed orders evict the unused archive before simulation but cancellable previews retain both",()=>{
+ const ctx=vm.createContext({self:{postMessage(){}},performance,setTimeout,clearTimeout});
+ vm.runInContext(read("order-worker"),ctx);
+ const states=[];
+ function simulate({seed,segments}){
+  states.push([Array.from(vm.runInContext("replays.keys()",ctx)),segments?.id]);
+  return {run:{frames:[]},seed,segments:{id:states.length}};
+ }
+ ctx.FIFOSAI={simulateOrder:simulate,*orderSteps(data){return simulate(data);}};
+ const send=(cacheKey,previewId)=>ctx.self.onmessage({data:{cacheKey,previewId,seed:"fixture",args:[,,,,,,,[{minute:0}]]}});
+ send();
+ send(1);
+ send(1,37);
+ send(1);
+ assert.deepEqual(states,[[[],undefined],[[1],1],[[2,1],1],[[1],1]]);
+ assert.deepEqual(Array.from(vm.runInContext("replays.keys()",ctx)),[1,4]);
+});
