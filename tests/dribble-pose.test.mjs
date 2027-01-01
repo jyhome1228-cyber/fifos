@@ -294,3 +294,73 @@ test('beaten marker checks the dummy, spots the exit and pushes back off a plant
   dribblePose(slot,{enabled:false});
  }
 });
+
+import {runLoad,runPose,resetRunPose} from '../game/run-balance.mjs';
+
+test('opposite hip and shoulder swing on the running skeleton, no accumulation on redraw',()=>{
+ const position=name=>joint(name).getWorldPosition(new T.Vector3());
+ const angle=name=>{
+  const line=position(name+'.L').sub(position(name+'.R'));
+  return Math.atan2(-line.z,line.x);
+ };
+ root.rotation.y=0;root.position.set(0,.004,0);
+ avatar.scale.setScalar(1.16);avatar.rotation.set(0,0,0);
+ for(const speed of [3,6.5]){
+  const runner={avatar,root,runSpeed:speed,heading:0,drive:0};
+  const load=runLoad(runner,1/60,false,0,0,speed);
+  let product=0,squares=0,shoulders=0;
+  for(let i=0;i<60;i++){
+   runner.phase=i/60;stride(runner.phase,speed);
+   const base=snapshot(),boot=position('foot.L');
+   runPose(runner,load,1,false);
+   const hip=angle('thigh'),chest=angle('upper_arm');
+   product+=hip*chest;squares+=hip*hip;shoulders+=chest*chest;
+   assert.ok(position('foot.L').distanceTo(boot)<.024,'hip rotation cannot sweep a whole leg');
+   const pose=snapshot();
+   runPose(runner,load,1,false);
+   assert.deepEqual(snapshot(),pose);
+   resetRunPose(runner);
+   assert.deepEqual(snapshot(),base);
+  }
+  assert.ok(Math.sqrt(squares/60)>.04);
+  assert.ok(product/Math.sqrt(squares*shoulders)<-.85);
+ }
+});
+
+test('both turns prepare the outside step, then unwind without overshooting or spinning on pause',()=>{
+ for(const hz of [24,30,60,120])for(const side of [-1,1]){
+  const dt=1/hz,speed=4,runner={phase:0},start=side*(Math.PI-.15);
+  advanceRun(runner,0,0,dt,1,speed,start,true);
+  let peak=0;
+  for(let i=0;i<hz;i++){
+   const yaw=start+side*Math.PI/2,vx=speed*Math.sin(yaw),vz=speed*Math.cos(yaw);
+   const previous=runner.heading;
+   advanceRun(runner,vx*dt,vz*dt,dt,1,speed,yaw,false);
+   const omega=(runner.heading-previous)/dt;
+   const load=runLoad(runner,dt,false,omega,vx,vz);
+   peak=Math.max(peak,load.turn*side);
+   assert.ok(Math.abs(omega)<11&&side*(runner.heading-yaw)<.06);
+   const held={...load};
+   runLoad(runner,0,false,0,0,0);
+   assert.deepEqual(load,held);
+  }
+  assert.ok(peak>.6&&Math.abs(runner.heading-start-side*Math.PI/2)<.01);
+  const state=runLoad(runner,dt,true,0,0,0);
+  assert.equal(state.turn,0);assert.equal(state.drop,0);
+ }
+});
+
+test('acceleration loads the front of the stride and braking lowers the hips into a stable stop',()=>{
+ const runner={runSpeed:4,drive:.8,heading:0};
+ const sample=()=>runLoad(runner,1/60,false,0,0,runner.runSpeed);
+ for(let i=0;i<16;i++)sample();
+ const push={...sample()};
+ runner.drive=-.9;
+ for(let i=0;i<16;i++)sample();
+ const brake={...sample()};
+ assert.ok(push.forward>.035&&brake.forward<-.04&&brake.drop>push.drop+.04);
+ runner.runSpeed=runner.drive=0;
+ assert.ok(sample().drop>.05);
+ for(let i=0;i<60;i++)sample();
+ assert.ok(sample().drop<.001);
+});

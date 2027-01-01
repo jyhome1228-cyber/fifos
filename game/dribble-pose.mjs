@@ -292,6 +292,12 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
   if(brace&&!touch&&weight<1){
    // The swing crosses phase zero before the studs bear full weight.
    // Crossfade into the wider pin without snapping the boot inwards.
+   // The last stud clears the grass as the foot leaves the pin.
+   // Start lifting with the heel, before the ankle swings forward.
+   if(brace===slot.runLoad||brace===slot.carryBalance){
+    const peel=smooth(roll,lift-.015,phase)*(1-smooth(lift+.008,lift+.134,phase));
+    desired.y+=.047*scale*motion*peel;
+   }
    const swing=smooth(lift,.92,phase);
    const step=brace.step*motion*scale*(1-weight);
    const width=step*leg.sign*(swing+1-smooth(land,roll,phase));

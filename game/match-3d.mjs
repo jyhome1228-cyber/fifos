@@ -3,9 +3,10 @@ import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=carry9-skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
+import {runLoad as sampleRun,runPose,resetRunPose} from './run-balance.mjs?v=2';
 import {gatherStride,touchdown} from './plant-step.mjs?v=1';
 import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=plant1-side1b';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch,runningPass,trapTime,trapWeight,meetInstep} from './receive-pose.mjs?v=setplay5-balltouch2-flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8-pad9-flex10';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
@@ -761,9 +762,9 @@ export function carryStride(speed,duel,turn=0){
  const gather=smooth(Math.max(end*.54,end-.29),end,t);
  return pace*(.143*open*(1-gather)-.048);
 }
-export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,withBall=false,guard=null,duel=null){
+export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,withBall=false,guard=null,duel=null,steer=true){
  const hold=guard?.weight||0;
- if(reset){slot.runSpeed=speed;slot.heading=hold>.5?guard.yaw:face;slot.drive=slot.cutLoad=0;return;}
+ if(reset){slot.runSpeed=speed;slot.heading=hold>.5?guard.yaw:face;slot.drive=slot.cutLoad=slot.yawSpeed=0;return;}
  if(seconds<=0)return;
  let distance=Math.hypot(dx,dz);
  const prev=slot.runSpeed;
@@ -790,7 +791,19 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
  const delta=hold?travel*(1-hold)+angleDelta(slot.heading,guard.yaw)*hold:travel;
  const pivot=smooth(1.1,2.6,Math.abs(delta));
  const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+(withBall?1.5:3)*pivot:3.8)*(1-.32*load);
- slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
+ const blendTurn=steer&&seconds<.14&&!hold&&!load&&!withBall&&running;
+ const step=clamp(delta*(1-Math.exp(-(blendTurn?19:running?16:7)*seconds)),-limit,limit);
+ // The planted step takes a few frames to redirect the pelvis. Smooth
+ // angular velocity over match time without introducing a long tail
+ // in the approach to a mark, a challenge or a ball contact.
+ if(blendTurn){
+  const rate=slot.yawSpeed||0;
+  slot.yawSpeed=rate+(step/seconds-rate)*(1-Math.exp(-seconds*34));
+  slot.heading+=clamp(slot.yawSpeed*seconds,-limit,limit);
+ }else{
+  slot.yawSpeed=0;
+  slot.heading+=step;
+ }
  if(target===0&&slot.runSpeed<.08)slot.runSpeed=0;
  const acceleration=(slot.runSpeed-prev)/seconds;
  const response=1-Math.exp(-seconds*12);
@@ -801,7 +814,8 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
  // Gather the feet before changing direction, then open the stride as
  // the hips align. Only shorten steps while the runner is moving.
  const gather=withBall?smooth(.5,2.5,pace)*(.17*slot.cutLoad+.13*Math.max(0,-slot.drive)
-  +.045*Math.max(0,slot.drive)*(1-smooth(2,5,pace))):0;
+  +.045*Math.max(0,slot.drive)*(1-smooth(2,5,pace))):
+  steer&&!hold&&!load?smooth(.55,2.6,pace)*(.058*Math.max(0,-slot.drive)+.034*slot.cutLoad):0;
  const cycle=scale*(1-.13*slot.cutLoad-.07*Math.abs(slot.drive)-gather)*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
  const stride=hold?cycle*(1-hold)+scale*(1.03+.32*smooth(.55,2.9,pace))*hold:
   cycle*(1+(withBall?carryStride(pace,duel,slot.cutLoad):0));
@@ -2642,6 +2656,7 @@ function applyConstants(avatar,constants){
      for(const [joint,q] of slot.groundPose)joint.quaternion.copy(q);
      slot.groundPose=null;
     }
+    resetRunPose(slot);
     resetContact(slot);
     if(slot.duelRig?.active)resetDuel(slot);
     resetThrow(slot);resetCelebration(slot);resetPenaltyPose(slot);
@@ -2756,7 +2771,8 @@ function applyConstants(avatar,constants){
     // gait on every scoop used to slide the keeper over the second step.
     const keeperChase=!scorer&&model.reboundKeeper?.id===p.id?model.reboundKeeper:null;
     const stepOut=keeperChase&&keeperChase.age>keeperChase.plant&&(!keeper||keeper.parry||keeper.seconds<0);
-    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim&&!stepOut,load,p.id===b.carrierId&&!keeper&&!model.restart,guard,p.duel);
+    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim&&!stepOut,load,p.id===b.carrierId&&!keeper&&!model.restart,guard,p.duel,
+     !official&&p.row&&!keeper&&!model.restart&&!scorer&&!leaping&&!tackling&&!falling&&!release&&!options.medical);
     const tap=p.id===b.carrierId&&!keeper&&!model.restart&&!release&&!p.duel&&model.carryTap;
     if(tap&&!fresh&&!sameClock)slot.phase=carryFootPhase(slot.phase,beforeStride,physicsDt,tap);
     if(keeper?.claim){
@@ -3299,6 +3315,17 @@ function applyConstants(avatar,constants){
     const balancing=driving&&freeRun&&canScan&&!sliding&&!p.receiving&&!model.trail&&!slot.carryPose&&!duel&&!evade;
     const weightShift=balancing?carryBalance(slot,p.carryCue,sameClock?0:physicsDt,fresh||!slot.balanced):null;
     slot.balanced=balancing;
+    // Layer movement before gaze and contact rigs so a head turn cannot
+    // disable ground support. Release smoothly into the next kick.
+    const running=freeRun&&canScan&&!sliding&&!p.knees&&!p.receiving&&!race&&!exitTurn&&!breaking&&!receiving&&
+     !duel&&!evade&&!trap&&!instepCue&&!options.medical&&jockey<.02;
+    const incoming=runIn&&driving&&!duel&&!p.receiving&&!bracing&&!instepCue&&!evade&&!trap&&
+     !options.medical&&!official&&release.age<-.405;
+    const amount=running?1:incoming?1-smooth(-.59,-.405,release.age):0;
+    const strideState=amount?sampleRun(slot,sameClock?0:physicsDt,fresh||!slot.ran,yawRate,vx,vz):null;
+    slot.ran=amount>0;
+    if(strideState&&(strideState.effort>.003||slot.runSpeed>.25||strideState.stop>.005))
+     runPose(slot,strideState,amount,driving);
     const offball=breaking&&canScan?offballStep(model.offball,p,poseHeading,bx,bz,slot.runSpeed,slot.drive,slot.cutLoad):null;
     if(canScan&&!lookAtBall){
      const relative=angleDelta(poseHeading,Math.atan2(bx,bz));
@@ -3806,6 +3833,10 @@ function applyConstants(avatar,constants){
     // The gaze layer owns only chest, head and arms. Its presence must
     // not suppress ankle IK or the weight transfer during a carry.
     if(control&&weightShift&&weightShift.drop>.0005)correction=weightShift;
+    // Use the same pitch-space ankle solver for nearby unopposed
+    // runners. A marking or receiving action retains its own footwork.
+    if(running&&!driving&&!correction&&!slot.carryPose&&(!slot.groundPose||slot.groundPose===slot.markBones)&&
+       (slot.runSpeed>.38||strideState.stop>.045)&&(!budget||featured||pixels>19))correction=strideState;
     const braceStep=(freeRun||cutStep)&&!p.knees&&!slot.carryPose&&!options.medical&&
      (correction||!slot.groundPose&&shoulderBrace);
     const receiveStep=(receiving||race)&&canScan&&freeRun&&slot.groundPose===slot.markBones&&range<14;
