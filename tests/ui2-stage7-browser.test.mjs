@@ -118,12 +118,19 @@ try{
    await tx.waitFor();
    assert.match(await tx.innerText(),/선수 영입 확정/);
    const fee=Number((await tx.locator('.tx-facts>div').filter({has: p.locator('dt',{hasText:'이적료'})}).locator('dd').innerText()).replace(/[^0-9]/g,''));
+   assert.equal(await tx.locator('.tx-total dt').innerText(),'최종 이적료');
+   const highlight=()=>tx.evaluate(e=>{
+    const total=e.querySelector('.tx-total'),balance=e.querySelector('.tx-balance:last-child');
+    return {total:getComputedStyle(total).backgroundColor,totalColor:getComputedStyle(total.querySelector('dd')).color,balance:getComputedStyle(balance).backgroundColor};
+   });
+   assert.deepEqual(await highlight(),{total:'rgb(23, 56, 84)',totalColor:'rgb(255, 255, 255)',balance:'rgb(255, 255, 255)'});
    await p.screenshot({path:'ui2-stage1-transfer-confirm-'+width+'.png'});
    await tx.locator('[data-tx-confirm]').click();
    await p.locator('#player-transaction.tx-done[open]').waitFor({timeout:20000});
    assert.match(await tx.innerText(),/선수 영입 완료/);
    const after=Number((await tx.locator('.tx-balances .tx-balance').last().locator('b').innerText()).replace(/[^0-9]/g,''));
    assert.equal(after,before-fee);
+   assert.deepEqual(await highlight(),{total:'rgb(23, 56, 84)',totalColor:'rgb(255, 255, 255)',balance:'rgb(255, 255, 255)'});
    await p.screenshot({path:'ui2-stage1-transfer-success-'+width+'.png'});
    await tx.locator('[data-tx-ack]').click();
    assert.ok(await p.getByText(name,{exact:true}).count(),'New player absent from squad UI');

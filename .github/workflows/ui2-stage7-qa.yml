@@ -6,6 +6,8 @@ on:
       - 'game/index.html'
       - 'game/transfer-workspace-ui.css'
       - 'tests/ui2-stage7-browser.test.mjs'
+      - 'tests/zd-finesse-browser.test.mjs'
+      - 'tests/skill-shots.test.cjs'
       - '.github/workflows/ui2-stage7-qa.yml'
   workflow_dispatch:
 permissions:
@@ -29,11 +31,14 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/ui2-http.log 2>&1 &
           node tests/ui2-stage7-browser.test.mjs ${{ matrix.width }}
+          node --test --test-name-pattern="wide finesse|open-play curls" tests/skill-shots.test.cjs
+          node tests/zd-finesse-browser.test.mjs ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ui2-stage7-${{ matrix.width }}
           path: |
+            zd-finesse-*.png
             stage7-*.png
             ui2-stage1-transfer-*.png
           if-no-files-found: warn

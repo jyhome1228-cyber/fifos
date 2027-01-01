@@ -3652,7 +3652,14 @@ function applyConstants(avatar,constants){
     const angle=displayBall.touchFoot
      ?spin<=1.45?spin:1.45+.85*Math.tanh((spin-1.45)/.85)
      :Math.min(spin,1.12);
-    ball.rotateOnWorldAxis(rollAxis,model.trail?.knuckle?angle*.045:angle);
+    const curved=model.trail?.shot&&model.trail.bend&&Number.isFinite(model.trail.goalX)&&displayBall.y>radius+.02;
+    if(curved){
+     // Magnus side spin: the sign of the bow and the attack direction
+     // determine the vertical spin axis. Preserve a little forward roll.
+     ball.rotateOnWorldAxis(rollAxis,angle*.28);
+     rollAxis.set(0,Math.sign(model.trail.bend)*Math.sign(model.trail.goalX-model.trail.x),0);
+     ball.rotateOnWorldAxis(rollAxis,Math.min(.95,physicsDt*(9+Math.min(4.8,Math.abs(model.trail.bend))*3.2)));
+    }else ball.rotateOnWorldAxis(rollAxis,model.trail?.knuckle?angle*.045:angle);
    }else if(cut)ball.rotation.set(0,0,0);
    const visibility=supplyVisibility??b.visibility??1;ball.visible=visibility>0;
    // Keep the distant airborne ball legible against the stands on a narrow pitch.

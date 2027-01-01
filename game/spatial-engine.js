@@ -4009,9 +4009,23 @@
    // Keep the endpoint fixed. The keeper and the ball use the same bend.
    const technique=clamp((accuracy+(!bonus&&!outside&&!fk?proc(w,p,"curl",4):0)-65)/30,0,1);
    const inside=shaped&&dy>5&&strongSide(p)*(origin.y-34)<0&&!one;
-   const amount=fk?1.75:inside?clamp(d*(.094+.022*technique),1.05,2.22):long?1.44+.34*technique:clamp(d*(.077+.015*technique),.72,1.52);
-   // Mirror both the striking boot and the outside of the arc at half time.
-   const arc=outside?outsideSide:-strongSide(p)||(fk||long&&!afterDribble?sign:dy>3?Math.sign(origin.y-34):sign);
+   let amount=fk?1.75:inside?clamp(d*(.094+.022*technique),1.05,2.22):long?1.44+.34*technique:clamp(d*(.077+.015*technique),.72,1.52);
+   // A regular finesse from the side must bow AWAY from the goal centre
+   // before returning to its chosen post. Do not reverse the curve just
+   // because the player normally favours the other boot. The mirrored
+   // contact animation follows the actual instep; outside-foot kicks,
+   // free kicks and short one-on-one finishes retain their own geometry.
+   const wideFinesse=!fk&&!outside&&!one&&!set&&dy>3;
+   const arc=wideFinesse?Math.sign(origin.y-34):outside?outsideSide:-strongSide(p)||(fk||long&&!afterDribble?sign:dy>3?Math.sign(origin.y-34):sign);
+   if(wideFinesse){
+    // Keep the same aim and shot dispersion, but give the flight enough
+    // outward clearance that its initial tangent can point past the post.
+    // Only the curve grows, not the goal mouth or accuracy.
+    const swing=clamp(d*(.115+.025*technique),1.65,4.4);
+    const tangent=Math.abs(point.y-origin.y)*.34;
+    const touchline=arc>0?H-origin.y:origin.y;
+    amount=Math.min(Math.max(swing,tangent),4.8,Math.max(.3,touchline*.82));
+   }
    w.ball.flight.foot=w.lastStrike.foot=arc*p.dir*(outside?-1:1)>0?"L":"R";
    bend(w,arc*amount*(one&&arc!==sign?.35:1));
   }

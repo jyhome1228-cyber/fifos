@@ -3,7 +3,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),{readFile
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
 const detail=FIFOSTactics.normalize(),options={homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced",endMinute:1};
-function attempt(key,seed,side='home',captureFrames=true,crowded=false,skills=[key],foot,spot=83){
+function attempt(key,seed,side='home',captureFrames=true,crowded=false,skills=[key],foot,spot=83,flank=-7){
  const opts={...options,seed};
  const w=S.run(home,away,{...opts,endMinute:0}).world;
  w.restart=null;
@@ -20,7 +20,7 @@ function attempt(key,seed,side='home',captureFrames=true,crowded=false,skills=[k
    kind:"pass",side,playerId:w.players.find(q=>q.id!==p.id&&q.side===side&&q.row).id,origin:{x:x(86),y:14},
    point:{x:x(94.3),y:34},receiver:p.id,age:1,cross:true,loft:true,travelTime:1.1}};
  }else{
-  const angle=key==="outsideShot"?7:key==="curl"?-7:0;
+  const angle=key==="outsideShot"?7:key==="curl"?flank:0;
   if(!["chip","finish"].includes(key))Object.assign(w.players.find(q=>q.side!==side&&q.row),{x:x(100),y:34+d*angle*.2});
   Object.assign(p,{x:x(["finish","chip"].includes(key)?90:spot),y:34+d*angle,vx:4*d,vy:0,runIn:4,hold:1.6});
   Object.assign(w.ball,{x:p.x+.75*d,y:p.y,owner:p.id,side});
@@ -70,6 +70,43 @@ test('open-play curls and distance shots rise from the boot and keep their real 
   assert.ok(low?peak<.85:peak>1.3);
   assert.ok(Math.abs(heights.at(-1)-e.end.height/4)<1e-5);
   if(spot===83||spot===81)assert.ok(peak-heights.at(-1)>.05);
+ }
+});
+test('wide finesse bows outward then returns to the same goal chord in both halves and on both flanks',()=>{
+ for(const side of ['home','away'])for(const flank of [-7,7]){
+  // Include a player who prefers the opposite foot: the actual instep is
+  // chosen from the curve, rather than sending the ball toward the centre.
+  let found=false;
+  for(let i=0;i<48;i++){
+   const r=attempt('curl','strike-'+i,side,true,false,['curl'],i%2?'L':'R',83,flank);
+   const shot=r.frames[0].find(f=>f.release?.shotSkill==='curl');
+   if(!shot)continue;
+   const hit=shot.release,dir=side==='home'?1:-1,arc=Math.sign(hit.y-.5);
+   if(Math.abs(hit.y-.5)*S.H<=3)continue;
+   assert.equal(Math.sign(hit.curl),arc);
+   assert.equal(hit.foot,arc*dir>0?'L':'R');
+   assert.ok(Math.abs(hit.curl)>=2.2&&Math.abs(hit.curl)<=4.8,JSON.stringify(hit));
+   const samples=r.frames[0].filter(f=>f.trail?.shot&&f.trail.x===hit.x&&f.trail.y===hit.y);
+   const offsets=samples.map(f=>{
+    const u=(f.ball.x-hit.x)/(f.trail.goalX-hit.x);
+    const chord=hit.y*S.H+(f.ball.x-hit.x)*S.W/Math.tan(hit.yaw);
+    const actual=f.ball.y*S.H-chord;
+    const expected=hit.curl*4*u*(1-u)*(.82+.36*u);
+    return {u,actual,expected};
+   }).filter(x=>x.u>.08&&x.u<.95);
+   if(offsets.length<2)continue; // a very early block does not show the arc
+   assert.ok(offsets.every(x=>Math.abs(x.actual-x.expected)<.06),JSON.stringify(offsets));
+   assert.ok(offsets.some(x=>x.actual*arc>1.3),JSON.stringify(offsets));
+   const e=r.timeline.find(e=>e.playerId===hit.playerId&&e.shotSkill==='curl');
+   if(e&&Math.abs(e.end.x-(dir>0?1:0))<1e-6){
+    const chord=hit.y*S.H+(e.end.x-hit.x)*S.W/Math.tan(hit.yaw);
+    assert.ok(Math.abs(e.end.y*S.H-chord)<.15);
+   }
+   found=true;
+   console.log('FINESSE_QA',side,flank,hit.foot,hit.curl.toFixed(2),offsets.map(x=>x.actual.toFixed(2)));
+   break;
+  }
+  assert.ok(found,side+' flank '+flank);
  }
 });
 test('a shaped long shot or one-on-one lob consumes just one finishing bonus',()=>{

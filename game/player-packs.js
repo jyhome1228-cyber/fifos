@@ -632,6 +632,7 @@
   const url=path?new URL(path,base).href:"";
   const valid=url&&Number.isInteger(f.cols)&&f.cols>=1&&f.cols<=8&&Number.isInteger(f.rows)&&f.rows>=1&&f.rows<=8&&[f.x,f.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100);
   if(!valid)return "";
+  if(path.endsWith("/star-challenger/sc-04-01.webp"))return url+"?v=portrait418-neretti1";
   if(path.includes("/red-elite/"))return url+"?v=portrait418-red18";
   return url+(/\/(legends|legend-elite|star-challenger)\//.test(path)?"?v=portrait418":"");
  }

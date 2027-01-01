@@ -103,3 +103,13 @@ body.game #game-app dialog.tm-market-dialog:has(.tm-quick-profile){width:min(760
 @media(max-width:760px){
  body.game #game-app dialog.tm-market-dialog:has(.tm-quick-profile){max-width:calc(100% - 16px)}
 }
+
+/* Acquisition receipts emphasize the confirmed one-off payment, not the bank balance. */
+#game-app .player-transaction.tx-transfer-in:has(.tx-route) .tx-facts>div.tx-total{background:#173854;color:#fff;border-color:#173854}
+#game-app .player-transaction.tx-transfer-in:has(.tx-route) .tx-facts>div.tx-total dt{color:#fff}
+#game-app .player-transaction.tx-transfer-in:has(.tx-route) .tx-facts>div.tx-total dd{color:#fff;font-size:18px;font-weight:800}
+#game-app .player-transaction.tx-transfer-in:has(.tx-route) .tx-balance:last-child{background:#fff;color:#506579;border-color:#d7e0e8}
+#game-app .player-transaction.tx-transfer-in:has(.tx-route) .tx-balance:last-child b{color:#17334e;font-size:14px}
+@media(max-width:550px){
+ #game-app .player-transaction.tx-transfer-in:has(.tx-route) .tx-facts>div.tx-total dd{font-size:16px}
+}
