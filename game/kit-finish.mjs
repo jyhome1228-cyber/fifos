@@ -6,6 +6,47 @@ const value=([r,g,b])=>.30*r+.59*g+.11*b;
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
 const stripe=(dist,half)=>clamp((half+1.4-Math.abs(dist))/2.8);
 const crease=(p,w)=>stripe(p-w*.55,w*.6)-stripe(p+w*.55,w*.72);
+// A broad highlight and a narrow shadow on either side of a fold.
+// Evaluate in original atlas units, including the 256 px mobile kit.
+function bell(t,r){
+ const q=t/r;
+ return Math.abs(q)<1?(1-q*q)*(1-q*q):0;
+}
+const roll=(t,r)=>.66*bell(t+r*.56,r)-bell(t-r*.48,r*.93);
+function shoulderCloth(shade,d,y,back,bias){
+ // Blend the two projections into the same occluded underarm. The
+ // original scan has dark pixels beside white highlights on this seam.
+ const arm=d-96-.235*(y-260);
+ const pit=bell(arm,38)*bell(y-294,82);
+ const outer=clamp((d-74)/32);
+ const blend=clamp((y-220)/26)*clamp((366-y)/31);
+ const side=bell(d-93,23)*bell(y-321,99);
+ if(d<108){
+  const x=d-44;
+  if(!back){
+   // Broad pectoral plane, with the lower fold rising into the arm.
+   const chest=bell(x,52)*bell(y-269,53);
+   const sternum=bell(d,18)*bell(y-263,46);
+   const border=y-303+.005*x*x+.14*x-bias*2;
+   const under=bell(border,19)*bell(x,54);
+   const upper=roll(y-244+.23*d,10)*bell(x-6,48);
+   shade+=blend*(.08*chest-.092*sternum-.095*under+.06*upper);
+  }else{
+   // Leave the number panel clear beneath the shoulder blades.
+   shade+=blend*(.09*bell(x-14,44)*bell(y-252,49)-.062*bell(d,17)*bell(y-248,48));
+  }
+ }
+ // Short creases fan out from the sleeve. Fade before the cuff and
+ // spine. The ridge follows the clavicle-weighted rows during a reach.
+ const sleeve=clamp((185-d)/26)*bell(y-282,62)*outer;
+ const ridge=y-282+.46*arm-.004*arm*arm+bias*4;
+ const shoulder=bell(d-82,43)*bell(y-273,53);
+ const pull=y-275-.47*(d-85)+.002*(d-85)*(d-85)-bias*3;
+ shade+=blend*((.93-.11*pit-shade)*(.81*pit+.16*outer)-.058*side);
+ return shade+shoulder*(.10*roll(pull,9)+.065*roll(pull+19,7))
+   +sleeve*(.11*roll(ridge,10)+.075*roll(ridge-22-.19*arm,8));
+}
+
 const ivory=[247,248,244],navy=[14,31,55];
 
 export function finishKit({data,width,height},hex,shortHex){
@@ -37,18 +78,23 @@ export function finishKit({data,width,height},hex,shortHex){
     const side=clamp((d-84-Math.abs(y-418)*.16)/12)*clamp((y-290)/45);
     shade*=1-.12*panel-.26*side;
     shade+=under*Math.max(0,.83-shade)*.84;
-    // Preserve highlights over the rib cage and diagonal tension at the hem.
-    const fold=clamp((y-405)/85)*clamp((574-y)/34)*clamp((115-d)/28);
-    // Alternating light and occlusion along curving tension lines,
-    // kept out of the flat upper-back number panel.
     const bias=(x>(back?983:327)?1:-1)*(back?-1:1);
-    const seamY=y+.23*d+.002*d*d+bias*7;
-    const pull=clamp((y-268)/48)*clamp((468-y)/75)*clamp((d-42)/38)*clamp((118-d)/24);
-
-    shade*=1+fold*(.11*crease(seamY-514,6)+.105*crease(y-.29*d-488-bias*9,5)
-     +.085*crease(y+.16*d-548,4)+.034*Math.cos(y*.19+d*.09))
-     +pull*(.095*crease(y+.88*d-456,7)+.067*crease(y+.61*d-458,6));
-    shade*=1-.065*stripe(d-88-(y-315)*.048,2.5)*clamp((y-320)/45);
+    if(y>217&&y<370&&d<185)shade=shoulderCloth(shade,d,y,back,bias);
+    if(y>283&&d<119){
+     // Subdue the mirrored wedges in the scan. Use a wider pull from
+     // the armhole and a second, shorter fold over the floating ribs.
+     const rib=bell(y-365,95)*clamp((116-d)/25);
+     const pull=rib*clamp((d-15)/49);
+     const diagonal=y-362-1.37*(d-55)+.005*(d-55)*(d-55)+bias*7;
+     shade+=rib*(.96-shade)*.61+pull*(.13*roll(diagonal,15)+.09*roll(diagonal+18+.20*d,11));
+     const hem=clamp((y-405)/85)*clamp((574-y)/34)*clamp((115-d)/28);
+     const seamY=y+.23*d+.002*d*d+bias*7;
+     shade+=hem*(.19*(.9-shade)+.10*crease(seamY-514,6)
+      +.09*crease(y-.29*d-488-bias*9,5)+.07*crease(y+.16*d-548,4));
+     shade*=1-.065*stripe(d-88-(y-315)*.048,2.5)*clamp((y-320)/45);
+    }
+    // Keep highlights on white fabric from clipping to a flat patch.
+    if(light&&shade>.86)shade=.86+.30*(shade-.86);
     if(y<258){
      // Use the outer ellipse for the front binding. The inner edge is
      // the scanned skin boundary, also on the downsampled mobile atlas.

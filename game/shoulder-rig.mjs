@@ -69,7 +69,7 @@ export function prepareShoulders(skin){
    // Carry the sleeve around the arm, easing in the pull of the
    // collar over four rows. Mixing nearly opposite rotations equally
    // would crush the fabric when the elbow goes above the head.
-   const t=.115*smooth(1.393,1.50,y);
+   const t=y>1.46?.165:.115*smooth(1.393,1.50,y);
    const side=p.getX(i)<0?-1:1;
    // The scanned sleeve centre sits outside the arm axis by about 3 cm
    // after sculpting. Centre the upper rings and tilt them perpendicular
@@ -77,20 +77,24 @@ export function prepareShoulders(skin){
    const roll=smooth(1.28,1.38,y)*(1-smooth(1.442,1.486,y));
    const d=x-(.186+.40*(1.435-y));
    if(y>1.46){
-    // Sink the closed end of each sleeve beneath the shoulder, so
-    // its flat end cannot emerge as a ledge when the arm rolls.
-    const rim=x-(side<0?.157:.160);
-    p.setXYZ(i,side*(x-.010-.46*rim),y-.012+.10*rim,(p.getZ(i)+.006)*.54-.006);
+    // Only tuck the hidden closing disk. A high disk swings out
+    // through the back during a clap. Keep it close to the pivot
+    // and taper inwards without narrowing the visible sleeve.
+    const centre=side<0?.157:.160,rim=x-centre;
+    p.setXYZ(i,side*(centre-.025+.24*rim),y-.037+.10*rim,(p.getZ(i)+.006)*.24-.006);
    }else{
     const round=.10*smooth(1.31,1.385,y)*(1-smooth(1.418,1.46,y));
+    // Hide the raised lip at the sleeve seam, easing off as the
+    // fabric flares over the widest part of the deltoid.
     const inset=smooth(1.407,1.452,y);
-    p.setXYZ(i,side*(x+roll*(.13*d-.031)-round*d-inset*.005),y+roll*d*.30-inset*.004,(p.getZ(i)+.006)*(1-round)-.006);
+    p.setXYZ(i,side*(x+roll*(.13*d-.031)-round*d-inset*.010),y+roll*d*.30-inset*.009,(p.getZ(i)+.006)*(1-round-.038*inset)-.006);
    }
    j.setXY(i,arm,cap);w.setXY(i,1-t,t);
   }else if(j.getX(i)===3&&w.getX(i)===1){
    // The clavicle hinges by the sternum. Pull the outer chest
    // and shoulder blade with it, fading toward the ribs and neck.
-   const t=.91*smooth(.046,.191,x)*smooth(1.295,1.47,y);
+   const underarm=smooth(.112,.174,x)*(1-smooth(.030,.090,Math.abs(p.getZ(i)+.006)));
+   const t=.91*smooth(.046,.191,x)*smooth(1.295-.035*underarm,1.47,y);
    j.setXY(i,3,cap);w.setXY(i,1-t,t);
   }
  }

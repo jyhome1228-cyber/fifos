@@ -5,20 +5,20 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-flow18-med55-form60b-assist62-care71-sync28';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1-nedqa17';
-import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
-import {buildFor,sculpt,fitHeadUV,smoothNeck} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4';
+import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2-shirt5';
+import {buildFor,sculpt,fitHeadUV,smoothNeck,smoothKitSeams} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
@@ -32,8 +32,8 @@ import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.m
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4';
-import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5';
+import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
 // During a turf rebound offset the centre by that difference, otherwise
@@ -807,6 +807,25 @@ export function bindTwoJoints(shader){
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
  shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',slim);
 }
+// An approved head has its own colour map. Ease only its last neck
+// rows into the wearer’s jersey-atlas skin colour. Hair and other
+// islands below the neck strip in UV space must retain their texture.
+// Share the decoded image, but not the tint or the player's bone palette.
+export function fittedHeadMaterial(kit,map,skin){
+ const material=kit.clone(),slim=kit.onBeforeCompile===bindTwoJoints;
+ material.map=map;
+ material.side=T.DoubleSide;
+ const tone=new T.Color().setRGB(.915*skin[0]/255,.915*skin[1]/255,.915*skin[2]/255,T.SRGBColorSpace);
+ material.customProgramCacheKey=()=>'fitted-neck-1-'+Number(slim);
+ material.onBeforeCompile=shader=>{
+  if(slim)bindTwoJoints(shader);
+  shader.uniforms.feNeckTone={value:tone};
+  shader.fragmentShader='uniform vec3 feNeckTone;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   float neckBlend=smoothstep(0.676,0.728,vMapUv.y)*(1.0-step(0.744,vMapUv.y));
+   diffuseColor.rgb=mix(diffuseColor.rgb,feNeckTone,neckBlend);`);
+ };
+ return material;
+}
 // The fitted player has 31 bones. Software WebGL otherwise uploads
 // a floating point texture for each visible player on every draw and
 // fetches four texels for each bone of each vertex. Keep the same pose
@@ -1136,7 +1155,8 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
       if(slot.faceGeometry){resources.delete(slot.faceGeometry);slot.faceGeometry.dispose();}
       groupLayout?.(g);
       slot.faceGeometry=g;slot.faceOwner=look;
-      slot.faceMaterials=[slot.standardMaterial,entry.material];
+      const face=collect(fittedHeadMaterial(slot.standardMaterial,entry.map,look.skin));
+      slot.faceMaterials=[slot.standardMaterial,face];
       if(lastInput?.options.paused)pilotRefreshPaused?.();
      }
     }catch(e){console.warn('Face fit fallback',look.faceId,e);}
@@ -1153,7 +1173,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    };
    try{
     if(!fitter){
-     fitter=new Worker(new URL('./head-fit-worker.mjs?v=motion10',import.meta.url),{type:'module'});
+     fitter=new Worker(new URL('./head-fit-worker.mjs?v=motion10-shirt5',import.meta.url),{type:'module'});
      fitter.postMessage({raw:sourceMesh.geometry.attributes.position.array,index:base.index.array});
     }
     fitter.onmessage=({data})=>{
@@ -1185,6 +1205,8 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // fitted mesh. Only the last user may release a shared face texture.
  function retireFace(slot){
   const id=slot.faceRequested?.faceId;
+  const material=slot.faceMaterials?.[1];
+  if(material&&resources.delete(material))material.dispose();
   slot.faceRequested=slot.faceOwner=slot.faceMaterials=slot.shownHead=null;
   if(slot.faceGeometry){
    if(slot.skin.geometry===slot.faceGeometry)slot.skin.geometry=slot.shapes.low;
@@ -1196,9 +1218,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   library.delete(id);
   task?.then(entry=>{
    if(!entry||disposed)return;
-   for(const r of [entry.material.map,entry.material]){
-    if(resources.delete(r))r.dispose();
-   }
+   if(resources.delete(entry.map))entry.map.dispose();
   });
  }
  function requestFace(slot,look){
@@ -1215,12 +1235,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    map.flipY=false;map.colorSpace=T.SRGBColorSpace;
    map.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
    map.needsUpdate=true;
-   const material=collect(slot.standardMaterial.clone());
-   material.map=map;material.side=T.DoubleSide;
-   // A face can be shared by different skeletons. Keep the default
-   // per-object bone binding for it, never the first wearer's palette.
-   if(slot.standardMaterial.onBeforeCompile===bindTwoJoints)material.onBeforeCompile=bindTwoJoints;
-   return {material,data};
+   return {map,data};
   }).catch(e=>{library.delete(id);if(!disposed)console.warn('Face asset fallback',id,e);}));
   library.get(id).then(entry=>{
    if(!disposed&&entry&&slot.look===look&&slot.faceRequested===look){fitQueue.push({slot,look,entry});scheduleFit();}
@@ -1603,7 +1618,7 @@ function applyConstants(avatar,constants){
    if(head.subject!==slot||head.revision!==slot.positions.version){
     const start=performance.now();
     head.fit(slot.positions,slot.shape);
-    if(!software)smoothNeck(head.mesh);
+    if(!software){smoothNeck(head.mesh);smoothKitSeams(head.mesh);}
     portraitFits++;
     portraitFitMax=Math.max(portraitFitMax,performance.now()-start);
     head.subject=slot;head.revision=slot.positions.version;
@@ -1860,7 +1875,7 @@ function applyConstants(avatar,constants){
     field.medium.refit(slot.shapes.medium,slot.positions);
    }else{
     slot.shapes.high.computeVertexNormals();
-    smoothNeck(slot.shapes.high);
+    smoothNeck(slot.shapes.high);smoothKitSeams(slot.shapes.high);
    }
   };
   slot.look=pilotLook(profile,getPalette(profile,look=>{
@@ -3724,7 +3739,7 @@ function applyConstants(avatar,constants){
      const mat=collect(software?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map}));
      const staffShape=collect(lods.high.clone());
      sculpt(sourceMesh.geometry.attributes.position,staffShape.attributes.position,buildFor({id:'medical'}));
-     if(!software){staffShape.computeVertexNormals();smoothNeck(staffShape);}
+     if(!software){staffShape.computeVertexNormals();smoothNeck(staffShape);smoothKitSeams(staffShape);}
      medics=medicalUnit(scene,gltf.scene,staffShape,clips,a=>applyConstants(a,gaitData.constants),mat,collect,fitHair);
     }
    }

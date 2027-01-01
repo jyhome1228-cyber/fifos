@@ -61,7 +61,31 @@ export function buildApprovedMeshData(data,raw,fit,indices){
  for(const s of [...seam,{...seam[0],u:1}]){
   ps.push(...xyz(fit,s.i));uv.push(s.u,rimV);
  }
- // Zipper the 48-point collar and 72-point new neck ring. A coincident
+ // The 48-segment match heads flare at the nape by 16 mm over
+ // the last 6 mm. Refit only their five lowest rings between the
+ // actual jersey seam and the first stable cross-section. Interpolate
+ // in angle, not index: the body and head have different UV splits.
+ if(data.segments===48){
+  const stride=data.segments+1,rows=5;
+  let left=0;
+  for(let j=0;j<stride;j++){
+   const u=j/data.segments;
+   while(left+1<seam.length&&seam[left+1].u<u)left++;
+   const end=left+1===seam.length?1:seam[left+1].u;
+   const f=clamp((u-seam[left].u)/(end-seam[left].u));
+   const a=3*(seamStart+left),b=a+3,top=3*(data.ring+j-rows*stride);
+   const y=ps[a+1]+f*(ps[b+1]-ps[a+1]);
+   for(let k=0;k<rows;k++){
+    const r=3*(data.ring+j-k*stride);
+    const t=clamp((ps[r+1]-y)/(ps[top+1]-y));
+    for(const axis of [0,2]){
+     const base=ps[a+axis]+f*(ps[b+axis]-ps[a+axis]);
+     ps[r+axis]=base+t*(ps[top+axis]-base);
+    }
+   }
+  }
+ }
+ // Zipper the existing collar and the head ring. A coincident
  // angular sample is shared across the two triangles instead of a T-junction.
  let a=0,b=0;
  while(a<data.segments||b<seam.length){
@@ -97,7 +121,7 @@ export function buildApprovedMeshData(data,raw,fit,indices){
   const o=offsets[i],length=Math.hypot(sum[o],sum[o+1],sum[o+2])||1;
   normals[3*i]=sum[o]/length;normals[3*i+1]=sum[o+1]/length;normals[3*i+2]=sum[o+2]/length;
  }
- return {body,positions:Float32Array.from(ps),uv:Float32Array.from(uv),normals,tri,headSeed:seam[0].i,seamStart,seamCount:seam.length+1};
+ return {body,positions:Float32Array.from(ps),uv:Float32Array.from(uv),normals,tri,headSeed:seam[0].i,seamStart,seamCount:seam.length+1,seamIndices:seam.map(s=>s.i)};
 }
 export function buildApprovedGeometry(T,base,source,data){
  const d=buildApprovedMeshData(data,source.attributes.position.array,base.attributes.position.array,base.index.array);
@@ -116,6 +140,14 @@ export function attachApprovedGeometry(T,base,d){
    arr.copyWithin(start,d.headSeed*size,(d.headSeed+1)*size);
    for(let block=size;block<extra*size;block*=2)
     arr.copyWithin(start+block,start,start+Math.min(block,extra*size-block));
+  }
+  if(name==='normal'&&d.seamIndices){
+   // Exact seam duplicates share a normal as well as a position.
+   const ids=d.seamIndices;
+   for(let j=0;j<d.seamCount;j++){
+    const at=3*ids[j%ids.length];
+    arr.copyWithin(3*(n+d.seamStart+j),at,at+3);
+   }
   }
   g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
  }

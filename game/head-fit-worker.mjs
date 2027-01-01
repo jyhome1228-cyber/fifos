@@ -1,6 +1,6 @@
 // A single match owns this worker. The bind pose and collar topology are
 // reused, while each fitted shape is returned as independent typed arrays.
-import {buildApprovedMeshData} from './approved-head.mjs?v=motion10-fit2-approved-head1';
+import {buildApprovedMeshData} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5';
 let raw,index;
 self.onmessage=({data})=>{
  if(data.raw){raw=data.raw;index=data.index;return;}

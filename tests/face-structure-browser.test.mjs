@@ -15,7 +15,7 @@ const expected=new Map(),received=new Set();
 for(const [file,names] of [
  ['index.html',entry],
  ['match-display.js',['match-3d.mjs']],
- ['match-3d.mjs',['shoulder-rig.mjs','kit-finish.mjs','celebration-pose.mjs','player-shape.mjs','hair-models.mjs','keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
+ ['match-3d.mjs',['shoulder-rig.mjs','kit-finish.mjs','player-look.mjs','approved-head.mjs','celebration-pose.mjs','player-shape.mjs','hair-models.mjs','keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
  ['shoulder-rig.mjs',['hand-rig.mjs']],
  ['pitch-details.mjs',['grandstand.mjs']]
 ]){

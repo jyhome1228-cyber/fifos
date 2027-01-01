@@ -1,6 +1,6 @@
 import {blendReference} from './face-reference.mjs?v=faceuv2';
 import {applyHeadWrap} from './head-wrap.mjs?v=headwrap2';
-import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -330,8 +330,12 @@ export function applyLook(ctx,look={},source=null,regions=null){
     const edge=ramp(23,32,d)*ramp(103,125,y)*ramp(182,172,y);
     const nape=back?ramp(105,119,y)*ramp(161,150,y):0;
     const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
+    // The front and back meet below each ear. Their projections have
+    // different lengths, so blend both into the same skin tone over the
+    // final neck rows. Keep the shoulder binding outside this mask.
+    const neck=ramp(35,30,d)*ramp(159,165,y)*ramp(back?177:198,back?171:187,y);
     const m=Math.max(ear*.68,edge,nape,collar*.48);
-    if(!m)continue;
+    if(!m&&!neck)continue;
     // Both UV islands cross the temple near d=44. Match the colour
     // and slope there, with a softer falloff above the ear and nape.
     const rim=ramp(29,44,d),grain=Math.sin(.73*d+.41*y+h%13);
@@ -342,6 +346,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
     for(let c=0;c<3;c++){
      const strand=locks[c]*(.87+.06*grain);
      pixels[k+c]+=Math.max(m,ear)*(face[c]*shade*(1-hairMix)+strand*hairMix-pixels[k+c]);
+     if(neck)pixels[k+c]+=neck*(face[c]*(.93-.022*ramp(13,29,d))-pixels[k+c]);
     }
    }
   }

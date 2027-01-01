@@ -59,7 +59,7 @@ export function sculpt(base,positions,shape,look){
   let u=x,v=y,w=z;
   // Three upper shirt rows are above the old height cut for the
   // face. Keep the throat taper and facial proportions off the kit.
-  const shirt=base.count===6035&&i>=846&&i<1224;
+  const shirt=base.count===6035&&i>=846&&i<1728;
   if(y>1.50&&!shirt){
    // Keep the width of the jaw independent from its depth in profile.
    const head=fade(1.53,1.632,y),chin=band(1.553,1.60,1.617,1.655,y);
@@ -307,15 +307,39 @@ export function sculpt(base,positions,shape,look){
     u=x*.89;
     v=y-.011*front+.003*(1-front);
     w=z+.006*front;
-   }else{
+   }else if(y>1.30){
     const outer=fade(.111,.19,ax),top=fade(1.405,1.478,y);
     // Round over the acromion. Preserve the underarm and sleeve
     // surfaces independently, including the stripe at the shoulder.
     u+=side*.002*outer*top;
     v-=.004*outer*top+.006*front*fade(1.434,1.508,y);
-    const pec=band(1.31,1.389,1.44,1.502,y)*band(.002,.062,.102,.168,ax);
+    // The pectoral border sweeps up into the anterior axillary fold.
+    // A shallow sternum and paired shoulder blades keep the shirt off
+    // the ribs without tracing every muscle through the fabric.
+    const pit=fade(.09,.176,ax),centre=1-fade(.004,.046,ax);
+    const pec=band(1.302,1.36,1.409,1.494,y-.046*pit)*band(0,.057,.107,.17,ax);
     const ridge=band(1.445,1.476,1.483,1.509,y)*band(.003,.045,.097,.151,ax);
-    w+=fade(.014,.070,z)*(.009*pec+.006*ridge-.003*top*(1-fade(0,.038,ax)));
+    const lat=band(1.29,1.372,1.405,1.467,y);
+    const blade=band(.026,.092,.123,.175,ax)*band(1.306,1.385,1.431,1.493,y);
+    const volume=1+.85*bulk;
+    w+=fade(.014,.070,z)*((.017*volume*pec+.006*ridge)-centre*(.004*top+.003*lat));
+    w-=fade(.018,.077,-z)*(.009*volume*blade-.003*centre*lat);
+    u+=side*.007*pit*lat;
+    w+=(z+.006)*.085*pit*lat;
+    v+=.006*pit*lat;
+   }
+   if(y>1.01&&y<1.38){
+    // Let the fabric bridge the lower ribs. Shorter ripples at the
+    // waistband alternate in depth and fade before the tucked hem.
+    const ribs=band(1.137,1.238,1.283,1.356,y);
+    const flank=fade(.037,.139,ax);
+    const hem=band(1.013,1.074,1.128,1.21,y);
+    const gather=Math.sin(73*(y-1.11)+x*8+ax*ax*24);
+    const drape=Math.cos(39*(y-1.26)+ax*29+side*.4);
+    const ripple=.0038*hem*gather+.0035*ribs*flank*drape;
+    const front=fade(.012,.068,z);
+    u+=side*flank*(.004*ribs+.7*ripple);
+    w+=front*ribs*(.005-.007*flank)+Math.tanh(19*z)*ripple;
    }
   }else if(base.count===6035&&i>=729&&i<846){
    // Taper from under the jaw, then flare into the shoulder muscles.
@@ -330,12 +354,40 @@ export function sculpt(base,positions,shape,look){
  positions.needsUpdate=true;
 }
 
+// The scan splits the front and back UVs along each side and both
+// edges of each sleeve. Join lighting across coincident pairs only,
+// keeping their original texture coordinates and triangle indices.
+export function smoothKitSeams({attributes:{normal:n}}){
+ if(!n||n.count<6035)return;
+ const join=i=>{
+  const x=n.getX(i)+n.getX(i+1),y=n.getY(i)+n.getY(i+1),z=n.getZ(i)+n.getZ(i+1);
+  const l=Math.sqrt(x*x+y*y+z*z);
+  if(l<1e-6)return;
+  n.setXYZ(i,x/l,y/l,z/l);
+  n.setXYZ(i+1,x/l,y/l,z/l);
+ };
+ for(let i=930;i<1728;i+=42){join(i);join(i+21);}
+ for(const start of [2094,2599]){
+  for(let i=start;i<start+26*7;i+=26){join(i);join(i+13);}
+ }
+ n.needsUpdate=true;
+}
+
 // The hidden end of the neck is a triangle fan. Its large downward
 // faces pull every few normals into dark spikes. Shade both overlapping
 // surfaces as a single flared neck, only when the lit mesh is fitted.
 export function smoothNeck(geometry){
  const {position:p,normal:n}=geometry.attributes;
  if(!n||p.count<6035)return;
+ // The front and rear UV islands duplicate their border vertices
+ // below each ear. Share the lighting direction across the split.
+ for(const a of [582,601,632,651,682,701]){
+  const b=a+1,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b);
+  const len=Math.hypot(x,y,z);
+  if(!len)continue;
+  n.setXYZ(a,x/len,y/len,z/len);
+  n.setXYZ(b,x/len,y/len,z/len);
+ }
  for(let i=729;i<930;i++){
   const x=p.getX(i),z=(p.getZ(i)+.011)*1.4;
   const y=Math.hypot(x,z)*(.045+.52*(1-fade(1.51,1.546,p.getY(i))));
@@ -361,11 +413,13 @@ export function fitHeadUV(geometry){
    const back=u>656;
    if(y<1.525){
     // The flared base overlaps the chest just above the neckline.
-    uv.setXY(i,(back?983-500*x:327+550*x)/1312,(back?169:191)/1199);
+    uv.setXY(i,(back?983-460*x:327+460*x)/1312,(back?168:184)/1199);
    }else if(y<1.53){
     // Meet the front and rear binding on the outer shoulder seam.
     const side=fade(.055,.096,Math.abs(x));
-    uv.setXY(i,(back?983-520*x:327+520*x)/1312,(191-(back?7:0)*side)/1199);
+    uv.setXY(i,(back?983-490*x:327+500*x)/1312,(191+(back?-6:4)*side)/1199);
+   }else if(y<1.547){
+    uv.setXY(i,(back?983-420*x:327+485*x)/1312,(back?164:184)/1199);
    }else if(y<1.55){
     uv.setXY(i,(back?983-430*x:327+430*x)/1312,(back?167:178)/1199);
    }
