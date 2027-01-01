@@ -18,6 +18,8 @@ jobs:
         device: [pc, mobile]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -29,6 +31,7 @@ jobs:
         env:
           ENDURANCE_DEVICE: ${{ matrix.device }}
           ENDURANCE_MATCHES: '5'
+          ENDURANCE_COMPANION: '1'
         run: node tests/match-endurance-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()

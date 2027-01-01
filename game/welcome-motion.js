@@ -12,7 +12,22 @@
   let ended=false, timer=null, fadeTimer=null, current=null, incoming=null, pending=null, nextIndex=0, sequence=0, prepared=null, first=true;
   const failed=new Set();
   const alive=()=>!ended&&stage.isConnected;
-  const active=()=>alive()&&!document.hidden&&!motionDisabled();
+  // A live match in a second window shares the browser compositor. Keep
+  // the original full-resolution still and skip the pan and next decode
+  // until the pitch is released. Never reserve the pitch from this screen.
+  const locks=window.navigator?.locks;
+  let pitchBusy=!!locks?.query,checkTimer=null,checking=false;
+  const active=()=>alive()&&!document.hidden&&!motionDisabled()&&!pitchBusy;
+  async function checkPitch(){
+   if(!locks?.query||checking||!alive()||document.hidden)return;
+   clearTimeout(checkTimer);checking=true;
+   let busy=false;
+   try{busy=(await locks.query()).held.some(lock=>lock.name==="forza.pitch.0");}catch{}
+   checking=false;
+   if(!alive()||document.hidden)return;
+   if(pitchBusy!==busy){pitchBusy=busy;sync();}
+   checkTimer=setTimeout(checkPitch,3000);
+  }
   function clearTimer(){clearTimeout(timer);timer=null;}
   function layer(img,entering=false){
    const el=document.createElement("div");
@@ -54,7 +69,7 @@
    timer=setTimeout(advance,HOLD_MS);
   }
   function preload(){
-   if(!alive()||pending||prepared||!sources.length)return;
+   if(!alive()||(!active()&&current)||pending||prepared||!sources.length)return;
    const displayed=current?.querySelector("img")?.src;
    let candidate=null;
    for(let i=0;i<sources.length;i++){
@@ -95,16 +110,25 @@
   }
   function sync(){
    if(!alive())return;
-   stage.dataset.welcomePaused=String(document.hidden||motionDisabled());
+   stage.dataset.welcomePaused=String(!active());
    clearTimer();
-   if(motionDisabled()&&incoming)finish();
+   if(!active()&&incoming)finish();
+   if(!active()&&current){
+    if(pending){pending.onload=pending.onerror=null;pending.removeAttribute("src");pending=null;nextIndex--;}
+    if(prepared){prepared.removeAttribute("src");prepared=null;nextIndex--;}
+    return;
+   }
    if(!document.hidden&&first&&prepared){first=false;advance(true);}
    else if(active())schedule();
    preload();
   }
-  sync();
-  return {stage,sync,destroy(){
-   ended=true;clearTimer();clearTimeout(fadeTimer);
+  sync();checkPitch();
+  return {stage,sync,visibility(){
+   clearTimeout(checkTimer);
+   if(!document.hidden&&locks?.query)pitchBusy=true;
+   sync();checkPitch();
+  },destroy(){
+   ended=true;clearTimer();clearTimeout(fadeTimer);clearTimeout(checkTimer);
    if(pending){pending.onload=null;pending.onerror=null;pending=null;}
   }};
  }
@@ -116,7 +140,7 @@
  }
  new MutationObserver(refresh).observe(app,{childList:true});
  new MutationObserver(()=>controller?.sync()).observe(document.documentElement,{attributes:true,attributeFilter:["data-forza-reduce-motion"]});
- document.addEventListener("visibilitychange",()=>controller?.sync());
+ document.addEventListener("visibilitychange",()=>controller?.visibility());
  reduced.addEventListener?.("change",()=>controller?.sync());
  refresh();
 })();

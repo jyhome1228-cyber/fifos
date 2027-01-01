@@ -112,3 +112,31 @@ test("opening another game beside an active pitch limits simultaneous roster dec
   assert.equal(peak,expected);
  }
 });
+
+test("a companion title screen pauses large photo animations and decodes only while the pitch is held",async()=>{
+ const timers=new Map(),images=[],events={};
+ let held=true,mounted=true,changed;
+ const original={src:"https://example.test/original.webp",classList:{add(){}},addEventListener(){}};
+ const layer={dataset:{},append(){},querySelector:()=>original};
+ const stage={isConnected:true,dataset:{},querySelector:()=>original,append(){}};
+ const app={querySelector:()=>mounted?stage:null};
+ const document={documentElement:{dataset:{}},baseURI:"https://example.test/game/",hidden:false,
+  createElement:()=>layer,getElementById:()=>app,addEventListener:(name,fn)=>events[name]=fn};
+ class MutationObserver{constructor(fn){this.fn=fn;}observe(node){if(node===app)changed=this.fn;}}
+ class Image{constructor(){images.push(this);}removeAttribute(name){delete this[name];}}
+ const window={matchMedia:()=>({matches:false}),navigator:{locks:{query:async()=>({held:held?[{name:"forza.pitch.0"}]:[]})}},
+  FORZA_WELCOME_BACKGROUNDS:["1.webp","2.webp"]};
+ const env={window,document,Image,MutationObserver,URL,setTimeout(fn,ms){timers.set(fn,ms);return fn;},clearTimeout(fn){timers.delete(fn);}};
+ vm.runInNewContext(source("welcome-motion"),env);
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ await settle();assert.equal(stage.dataset.welcomePaused,"true");assert.equal(images.length,0);
+ assert.equal(original.src,"https://example.test/game/1.webp");
+ const poll=async()=>{const [fn]=[...timers].find(([,ms])=>ms===3000);timers.delete(fn);await fn();};
+ held=false;await poll();assert.equal(stage.dataset.welcomePaused,"false");
+ assert.equal(images[0].src,"https://example.test/game/2.webp");
+ held=true;await poll();assert.equal(images[0].src,undefined);assert.equal(stage.dataset.welcomePaused,"true");
+ document.hidden=true;events.visibilitychange();assert.equal(timers.size,0);
+ held=false;document.hidden=false;events.visibilitychange();await settle();
+ assert.equal(images[1].src,"https://example.test/game/2.webp");
+ mounted=false;changed();assert.equal(timers.size,0);
+});

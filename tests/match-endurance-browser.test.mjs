@@ -1,4 +1,5 @@
-// Fresh local career on the deployed site. One tab for the whole run.
+// Fresh local career on the deployed site. One match tab for the whole run.
+// ENDURANCE_COMPANION=1 also reloads the game menu in a second tab during the last fixture.
 // ENDURANCE_DEVICE=pc|mobile ENDURANCE_MATCHES=5 ENDURANCE_URL=https://forzaeleven.com/game/
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -14,7 +15,10 @@ const prefix='endurance-'+device,viewport=mobile?{width:390,height:844}:{width:1
 const errors=[],crashes=[],serverErrors=[],matches=[],loaded=new Set();
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--use-gl=angle','--use-angle=swiftshader',
  '--enable-unsafe-swiftshader','--enable-precise-memory-info']});
-const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'no-preference'});
+const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'no-preference'});
+const title=process.env.ENDURANCE_COMPANION==='1'?await context.newPage():null;
+const page=await context.newPage();
+await page.bringToFront();
 page.setDefaultTimeout(90000);
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('crash',()=>crashes.push('page crashed'));
@@ -36,12 +40,13 @@ const versions=(filename,names)=>{
  });
 };
 const entry=versions('index.html',['match-display.js','game.js','ai.js','spatial-engine.js','match-view.js','engine.js','touchline.js']);
+if(title)entry.push(...versions('index.html',['welcome-motion.js','welcome-motion.css']));
 const required=entry.concat(versions('match-display.js',['match-3d.mjs']));
 const report={url:url.href,device,viewport,count,graphics:'Chromium software WebGL (SwiftShader)',required,matches,errors,crashes,serverErrors};
 const save=()=>writeFileSync(prefix+'.json',JSON.stringify(report,null,2));
 async function openBuild(){
  const target=new URL(url);
- for(let attempt=0;attempt<45;attempt++){
+ for(let attempt=0;attempt<110;attempt++){
   target.searchParams.set('endurance-qa',String(Date.now()));
   const res=await page.request.get(target.href,{timeout:20000, maxRetries:2});
   const html=res.ok()?await res.text():'';
@@ -131,6 +136,35 @@ function stats(samples){
   minClock:sorted[0].clock,below10:sorted.filter(w=>w.fps<10).length,
   slowestCosts:sorted[0].costs,maxP95Ms:Math.max(...sorted.map(w=>w.p95Ms)),maxGPUWaitMs:Math.max(...sorted.map(w=>w.gpuMs))};
 }
+// Never enter the save in the companion tab. Let the real login and roster
+// loading compete for resources, including at 85' and in stoppage time.
+const targets=[1,15,30,44,48,60,75,85,89],reloads=report.reloads=[];
+let pending;
+if(title){
+ title.setDefaultTimeout(30000);
+ title.on('pageerror',e=>errors.push('menu: '+e));
+ title.on('crash',()=>crashes.push('menu crashed'));
+ title.on('response',r=>{
+  const u=new URL(r.url());
+  if(u.origin===url.origin&&r.status()>=500)serverErrors.push([r.status(),u.pathname]);
+ });
+}
+async function reloadMenu(target,minute){
+ const start=Date.now();
+ if(title.url()==='about:blank')await title.goto(page.url(),{waitUntil:'domcontentloaded'});
+ else await title.reload({waitUntil:'domcontentloaded'});
+ await title.locator('[data-account-action="local"]').click();
+ await title.locator('.career-launch-scene .career-slot-open[data-save]').first().waitFor();
+ const status=await title.evaluate(async id=>{
+  const stage=document.querySelector('.career-launch-scene .welcome-image');
+  const busy=(await navigator.locks.query()).held.some(l=>l.name==='forza.pitch.0');
+  return {busy,paused:stage?.dataset.welcomePaused==='true',menu:accountMode==='local'&&!state.career&&
+   [...document.querySelectorAll('.career-slot-open[data-save]')].some(el=>el.dataset.save===id)};
+ },report.career);
+ const row={target,minute,ms:Date.now()-start,...status};
+ reloads.push(row);log('MENU',row);
+ assert.ok(row.menu&&(!row.busy||row.paused),'companion should leave the active pitch alone');
+}
 async function runMatch(match){
  await action('simulate');
  await click('[data-match-view="3d"]');
@@ -147,6 +181,13 @@ async function runMatch(match){
  const done=page.locator('#postmatch-heading'),saveButton=page.locator('[data-action="live-save"]:enabled');
  while(Date.now()-start<timeout){
   if(await done.count())break;
+  if(title&&match===count&&!pending&&targets.length){
+   const minute=await page.evaluate(()=>liveSession?.minute||0);
+   if(minute>=targets[0]){
+    pending=reloadMenu(targets.shift(),minute)
+     .catch(e=>errors.push(String(e))).finally(()=>{pending=null;});
+   }
+  }
   if(await saveButton.isVisible())await saveButton.click({timeout:2000}).catch(()=>{});
   await page.waitForTimeout(400);
  }
@@ -173,6 +214,11 @@ async function runMatch(match){
 try{
  await openBuild();report.career=await startCareer();
  for(let match=1;match<=count;match++)await runMatch(match);
+ if(title){
+  await pending;
+  assert.ok(reloads.some(r=>r.target===85)&&reloads.filter(r=>r.busy&&r.paused).length>=5,
+   'companion loads must overlap active rendering and include at least the 85th minute');
+ }
  assert.equal(matches.length,count);
  assert.deepEqual({errors,crashes,serverErrors},{errors:[],crashes:[],serverErrors:[]});
  for(const m of matches){

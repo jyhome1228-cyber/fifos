@@ -19,7 +19,7 @@
  animation-direction:alternate-reverse;
 }
 #game-app .career-launch-scene .welcome-image[data-welcome-paused="true"] .welcome-motion-layer img.welcome-stadium {
- animation-play-state:paused;
+ animation-play-state:paused;will-change:auto;
 }
 @keyframes welcome-pan {
  from {transform:translate3d(-1.6%,0,0) scale(1.055)}
