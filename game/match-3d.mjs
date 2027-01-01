@@ -5,34 +5,34 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit3-approved-head1-shirt5-fe5';
-import {selectFace,loadFace} from './face-library.mjs?v=f50c';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live6-motion10-fit3-approved-head1-shirt5-fe5';
+import {selectFace,loadFace} from './face-library.mjs?v=f50d';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1-nedqa17';
-import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2-shirt5-arms6';
+import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2-shirt5-arms6-grip7';
 import {buildFor,sculpt,fitHeadUV,smoothNeck,smoothKitSeams} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5-arms6';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
-import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
-import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
+import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=stream6-balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
+import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=live6-drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
@@ -1156,6 +1156,7 @@ export function releaseStaticSource(map,metrics){
   const source=map.image;
   metrics.releasedSourcePixels+=source.width*source.height;
   if(map.isCanvasTexture)source.width=0;
+  else source.close?.();
   map.image=null;
  }
  map.onUpdate=release;
@@ -1250,7 +1251,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // Start the module and copy the common rig during stadium loading.
  // No player portraits are fetched or uploaded by this step.
  function startFitter(base){
-  fitter=new Worker(new URL('./head-fit-worker.mjs?v=fe5-motion10-fit3',import.meta.url),{type:'module'});
+  fitter=new Worker(new URL('./head-fit-worker.mjs?v=live6-fe5-motion10-fit3',import.meta.url),{type:'module'});
   fitter.onerror=e=>{e.preventDefault();fitDisabled=true;stopFitter();};
   fitter.postMessage({raw:sourceMesh.geometry.attributes.position.array,index:base.index.array});
  }
@@ -1343,7 +1344,8 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   const id=look.faceId;
   let task=library.get(id);
   if(!task)library.set(id,task=queueFace(id).then(result=>{
-   if(disposed||!result)return;
+   if(!result)return;
+   if(disposed){result.image.close?.();return;}
    const {image,data}=result;
    // Geometry fitting only uses the vertex arrays after decode.
    data.image=null;
@@ -1845,7 +1847,7 @@ function applyConstants(avatar,constants){
    const jersey=document.createElement('canvas');jersey.width=kit.width;jersey.height=kit.height;
    const tex=collect(makeTexture(jersey,sourceMesh.material.map));
    const KitMaterial=software?T.MeshBasicMaterial:T.MeshLambertMaterial;
-   const mat=collect(new KitMaterial({map:tex}));
+   const mat=collect(new KitMaterial({map:tex,vertexColors:!!sourceMesh.geometry.attributes.color}));
    if(slimRig)mat.onBeforeCompile=bindTwoJoints;
    let skin;avatar.traverse(o=>{
     if(!o.isSkinnedMesh)return;

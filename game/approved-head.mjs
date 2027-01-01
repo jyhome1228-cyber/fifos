@@ -1,3 +1,4 @@
+import {handDetailSize,roundHandJoints} from './hand-detail.mjs?v=grip7';
 // Approved original head, joined in bind space to the game's existing rig.
 // Preserve the body indices, jersey atlas and exact original collar boundary.
 export const PILOT_ID='ENG1-P-20';
@@ -143,8 +144,9 @@ export function packApprovedMesh(d,n){
 // The worker has no renderer. Only the final BufferGeometry belongs to Three.
 export function attachApprovedGeometry(T,base,d){
  const n=base.attributes.position.count,extra=d.positions.length/3,g=new T.BufferGeometry();
+ const hands=handDetailSize(base);
  for(const [name,a] of Object.entries(base.attributes)){
-  const size=a.itemSize,arr=new a.array.constructor((n+extra)*size);arr.set(a.array);
+  const size=a.itemSize,arr=new a.array.constructor((n+extra+hands)*size);arr.set(a.array);
   const data=name==='position'?d.positions:name==='normal'?d.normals:name==='uv'?d.uv:null;
   if(data)arr.set(data,n*size);
   else{
@@ -164,8 +166,18 @@ export function attachApprovedGeometry(T,base,d){
   }
   g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
  }
- const {indices,bodyCount}=d.indices?d:packApprovedMesh(d,n);
+ let {indices,bodyCount}=d.indices?d:packApprovedMesh(d,n);
  const headCount=indices.length-bodyCount;
+ if(hands){
+  // Fitted indices arrive as [body | absolute head]. Only the body
+  // gains new joints. Preserve the worker's head offsets and groups.
+  const body=roundHandJoints(g,n+extra,indices.subarray(0,bodyCount));
+  const Index=n+extra+hands>=65535?Uint32Array:Uint16Array;
+  const joined=new Index(body.length+headCount);
+  joined.set(body);
+  joined.set(indices.subarray(bodyCount),body.length);
+  indices=joined;bodyCount=body.length;
+ }
  g.setIndex(new T.BufferAttribute(indices,1));
  g.addGroup(0,bodyCount,0);g.addGroup(bodyCount,headCount,1);
  g.boundingSphere=base.boundingSphere?.clone()||null;

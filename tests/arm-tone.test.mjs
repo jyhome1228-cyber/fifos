@@ -32,6 +32,14 @@ test('arm seams and palm roots keep the player skin tone at both atlas sizes',()
     close(sample(front,560),sample(hand,y),15);
     close(sample(hand,y),skin.map(v=>v*.95),8);
    }
+   // Compare the flexor and radial highlights to the hollow between them.
+   // The reverse projection places the extensor ridge slightly further down.
+   const flexor=sample(148,435)[0],hollow=sample(136,435)[0],radial=sample(120,435)[0];
+   const extensor=sample(1195,460)[0]-sample(1179,460)[0];
+   assert.ok(flexor-hollow>skin[0]*.04,'preserve the shorter flexor highlight');
+   for(const delta of [radial-hollow,extensor]){
+    assert.ok(delta>skin[0]*.10&&delta<skin[0]*.23,'moderate forearm contrast at '+width+'px');
+   }
    assert.ok(sample(115,410)[0]>sample(171,410)[0]+7,'preserve inner elbow shadow');
   }
  }

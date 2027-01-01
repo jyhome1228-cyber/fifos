@@ -25,6 +25,25 @@ function seed(id){
 const armRows=[375,390,410,435,460,480,500,520,540,560,575];
 const innerArm=[130,143,156,164,179,193,210,226,241,248,249];
 const outerArm=[189,198,212,224,234,240,248,255,264,270,276];
+// Smooth lobes measured in arm width and atlas rows. The long radial
+// muscle crosses toward the thumb as the shorter flexor belly tapers.
+// The extensor peaks lower on the reverse side. Fade before reaching
+// the seams or shared hand patches at either atlas size.
+function bump(t){
+ const b=Math.max(0,1-t*t);
+ return b*b;
+}
+function forearmRelief(u,y,back){
+ const along=(y-426)/110;
+ const ridge=(back?.73:.79)-.30*along;
+ const valley=ridge-(back?.32:.28);
+ const belly=bump((y-(back?464:451))/64);
+ const muscle=.107*bump((u-ridge)/.32)-.099*bump((u-valley)/.22)
+  +.061*bump((u-valley+.25)/.28);
+ const tendon=bump((y-503)/35)*(.044*bump((u-.51)/.22)-.054*bump((u-.30)/.17));
+ const pit=bump((y-421)/24)*bump((u-.39)/.38);
+ return belly*muscle+tendon+(back?.029:-.077)*pit;
+}
 function armTone(skin,k,tint,r,g,b,l,y,d,back,row){
  const t=ramp(armRows[row],armRows[row+1],y);
  const lo=innerArm[row]+t*(innerArm[row+1]-innerArm[row]);
@@ -42,7 +61,9 @@ function armTone(skin,k,tint,r,g,b,l,y,d,back,row){
  const tone=shade+joint*(.936+.024*centre-.027*(1-u)-shade);
  const mix=ramp(375,385,y)*ramp(-10,-7,edge)*ramp(586,580,y)*
   (1-ramp(5,21,edge)*(.54-.12*elbow)*(1-.95*joint));
- skin.push(k,Math.max(tint,mix),r+mix*(205*tone-r),g+mix*(152*tone-g),b+mix*(117*tone-b),l+mix*(160*tone-l));
+ const gain=y>386&&y<538?1+forearmRelief(u,y,back)*ramp(6,11,edge)*ramp(.72,0,hand):1;
+ skin.push(k,Math.max(tint,mix),gain*(r+mix*(205*tone-r)),gain*(g+mix*(152*tone-g)),
+  gain*(b+mix*(117*tone-b)),gain*(l+mix*(160*tone-l)));
  return true;
 }
 

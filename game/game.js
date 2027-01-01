@@ -4929,20 +4929,69 @@ function broadcastCommands(s,disabled=s.finished||!!s.firstKickoffDeadline||!!s.
 function patchCollapsedTactics(panel,s,cache){
  if(s.paused||s.finished||s.halftimeBreak||!panel)return false;
  const detail=panel.querySelector(".tl-detail");
- if(!detail||detail.open||panel.querySelector(".halftime-adviser"))return false;
+ if(!detail||panel.querySelector(".halftime-adviser"))return false;
+ if(detail.open&&!patchTacticButtons(detail,s))return false;
  const label=detail.querySelector("summary span"),fatigue=panel.querySelector('[data-action="live-fatigue"]'),manage=panel.querySelector('[data-action="live-manage"]');
  if(!label||!fatigue||!manage)return false;
  const tactic=match.TACTICS[s.tactic]||match.TACTICS.balanced;
  setBroadcastText(label,tactic.name+(details.normalize(s.detail).approach==="counter"?" · 역습":""));
  setBroadcastText(fatigue,"자동 교체 · "+(s.autoFatigue===false?"끔":"켜짐")+" (체력 55 미만)");
  setBroadcastText(manage,"선수 교체 · "+s.subCount+"/"+live.MAX_SUBS);
- cache.pendingTactics=true;
+ cache.pendingTactics=!detail.open;
  delete cache["broadcast-command"];
+ return true;
+}
+// A quick order changes selection state, not the labels, descriptions or
+// option lists. Keep the same buttons, including the currently focused one.
+// Fall back to a full render if this is not the live spatial command panel.
+function patchTacticButtons(detail,s){
+ if(!detail.querySelectorAll)return false;
+ const note=detail.querySelector(".live-mentality-note"),message=detail.querySelector(".live-command-feedback");
+ const buttons=detail.querySelectorAll("[data-live-tactic],[data-live-detail]");
+ if(!note||!message||!buttons.length||!detail.querySelector("#live-matchup"))return false;
+ const d=details.normalize(s.detail),t=match.TACTICS[s.tactic]||match.TACTICS.balanced;
+ for(const b of buttons){
+  const {liveTactic,liveDetail,liveValue}=b.dataset;
+  const pressed=liveTactic?s.tactic===liveTactic:d[liveDetail]===liveValue;
+  if(b.getAttribute("aria-pressed")!==String(pressed)){
+   b.classList.toggle("active",pressed);
+   b.setAttribute("aria-pressed",String(pressed));
+  }
+ }
+ setBroadcastText(note,t.description);
+ if(!s.orderPending)setBroadcastText(message,s.actionError||s.commandNotice||"세부 지시는 다음 플레이부터 적용됩니다.");
+ return patchOppositionButtons(detail,s,d);
+}
+function patchOppositionButtons(detail,s,d){
+ const grid=detail.querySelector(".opposition-orders"),ids=activeOpposition(s);
+ const eligible=new Set(s.opponent?.players?.filter(p=>p.position!=="GK").map(p=>p.id));
+ const fields=ids.filter(id=>eligible.has(id)),rows=grid?.querySelectorAll(".opposition-order-row");
+ if((rows?.length||0)!==fields.length||fields.some((id,i)=>rows[i].querySelector("[data-live-opp]")?.dataset.liveOpp!==id)){
+  // Only an opposing substitution, dismissal or injury can change this list.
+  if(!grid)return false;
+  grid.outerHTML=oppositionOrdersPanel(s.opponent,ids,d,true,false);
+ }else if(grid){
+  let count=0;
+  for(const b of grid.querySelectorAll("[data-live-opp]")){
+   const pressed=d?.opposition?.[b.dataset.liveOpp]?.[b.dataset.oppKey]===true;
+   if(pressed)count++;
+   if(b.getAttribute("aria-pressed")!==String(pressed))b.setAttribute("aria-pressed",String(pressed));
+  }
+  setBroadcastText(grid.querySelector("summary b"),count+"개 적용");
+ }
  return true;
 }
 function refreshTacticOptions(detail,s){
  const cache=s.spatialHTML,summary=detail.firstElementChild;
  if(!cache?.pendingTactics||!summary||detail!==el.querySelector("#broadcast-command .tl-detail"))return false;
+ if(patchTacticButtons(detail,s)){
+  const html=liveMatchupMarkup(s),node=detail.querySelector("#live-matchup");
+  if(cache["live-matchup"]!==html)node.innerHTML=html;
+  cache["live-matchup"]=html;
+  cache.matchupMinute=s.minute;
+  cache.pendingTactics=false;
+  return true;
+ }
  const template=detail.ownerDocument.createElement("template");
  template.innerHTML=broadcastCommands(s,false);
  const next=template.content.querySelector(".tl-detail");
@@ -4963,7 +5012,15 @@ function setBroadcastText(node,text){
   if(child.data!==text)child.data=text;
  }else if(node.textContent!==text)node.textContent=text;
 }
+// The same mounted stat rows survive orders, replay seeks and substitutions.
+// Compare numeric inputs before formatting percentages and touching CSSOM.
+// Replacing the panel naturally invalidates the cache without pinning its DOM.
+const liveBarValues=new WeakMap();
 function broadcastStatBar(label,home,away,decimals=0,row=null){
+ if(row){
+  const last=liveBarValues.get(row);
+  if(last&&last.home===home&&last.away===away&&last.decimals===decimals)return "";
+ }
  const known=Number.isFinite(home)&&Number.isFinite(away),total=known?home+away:0,share=total>0?home/total*100:0,fmt=n=>Number.isFinite(n)?(decimals?n.toFixed(decimals):String(n)):"—";
  const left=share.toFixed(2)+"%",right=(total>0?100-share:0).toFixed(2)+"%";
  if(row){
@@ -4973,6 +5030,7 @@ function broadcastStatBar(label,home,away,decimals=0,row=null){
   if(row.dataset.empty!==String(!total))row.dataset.empty=String(!total);
   bars.firstElementChild.style.width=left;
   bars.lastElementChild.style.width=right;
+  liveBarValues.set(row,{home,away,decimals});
   return "";
  }
  return '<div class="match-stat broadcast-stat" data-empty="'+(!total)+'"><div><strong>'+fmt(home)+'</strong><span>'+esc(label)+'</span><strong>'+fmt(away)+'</strong></div><div class="match-bar" aria-hidden="true"><i style="width:'+left+'"></i><i style="width:'+right+'"></i></div></div>';
@@ -5006,7 +5064,8 @@ function broadcastStats(s,visible=null,panel=null){
   if(rows.length!==index)return broadcastStats(s,v);
   setBroadcastText(panel.querySelector(".broadcast-panel-head span"),heading);
   setBroadcastText(panel.querySelector(".live-fitness strong"),avgFitness+" / 100");
-  panel.querySelector(".live-fitness i").style.width=avgFitness+"%";
+  const meter=panel.querySelector(".live-fitness i"),width=avgFitness+"%";
+  if(meter.style.width!==width)meter.style.width=width;
   const formations=panel.querySelector(".live-formations");
   setBroadcastText(formations.firstElementChild,homeFormation);
   setBroadcastText(formations.lastElementChild,awayFormation);
@@ -5522,8 +5581,9 @@ window.addEventListener?.("pageshow",onMatchVisibility);
 window.addEventListener?.("focus",()=>{if(!document.hidden)wakeBackgroundMatch();});
 
 function spatialVisible(s){
+ if(s.spatialProgress>=1&&!s.ruling&&!s.goalScene?.review||s.minute===0||s.finished)return live.snapshot(s.fixture,s.minute);
  const events=s.fixture.report.timeline.filter(e=>e.minute===s.minute);
- return s.spatialProgress>=1&&!s.ruling&&!s.goalScene?.review||s.minute===0||s.finished?live.snapshot(s.fixture,s.minute):broadcastVisible(s,events,s.spatialRevealed||0,s.spatialDecisions||0,s.spatialIncidents||0);
+ return broadcastVisible(s,events,s.spatialRevealed||0,s.spatialDecisions||0,s.spatialIncidents||0);
 }
 function refreshEventDock(s){
  updatePitchScore(s);
@@ -5536,8 +5596,20 @@ function refreshEventDock(s){
   }
  }
  const n=el.querySelector("#broadcast-event-status");if(!n)return;
- const samples=s.frames?.[Math.max(0,s.minute-1)],sample=samples?.[Math.min(samples.length-1,Math.floor((s.spatialProgress||0)*(samples.length-1)))],carrier=sample?.players.find(p=>p.id===sample.ball.carrierId),f=s.fixture,side=sample?.ball.side,t=side?byClub(f[side]):null;
- const phase=s.ruling?(s.ruling.stage==="checking"?"VAR 판독 중":s.ruling.event.type==="red"?"퇴장":s.ruling.event.restart==="penalty"?(s.ruling.event.type==="save"?"PK 선방!":"PK 실축!"):refereeDecisionText(s.ruling.event)):s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":s.goalScene?"득점":pk?.label||sample?.phase||"킥오프 준비",detail=pk?"키커 · "+pk.event.playerName:s.goalScene?(s.goalScene.event.playerName||"")+" · "+(byClub(f[s.goalScene.event.side])?.nameKo||""):carrier&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"&&phase!=="경기 종료"?carrier.name+" · "+(t?.nameKo||""):side&&t&&phase!=="경기 종료"&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"?(t.nameKo||t.name):livePhase(s);
+ // The replay is lazy. A frozen score, penalty label or empty carrier
+ // must not unpack an otherwise unread minute or materialize 22 players.
+ const samples=pk||s.goalScene?null:s.frames?.[Math.max(0,s.minute-1)];
+ const sample=samples?.[Math.min(samples.length-1,Math.floor((s.spatialProgress||0)*(samples.length-1)))];
+ const f=s.fixture,side=sample?.ball.side,carrierId=sample?.ball.carrierId;
+ const phase=s.ruling?(s.ruling.stage==="checking"?"VAR 판독 중":s.ruling.event.type==="red"?"퇴장":s.ruling.event.restart==="penalty"?(s.ruling.event.type==="save"?"PK 선방!":"PK 실축!"):refereeDecisionText(s.ruling.event)):s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":s.goalScene?"득점":pk?.label||sample?.phase||"킥오프 준비";
+ let detail;
+ if(pk)detail="키커 · "+pk.event.playerName;
+ else if(s.goalScene)detail=(s.goalScene.event.playerName||"")+" · "+(byClub(f[s.goalScene.event.side])?.nameKo||"");
+ else if(phase==="전반 종료"||phase==="전반 킥오프"||phase==="후반 킥오프"||phase==="경기 종료")detail=livePhase(s);
+ else{
+  const carrier=carrierId==null?null:sample.players.find(p=>p.id===carrierId),t=side?byClub(f[side]):null;
+  detail=carrier?carrier.name+" · "+(t?.nameKo||""):t?(t.nameKo||t.name):livePhase(s);
+ }
  const key=phase+"|"+detail;if(s.eventDockKey===key)return;s.eventDockKey=key;
  setBroadcastText(n.querySelector("strong"),phase);
  setBroadcastText(n.querySelector("small"),detail);
@@ -5601,7 +5673,8 @@ function spatialRefresh(s,controls=false){
    const digits=cache.cardKey===cardKey&&!s.fixture.leg&&score.querySelector(".broadcast-score-center > strong");
    const lists=digits&&score.querySelectorAll?.(".broadcast-goals > div");
    if(digits?.firstChild?.nodeType===3&&digits.lastChild.nodeType===3&&lists?.length===2){
-    digits.firstChild.data=String(v.home.goals);digits.lastChild.data=String(v.away.goals);
+    if(cache.homeScore!==v.home.goals)digits.firstChild.data=String(v.home.goals);
+    if(cache.awayScore!==v.away.goals)digits.lastChild.data=String(v.away.goals);
     for(const [i,side] of ["home","away"].entries()){
      if(cache[side+"Score"]===v[side].goals)continue;
      const goals=v.events.filter(e=>e.type==="goal"&&e.side===side);
@@ -5618,8 +5691,9 @@ function spatialRefresh(s,controls=false){
     score.querySelector(".broadcast-phase").innerHTML=broadcastPhaseMarkup(s);
    }else setBroadcastText(score.querySelector(".broadcast-phase b"),formatLiveClock(s));
    const progress=score.querySelector(".broadcast-progress"),value=broadcastProgress(s);
-   progress.setAttribute("aria-valuenow",String(Math.floor(value)));
-   progress.firstElementChild.style.transform="scaleX("+value/100+")";
+   const percent=String(Math.floor(value)),transform="scaleX("+value/100+")";
+   if(progress.getAttribute?.("aria-valuenow")!==percent)progress.setAttribute("aria-valuenow",percent);
+   if(progress.firstElementChild.style.transform!==transform)progress.firstElementChild.style.transform=transform;
   }
   cache.phase=phase;
  }
@@ -5629,9 +5703,9 @@ function spatialRefresh(s,controls=false){
  }
  // The displayed feed changes only when the visible event prefix or phase
  // changes. Commands can replace the fixture without changing event counts.
- const feedKey=[livePhase(s),v.events.length,v.incidents.length,v.decisions.length,(s.fixture.report.changes||[]).filter(c=>changeRevealed(s,c)).length].join("|");
+ const feedKey=!panel||panel==="feed"?[livePhase(s),v.events.length,v.incidents.length,v.decisions.length,(s.fixture.report.changes||[]).filter(c=>changeRevealed(s,c)).length].join("|"):null;
  const highlightKey=v.events.length+"|"+s.fixture.report.timeline.length;
- const feed=(!panel||panel==="feed")&&cache.feedKey!==feedKey;
+ const feed=feedKey!==null&&cache.feedKey!==feedKey;
  const clips=(!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey;
  const matchup=el.querySelector("#broadcast-command .tl-detail")?.open&&
   (cache.matchupMinute!==s.minute||reset||controls);
@@ -5652,6 +5726,11 @@ function spatialRefresh(s,controls=false){
    s.spatialHighlightKey=highlightKey;s.spatialHighlightFixture=fixture;
   }
   if(matchup){
+   // AI changes do not necessarily trigger a controls refresh.
+   if(!controls){
+    const open=el.querySelector("#broadcast-command .tl-detail");
+    if(open?.open&&open.querySelectorAll)patchOppositionButtons(open,s,s.detail);
+   }
    if(el.querySelector("#live-matchup"))update("live-matchup",liveMatchupMarkup(s));
    cache.matchupMinute=minute;
   }
@@ -5690,6 +5769,7 @@ function spatialRefresh(s,controls=false){
   const command=el.querySelector("#broadcast-command");
   if(command&&!patchCollapsedTactics(command,s,cache)){
    cache.pendingTactics=false;
+   delete cache["live-matchup"];delete cache.matchupMinute;
    update("broadcast-command",broadcastCommands(s,false));
   }
   const locked=!!(s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline||s.halftimeSubs||announcingHalftime(s));
@@ -5716,7 +5796,9 @@ function syncSpatialPopup(s){
  const age=Math.max(0,popupClock(s)-item.startedAt),span=item.e.type==="offside"?Math.max(2.3*Math.min(1,playbackRate(s.speed)),playbackRate(s.speed)*2.1):popupSpan(item.priority,s.speed);
  if(age>=span){clearSpatialPopup(s);return;}
  const node=el.querySelector("#broadcast-pitch-alert");
- if(!node)return;
+ // Goals use the separate pitch ribbon. Keep the match-time expiry
+ // above, but do not invalidate an empty dock's style every 3D frame.
+ if(!node||node.hasChildNodes?.()===false)return;
  if(node.dataset.duration!=="match")node.dataset.duration="match";
  const remaining=s.goalScene?1-s.goalScene.elapsedMs/s.goalScene.durationMs:1-age/span;
  // Only animate the 3px rule. A changing inherited property on the
@@ -5745,7 +5827,9 @@ function spatialPopup(s,e){
   if(eventAt<current.eventAt-1e-6&&!(priority>=4&&current.priority<4))return;
   if(e.type!=="penalty"&&priority<4&&(current.priority>=4||priority<=current.priority&&now-current.startedAt<popupSpan(current.priority,s.speed)*.72))return;
  }
- const item={e,visible:e.provisional?null:spatialVisible(s),priority,startedAt:now,eventAt};
+ // Only a confirmed goal can show the score on an incident card.
+ // The regular HUD refresh still validates the revealed event prefix.
+ const item={e,visible:e.type==="goal"&&!e.provisional?spatialVisible(s):null,priority,startedAt:now,eventAt};
  s.spatialAlertItem=item;
  broadcastAlert(e,item.visible);syncSpatialPopup(s);
 }
@@ -7475,7 +7559,11 @@ el.addEventListener("click",e=>{
 el.addEventListener("toggle",e=>{
  if(state.page!=="live"||!liveSession?.spatialHTML||!e.target.matches?.("#broadcast-command .tl-detail")||!e.target.open)return;
  if(refreshTacticOptions(e.target,liveSession))return;
- const node=e.target.querySelector("#live-matchup");if(node){const html=liveMatchupMarkup(liveSession);if(node.innerHTML!==html)node.innerHTML=html;liveSession.spatialHTML.matchupMinute=liveSession.minute;liveSession.spatialHTML["live-matchup"]=html;}
+ // The capturing click handler refreshed these controls before the native
+ // toggle event. Do not serialize the same analysis tree a second time.
+ if(liveSession.spatialHTML.matchupMinute===liveSession.minute&&liveSession.spatialHTML["live-matchup"])return;
+ patchOppositionButtons(e.target,liveSession,liveSession.detail);
+ const node=e.target.querySelector("#live-matchup");if(node){const html=liveMatchupMarkup(liveSession);if(liveSession.spatialHTML["live-matchup"]!==html)node.innerHTML=html;liveSession.spatialHTML.matchupMinute=liveSession.minute;liveSession.spatialHTML["live-matchup"]=html;}
 },true);
 el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});
 el.addEventListener("change",e=>{

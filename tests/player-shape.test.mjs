@@ -557,14 +557,14 @@ for(const width of [256,512]){
   const image={width,height,data:data.slice()};
   applyLook(ctx,look,image,regions);
   atlasHash.update(image.data);
-  // Only the two projected arm strips can change. The rest of the atlas,
-  // including both neck islands and all hair, must match the prior build.
+  // Only the projected forearms can change. The rest of the atlas,
+  // including the wrists and upper arms, must match the stage 6 build.
   for(let j=0;j<height;j++){
    const y=(j+.5)*1199/height;
-   if(y<=375||y>=586)continue;
+   if(y<=386||y>=538)continue;
    for(let i=0;i<width;i++){
     const x=(i+.5)*1312/width,d=Math.abs(x-(x>656?983:327));
-    if(d>124&&Math.abs(d-155-(y-360)*.48)<49){
+    if(d>140&&Math.abs(d-155-(y-360)*.48)<40){
      const k=(j*width+i)*4;
      image.data.fill(0,k,k+3);
     }
@@ -573,9 +573,9 @@ for(const width of [256,512]){
   unchanged.update(image.data);
  }
 }
-assert.equal(unchanged.digest('hex'),'2f045e04419eb569b00f3692f20d464ed9746e99bf1687b33fcff0f3eff4e959','unchanged pixels outside arm strips');
-assert.equal(atlasHash.digest('hex'),'078ef3f1f51774bf4ed698601009898bd40736744c95839a96af086387daedbe','regular 256/512 atlas with matched arm tones');
-console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and localized arm blend');
+assert.equal(unchanged.digest('hex'),'c99fdfee7c4b3c3bb82bd9d60151686e5d9fa5006bfe519e1b08146e63e20931','unchanged pixels outside forearm strips');
+assert.equal(atlasHash.digest('hex'),'5b8bc99100b5e2ba1694a61d16394ee60241b555ef94c627e0ab5fb908346699','regular 256/512 atlas with forearm relief');
+console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and localized forearm relief');
 
 // The group camera may substitute the existing medium body only where
 // it is a disconnected island. Exercise all three real head paths.

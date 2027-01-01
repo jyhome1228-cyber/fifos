@@ -51,6 +51,21 @@ export async function loadFace(id,signal){
  const res=await fetch(new URL('../public/assets/faces50/'+id+'.bin?v=f50a',import.meta.url),{signal});
  if(!res.ok)throw Error('Face '+res.status);
  const data=unpackFace(await res.arrayBuffer());
- const image=new Image(),url=URL.createObjectURL(new Blob([data.image],{type:'image/webp'}));
+ const blob=new Blob([data.image],{type:'image/webp'});
+ // Each mount owns its decode. No URL-keyed image cache entry for a
+ // once-only texture. The original maps are opaque, unflipped sRGB.
+ if(typeof createImageBitmap==='function'){
+  let bitmap;
+  try{
+   bitmap=await createImageBitmap(blob,{imageOrientation:'from-image',premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  }catch{} // Some browsers can display WebP but cannot decode a WebP Blob into a bitmap.
+  if(signal?.aborted){
+   bitmap?.close();
+   throw signal.reason??new DOMException('Face request cancelled','AbortError');
+  }
+  if(bitmap?.width&&bitmap.height)return {image:bitmap,data};
+  bitmap?.close();
+ }
+ const image=new Image(),url=URL.createObjectURL(blob);
  try{image.src=url;await image.decode();return {image,data}}finally{URL.revokeObjectURL(url)}
 }
