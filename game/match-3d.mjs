@@ -3180,7 +3180,7 @@ function applyConstants(avatar,constants){
     const stepOut=keeperChase&&keeperChase.age>keeperChase.plant&&(!keeper||keeper.parry||keeper.seconds<0);
     advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim&&!stepOut,load,p.id===b.carrierId&&!keeper&&!model.restart,guard,p.duel,
      !official&&p.row&&!keeper&&!model.restart&&!scorer&&!leaping&&!tackling&&!falling&&!release&&!options.medical);
-    const tapping=p.id===b.carrierId&&!keeper&&!model.restart&&!release&&
+    const tapping=p.id===b.carrierId&&!keeper&&!model.restart&&!release&&!tackling&&!falling&&
      (!p.duel||p.duel.kind==='burst'||p.duel.shoulder);
     const tap=tapping&&model.carryTap;
     const beat=tapping&&p.carryCue?.beat;
@@ -4342,6 +4342,23 @@ function applyConstants(avatar,constants){
       meetInstep(toe,slot.root,instepCue,scale,radius,weight,slot.trapLeft);
      }
     }
+    // A successful sliding interception can run into the very first
+    // feint. Finish getting up on the bent leg and use the free leading
+    // boot for the return touch, without forcing a mid-slide foot swap.
+    if(ballSlide&&challenge.intercept&&drop&&carrier&&!release&&!instepCue&&!model.trail&&
+       !scorer&&!falling&&!options.medical&&b.worldY<=radius+.015){
+     const left=!!challenge.leadLeft;
+     const side=(displayBall.x-p.worldX)*Math.cos(poseHeading)-(displayBall.z-p.worldZ)*Math.sin(poseHeading);
+     const reach=smooth(.39,.531,challenge.age)*(1-smooth(.543,.65,challenge.age))*
+      smooth(.12,.245,duel.age)*(1-smooth(.32,.44,duel.age))*smooth(0,.16,left?side:-side);
+     if(reach>0){
+      const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
+      const toe=feet[left?0:1],legs=slot.trapLegs??=[];
+      const saved=slot.trapPose=legs[+left]??=[toe.parent.parent,toe.parent,toe].map(j=>[j,j.quaternion.clone()]);
+      for(const [joint,q] of saved)q.copy(joint.quaternion);
+      meetInstep(toe,slot.root,{x:displayBall.x/105+.5,y:displayBall.z/68+.5,age:0},scale,radius,reach,left);
+     }
+    }
     if(skillCue&&!duel?.fakeFoot&&p.row&&(!release||release.age<-.29)&&!options.medical&&!scorer&&!model.restart&&
        !tackling&&!falling&&!leaping&&(carrier&&!model.trail||skillCue.key==="rainbow"||skillCue.key==="nutmeg"))
      skillDribblePose(slot,skillCue,p,scale,displayBall);
@@ -4375,6 +4392,14 @@ function applyConstants(avatar,constants){
      strikePlant(slot,strike,scale,leftFoot,radius,p);
     if(applySkill&&passKick&&release.sidePass&&!sliding&&!inWall&&!model.restart)
      sidePassPose(slot,release,scale,radius);
+    // A shoulder collision can take over the torso during the exit
+    // and depress a planted sole after the normal carry IK. Correct
+    // only the remaining vertical penetration on the final pose.
+    if(drop&&bracing&&freeRun&&!p.knees){
+     const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
+     const floor=blockFloor(feet[1],feet[0]);
+     if(floor<0)slot.root.position.y+=Math.min(-floor,.075*scale);
+    }
     const strikingBoot=(leftFoot?slot.leftScoopBones:slot.volleyBones)?.[2][0];
     // Preserve incoming and outgoing velocity: shift by the residual
     // from the recorded strike point, never lerp a moving ball to the foot.
