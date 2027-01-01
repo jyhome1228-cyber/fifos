@@ -6054,7 +6054,9 @@
   // Segment/point intersection prevents tunnelling at high ball speed.
   const dx=b.x-old.x,dy=b.y-old.y,l2=dx*dx+dy*dy;
   const highBall=f?.cross||f?.loft&&(f.keeperBall||f.kind==="clearance");
-  const openLoft=(f?.kind==="pass"||f?.fallenLoft)&&f.loft&&!f.rolling&&!f.cross&&!f.keeperBall&&
+  // Through balls already have a swept boot/volley limit. A second
+  // thigh-trap check here would discard the strike before it is resolved.
+  const openLoft=(f?.kind==="pass"||f?.fallenLoft)&&f.loft&&!f.through&&!f.rolling&&!f.cross&&!f.keeperBall&&
    !f.restart&&!f.releaseRestart&&!f.deflected&&!f.trick;
   let intercept=null,interceptT=2,edgeT=1,interceptDistance=Infinity,chest;
   if(b.x<0||b.x>W)edgeT=Math.min(edgeT,clamp(((b.x<0?0:W)-old.x)/(dx||1),0,1));
@@ -6673,7 +6675,7 @@
    const down=9.8*elapsed-old.vz;
    // A loose loft has its own swept contact marker. A timed through
    // ball keeps the intended receiver's instep or chest trajectory.
-   const lofted=openLoft&&intercept.row&&!aerial&&!(f.through&&dropping);
+   const lofted=openLoft&&intercept.row&&!aerial;
    const airborne=!aerial&&f?.kind==="pass"&&!f.rolling&&intercept.row&&!f.deflected;
    const receiveHeight=bounce?.height??Math.max(0,drop);
    const lowTrap=airborne&&receiveHeight>.025&&receiveHeight<.72;

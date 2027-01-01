@@ -93,6 +93,19 @@ function watchMatch(){
  const state={samples:[],losses:0,fallbacks:0,frames:0,maxGapMs:0,lateGapMs:0,gaps250:0,gaps1000:0,
   maxClock:0,identityPlayers:0,identityFaces:0,heapPeakMB:0,hiddenFrames:0};
  const heap=()=>Math.round((performance.memory?.usedJSHeapSize||0)/1048576);
+ // Time trusted taps from the actual click to the committed order. A
+ // celebration may continue after that point, including its VAR review.
+ const orders=state.goalOrders=[];
+ const tactics=s=>s.changes.filter(x=>!x.ai&&x.type==='tactics');
+ let pendingOrder;
+ function recordTap(event){
+  const s=liveSession,b=event.target.closest?.('[data-live-plan]');
+  if(!event.isTrusted||!b||!s?.goalScene||s.orderPending)return;
+  const row={minute:s.minute,plan:b.dataset.livePlan,sceneMs:Math.round(s.goalScene.elapsedMs)};
+  orders.push(row);
+  pendingOrder={row,start:performance.now(),prior:tactics(s).length};
+ }
+ document.addEventListener('click',recordTap,true);
  const lost=e=>{if(host.contains(e.target)&&host.isConnected)state.losses++;};
  document.addEventListener('webglcontextlost',lost,true);
  const observer=new MutationObserver(records=>{
@@ -109,6 +122,14 @@ function watchMatch(){
  function tick(now){
   if(!host.isConnected)return;
   const clock=+data.clock||0;
+  if(pendingOrder&&liveSession&&!liveSession.orderPending){
+   const changes=tactics(liveSession);
+   if(changes.length>pendingOrder.prior){
+    pendingOrder.row.doneMs=Math.round(performance.now()-pendingOrder.start);
+    pendingOrder.row.effective=changes.at(-1).minute;
+    pendingOrder=null;
+   }
+  }
   if(document.hidden)state.hiddenFrames++;
   if(last!==undefined){
    const gap=Math.round(now-last);
@@ -124,6 +145,7 @@ function watchMatch(){
  }
  raf=requestAnimationFrame(tick);
  window.enduranceStop=()=>{
+  document.removeEventListener('click',recordTap,true);
   cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('webglcontextlost',lost,true);
   delete window.enduranceStop;
   return {...state,heapEndMB:heap()};
@@ -179,8 +201,21 @@ async function runMatch(match){
  await click('[data-speed="4"]');
  log('KICKOFF',{device,match});
  const done=page.locator('#postmatch-heading'),saveButton=page.locator('[data-action="live-save"]:enabled');
+ let lastTap;
  while(Date.now()-start<timeout){
   if(await done.count())break;
+  if(mobile){
+   const tap=await page.evaluate(last=>{
+    const s=liveSession;
+    if(!s?.goalScene||s.goalScene.review||s.orderPending||s.paused||s.minute>=89||s.minute===last)return;
+    const b=document.querySelector('#touchline [data-live-plan][aria-pressed="false"]:enabled');
+    if(!b)return;
+    const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    if(!b.contains(document.elementFromPoint(x,y)))return;
+    return {x,y,minute:s.minute};
+   },lastTap);
+   if(tap){lastTap=tap.minute;await page.touchscreen.tap(tap.x,tap.y);}
+  }
   if(title&&match===count&&!pending&&targets.length){
    const minute=await page.evaluate(()=>liveSession?.minute||0);
    if(minute>=targets[0]){
@@ -204,12 +239,19 @@ async function runMatch(match){
  matches.push({...summary,windows:samples});save();log('MATCH',summary);
  assert.ok(metrics.score.every(Number.isFinite),'confirmed game result');
  assert.ok(metrics.released,'match state and pitch released before returning to the career');
+ for(const order of metrics.goalOrders)assert.ok(Number.isFinite(order.doneMs),'tactical change committed during or after goal');
  assert.ok(metrics.maxClock>=89&&late.samples>0&&samples.some(s=>s.clock<45),'both halves in 3D');
  assert.ok(summary.maxTriangles>0&&metrics.identityPlayers>0,'geometry and card identity');
  assert.ok(summary.buffers.every(b=>b&&/^\d+x\d+$/.test(b)),'3D drawing buffer');
  await action('postmatch-next');
  await page.waitForFunction(()=>state.page==='dashboard');
  assert.equal(await page.evaluate(()=>state.career.id),report.career,'same career');
+ // Natural return to the menu. Never force GC or reload the match tab.
+ await page.waitForTimeout(1500);
+ const idle=await page.evaluate(()=>({heapMB:Math.round(performance.memory.usedJSHeapSize/1048576),
+  nodes:document.getElementsByTagName('*').length,canvases:document.querySelectorAll('#broadcast-pitch3d canvas').length}));
+ idle.workers=page.workers().length;
+ matches.at(-1).idle=idle;save();log('IDLE',{device,match,...idle});
 }
 try{
  await openBuild();report.career=await startCareer();

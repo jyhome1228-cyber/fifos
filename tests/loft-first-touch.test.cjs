@@ -115,3 +115,22 @@ test("a tackle interrupting a thigh trap brings the ball down to the winning boo
  assert.equal(at(1).carrierId,"marker");
  assert.equal(at(1).height,0);
 });
+
+test("a descending through ball in volley range can be struck before the thigh trap",()=>{
+ const w=S.run(home,away,{...options,endMinute:0}).world;
+ w.restart=null;
+ for(const p of w.players)Object.assign(p,{x:8+p.index*3,y:p.side==="home"?7:61,vx:0,vy:0,think:.45});
+ Object.assign(w.players[11],{x:103,y:34,tx:103,ty:34});
+ const runner=w.players[10];
+ Object.assign(runner,{x:92,y:34,tx:96,ty:34,vx:3});
+ const point={x:96,y:34.68},origin={x:72,y:34.68};
+ // A 68 cm lateral reach fits an extended volley, outside a raised thigh.
+ Object.assign(w.ball,{x:90.5,y:34.68,z:1.51,vx:18,vy:0,vz:-4,owner:null,side:"home",
+  flight:{kind:"pass",loft:true,through:true,side:"home",dir:1,playerId:w.players[4].id,receiver:runner.id,point,origin,age:1,travelTime:1.3}});
+ const frames=S.run(home,away,{...options,previous:w}).frames[0];
+ const hit=frames[1].release;
+ assert.equal(hit?.playerId,runner.id);
+ assert.equal(hit.kind,"shot");
+ assert.equal(hit.volley,true);
+ assert.ok(hit.height>1&&hit.height<1.15);
+});
