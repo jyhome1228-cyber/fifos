@@ -44,6 +44,12 @@ if(title)entry.push(...versions('index.html',['welcome-motion.js','welcome-motio
 const required=entry.concat(versions('match-display.js',['match-3d.mjs']));
 const report={url:url.href,device,viewport,count,graphics:'Chromium software WebGL (SwiftShader)',required,matches,errors,crashes,serverErrors};
 const save=()=>writeFileSync(prefix+'.json',JSON.stringify(report,null,2));
+// Pages can coalesce pushes. A successor can prepend a cache tag, but it
+// must still include every version under test, including the renderer.
+function compatible(name,actual){
+ const [file,revision]=name.split('?v=');
+ return actual===name||actual.startsWith(file+'?v=')&&actual.endsWith('-'+revision);
+}
 async function openBuild(){
  const target=new URL(url);
  for(let attempt=0;attempt<110;attempt++){
@@ -51,7 +57,8 @@ async function openBuild(){
   const res=await page.request.get(target.href,{timeout:20000, maxRetries:2});
   const html=res.ok()?await res.text():'';
   await res.dispose();
-  if(entry.every(name=>html.includes(name+'"'))){
+  const urls=Array.from(html.matchAll(/(?:src|href)="\.\/([^"]+\?v=[^"]+)"/g),m=>m[1]);
+  if(entry.every(name=>urls.some(u=>compatible(name,u)))){
    await page.goto(target.href,{waitUntil:'domcontentloaded'});
    return;
   }
@@ -180,12 +187,13 @@ async function reloadMenu(target,minute){
  const status=await title.evaluate(async id=>{
   const stage=document.querySelector('.career-launch-scene .welcome-image');
   const busy=(await navigator.locks.query()).held.some(l=>l.name==='forza.pitch.0');
-  return {busy,paused:stage?.dataset.welcomePaused==='true',menu:accountMode==='local'&&!state.career&&
+  return {busy,paused:stage?.dataset.welcomePaused==='true',deferred:!!menuClubs&&!leagues.length,
+   menu:accountMode==='local'&&!state.career&&
    [...document.querySelectorAll('.career-slot-open[data-save]')].some(el=>el.dataset.save===id)};
  },report.career);
  const row={target,minute,ms:Date.now()-start,...status};
  reloads.push(row);log('MENU',row);
- assert.ok(row.menu&&(!row.busy||row.paused),'companion should leave the active pitch alone');
+ assert.ok(row.menu&&(!row.busy||row.paused&&row.deferred),'companion should leave the active pitch alone');
 }
 async function runMatch(match){
  await action('simulate');
@@ -195,7 +203,9 @@ async function runMatch(match){
   const h=document.querySelector('#broadcast-pitch3d');
   return h?.dataset.active==='true'&&+h.dataset.triangles>0&&!!h.querySelector('canvas');
  },null,{timeout:120000});
- assert.deepEqual(required.filter(name=>!loaded.has(name)),[],'expected production revision');
+ report.deployed=required.map(name=>[...loaded].find(u=>compatible(name,u)));
+ assert.deepEqual(required.filter((_,i)=>!report.deployed[i]),[],'expected production revision');
+ if(match===1)log('BUILD',report.deployed.map(name=>name.slice(0,75)));
  const start=Date.now();
  await page.evaluate(watchMatch);
  await click('[data-speed="4"]');
@@ -260,6 +270,7 @@ try{
   await pending;
   assert.ok(reloads.some(r=>r.target===85)&&reloads.filter(r=>r.busy&&r.paused).length>=5,
    'companion loads must overlap active rendering and include at least the 85th minute');
+  await title.locator('.welcome-image[data-welcome-paused="false"]').waitFor({timeout:15000});
  }
  assert.equal(matches.length,count);
  assert.deepEqual({errors,crashes,serverErrors},{errors:[],crashes:[],serverErrors:[]});

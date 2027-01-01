@@ -140,3 +140,40 @@ test("a companion title screen pauses large photo animations and decodes only wh
  assert.equal(images[1].src,"https://example.test/game/2.webp");
  mounted=false;changed();assert.equal(timers.size,0);
 });
+
+test("companion manifest exactly represents all league clubs, without player or career data",async()=>{
+ require("../game/engine.js");
+ const rows=require("../game/launch-clubs.json"),requests=[];
+ const expected=FIFOSCore.FILES.flatMap(name=>require("../data/"+name+".json").teams.map(t=>[t.id,t.nameKo,t.crest.primaryPath]));
+ assert.deepEqual(rows,expected);
+ let held=[];
+ const env={window:{navigator:{locks:{query:async()=>({held})}}},base:"https://example.test/",URL,
+  startupJson:async url=>{requests.push(url.pathname);return rows;}};
+ vm.runInNewContext(section("async function companionClubs(","async function loadCareerData("),env);
+ assert.equal(await env.companionClubs(),null);
+ assert.equal(requests.length,0);
+ held=[{name:"forza.pitch.0"}];
+ const clubs=await env.companionClubs();
+ assert.deepEqual(requests,["/game/launch-clubs.json"]);
+ assert.equal(clubs.size,expected.length);
+ for(const [id,name,path] of rows){
+  assert.equal(clubs.get(id).nameKo,name);
+  assert.equal(clubs.get(id).crest.primaryPath,path);
+ }
+ env.startupJson=async()=>{throw Error("offline")};
+ assert.equal(await env.companionClubs(),null);
+});
+
+test("a second title is read-only until full career data is available",()=>{
+ for(const accountMode of ["local","cloud"]){
+  const save={id:"one",clubId:"ENG3-A",leagueId:"ENG3"};
+  const env={accountMode,menuClubs:new Map(),state:{},careerStorage:()=>({}),
+   core:{NAMES:{ENG3:"ENG3"},read:()=>[save],update(){throw Error("unexpected write")}},
+   rawClub:()=>null,saves:[],FIFOSPlayerPacks:{recallLegends(c){calls++;return c;}}};
+  let calls=0;
+  vm.runInNewContext(section("function readSaves(","function welcomePhoto("),env);
+  env.readSaves();
+  assert.equal(env.saves[0],save);assert.equal(calls,0);assert.equal(env.state.storageError,"");
+  env.menuClubs=null;env.readSaves();assert.equal(calls,1);
+ }
+});

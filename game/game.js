@@ -12,8 +12,9 @@ const canStartLeague=l=>!!l?.ready&&core.CAREER_LEAGUE_IDS.includes(l.id)&&(!fir
 const currentLeague=()=>leagues.find(l=>l.id===state.league);
 // Indexed source clubs: the league array is replaced after data loads, never
 // modified by a career. Special rosters remain independently loaded.
-let rawClubSource=null,rawClubIndex=new Map();
+let rawClubSource=null,rawClubIndex=new Map(),menuClubs=null;
 const rawClub=id=>{
+ if(menuClubs)return menuClubs.get(id);
  if(rawClubSource!==leagues){rawClubSource=leagues;rawClubIndex=new Map();for(const league of leagues)for(const team of league.teams)if(!rawClubIndex.has(team.id))rawClubIndex.set(team.id,team);}
  return rawClubIndex.get(id)||legendaryTeams?.find(t=>t.id===id)||challengerTeams?.find(t=>t.id===id);
 };
@@ -297,7 +298,7 @@ function readSaves(readback){try{
  const storage=careerStorage();saves=(readback?readback(storage):core.read(storage)).filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
  // Gate mode is read-only. Apply the identical recall to every slot of the
  // selected local or authenticated cloud account, using normal conflict checks.
- if(accountMode==="local"||accountMode==="cloud"){
+ if(!menuClubs&&(accountMode==="local"||accountMode==="cloud")){
   for(let i=0;i<saves.length;i++){
    const prev=saves[i],next=FIFOSPlayerPacks.recallLegends(prev,rawClub(prev.clubId));
    if(next===prev)continue;
@@ -307,7 +308,7 @@ function readSaves(readback){try{
  }
  }catch(e){saves=[];state.storageError="저장소를 읽을 수 없습니다. 기존 데이터 보호를 위해 새로 저장하지 않습니다. "+e.message}}
 function welcomePhoto(){
- const latest=saves[saves.length-1],saved=latest&&rawClub(latest.clubId),ready=leagues.find(l=>l.ready),fallback=ready?.teams.find(t=>window.FORZAStadiums?.resolve(t))||ready?.teams[0];
+ const latest=saves[saves.length-1],saved=latest&&rawClub(latest.clubId),ready=leagues.find(l=>l.ready),fallback=menuClubs?.values().next().value||ready?.teams.find(t=>window.FORZAStadiums?.resolve(t))||ready?.teams[0];
  const t=saved&&window.FORZAStadiums?.resolve(saved)?saved:fallback;
  return (t?stadiumPhoto(t,"welcome-stadium",true):"").replace('loading="lazy"','loading="eager" fetchpriority="high"');
 }
@@ -7870,6 +7871,9 @@ el.addEventListener("click",async e=>{if(careerLoading||missionSaving)return;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
  const b=e.target.closest("button");if(!b||b.disabled)return;
+ if(menuClubs&&(b.dataset.save||b.dataset.action==="new"||["import","import-one","delete"].includes(b.dataset.accountAction))){
+  if(!await prepareCareerData(b))return;
+ }
  if(state.page==="live")return handleLive(b);
  if(state.page==="dashboard"){
   if(b.dataset.officePopupClose!==undefined)return closeOfficePopup();
@@ -8760,7 +8764,58 @@ async function loadCareerLeague(name,queue){
   }
  }
 }
-async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-italy-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-germany-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b,c])=>({clips:{...a?.clips,...b?.clips,...c?.clips},offsetY:{...a?.offsetY,...b?.offsetY,...c?.offsetY}}))]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw);window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+// A second login beside a live pitch only needs club names and crests.
+// Keep this optional menu data out of the simulation and save migrations.
+async function companionClubs(){
+ try{
+  const locks=await window.navigator?.locks?.query?.();
+  if(!locks?.held.some(lock=>lock.name==="forza.pitch.0"))return null;
+  const rows=await startupJson(new URL("game/launch-clubs.json?v=1",base),4000);
+  if(!rows?.length)return null;
+  return new Map(rows.map(([id,nameKo,primaryPath])=>[id,{id,nameKo,crest:{primaryPath}}]));
+ }catch{return null;}
+}
+async function loadCareerData(){
+ const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-italy-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-germany-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b,c])=>({clips:{...a?.clips,...b?.clips,...c?.clips},offsetY:{...a?.offsetY,...b?.offsetY,...c?.offsetY}}))]);
+ if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;
+ registerDerbies(raw);leagues=core.world(raw);window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);
+ await loadSpecialPacks();
+}
+async function prepareCareerData(b){
+ const page=state.page,mode=accountMode,uid=accountInfo().uid;
+ const valid=()=>b.isConnected&&state.page===page&&accountMode===mode&&(mode!=="cloud"||uid===accountInfo().uid);
+ const overlay=document.createElement("dialog");
+ overlay.className="match-preparing career-loading";
+ overlay.setAttribute("aria-label","구단 데이터 불러오기");
+ overlay.innerHTML='<section><header><p role="status">구단과 선수 정보를 불러오는 중…</p></header></section><div aria-hidden="true"></div>';
+ overlay.addEventListener("cancel",e=>e.preventDefault());
+ careerLoading=true;
+ try{
+  document.body.append(overlay);
+  if(overlay.showModal)overlay.showModal();else overlay.setAttribute("open","");
+  await careerPaint();
+  if(!valid())return false;
+  await loadCareerData();
+  menuClubs=null;
+  if(!valid())return false;
+  // Re-read after the asynchronous gap. The playing tab may have saved a result.
+  readSaves();
+  if(state.storageError){render();return false;}
+  return true;
+ }catch(error){
+  console.error(error);
+  if(valid())FIFOSDialogs.notice({title:"구단 데이터 불러오기",kind:"error",copy:"구단 정보를 불러오지 못했습니다. 다시 시도해 주세요."});
+  return false;
+ }finally{overlay.remove();careerLoading=false;}
+}
+async function init(){
+ try{
+  loadAccountModule().catch(()=>{});
+  menuClubs=await companionClubs();
+  if(!menuClubs)await loadCareerData();
+  readSaves();
+  await startAccounts();
+ }catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
 
