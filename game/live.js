@@ -148,7 +148,7 @@
   }
  }
  function forStorage(s){if(!s.finished)throw Error("경기 종료 후 저장할 수 있습니다.");return {...s.next,fixtures:s.next.fixtures.map(f=>{if(f.round!==s.previous.round||f.home===s.previous.clubId||f.away===s.previous.clubId||!f.report)return f;const {timeline,possessions,spatialMetrics,...report}=f.report;if(report.addedTime)report.addedTime=Object.fromEntries(Object.entries(report.addedTime).map(([k,{metricSamples,possessionSamples,...info}])=>[k,info]));return {...f,report:{...report,incidents:(report.incidents||[]).filter(e=>e.type!=="foul")}};})};}
- function substitute(s,index,id,cooperative=false,onProgress){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
+ function replacement(s,index,id){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
   const ids=[...s.plan.ids],out=ids[index],incidents=s.fixture.report.incidents||[],progress=s.spatialProgress??1;
   // Keep both players in the contact through the whistle. Do not reveal
   // the card during the half-second between the incident and the call.
@@ -156,7 +156,21 @@
     (e.playerId===out||e.victimId===out)))throw Error("경합 판정이 끝난 뒤에 교체할 수 있습니다.");
   if(incidents.some(e=>e.type==="red"&&e.playerId===out&&(e.minute<s.minute||e.minute===s.minute&&(e.at??0)<=progress)))throw Error("퇴장 선수는 교체할 수 없습니다.");
   const outPlayer=s.team.players.find(p=>p.id===out);ids[index]=id;const plan=L.validate(s.team,{...s.plan,ids,bench:s.plan.bench.filter(x=>x!==id)});
-  const result=recalculate(s,plan,s.tactic,s.detail,{minute:s.minute,type:"sub",out,in:id,outName:outPlayer.nameKo||outPlayer.name,inName:p.nameKo||p.name,position:ss[index].position},cooperative,onProgress);
+  return {plan,change:{minute:s.minute,type:"sub",out,in:id,outName:outPlayer.nameKo||outPlayer.name,inName:p.nameKo||p.name,position:ss[index].position}};
+ }
+ // Only a draft for two changes at one regulation boundary. No replay,
+ // fixture, window or career is published until the second change validates.
+ function stageReplacement(s,index,id){
+  const minute=s.minute;
+  if(minute<=0||minute>=90||minute===45||minute%5)throw Error("교체 시점을 확인하세요.");
+  const {plan,change}=replacement(s,index,id);
+  const action={minute,step:0,plan,change,tactic:s.tactic,detail:s.detail};
+  return {...s,plan,paused:true,spatialProgress:1,selectedOut:null,selectedIn:null,subCount:s.subCount+1,
+   windows:subWindowCost(s)?[...s.windows,minute]:s.windows.slice(),actions:[...s.actions,action]};
+ }
+ function substitute(s,index,id,cooperative=false,onProgress){
+  const {plan,change}=replacement(s,index,id);
+  const result=recalculate(s,plan,s.tactic,s.detail,change,cooperative,onProgress);
   return cooperative?result.then(applied):applied();
   function applied(){
   s.subCount++;if(subWindowCost(s))s.windows.push(windowKey(s));s.selectedOut=null;s.selectedIn=null;return s;
@@ -177,5 +191,5 @@
  }
  function tick(session){if(session.paused||session.finished)return session;session.minute=Math.min(DURATION,session.minute+1);if(session.minute===45&&!session.halftime){session.halftime=true;if(!session.frames?.length)session.paused=true;}if(!session.frames?.length&&(session.fixture.report.incidents||[]).some(e=>e.minute===session.minute&&e.side===(session.ownHome?"home":"away")&&(e.type==="injury"||e.type==="red")))session.paused=true;if(session.minute===DURATION){session.finished=true;session.paused=true;}return session;}
  function finish(session){session.minute=DURATION;session.finished=true;session.paused=true;return session;}
- root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subWindowCost,subReason,canSub,substitute,setTactics,planTacticalSub};
+ root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subWindowCost,subReason,canSub,substitute,stageReplacement,setTactics,planTacticalSub};
 })(globalThis);

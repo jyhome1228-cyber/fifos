@@ -4751,8 +4751,24 @@ function fatigueAutoEnabled(){
 // cannot become visible until the same selection is confirmed on the
 // same fixture, at the same minute and added-time step.
 const pendingReplacements=new WeakMap();
+// A manual change can leave another exhausted starter on the pitch at
+// the same scheduled check. Select against the *new* bench and window.
+function replacementPair(s,index,id){
+ if(!live.stageReplacement||!s.spatialHTML||!s.trace?.length||s.autoFatigue===false||
+    s.minute<5||s.minute%5||s.minute===45||s.minute>=90||s.autoChecked===s.minute||
+    s.subCount+1>=live.MAX_SUBS||s.halftimeBreak||s.medicalScene||s.goalScene||s.ruling||
+    s.penaltyScene||s.penaltyRun||s.fixture.report.incidents?.some(e=>e.minute===s.minute&&
+    (e.type==="injury"||e.type==="red"||e.violentConduct)))return;
+ const draft=live.stageReplacement(s,index,id),choice=fatigueCandidate(draft);
+ if(choice)return {draft,choice};
+}
 function prepareReplacement(s,index,id,minute,automatic=false){
  if(s.quick||!s.frames?.length||s.orderPending||!window.Worker||s.finished)return;
+ // Do not occupy the worker with a single, non-cancellable preview if
+ // continuing the match can immediately require a second substitution.
+ if(!automatic){
+  try{if(replacementPair(s,index,id))return;}catch{return;}
+ }
  const prior=pendingReplacements.get(s);
  if(prior&&!prior.ready)return;
  if(!window.FIFOSAI?.canPreviewOrder?.())return;
@@ -4766,6 +4782,53 @@ function prepareReplacement(s,index,id,minute,automatic=false){
   part=>{if(ticket.playback)ticket.playback.receive(part);else ticket.latest=part;}:undefined;
  ticket.result=Promise.resolve().then(()=>live.substitute(draft,index,id,true,progress))
   .then(()=>draft,()=>null).finally(()=>{ticket.ready=true;});
+}
+async function resolveReplacementPair(s,original,index,id,pair,playback){
+ const {draft,choice}=pair,control={};
+ let resumed=false;
+ playback.resumePair=()=>{
+  resumed=true;
+  control.cancelled=true;
+  control.abort?.();
+ };
+ // Remaining in the manager panel commits only the requested change.
+ // Continuing cancels the unshown single replay and computes both once.
+ let single;
+ try{
+  single=await live.substitute({...original,previewControl:control},index,id,true);
+ }catch(error){if(!resumed)throw error;}
+ finally{delete playback.resumePair;}
+ if(!resumed)return single;
+ if(!playback.current())throw Error("경기 상태가 변경되었습니다.");
+ const minute=original.minute;
+ let admitted=false;
+ playback.confirmPair=()=>{
+  if(admitted)return true;
+  if(s.minute!==minute||s.spatialProgress<1||s.autoFatigue===false||s.autoChecked===minute||
+     s.plan!==original.plan||s.actions!==original.actions)return false;
+  const actual=fatigueCandidate(draft);
+  return admitted=actual?.index===choice.index&&actual.id===choice.id;
+ };
+ // Keep the first draft immutable for the boundary check even if the
+ // final result arrives before the last sample of the current minute.
+ const combined={...draft,windows:draft.windows.slice()};
+ try{
+  await live.substitute(combined,choice.index,choice.id,true,playback.receive);
+  while(playback.current()&&!s.paused&&spatialRAF!==null&&!globalThis.document?.hidden&&
+        s.minute===minute&&s.spatialProgress<1){
+   await new Promise(resolve=>{
+    function resume(){globalThis.document?.removeEventListener?.("visibilitychange",resume);resolve();}
+    globalThis.document?.addEventListener?.("visibilitychange",resume);
+    window.requestAnimationFrame(resume);
+   });
+  }
+  if(playback.current()&&playback.confirmPair())return combined;
+ }catch(error){if(admitted)throw error;}
+ // A hidden tab, cancelled forecast or failed validation cannot debit an
+ // automatic change or show motion from an abandoned combined replay.
+ playback.confirmPair=()=>false;
+ if(!playback.current())throw Error("경기 상태가 변경되었습니다.");
+ return single||live.substitute(original,index,id,true);
 }
 function applyReplacement(s,index,id,automatic=false,playback=null){
  const ticket=pendingReplacements.get(s);
@@ -4783,11 +4846,18 @@ function applyReplacement(s,index,id,automatic=false,playback=null){
  // Always calculate from the confirmed position, even if the manager
  // immediately returns to the pitch or a preview has to be retried.
  const compute=()=>live.substitute(original,index,id,true,playback?.receive);
- return (matched?ticket.result:compute()).then(async draft=>{
+ const pair=!automatic&&playback&&!matched&&replacementPair(original,index,id);
+ if(!matched&&ticket?.control&&!ticket.ready){
+  ticket.control.cancelled=true;
+  ticket.control.abort?.();
+ }
+ const work=matched?ticket.result:pair?resolveReplacementPair(s,original,index,id,pair,playback):compute();
+ return work.then(async draft=>{
   if(!valid())throw Error("경기 상태가 변경되었습니다.");
   if(!draft)draft=await compute();
   if(!valid())throw Error("경기 상태가 변경되었습니다.");
   playback?.verify(draft);
+  if(pair&&draft.subCount===s.subCount+2)s.autoChecked=minute;
   for(const k of ["plan","fixture","next","actions","changes","trace","frames","subCount","windows"])s[k]=draft[k];
   s.selectedOut=s.selectedIn=null;
   return s;
@@ -6941,16 +7011,20 @@ function beginOrderPlayback(s,from,plan=null,confirmSub=null){
    let end=through;
    if(s.autoFatigue!==false&&s.subCount<live.MAX_SUBS){
     end=Math.min(end,(Math.floor(s.minute/5)+1)*5);
-    if(confirmSub)end=Math.min(end,from+5);
-    if(!confirmSub&&s.minute%5===0&&s.autoChecked!==s.minute&&s.trace?.length){
-     const energy=live.fitnessAt(s);
-     if(s.plan.ids.some(id=>fitness.value(energy,id)<55))return;
+    if(confirmSub||playback.confirmPair)end=Math.min(end,from+5);
+    if(!confirmSub&&!playback.confirmPair&&s.minute%5===0&&s.autoChecked!==s.minute&&s.trace?.length){
+     // A tired starter cannot block playback when the last window is
+     // spent. A pending single replacement still changes bench eligibility.
+     if(s.applyingSub){
+      const energy=live.fitnessAt(s);
+      if(s.plan.ids.some(id=>fitness.value(energy,id)<55))return;
+     }else if(fatigueCandidate({...s,paused:true}))return;
     }
    }
    for(const e of result.report.incidents||[])if(e.type==="injury"&&e.minute>=s.minute)end=Math.min(end,e.minute);
    if(end<=s.minute)return;
    if(active===original.fixture){
-    if(confirmSub&&!confirmSub())return;
+    if(confirmSub&&!confirmSub()||playback.confirmPair&&!playback.confirmPair())return;
     playback.playingPlan=plan;
     for(const key of ["minute","spatialProgress","spatialRevealed","spatialIncidents","spatialDecisions",
                        "penaltyPending","penaltyUntil","penaltyScene","penaltyRun"])
@@ -6985,6 +7059,7 @@ async function handleLive(b){
   // return to play immediately while preserving the committed time limit.
   if(s.applyingSub&&b.dataset.action==="live-toggle"&&s.paused&&!s.halftimeBreak&&
      s.minute>0&&s.minute!==45&&s.minute<90&&!s.medicalScene&&!s.goalScene&&!s.ruling&&!s.penaltyScene){
+   s.orderPlayback?.resumePair?.();
    s.paused=s.uiManagerOpen=false;
    const manager=el.querySelector("#broadcast-manager");
    if(manager)manager.replaceChildren();

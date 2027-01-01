@@ -135,11 +135,11 @@
   warmOrders();
   return !!worker;
  }
- // A tactical instruction and an automatic change may share one boundary.
+ // A manual order and an automatic change may share one boundary.
  // Both leave the same verified prefix intact, including its last minute.
  function extendsReplay(previous,actions){
   const n=previous.length,first=actions[n],second=actions[n+1];
-  const pair=actions.length===n+2&&first.change?.type==="tactics"&&second.change?.type==="sub"&&
+  const pair=actions.length===n+2&&(first.change?.type==="tactics"||first.change?.type==="sub")&&second.change?.type==="sub"&&
    !first.step&&!second.step&&first.minute===second.minute;
   return (actions.length===n+1||pair)&&previous.every((a,i)=>a===actions[i]);
  }

@@ -40,9 +40,21 @@ const finishKickoff=()=>{clock+=3000;timers.get(timerCount)();};
 require("node:test")("prematch navigation and the full match lifecycle",async()=>{
  ctx.scheduler={yield:async()=>{}};
  async function simulate(action="simulate"){
+  const quick=action==="quick-sim",priorTimer=timerCount;
+  const round=quick?ctx.FIFOSCore.read(mem)[0].round:null;
   click(action);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(ctx.__pm.state().error||"","");
+  if(quick){
+   // Quick results yield one paint on the dashboard before committing.
+   // Advance just that pending task, leaving the prematch clock intact.
+   assert.equal(ctx.FIFOSCore.read(mem)[0].round,round);
+   const id=timerCount,commit=timers.get(id);
+   assert.ok(id>priorTimer&&typeof commit==="function");
+   timers.delete(id);commit();
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(ctx.__pm.state().error||"","");
+  }
  }
 await simulate();
 assert.equal(ctx.__pm.state().page,"prematch");assert.equal(ctx.__pm.stage(),0);
