@@ -28,7 +28,7 @@ try{
    scene.add(actor);actor.position.x=.7*side;
    let mesh;actor.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
    const slim=twoJointRig(mesh.geometry.attributes.skinWeight),rig=mesh.skeleton;
-   if(!slim||rig.bones.length!==19)throw Error('unexpected shoulder rig');
+   if(!slim||rig.bones.length!==21)throw Error('unexpected shoulder rig');
    const Kit=side===1?T.MeshBasicMaterial:T.MeshLambertMaterial;
    const stock=new Kit({color:side===1?0x44aaff:0xff5522});
    if(slim)stock.onBeforeCompile=bindTwoJoints;
@@ -53,6 +53,7 @@ try{
     a.actor.rotation.y=a.side*(.24+i*.13);
     a.joint.rotation.x=.19*i*a.side;
     a.actor.getObjectByName('upper_armL').rotateZ(.21);
+    a.actor.getObjectByName('forearmL').rotation.x=.39*i;
     poseShoulders({skin:a.mesh});
    }
    const stock=render('stock'),before=uploads,fast=render('fast');

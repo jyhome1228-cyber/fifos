@@ -54,11 +54,14 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  if(!a||!b||!c||weight===0)return;
  const first=b.position.length(),second=c.position.length()+.052;
  reach.set(side*x,y,z);
- // Limit the bend to 18–145 degrees instead of locking/unfolding the
- // elbow. The small virtual palm is beyond the unmodified wrist joint.
- const long=Math.sqrt(first*first+second*second+2*first*second*Math.cos(.31));
- const short=Math.sqrt(first*first+second*second+2*first*second*Math.cos(2.53));
- const distance=clamp(reach.length(),short,long);
+ // Ease into a 23–131 degree range. An abrupt clamp near full
+ // extension makes the elbow snap as the palm leaves the reachable arc.
+ // The quadratic joins have unit slope at the free end and zero at rest.
+ const long=Math.sqrt(first*first+second*second+2*first*second*Math.cos(.395));
+ const short=Math.sqrt(first*first+second*second+2*first*second*Math.cos(2.29));
+ const d=reach.length(),ease=.056;
+ const distance=d>long-ease?long-Math.max(0,long+ease-d)**2/(4*ease)
+  :d<short+ease?short+Math.max(0,d-short+ease)**2/(4*ease):d;
  reach.normalize();
  const along=(first*first-second*second+distance*distance)/(2*distance);
  outward.set(side*(.62+.53*salute),-.49+.10*salute,-.38+.62*salute);
@@ -254,7 +257,7 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   const side=primary?(local.x<0?-1:1):(p.cheerSlot===2?1:-1);
   const index=side<0?0:3,bit=side<0?1:2;
   if(used&bit||!bones[index])continue;
-  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(.06,.19,-side*local.x);
+  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(-.05,.31,-side*local.x);
   shoulderPoint.copy(bones[index].position).applyMatrix4(chest.matrixWorld);
   const corridor=contactLaneWeight(shoulderPoint.x,shoulderPoint.z,target.x,target.z,p.huddleObstacles,partner,cameraScale);
   const blend=w*partner.weight*alignment*corridor;
@@ -264,12 +267,12 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   const gap=local.length();
   // If a partner is behind this shoulder, relax that arm instead of
   // rotating it backwards to hit a point outside the player's reach.
-  const facing=smooth(-.245,-.075,local.z);
-  const reachWeight=facing*(1-smooth(.51,.72,gap))*smooth(.13,.24,gap);
-  if(blend*reachWeight<.025)continue;
+  const facing=primary?smooth(-.245,-.035,local.z):smooth(-.18,.235,local.z);
+  const reachWeight=facing*(1-smooth(.465,.72,gap))*smooth(.13,.24,gap);
+  if(blend*reachWeight<.005)continue;
   local.x=side*Math.max(-.075,side*local.x);
   local.y=clamp(local.y,-.28,.25);
-  local.z=Math.max(-.13,local.z);
+  local.z=Math.max(primary?-.08:.03,local.z);
   arm(bones,index,side,blend*reachWeight,side*local.x,local.y,local.z,.54);
   used|=bit;count++;
  }
@@ -355,7 +358,7 @@ function victoryArms(bones,i,side,weight,style,t){
    break;
   }
   case "badge":
-   if(right)arm(bones,i,side,weight,.12-.375*lift,-.35+.27*lift,.29-.13*lift*pulse,.72);
+   if(right)arm(bones,i,side,weight,.12-.375*lift,-.35+.27*lift,.29-.13*lift*pulse,.72,.52*lift);
    else arm(bones,i,side,weight,.12+.27*lift,-.36+.41*lift,.22,1.05);
    break;
   case "ear":
@@ -381,7 +384,7 @@ function victoryArms(bones,i,side,weight,style,t){
    const thrust=smooth(.71,1.02,t)*(1-smooth(1.11,1.39,t))+
     smooth(1.44,1.69,t)*(1-smooth(1.78,2.07,t));
    if(right)arm(bones,i,side,weight,.14+.03*thrust,-.19+.51*thrust,.26+.21*thrust,1.13);
-   else arm(bones,i,side,weight,.18,-.28,.18-.32*thrust,.46);
+   else arm(bones,i,side,weight,.14,-.29-.09*thrust,.20-.23*thrust,.46);
    break;
   }
   case "knees":

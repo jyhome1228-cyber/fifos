@@ -18,10 +18,36 @@ export function prepareShoulders(skin){
   joints.push(cap);
   inverse.push(new T.Matrix4().makeTranslation(-cap.position.x,-cap.position.y,-cap.position.z).multiply(boneInverses[3]));
  }
+ // The rings straddling each elbow would flatten if blended directly
+ // between the upper arm and a deeply bent forearm. A sibling at the
+ // hinge follows half of that rotation. Its bind transform matches the
+ // forearm's, and it never moves the hand, IK chain or animation tracks.
+ for(const index of [6,9]){
+  const fore=bones[index],hinge=new T.Bone();
+  hinge.name=index===6?'elbowR':'elbowL';
+  hinge.position.copy(fore.position);
+  hinge.quaternion.copy(fore.quaternion);
+  hinge.scale.copy(fore.scale);
+  hinge.userData.rest=fore.quaternion.toArray();
+  bones[index-1].add(hinge);
+  joints.push(hinge);
+  inverse.push(boneInverses[index].clone());
+ }
  skin.skeleton=new T.Skeleton(joints,inverse);
  const {position:p,skinIndex:j,skinWeight:w}=skin.geometry.attributes;
  for(let i=0;i<p.count;i++){
   const y=p.getY(i),x=Math.abs(p.getX(i));
+  if(y>1.10&&y<1.23){
+   const upper=p.getX(i)<0?5:8,near=j.getX(i);
+   if((near===upper&&j.getY(i)===upper+1)||(near===upper+1&&j.getY(i)===upper)){
+    // Ease the hinge across four sections, from the distal upper
+    // arm down into the belly of the forearm.
+    const t=near===upper?(y>1.20?.12:.61):(y>1.13?.74:.15);
+    j.setY(i,upper===5?19:20);
+    w.setXY(i,1-t,t);
+   }
+   continue;
+  }
   if(y<1.30||y>1.54||x<.042)continue;
   const arm=p.getX(i)<0?5:8,cap=arm===5?17:18;
   if(j.getX(i)===arm||j.getY(i)===arm){
@@ -45,9 +71,11 @@ export function prepareShoulders(skin){
 
 export function poseShoulders(slot){
  const b=slot.skin.skeleton.bones;
- if(b.length!==19||b[17].name!=='clavicleR')return;
+ if(b.length!==21||b[17].name!=='clavicleR'||b[19].name!=='elbowR')return;
  for(let i=0;i<2;i++){
   const arm=b[i?8:5],cap=b[17+i],side=i?1:-1;
+  const hinge=b[19+i],fore=b[i?9:6];
+  hinge.quaternion.fromArray(hinge.userData.rest).slerp(fore.quaternion,.5);
   // Arm +Y points at the elbow. Use the final chest-local direction,
   // never the previous frame, so replays and substitutions do not drift.
   direction.set(0,1,0).applyQuaternion(arm.quaternion);

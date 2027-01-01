@@ -39,6 +39,17 @@ export function buildFor(p,identity=null){
  return {...features(h,identity),tip:trait(18),scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
   bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
+// Player 03 has horizontal cross sections even though its forearms
+// point diagonally down. Measurements in mm: bind height -> original
+// centre, lateral and depth radii, then the two fitted radii. The last
+// ring blends into the separate palm mesh. No change to limb lengths.
+const armSections=new Map([
+ [1242,[247,51.7,44,47,44]], [1219,[265,49,41,43,41]],
+ [1188,[285.2,49.75,39,38,37.5]], [1149,[300.8,52.85,35,38.5,37]],
+ [1110,[320.2,48.95,31,39,37]], [1079,[336.1,43.1,28,36,34]],
+ [1048,[356,34.95,24,33,30]], [1017,[373.1,28.75,20,29.5,26]],
+ [985,[391.7,24.1,18,27,23]], [954,[401.8,23.3,19,25,20]]
+]);
 export function sculpt(base,positions,shape,look){
  const {width,face,jaw,tilt}=shape,cut=look?.cut>=7?1:look?.cut??shape.cut;
  const [temples,cheeks,angle,chinPad,extension]=outlines[shape.outline??0];
@@ -205,13 +216,26 @@ export function sculpt(base,positions,shape,look){
    u+=side*ear*(-.002*rim-.006*fade(-.004,.021,z));
    v-=.0015*ear*rim;
   }
-  // Taper the forearm to the wrist, leaving the grip and joint centres intact.
-  if(y>.82&&y<1.31&&ax>.22){
-   const arm=fade(.22,.25,ax),fore=band(1.01,1.073,1.135,1.20,y);
-   const wrist=band(.915,.963,.99,1.05,y),palm=band(.83,.88,.905,.964,y);
-   const axis=clamp(.394-(y-.97)*.52,.255,.424);
-   u+=side*(ax-axis)*arm*(.048*fore-.075*wrist-.042*palm);
-   w+=(z+.006)*arm*(.085*fore-.055*wrist+.12*palm);
+  // Re-centre each section on the bones and turn it perpendicular
+  // to their axis. Feather the tilt into the sleeve and wrist seam.
+  if(y>.95&&y<1.25&&ax>.19){
+   const ring=armSections.get(Math.round(y*1000));
+   if(ring){
+    const [origin,rx,rz,lateral,depth]=ring;
+    const elbow=1.16425,axis=.28523+(elbow-y)*(y>elbow?.45:.563);
+    const muscle=1+bulk*.48*fade(.95,1.12,y);
+    const d=(ax-origin*.001)*lateral/rx*muscle;
+    const angle=(.43+.082*(1-fade(1.13,1.19,y)))*fade(.911,.99,y)*(1-fade(1.18,1.268,y));
+    const mix=1-fade(1.219,1.265,y);
+    u+=(side*(axis+d*Math.cos(angle))-u)*mix;
+    v+=d*Math.sin(angle)*mix;
+    w+=((z+.006)*depth/rz*muscle-.006-w)*mix;
+   }
+  }
+  if(y>.82&&y<.964&&ax>.25){
+   const palm=band(.83,.88,.905,.964,y);
+   u-=side*(ax-.424)*.042*palm;
+   w+=(z+.006)*.12*palm;
   }
   if(y>.17&&y<.62){
    const calf=band(.21,.33,.39,.49,y);

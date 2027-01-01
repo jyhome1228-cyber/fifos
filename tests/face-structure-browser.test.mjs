@@ -15,7 +15,7 @@ const expected=new Map(),received=new Set();
 for(const [file,names] of [
  ['index.html',entry],
  ['match-display.js',['match-3d.mjs']],
- ['match-3d.mjs',['hair-models.mjs','keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
+ ['match-3d.mjs',['shoulder-rig.mjs','celebration-pose.mjs','player-shape.mjs','hair-models.mjs','keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
  ['pitch-details.mjs',['grandstand.mjs']]
 ]){
  const source=readFileSync(new URL('../game/'+file,import.meta.url),'utf8');
@@ -150,6 +150,28 @@ try{
    assert.equal(await onPitch.locator('time').textContent(),pausedClock);
    await text('경기 계속');
   }
+  // Observe the deployed skin at the point Three uploads the real poses.
+  // This runs only in Playwright. No fixture injection or game-side telemetry.
+  if(match===1)await page.evaluate(async()=>{
+   const {THREE:T}=await import(new URL('3d-test/vendor/three-runtime.mjs',location.href).href);
+   const original=T.Skeleton.prototype.update;
+   const stats=window.__faceQa.arms={samples:0,maxFlex:0,maxWrist:0,invalid:0};
+   const bend=q=>Math.acos(Math.max(-1,Math.min(1,1-2*(q.x*q.x+q.z*q.z))))*180/Math.PI;
+   T.Skeleton.prototype.update=function(){
+    const result=original.call(this);
+    if(this.bones[19]?.name!=='elbowR'||this.bones[20]?.name!=='elbowL')return result;
+    const goal=typeof liveSession!=='undefined'&&liveSession?.goalScene;
+    if(!goal||goal.elapsedMs<1400)return result;
+    for(const i of [6,9]){
+     const elbow=bend(this.bones[i].quaternion),wrist=bend(this.bones[i+1].quaternion);
+     if(!Number.isFinite(elbow+wrist)){stats.invalid++;continue;}
+     stats.samples++;
+     stats.maxFlex=Math.max(stats.maxFlex,elbow);
+     stats.maxWrist=Math.max(stats.maxWrist,wrist);
+    }
+    return result;
+   };
+  });
   await click('[data-speed="4"]');
   const samples=[],start=Date.now();let captureCount=0,maxIdentityFaces=0,maxContactHands=0,maxGazePlayers=0;const fieldModes=new Set();
   while(Date.now()-start<300000){
@@ -227,6 +249,8 @@ try{
  assert.ok(matches.some(m=>m.maxIdentityFaces>0),'at least one real 3D close-up uses the card-derived identity');
  assert.ok(matches.some(m=>m.maxContactHands>0),'actual goal animation reaches towards a teammate shoulder');
  assert.ok(matches.some(m=>m.maxGazePlayers>0),'actual goal animation tracks a teammate with the head');
+ assert.ok(monitor.arms.samples>0,'measured both elbows and wrists in a real goal scene');
+ assert.equal(monitor.arms.invalid,0);
  assert.deepEqual(crashes,[]);
  assert.deepEqual(monitor.losses,[]);
  assert.deepEqual(errors,[]);
