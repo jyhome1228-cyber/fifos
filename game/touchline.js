@@ -88,22 +88,33 @@
     '<button type="button" data-live-plan="'+k+'" aria-pressed="false" title="'+hint[k]+'"><strong>'+names[k]+'</strong><span>'+({press:"높은 라인",balanced:"공수 균형",counter:"낮은 라인"})[k]+'</span></button>').join("")+
    '</div></section>';
  }
+ // The completed minute changes more often than the labels and buttons.
+ // Keep the cache off the DOM and leave unchanged controls untouched.
+ const rendered=new WeakMap();
  function update(node,s,visible,incomplete=false){
   if(!node)return;
   const minute=s.minute||0;
   const m=Math.max(0,minute-(incomplete||(s.spatialProgress??1)<1||s.ruling?1:0));
   const orders=s.changes.filter(c=>c.type==="tactics"&&!c.ai),last=orders.at(-1);
   const locked=!!(s.orderPending||s.firstKickoffDeadline||s.secondKickoffDeadline||s.finished||minute>=90);
-  const key=[m,minute,orders.length,s.tactic,s.orderPending,locked,s.paused,s.uiManagerOpen,s.halftimeBreak,!!s.goalScene,!!s.ruling,!!s.penaltyScene,!!s.medicalScene,s.actionError,visible.home.goals,visible.away.goals,visible.incidents.length].join("|");
-  if(node.dataset.render===key)return;
-  node.dataset.render=key;
-  const active=current(s.tactic,s.detail),us=s.ownHome?"home":"away";
-  const label=name(s.tactic,s.detail),cue=signal(s,visible,m,active);
+  // Only the verified motion now on the pitch may override the saved plan.
+  // A failed or retired replay must restore the old selection in the same minute.
+  const playing=s.orderPending&&!s.actionError&&s.orderPlayback?.playingPlan;
+  const staged=playing?current(playing.tactic,playing.detail):null;
+  const key=[m,minute,orders.length,s.tactic,s.orderPending,!!playing,playing?.tactic,staged,locked,s.paused,s.uiManagerOpen,s.halftimeBreak,!!s.goalScene,!!s.ruling,!!s.penaltyScene,!!s.medicalScene,s.actionError,visible.home.goals,visible.away.goals,visible.incidents.length].join("|");
+  if(rendered.get(node)===key)return;
+  const plan=playing||s,active=staged??current(s.tactic,s.detail),us=s.ownHome?"home":"away";
+  const label=name(plan.tactic,plan.detail),cue=signal(s,visible,m,active);
   const since=last?m-last.minute:-1;
   let title="현재 전술",stamp=label,message=hint[active]||"빠른 전술을 선택하면 상대 선수별 지시는 유지됩니다.",mode="normal";
   if(s.actionError){title="감독 지시";message=s.actionError;mode="error";}
+  else if(playing){title=label;stamp="반영 중";message="선수들이 새 지시를 따르고 있습니다.";mode="playing";}
   else if(s.orderPending){title="감독 지시";stamp="";message="지시를 전달하고 있습니다.";}
   else if(s.finished){title="경기 종료";message="경기 결과에서 전술 변경 기록을 볼 수 있습니다.";}
+  else if(s.goalScene&&last&&last.minute>=s.goalOrderMinute&&
+          (minute===s.goalOrderMinute||minute===s.goalOrderMinute+1&&minute!==46)){
+   title=label;stamp="적용";mode="applied";message="경기가 재개되면 새 전술로 플레이합니다.";
+  }
   else if(cue){
    mode="decision";title="수석 코치";stamp=cue.key&&cue.key!==active?names[cue.key]+" 제안":label;
    message=cue.text;
@@ -116,17 +127,26 @@
     stamp="적용";message="비교할 시간이 짧아 전술만 표시합니다.";
    }
   }
-  node.dataset.mode=mode;
-  const put=(selector,text)=>{const n=node.querySelector(selector);if(n.textContent!==text)n.textContent=text;};
+  if(node.dataset.mode!==mode)node.dataset.mode=mode;
+  const put=(selector,text)=>{
+   const n=node.querySelector(selector),child=n.firstChild;
+   if(child?.nodeType===3&&!child.nextSibling){
+    if(child.data!==text)child.data=text;
+   }else if(n.textContent!==text)n.textContent=text;
+  };
   put("[data-tl-title]",title);put("[data-tl-stamp]",stamp);put("[data-tl-message]",message);
   const undo=node.querySelector("[data-action=live-restore]");
-  undo.hidden=!s.priorOrder||s.finished;undo.disabled=locked;
+  const hidden=!s.priorOrder||!!s.finished;
+  if(undo.hidden!==hidden)undo.hidden=hidden;
+  if(undo.disabled!==locked)undo.disabled=locked;
   for(const b of node.querySelectorAll("[data-live-plan]")){
-   const k=b.dataset.livePlan;
-   b.setAttribute("aria-pressed",String(k===active));
-   b.toggleAttribute("data-suggested",!!cue&&mode==="decision"&&cue.key===k&&k!==active);
-   b.disabled=locked;
+   const k=b.dataset.livePlan,pressed=String(k===active);
+   if(b.getAttribute?.("aria-pressed")!==pressed)b.setAttribute("aria-pressed",pressed);
+   const suggested=!!cue&&mode==="decision"&&cue.key===k&&k!==active;
+   if(b.hasAttribute?.("data-suggested")!==suggested)b.toggleAttribute("data-suggested",suggested);
+   if(b.disabled!==locked)b.disabled=locked;
   }
+  rendered.set(node,key);
  }
  function recap(f,clubId){
   if(!f.report||![f.home,f.away].includes(clubId))return "";

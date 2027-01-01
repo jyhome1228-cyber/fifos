@@ -100,6 +100,9 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
  budget.mark(80);ready=false;
  budget.mark(90); // explicit redraw while busy
  assert.equal(budget.busy(110),true);
+ // A continuously polled fence expires on schedule. A suspended
+ // browser is separately covered by the delayed-poll tests below.
+ assert.equal(budget.busy(240),true);
  assert.equal(budget.busy(341),false);
  budget.mark(342);budget.release();budget.release();
  assert.deepEqual(released,[1,2,3,4]);
@@ -134,14 +137,16 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.equal(ctx.pendingRatio,0);
  for(let i=0;i<14;i++)step(105);
  assert.ok(ctx.pendingRatio>0&&ctx.pendingRatio<ctx.pixelRatio);
- // Late fences must still show up in telemetry on software renderers,
- // without forcing another expensive backing store resize mid-attack.
- Object.assign(ctx,{software:true,closeView:true,pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
+ // Software pressure must stay visible through a close-up. The existing
+ // one-shot relief may only run after that close-up, and never twice.
+ Object.assign(ctx,{software:true,softwareRelief:false,softwareReliefRatio,closeView:true,
+  pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
  for(let i=0;i<15;i++)step(225);
  assert.ok(ctx.metrics.fps<5);
  assert.equal(ctx.pendingRatio,0);
  ctx.closeView=false;
  for(let i=0;i<8;i++)step(225);
+ assert.equal(ctx.softwareRelief,true);
  assert.equal(ctx.pendingRatio,softwareReliefRatio(ctx.width,ctx.pixelRatio));
  ctx.pixelRatio=ctx.pendingRatio;ctx.pendingRatio=0;
  for(let i=0;i<8;i++)step(225);
@@ -153,6 +158,7 @@ test("slow software renderers do not submit a second frame over a pending fence"
  const budget=frameBudget(gl,1200);
  budget.mark(1);
  assert.equal(budget.busy(400),true);
+ assert.equal(budget.busy(1150),true);
  assert.equal(budget.busy(1202),false);
 });
 
@@ -161,9 +167,10 @@ test('three consecutive GPU timeouts stop submissions and signal a single fallba
  const gl={fenceSync:()=>1,clientWaitSync:()=>signal,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){}};
  const budget=frameBudget(gl,250,()=>count++);
  for(const result of [2,2,3,2,2]){
-  signal=result;budget.mark(1);assert.equal(budget.busy(260),false);
+  signal=2;budget.mark(1);assert.equal(budget.busy(130),true);
+  signal=result;assert.equal(budget.busy(260),false);
  }
- budget.mark(300);assert.equal(budget.busy(560),true);
+ budget.mark(300);assert.equal(budget.busy(430),true);assert.equal(budget.busy(560),true);
  assert.equal(count,0);
  await Promise.resolve();
  assert.equal(count,1);
@@ -187,10 +194,27 @@ test('software holds the same fence through a hitch and releases on completion o
  assert.equal(budget.busy(2700),false);
  assert.equal(deleted,1);
  complete=false;budget.mark(2800);
+ assert.equal(budget.busy(6300),true);
  assert.equal(budget.busy(6401),true);
  await Promise.resolve();
  assert.equal(failed,1);
  assert.equal(deleted,2);
+});
+
+test('an absent renderer gets one bounded confirmation window, never an indefinite extension',async()=>{
+ for(const [serial,timeout,first,expiry] of [[false,250,341,461],[false,1200,1202,1322],[true,1200,6401,6521]]){
+  let failed=0,deleted=0;
+  const gl={fenceSync:()=>1,clientWaitSync:()=>2,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){deleted++;}};
+  const gate=frameBudget(gl,timeout,()=>failed++,false,serial);
+  gate.mark(serial?2800:1);
+  assert.equal(gate.busy(first),true);
+  assert.equal(gate.busy(first+60),true);
+  assert.equal(deleted,0);
+  assert.equal(gate.busy(expiry),serial);
+  assert.equal(deleted,1);
+  await Promise.resolve();
+  assert.equal(failed,Number(serial));
+ }
 });
 
 test('high quality bounds a large drawing buffer and keeps ordinary monitors sharp',async()=>{
@@ -246,16 +270,22 @@ test('duplicate polls on a stalled serial frame stop at the driver boundary, the
   TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){}};
  const gate=frameBudget(gl,750,()=>assert.fail('transient stall'),false,true);
  gate.mark(1);
- for(const now of [101,102,104,106,109,110])assert.equal(gate.busy(now),true);
+ // Debounce duplicate clock/draw/resize calls for the same display
+ // tick. A subsequent 120 Hz tick must be allowed to poll again.
+ for(const now of [101,102,104,106,108.99])assert.equal(gate.busy(now),true);
  assert.equal(polls,1);
- assert.equal(gate.busy(365),true);
- assert.equal(gate.busy(382),true);
+ assert.equal(gate.busy(109.33),true);
  assert.equal(polls,2);
+ assert.equal(gate.busy(365),true);
+ assert.equal(gate.busy(367),true);
+ assert.equal(polls,3);
+ assert.equal(gate.busy(382),true);
+ assert.equal(polls,4);
  ready=true;
  assert.equal(gate.busy(396),false);
  gate.mark(397);
  assert.equal(gate.busy(398),false);
- assert.equal(polls,4);
+ assert.equal(polls,6);
 });
 
 test('the software field mesh keeps a stable level of detail around a crowded goal',async()=>{
@@ -286,4 +316,40 @@ test("automatic goal closeups stagger new teammate portraits, not only expressio
  assert.match(source,/if\(goalFallbackBudget<=0\)\{mate=false;mateDeferred=true;\}/);
  assert.match(source,/mateDeferred\?slot.shapes.medium/);
  assert.match(source,/groupShot&&auto&&\(software\|\|strained\)&&!mainFace\?pixels\*\.82:pixels/);
+});
+
+test('a late mobile tick drains two completed fences without losing another frame',()=>{
+ for(const [now,drain] of [[79,false],[29,true]]){
+  const freed=[],polled=[];
+  let n=0;
+  const gate=frameBudget({
+   TIMEOUT_EXPIRED:1,WAIT_FAILED:2,fenceSync:()=>++n,
+   clientWaitSync(id,flags,wait){assert.equal(wait,0);polled.push(id);return 3;},
+   deleteSync:id=>freed.push(id)
+  },750,()=>assert.fail('healthy renderer should stay mounted'),true);
+  gate.mark(0);gate.mark(16);
+  assert.equal(gate.busy(now,drain),false);
+  assert.deepEqual(polled,[1,2]);
+  assert.deepEqual(freed,[1,2]);
+  gate.release();assert.deepEqual(freed,[1,2]);
+ }
+});
+
+test('a queued driver failure is reported once and a recent frame still overlaps',async()=>{
+ let n=0,failures=0;
+ const polled=[];
+ const gate=frameBudget({
+  TIMEOUT_EXPIRED:1,WAIT_FAILED:2,fenceSync:()=>++n,deleteSync(){},
+  clientWaitSync(id,flags,wait){assert.equal(wait,0);polled.push(id);return id===3?2:3;}
+ },750,()=>failures++,true);
+ gate.mark(0);gate.mark(16);
+ assert.equal(gate.busy(32),false);
+ assert.deepEqual(polled,[1]);
+ gate.mark(32);
+ assert.equal(gate.busy(100),true);
+ assert.equal(gate.busy(101),true);
+ assert.deepEqual(polled,[1,2,3]);
+ await Promise.resolve();
+ assert.equal(failures,1);
+ gate.release();
 });

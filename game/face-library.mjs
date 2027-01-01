@@ -42,13 +42,30 @@ export function unpackFace(buf){
   for(let j=0;j<3;j++)positions[i*3+j]=view.getInt16(k+j*2,true)/1e5+(j===1?1.65:0);
   for(let j=0;j<2;j++)uv[i*2+j]=view.getUint16(k+6+j*2,true)/65535;
  }
- return {positions,uv,ring,segments:48,index:new Uint16Array(buf,12+n*10,count),image:buf.slice(offset)};
+ // A view here would retain the entire response (including the WebP)
+ // and structured clone would copy it to the fitter on every request.
+ return {positions,uv,ring,segments:48,index:new Uint16Array(buf,12+n*10,count).slice(),image:buf.slice(offset)};
 }
 export async function loadFace(id,signal){
  if(!byId.has(id))throw Error('Unknown model');
  const res=await fetch(new URL('../public/assets/faces50/'+id+'.bin?v=f50a',import.meta.url),{signal});
  if(!res.ok)throw Error('Face '+res.status);
  const data=unpackFace(await res.arrayBuffer());
- const image=new Image(),url=URL.createObjectURL(new Blob([data.image],{type:'image/webp'}));
+ const blob=new Blob([data.image],{type:'image/webp'});
+ // Each mount owns its decode. No URL-keyed image cache entry for a
+ // once-only texture. The original maps are opaque, unflipped sRGB.
+ if(typeof createImageBitmap==='function'){
+  let bitmap;
+  try{
+   bitmap=await createImageBitmap(blob,{imageOrientation:'from-image',premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  }catch{} // Some browsers can display WebP but cannot decode a WebP Blob into a bitmap.
+  if(signal?.aborted){
+   bitmap?.close();
+   throw signal.reason??new DOMException('Face request cancelled','AbortError');
+  }
+  if(bitmap?.width&&bitmap.height)return {image:bitmap,data};
+  bitmap?.close();
+ }
+ const image=new Image(),url=URL.createObjectURL(blob);
  try{image.src=url;await image.decode();return {image,data}}finally{URL.revokeObjectURL(url)}
 }

@@ -33,6 +33,11 @@ function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=1
 const {test}=require("node:test");
 const frames=Array.from({length:90},()=>[{},{}]);
 const shot={minute:13,at:.94,side:"home",type:"miss",xg:.11,origin:{x:.85,y:.5},end:{x:1,y:.44}};
+// Normal playback uses successive draws. Single long frames exercise the
+// separate hitch budget, which intentionally carries time to later draws.
+function play(h,ms){
+ while(ms>0){const dt=Math.min(10,ms);h.frame(dt);ms-=dt;}
+}
 function advanceUntil(h,until){
  for(let t=0;t<=8000;t+=10){
   if(until())return t;
@@ -53,7 +58,7 @@ test("wide shots, saves, blocks and woodwork play through a minute change withou
   assert.ok(Math.abs(duration-ms/(1+.1*Math.max(0,speed-2)))<12,JSON.stringify({duration,attrs,speed}));
   assert.equal(h.s.minute,14);
   advanceUntil(h,()=>h.clock()>=13.25);
-  const then=h.clock();h.frame(60);
+  const then=h.clock();play(h,60);
   assert.ok(Math.abs(h.clock()-then-60*speed/3000)<1e-8);
   assert.deepEqual(h.sounds,[e.type]);
   assert.equal(h.visible().home.shots,1);
@@ -64,7 +69,9 @@ test("additional time, slow frames and a pause do not discard the moving shot or
  const e={...shot,minute:45,at:.25};
  const h=setup({minute:45,addedTime:{first:{minutes:3}},speed:4,timeline:[e],frames});
  h.frame(2500);
- assert.ok(h.clock()>44.88&&h.clock()<45);
+ assert.ok(h.clock()>44&&h.clock()<44.04,"a hitch cannot consume the entire approach");
+ advanceUntil(h,()=>h.clock()>44.88);
+ assert.ok(h.clock()<45);
  advanceUntil(h,()=>h.s.spatialRevealed===1);
  const at=h.clock();h.s.paused=true;h.frame(3000);h.resume();
  assert.equal(h.clock(),at);
@@ -74,7 +81,7 @@ test("additional time, slow frames and a pause do not discard the moving shot or
  assert.equal(h.s.minute,45);
  assert.deepEqual(h.sounds,["miss"]);
  const after=setup({minute:46,speed:4,timeline:[{...shot,minute:45,at:.997}],frames});
- after.frame(75);assert.ok(Math.abs(after.s.spatialProgress-.1)<1e-8);
+ play(after,75);assert.ok(Math.abs(after.s.spatialProgress-.1)<1e-8);
 });
 test("a follow-up shot can score during a parry and a hitch cannot skip the net or the subsequent VAR",()=>{
  for(const approved of [true,false]){
@@ -111,7 +118,7 @@ test("wide and deep free-kick runs and deliveries remain visible at every speed,
    const h=setup({speed,minute:1,frames:r.frames,decisions:[call],timeline:r.timeline});
    if(direct){
     assert.ok(samples.some(f=>f.restart?.wall)&&!cross);
-    h.frame(120);assert.ok(Math.abs(h.clock()-120*speed/3000)<1e-8);
+    play(h,120);assert.ok(Math.abs(h.clock()-120*speed/3000)<1e-8);
     continue;
    }
    assert.ok(samples[0].restart.delivery&&cross);
@@ -130,11 +137,11 @@ test("a delivery carries over into added time, ends on a clearance and cannot sl
  replay[43]=Array.from({length:26},(_,k)=>({step:2*k,restart:k>=17?setupBall:null}));
  replay[44]=Array.from({length:76},(_,k)=>({step:2*k,restart:k<4?setupBall:null,trail:k>=4&&k<12?loft:null}));
  const h=setup({speed:4,minute:44,frames:replay,addedTime:{first:{minutes:2}}});
- h.frame(510);assert.ok(Math.abs(h.clock()-43.68)<1e-8);
+ play(h,510);assert.ok(Math.abs(h.clock()-43.68)<1e-8);
  const run=advanceUntil(h,()=>h.clock()>=44.16-1e-8);
  assert.ok(run>=1350&&run<=1370);
  advanceUntil(h,()=>h.clock()>=44.48);
- const start=h.clock();h.frame(75);assert.ok(Math.abs(h.clock()-start-.1)<1e-8);
+ const start=h.clock();play(h,75);assert.ok(Math.abs(h.clock()-start-.1)<1e-8);
  assert.deepEqual(h.sounds,[]);
 });
 for(const speed of [1,2,4]){

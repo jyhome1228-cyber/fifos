@@ -480,7 +480,10 @@
    const release=frame?.release||frame?.goalContact?.release;if(!release)continue;
    // A cross can meet the forehead at the start of an unsampled step.
    // Use the swept contact there, keeping an exact recorded sample fixed.
-   const early=release.early&&(release.direct||release.halfVolley||Math.round(release.age*10)%stride)?release.early:0;
+   // An open-play volley also strikes the ball at the swept point,
+   // even if its outgoing flight was recorded on an exact sample.
+   const volley=release.volley&&!release.fromCross&&!release.restart;
+   const early=release.early&&(release.direct||release.halfVolley||volley||Math.round(release.age*10)%stride)?release.early:0;
    // The inverse time transform can leave a tiny negative remainder at
    // exact contact and show the wind-up instead of the headed clearance.
    const elapsed=release.age+(at-step)*.10+early;
@@ -690,6 +693,26 @@
     closing:block?.speed??21,reach:block?.reach,foul:false};
   }
  }
+ // A live report is immutable until an order replaces it. Share one
+ // bounded event window between crossings, saves, blocks and VAR, and
+ // keep last minute's parries only on the same side of halftime.
+ const liveWindows=new WeakMap();
+ function eventsAt(report,minute){
+  const {timeline,decisions}=report;
+  let hit=liveWindows.get(report);
+  if(hit&&hit.minute===minute&&hit.timeline===timeline&&hit.shotCount===timeline.length&&
+     hit.decisions===decisions&&hit.decisionCount===decisions?.length)return hit;
+  const shots=[],parries=[];
+  for(const e of timeline){
+   if(e.minute===minute)shots.push(e);
+   if(e.type==="save"&&e.contact?.parry&&
+      (e.minute===minute||minute!==46&&e.minute===minute-1))parries.push(e);
+  }
+  hit={timeline,shotCount:timeline.length,decisions,decisionCount:decisions?.length,
+       minute,shots,parries,reviews:decisions?.filter(e=>e.minute===minute)};
+  liveWindows.set(report,hit);
+  return hit;
+ }
  // Recover the nearest real boot impulse, including touches either side
  // of a minute boundary. Never preview a different player's possession.
  function carryTap(s,minute,i,at,id,model){
@@ -769,8 +792,9 @@
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
   const inSegment=e=>e.minute===minute&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6;
-  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
-   s.fixture.report.decisions?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
+  const windowEvents=eventsAt(s.fixture.report,minute);
+  const crossing=windowEvents.shots.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
+   windowEvents.reviews?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
   // The next engine sample may already contain a raised flag and a restart.
   // Keep both outcomes visually identical until the referee announces the call.
   const flagPending=crossing?.type==="var"&&q<=crossing.at+1e-7&&s.ruling?.stage!=="result";
@@ -919,7 +943,7 @@
    ball.carrierId=release.playerId;
   // Split at glove or boot impact so a rebound cannot cut the corner
   // between samples. Only a keeper contact can credit a save.
-  const deflection=!crossing&&s.fixture.report.timeline.find(e=>(e.type==="save"&&e.contact||e.bootBlock||e.blocked&&e.end?.height!=null)&&inSegment(e));
+  const deflection=!crossing&&windowEvents.shots.find(e=>(e.type==="save"&&e.contact||e.bootBlock||e.blocked&&e.end?.height!=null)&&inSegment(e));
   if(deflection){
    const contact=deflection.bootBlock||deflection.contact||{height:deflection.end.height/4};
    const impact=deflection.at*steps,beforeHit=at<=impact+1e-6;
@@ -1141,10 +1165,12 @@
   // ownership and motion. Never pull the ball to the winner at t=.5.
   const bootHit=Number.isFinite(b.challenge?.ballX)&&(!b.bootTouch||b.challenge.id===b.bootTouch.id&&
    Math.abs(b.challenge.time-b.bootTouch.time)<.10001||b.challenge.time>=b.bootTouch.time)?b.challenge:b.bootTouch;
+  let bootTransition=false;
   if(seconds&&bootHit&&!bootHit.foul&&Number.isFinite(bootHit.ballX)&&Number.isFinite(bootHit.ballY)&&
      !split&&!discontinuous&&!deflection&&!crossing&&!setup&&!b.restart){
    const impact=toStep-bootHit.age*10;
    if(impact>fromStep+1e-6&&impact<=toStep+1e-6){
+    bootTransition=true;
     const before=at<impact-1e-6,other=before?from:to;
     const span=before?impact-fromStep:toStep-impact;
     const u=span<1e-6?0:clamp(Math.abs(at-impact)/span,0,1);
@@ -1164,7 +1190,7 @@
     if(!frame||frame.restart)break;
     const cue=frame.secondBall;
     if(!cue)continue;
-    const impact=frame.step+(here?0:steps)-(cue.bounce?cue.age*10:Math.round(cue.age*10));
+    const impact=frame.step+(here?0:steps)-(cue.bounce||cue.swept?cue.age*10:Math.round(cue.age*10));
     const age=Math.abs(at-impact)<1e-7?0:(at-impact)*.1;
     if(age< -cue.lead||age>=.44)continue;
     if(!cue.clear&&!split&&impact>fromStep&&impact<=toStep&&!from.carrierId&&to.carrierId===cue.id){
@@ -1175,6 +1201,12 @@
      }
      ball.carrierId=age<0?null:cue.id;
      trail=age<0?a.trail:null;
+    }
+    // A rebound shot can be stamped exactly on the next sample. Keep
+    // the winning foot and its cushion until that kick, not the midpoint.
+    if(!cue.clear&&age>=0&&from.carrierId===cue.id&&!to.carrierId&&
+       release?.playerId===cue.id&&release.age<0&&Math.abs(hit-toStep)<1e-6){
+     ball.carrierId=cue.id;trail=a.trail;
     }
     if(age<0||cue.clear){
      if(ball.carrierId)continue;
@@ -1191,8 +1223,42 @@
     break;
    }
   }
+  // A loft may meet a different boot than the intended receiver's, or
+  // arrive between ticks. Split at the measured contact without rounding
+  // it to the frame midpoint. Keep the ball free until the actual hit.
+  let loftTouch;
+  if(seconds&&!setup&&!discontinuous&&!crossing&&!deflection&&!secondBall&&
+     !ball.scoop&&!ball.claim&&!restart&&(a.loftTouch||b.loftTouch||samples[i+2]?.loftTouch)){
+   const packet=b.loftTouch?b:a.loftTouch?a:samples[i+2],cue=packet.loftTouch;
+   const impact=packet.step-cue.age*10,delta=(at-impact)*.1;
+   const age=Math.abs(delta)<1e-7?0:delta;
+   const kick=release?.playerId===cue.id&&hit>impact+1e-6&&hit<=toStep+1e-6;
+   const until=kick?hit:toStep;
+   // A turnover can follow the passer's release within this same
+   // interval. Preserve the kick split up to the interception.
+   const arriving=impact>=fromStep-1e-6&&impact<=toStep+1e-6&&(!from.carrierId||age===0);
+   if(arriving&&(!kick||release.age<0)){
+    const before=age<0,other=before?from:kick?release:to;
+    const span=before?impact-fromStep:until-impact;
+    const u=clamp(Math.abs(age)*10/Math.max(1e-6,span),0,1);
+    ball.x=lerp(cue.x,other.x,u);ball.y=lerp(cue.y,other.y,u);
+    if(before)ball.height=lerp(cue.height*4,from.height,u);
+    ball.carrierId=before?null:cue.id;ball.side=before?from.side:cue.side;
+    trail=before?a.trail:null;phase=before?a.phase:b.phase;
+   }
+   if(kick&&release.age<0&&from.carrierId===cue.id){ball.carrierId=cue.id;trail=null;}
+   // A defender's winning boot can meet the drop at shin height.
+   // Its contact interpolation already brings the ball down to that boot.
+   if(!bootTransition&&age>=0&&ball.carrierId===cue.id&&(!kick||release.age<0))
+    ball.height=4*root.FIFOSSpatial.loftHeight(cue,age);
+   if(age>=-.15&&age<.42&&(age<0?!ball.carrierId:ball.carrierId===cue.id)){
+    loftTouch={...cue,age};
+    if(cue.surface==="instep")groundTouch=loftTouch;
+    else if(age>=0&&age<cue.duration)phase="허벅지 트래핑";
+   }
+  }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
-  const e=s.goalScene?.review?s.goalScene.event:s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
+  const e=s.goalScene?.review?s.goalScene.event:s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&windowEvents.shots.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const ref=a.official,nextRef=b.official;
   const official=ref&&nextRef?{
    x:lerp(ref.x,nextRef.x,t),y:lerp(ref.y,nextRef.y,t),
@@ -1261,7 +1327,7 @@
    }
   }
   if(!restart&&!e&&(!challenge||!challenge.foul&&!challenge.bodyBlock&&!challenge.bootBlock)){
-   const hit=shotBlock(s.fixture?.report?.timeline,minute,q,steps,players,samples,stride);
+   const hit=shotBlock(windowEvents.shots,minute,q,steps,players,samples,stride);
    if(hit&&hit.id!==ball.carrierId&&(!challenge||challenge.id===hit.id&&challenge.kind==='tackle'))challenge=hit;
   }
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.delivery==="lobThrough"?"로빙 스루패스 · 헤더 슈팅":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
@@ -1356,7 +1422,7 @@
   // the next shot. Only use past contacts, never the eventual receiver.
   if(!restart&&!ball.claim&&!s.goalScene){
    let nearest=2.85;
-   for(const shot of s.fixture.report.timeline){
+   for(const shot of windowEvents.parries){
     if(shot.type!=="save"||!shot.contact?.parry||shot.minute>minute||
        minute-shot.minute>1||(minute>45)!==(shot.minute>45))continue;
     const age=(at+(shot.minute===minute?-shot.at*steps:
@@ -1387,6 +1453,7 @@
   if(incomingBounce)model.turfBlend=1;
   else if(release?.halfVolley&&release.age>=0&&release.age<.28)model.turfBlend=Math.max(model.turfBlend||0,1-smooth(release.age/.28));
   if(groundTouch)model.groundTouch=groundTouch;
+  if(loftTouch?.surface==="thigh")model.chest=loftTouch;
   if(secondBall)model.secondBall=secondBall;
   if(brace)model.shoulderSet=brace;
   // Carry the original normal through separation. The opponent's current
@@ -1472,7 +1539,7 @@
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.
   const touch=next.passTouch && at+1e-7>=next.step-next.passTouch.age*10?next.passTouch:a.passTouch;
-  if(touch)model.passTouch=touch.time;
+  if(touch&&!(loftTouch?.age<0&&touch.time>loftTouch.time-1e-6))model.passTouch=touch.time;
   else if(a.midReceipt?.ground&&!a.midReceipt.spill&&groundTouch?.age>=0&&ball.carrierId===groundTouch.id)
    model.passTouch=groundTouch.time;
   if(!s.penaltyRun&&!s.ruling&&!s.goalScene&&!s.medicalScene){

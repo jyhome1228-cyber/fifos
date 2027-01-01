@@ -24,9 +24,13 @@ export function prepareStadium(colors,compact){
  const ready=new Promise(done=>{resolve=done;});
  const finish=maps=>{
   if(!worker)return;
-  clearTimeout(timer);worker.terminate();worker=null;unclaimed=maps;resolve(maps);
+  worker.terminate();worker=null;unclaimed=maps;resolve(maps);
  };
+ // The deadline applies to completed, unclaimed surfaces too. A skipped
+ // intro or a failed WebGL context may never call takeStadium().
  const cancel=()=>{
+  clearTimeout(timer);
+  if(job?.ready===ready)job=undefined;
   finish();
   // An abandoned prewarm still owns its backing stores until claimed.
   if(unclaimed)for(const surface of Object.values(unclaimed))surface.width=0;
@@ -60,6 +64,6 @@ export async function takeStadium(pending,timeout=360){
   clearTimeout(timer);
   // Transfer ownership to this mount. Cancel a late worker on timeout,
   // but never evict a newer warmup for a different fixture.
-  if(job?.ready===pending){job.cancel();job=undefined;}
+  if(job?.ready===pending)job.cancel();
  }
 }

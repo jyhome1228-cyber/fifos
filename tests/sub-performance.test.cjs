@@ -84,3 +84,41 @@ test("injury preview leaves the live XI alone until the medical exit and recheck
   assert.equal(base.calls.length,changed?2:1);
  }
 });
+
+test("a confirmed 55th-minute fatigue change streams while validation is pending and stops at 60",async()=>{
+ for(const mode of ["preview","direct","mismatch"]){
+  const s={minute:53,paused:false,spatialHTML:{},spatialProgress:0,orderPending:false,
+   frames:Array.from({length:90},()=>[{}]),fixture:{id:"before",report:{incidents:[]}},
+   windows:[50],subCount:1,autoChecked:50};
+  const state={page:"live"},calls=[];
+  let finish;
+  const live={MAX_SUBS:5,snapshot:q=>({id:q.id}),substitute(copy,index,id,cooperative,progress){
+   calls.push(id);
+   assert.equal(copy.paused,true);assert.equal(copy.minute,55);assert.equal(cooperative,true);
+   const fixture={id,report:{incidents:[]}},frames=copy.frames.slice();
+   progress({through:61,result:fixture,frames,trace:[]});
+   return new Promise(resolve=>{finish=()=>{
+    copy.windows.push(55);copy.subCount++;
+    resolve(Object.assign(copy,{fixture,frames}));
+   };});
+  }};
+  const ctx={state,liveSession:s,live,window:{Worker:true,FIFOSAI:{canPreviewOrder:()=>true}}};
+  vm.runInNewContext(source.slice(source.indexOf("const pendingReplacements="),source.indexOf("function fatigueCandidate("))+
+   source.slice(source.indexOf("function forecastAfterOrder("),source.indexOf("async function handleLive(")),ctx);
+  if(mode!=="direct"){
+   ctx.prepareReplacement(s,1,mode==="preview"?"eligible":"ineligible",55,true);
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(s.fixture.id,"before");assert.equal(s.subCount,1);assert.equal(s.orderPlayback,undefined);
+   if(mode==="mismatch"){finish();await new Promise(resolve=>setImmediate(resolve));}
+  }
+  s.minute=55;s.spatialProgress=1;s.autoChecked=55;s.paused=true;
+  const job=ctx.queueReplacement(s,1,"eligible",true);
+  s.paused=false;s.orderPlayback.extend();
+  assert.equal(s.orderPending,true);assert.equal(s.orderThrough,60);assert.equal(s.fixture.id,"eligible");
+  assert.equal(s.subCount,1);assert.deepEqual(s.windows,[50]);
+  s.minute=57;finish();await job;
+  assert.equal(s.orderPlayback,undefined);assert.equal(s.orderPending,false);
+  assert.equal(s.subCount,2);assert.deepEqual(s.windows,[50,55]);assert.equal(s.fixture.id,"eligible");
+  assert.deepEqual(calls,mode==="mismatch"?["ineligible","eligible"]:["eligible"]);
+ }
+});

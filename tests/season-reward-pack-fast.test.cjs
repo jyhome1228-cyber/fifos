@@ -15,8 +15,20 @@ assert.equal(P.freeCount(claimed,"standard"),1);
 const original=P.open(claimed,players,"standard",()=>0);
 assert.equal(original.record.matchKey,"achievement/first");assert.equal(P.ledger(original.next,players).spent,0);
 assert.equal(P.freeCount(original.next,"legendary"),5);
-const drawn=P.openTen(original.next,players,"legendary",()=>0);
-assert.equal(drawn.quote.free,5);assert.equal(drawn.quote.cost,50);assert.equal(P.freeCount(drawn.next,"legendary"),0);
+// Sales have closed. A new batch cannot fill five missing rewards with
+// tickets, but an existing career with five old debits must still reload.
+assert.throws(()=>P.openTen(original.next,players,"legendary",()=>0),/보유 보상팩/);
+const gifts=Object.fromEntries(Array.from({length:5},(_,i)=>["2026/27|league|"+(i+2)+"|ENG3-A|ENG3-B",{packId:"legendary"}]));
+const batch=P.openTen({...original.next,matchRewards:gifts},players,"legendary",()=>0);
+assert.equal(batch.quote.free,10);assert.equal(batch.quote.cost,0);assert.equal(P.freeCount(batch.next,"legendary"),0);
+assert.equal(P.ledger(batch.next,players).spent,0);
+const pack=batch.next.specialPacks;
+const history=pack.history.map(h=>{
+ if(!Object.hasOwn(gifts,h.matchKey))return h;
+ const {matchKey,...record}=h;return {...record,cost:10};
+});
+const drawn={next:{...original.next,specialPacks:{...pack,spent:50,history}}};
+assert.equal(P.freeCount(drawn.next,"legendary"),0);
 assert.equal(drawn.next.specialPacks.history.filter(h=>h.matchKey?.startsWith("season-prize/")).length,3);
 assert.equal(P.ledger(drawn.next,players).spent,50);
 const rolled={...drawn.next,season:"2027/28",leagueId:"ENG2",completedSeason:false,fixtures:[],seasonHistory:[{season:done.season,ownLeague:"ENG3",newLeague:"ENG2",tables:{ENG3:[{id:done.clubId,rank:1}]}}]};
@@ -34,6 +46,7 @@ assert.equal(P.seasonRewards(won)[0].tickets,P.seasonRewards(po)[0].tickets+20);
 assert.equal(P.seasonRewards(won)[0].promoted,true);
 // Save path keeps the purchase durable and does not re-read/compress the full cloud slot.
 const large={...fresh,fixtures:Array.from({length:150},(_,i)=>({round:i+1,home:"ENG3-A",away:"ENG3-B",homeGoals:1,awayGoals:0,report:{events:Array.from({length:50},()=>({type:"pass",playerId:"qa-player-01",side:"home",minute:34}))}}))};
+large.matchRewards={"2026/27|league|1|ENG3-A|ENG3-B":{packId:"starter"}};
 const other={...large,id:"other"},withDraw=P.open(large,players,"starter",()=>0).next;
 const baseline=C.encode([large,other]);
 const trial=fast=>{let raw=baseline,reads=0,writes=0;const storage={getItem(){reads++;return raw},setItem(k,v){writes++;raw=v}};const start=performance.now();

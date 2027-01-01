@@ -115,3 +115,25 @@
  #game-app #live-broadcast .fe-focus .fe-call{top:var(--top)}
  #game-app #live-broadcast .broadcast-pitch-wrap.fe-focus #broadcast-penalty:not([hidden]){top:var(--top)}
 }
+
+/* A ticking clock and the incident strip change independently of the
+   player canvas. Keep the small overlays on their own compositing layers. */
+#live-broadcast .broadcast-pitch-wrap[data-view="3d"] .fe-tv time,
+#live-broadcast .broadcast-pitch-wrap[data-view="3d"] .event-clock-rule,
+#live-broadcast .broadcast-event-dock .event-clock-rule{will-change:transform}
+#live-broadcast .broadcast-event-dock .player-event-strip{contain:layout style}
+#live-broadcast :is(.broadcast-event-list,.result-highlight-list){contain:layout style}
+#live-broadcast .broadcast-event-dock{contain:layout paint style;will-change:transform}
+/* Limit a substitution selection to the two scrollports. Keep the
+   original row sizes, aspect ratios, focus and scrolling behaviour. */
+#live-broadcast .broadcast-player-list{contain:layout paint style}
+#live-broadcast .broadcast-manager{contain:layout style}
+#live-broadcast .broadcast-player-list{overflow-anchor:none}
+#live-broadcast .broadcast-player,#live-broadcast .broadcast-sub-actions button{touch-action:manipulation}
+@media(max-width:760px){
+ /* Grow the preview below the list on touch screens. A selected
+    starter should not move the next reserve out from under a finger. */
+ #game-app #live-broadcast #broadcast-manager-panel{display:flex;flex-direction:column}
+ #game-app #live-broadcast #broadcast-manager-panel .sub-review{order:1}
+ #game-app #live-broadcast #broadcast-manager-panel .broadcast-sub-actions{order:2}
+}

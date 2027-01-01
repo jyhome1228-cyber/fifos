@@ -67,7 +67,10 @@ function verifySaves(s){
   if(e.contact.parry)parries++;else catches++;
   for(const scale of [1.10,1.20,1.44]){
    if(e.contact.reaction){
-    const ready=savePose({...hit,seconds:-e.contact.reaction-.001},p,scale);
+    // A high chip uses the catch/punch clip, which only occupies a
+    // 550 ms lead-in even when the keeper reads the shot earlier.
+    if(e.contact.claim)assert.equal(savePose({...hit,seconds:-.551},p,scale),null);
+    const ready=savePose({...hit,seconds:e.contact.claim?-.55:-e.contact.reaction-.001},p,scale);
     assert.equal(ready.weight,0);
     assert.equal(Math.hypot(ready.offsetX,ready.offsetZ),0);
    }
@@ -77,6 +80,21 @@ function verifySaves(s){
    assert.equal(gloveInfluence(at,true),1);
    assert.equal(gloveInfluence({...at,seconds:.3},true),e.contact.parry?0:1);
    assert.equal(gloveInfluence({...at,seconds:.3},false),0);
+   if(e.contact.claim){
+    assert.ok(at.claim&&at.gather&&e.contact.height>1.72);
+    assert.equal(at.parry,e.contact.parry);
+    assert.equal(at.time,0);
+    assert.equal(at.roll,0);
+    assert.ok(at.lift>=0&&at.lift<=.8);
+    assert.ok(Math.hypot(at.offsetX,at.offsetZ)<=.580001);
+    assert.equal(at.point.y,e.contact.height);
+    assert.ok(Math.abs(at.point.x-frame.ball.worldX)<1e-5);
+    assert.ok(Math.abs(at.point.z-frame.ball.worldZ)<1e-5);
+    const release=at.parry?.68:e.contact.hold-.34+.12;
+    assert.ok(savePose({...hit,seconds:release-.001},p,scale).weight<.001);
+    assert.equal(savePose({...hit,seconds:release},p,scale),null);
+    continue;
+   }
    if(e.contact.smother){
     // A forward smother has its own contact clock. It returns control
     // to the standing carry when the goalkeeper gets back to his feet.
@@ -216,6 +234,12 @@ for(const packet of s.frames){
    assert.ok(open*turn>0&&Math.abs(open)<=.380001);
    assert.ok(Math.abs(delta(heading,kick.yaw))>.45);
    assert.equal(kick.foot,turn>0?'R':'L');
+  }else if(kick.passSkill==="heel"){
+   // At a backheel the player faces away from the outgoing ball.
+   // Check both an already aligned stance and an incoming turn.
+   assert.equal(kick.kind,"pass");
+   assert.ok(Math.cos(heading-kick.yaw)<-.999);
+   assert.ok(Math.cos(strikeHeading(kick.yaw,{...kick,age:0})-kick.yaw)<-.999);
   }else assert.ok(Math.cos(heading-kick.yaw)>.999);
   if(kick.kind==="shot"&&!kick.header){
    const stride=kick.yaw+.85;

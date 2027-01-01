@@ -26,7 +26,7 @@ function harness(){
  vm.runInNewContext(part("let stagedPitch=","function liveFrame(")+
   part("function livePhase(","function broadcastProgress(")+part("function broadcastDismissals(","function broadcastRedCards(")+
   part("function broadcastScoreKey(","function broadcastPhaseMarkup(")+
-  part("function stopLivePitch(","\n")+part("function renderSpatialLive(","function renderLive("),root);
+  part("function stopLivePitch(","function broadcastVisible(")+part("function renderSpatialLive(","function renderLive("),root);
  function enter(){root.state.page="live";s.firstKickoffDeadline=true;root.renderSpatialLive(s);}
  return {root,nodes,calls,raf,s,enter};
 }

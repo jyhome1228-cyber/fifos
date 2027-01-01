@@ -7,6 +7,7 @@ const V=()=>new T.Vector3(),Q=()=>new T.Quaternion();
 const start=V(),axis=V(),pole=V(),mid=V(),tip=V(),up=V(),across=V(),normal=V();
 const target=V(),centre=V(),throwPoint=V(),frame=new T.Matrix4();
 const upper=Q(),lower=Q(),parent=Q(),local=Q(),world=Q(),boot=Q();
+const worldToAvatar=new T.Matrix4(),shoulderRotation=Q();
 
 function bind(slot){
  const get=name=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
@@ -44,10 +45,13 @@ function align(from,to,result){
 
 // Solve the elbow/knee by intersecting the two link lengths. Lock the boots
 // while bending down. For the hands the last link includes the palm centre.
-function reach(avatar,chain,point,weight,side=0,palm=.055){
+function reach(avatar,chain,point,weight,side=0,palm=.055,paired=false){
  const [a,b,c]=chain;
  if(!side)c.getWorldQuaternion(boot);
- avatar.worldToLocal(a.getWorldPosition(start));
+ if(paired){
+  a.updateWorldMatrix(false,false);
+  start.setFromMatrixPosition(a.matrixWorld).applyMatrix4(worldToAvatar);
+ }else avatar.worldToLocal(a.getWorldPosition(start));
  const first=b.position.length(),second=c.position.length()+(side?palm:0);
  axis.subVectors(point,start);
  const d=T.MathUtils.clamp(axis.length(),Math.abs(first-second)+.001,first+second-.0001);
@@ -58,7 +62,7 @@ function reach(avatar,chain,point,weight,side=0,palm=.055){
  tip.copy(start).addScaledVector(axis,d);
  align(start,mid,upper);
  align(mid,tip,lower);
- parent.copy(world).multiply(a.parent.getWorldQuaternion(local)).invert();
+ parent.copy(world).multiply(paired?shoulderRotation:a.parent.getWorldQuaternion(local)).invert();
  a.quaternion.slerp(parent.multiply(upper),weight);
  b.quaternion.slerp(upper.invert().multiply(lower),weight);
  if(side){
@@ -76,11 +80,19 @@ function reach(avatar,chain,point,weight,side=0,palm=.055){
 // solver as a throw-in, but tuck the elbows down into the catch.
 export function reachGloves(avatar,arms,point,gap,weight){
  world.copy(avatar.getWorldQuaternion(local)).invert();
+ // Both upper arms attach to the same chest on Player 03. Solving the
+ // first elbow cannot move that chest. Update its ancestors once per
+ // grip and share the inverse avatar transform across the two palms.
+ const chest=arms[0][0].parent,paired=chest===arms[1][0].parent;
+ if(paired){
+  chest.getWorldQuaternion(shoulderRotation);
+  worldToAvatar.copy(avatar.matrixWorld).invert();
+ }
  for(let i=0;i<2;i++){
   const side=i?1:-1;
   target.copy(point);target.x+=side*gap;
   pole.set(side*.76,-.72,-.26);
-  reach(avatar,arms[i],target,weight,side,.074);
+  reach(avatar,arms[i],target,weight,side,.074,paired);
  }
 }
 

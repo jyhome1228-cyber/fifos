@@ -13,7 +13,10 @@
  function rng(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}let x=h>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
  function stat(p,k){const n=p.stats?.[k];return Number.isFinite(n)?clamp(n,1,109):Number.isFinite(p.overall)?clamp(p.overall,1,109):50;}
  function meanStat(players,weights){return avg(players.map(p=>Object.entries(weights).reduce((s,[k,w])=>s+stat(p,k)*w,0)));}
- function profile(t){if(!t?.players||!Array.isArray(t.startingXI)||t.startingXI.length!==11||new Set(t.startingXI).size!==11)throw Error("유효한 선발 XI가 필요합니다.");const xi=t.startingXI.map(id=>t.players.find(p=>p.id===id));if(xi.some(p=>!p))throw Error("선발 선수 데이터 누락");const keep=xi.filter(p=>p.position==="GK"||p.role==="GK");if(keep.length!==1)throw Error("선발 골키퍼 1명이 필요합니다.");const field=xi.filter(p=>p!==keep[0]),pick=re=>{const a=field.filter(p=>re.test(p.position));return a.length?a:field};const forwards=pick(/^(ST|CF|LW|RW|LF|RF)$/),mid=pick(/^(CM|CDM|CAM|DM|AM|LM|RM)$/),backs=pick(/^(CB|LB|RB|LWB|RWB|SW)$/);const keeper=meanStat(keep,{diving:.28,handling:.2,reflexes:.32,positioning:.2});return {xi,field,forwards,mid,backs,keep,workrate:meanStat(field,{physical:.7,pace:.3}),passing:meanStat(mid,{passing:.8,dribbling:.2}),backPace:meanStat(backs,{pace:1}),forwardPace:meanStat(forwards,{pace:1}),widePlayers:field.filter(p=>/^(LW|RW|LM|RM|LWB|RWB)$/.test(p.position)).length,attack:.75*meanStat(forwards,{shooting:.56,dribbling:.22,pace:.15,physical:.07})+.25*meanStat(mid,{passing:.5,shooting:.25,dribbling:.25}),control:.78*meanStat(mid,{passing:.57,dribbling:.23,physical:.2})+.22*meanStat(field,{passing:.85,physical:.15}),defense:.72*meanStat(backs,{defending:.61,physical:.24,pace:.15})+.28*meanStat(mid,{defending:.62,physical:.26,pace:.12}),keeper};}
+ // A spatial segment needs the validated XI for its lineup report.
+ // Team averages belong to the statistical match and pre-match model.
+ function selection(t){if(!t?.players||!Array.isArray(t.startingXI)||t.startingXI.length!==11||new Set(t.startingXI).size!==11)throw Error("유효한 선발 XI가 필요합니다.");const xi=t.startingXI.map(id=>t.players.find(p=>p.id===id));if(xi.some(p=>!p))throw Error("선발 선수 데이터 누락");const keep=xi.filter(p=>p.position==="GK"||p.role==="GK");if(keep.length!==1)throw Error("선발 골키퍼 1명이 필요합니다.");return {xi,keep};}
+ function profile(t){const {xi,keep}=selection(t);const field=xi.filter(p=>p!==keep[0]),pick=re=>{const a=field.filter(p=>re.test(p.position));return a.length?a:field};const forwards=pick(/^(ST|CF|LW|RW|LF|RF)$/),mid=pick(/^(CM|CDM|CAM|DM|AM|LM|RM)$/),backs=pick(/^(CB|LB|RB|LWB|RWB|SW)$/);const keeper=meanStat(keep,{diving:.28,handling:.2,reflexes:.32,positioning:.2});return {xi,field,forwards,mid,backs,keep,workrate:meanStat(field,{physical:.7,pace:.3}),passing:meanStat(mid,{passing:.8,dribbling:.2}),backPace:meanStat(backs,{pace:1}),forwardPace:meanStat(forwards,{pace:1}),widePlayers:field.filter(p=>/^(LW|RW|LM|RM|LWB|RWB)$/.test(p.position)).length,attack:.75*meanStat(forwards,{shooting:.56,dribbling:.22,pace:.15,physical:.07})+.25*meanStat(mid,{passing:.5,shooting:.25,dribbling:.25}),control:.78*meanStat(mid,{passing:.57,dribbling:.23,physical:.2})+.22*meanStat(field,{passing:.85,physical:.15}),defense:.72*meanStat(backs,{defending:.61,physical:.24,pace:.15})+.28*meanStat(mid,{defending:.62,physical:.26,pace:.12}),keeper};}
  // Small role-specific tradeoffs, bounded at team level; no role reduces permanent OVR.
  function fitSummary(team,detail,tactic){const f=root.FIFOSTactics.teamFit(team,detail,tactic);return {role:f.role,style:f.style};}
  function roleEffects(profile){const e={attack:0,guard:0,control:0,quality:0,lateRisk:0};for(const p of profile.xi){const k=p.tacticalRole||"normal";let scale=1;const suitability=clamp(.8+(root.FIFOSTactics.roleFit(p,p.position,k).score-72)*.014,.45,1.15);switch(k){
@@ -68,7 +71,7 @@
  function* spatialSteps(home,away,opts){
   const traits=root.FIFOSPlayerTraits;if(traits){const seed=opts.seed||home.id+"|"+away.id,important=traits.important(opts,home,away);home=traits.projectTeam(home,seed,important);away=traits.projectTeam(away,seed,important);}
   const hs=opts.homeTactic||"balanced",as=opts.awayTactic||"balanced",after=opts.afterMinute??0,seed=opts.seed||home.id+"|"+away.id,F=root.FIFOSFitness,D=root.FIFOSDiscipline,T=root.FIFOSTactics,
-   hd=T.normalize(opts.homeDetails),ad=T.normalize(opts.awayDetails),h=profile(home),a=profile(away),hm=F.model(home,opts.homeFitness,hd,hs),am=F.model(away,opts.awayFitness,ad,as),
+   hd=T.normalize(opts.homeDetails),ad=T.normalize(opts.awayDetails),h=selection(home),a=selection(away),hm=F.model(home,opts.homeFitness,hd,hs),am=F.model(away,opts.awayFitness,ad,as),
    hi=D.incidents(home,hm,hd,hs,seed,"home",after,opts.priorHome||[],opts.refereePolicy,true),ai=D.incidents(away,am,ad,as,seed,"away",after,opts.priorAway||[],opts.refereePolicy,true);
   const end=Math.min(opts.endMinute??90,...hi.filter(e=>opts.homeAI&&e.type==="injury"&&e.minute>after).map(e=>e.minute),...ai.filter(e=>opts.awayAI&&e.type==="injury"&&e.minute>after).map(e=>e.minute));
   const planned=[...hi,...ai].filter(e=>e.minute<=end).sort((a,b)=>a.minute-b.minute);
@@ -161,13 +164,15 @@
   const port=!root.scheduler?.yield&&root.MessageChannel?new root.MessageChannel():null;
   let result;
   try{
-  let deadline=performance.now()+8;
+  let deadline=performance.now()+8,slices=0;
   while(true){
    if(captureOwn?.cancelled?.()){steps.return();return null;}
    if((result=steps.next()).done)break;
    if(performance.now()<deadline)continue;
    if(root.scheduler?.yield)await root.scheduler.yield();
-   else if(port)await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
+   // Chained channel tasks can starve timers for an entire fixture.
+   // Periodically yield to the timer queue, except in throttled tabs.
+   else if(port&&(++slices%4||root.document?.hidden))await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
    else await new Promise(resolve=>setTimeout(resolve,0));
    deadline=performance.now()+8;
   }

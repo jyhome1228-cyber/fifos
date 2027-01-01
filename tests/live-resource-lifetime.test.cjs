@@ -51,12 +51,14 @@ test("release the order worker once on exit, after any pending replay transfer",
  const worker=workers[1];
  ai.releaseOrders();
  assert.equal(worker.terminated,0);
- await worker.onmessage({data:{batch:[[{played:false}]],start:1}});
+ const positions=new Float64Array([1]);
+ await worker.onmessage({data:{batch:[[{played:false,players:{motion:positions}}]],start:1}});
  assert.equal(worker.terminated,0);
  await worker.onmessage({data:{streamed:true,run:{frames:null},segments:new Map()}});
  const result=await pending;
  assert.equal(result.frames[0],prev[0]);
  assert.equal(result.frames[1][0].played,false);
+ assert.equal(result.frames[1][0].players.motion,positions);
  assert.equal(worker.terminated,1);
  assert.equal(timers.size,0);
  ai.warmOrders();

@@ -7,12 +7,13 @@ const listeners=new Map(),node={setAttribute(){},innerHTML:"",dataset:{},style:{
  return {addEventListener(){},showModal(){},querySelector(sel){return sel==="button"?{addEventListener(){},focus(){}}:null}};
 }};
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
-let clock=0,timerCount=0,inPaint=false;const timers=new Map();
+let clock=0,timerCount=0,inPaint=false,lastPaintTask=0;const timers=new Map();
 const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,requestAnimationFrame(fn){const previous=inPaint;inPaint=true;try{fn(clock)}finally{inPaint=previous}},setTimeout(fn,ms){
  const id=++timerCount;timers.set(id,fn);
- // Flush the deferred kickoff setup and quick-result save after first paint.
- // Keep all timed UI cues on the fake clock.
- if(ms===0&&(ctx.__pm?.state().page==="match-loading"||inPaint))queueMicrotask(()=>{if(timers.delete(id))fn()});
+ // Only kickoff setup advances automatically. Hold the dashboard's
+ // post-paint save until simulate() has checked the uncommitted round.
+ if(ms===0&&inPaint)lastPaintTask=id;
+ if(ms===0&&ctx.__pm?.state().page==="match-loading")queueMicrotask(()=>{if(timers.delete(id))fn()});
  return id;
 },clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
 for(const n of ["referees","engine","competitions","world-season","legendary-league","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
@@ -41,9 +42,22 @@ const finishKickoff=()=>{clock+=3000;timers.get(timerCount)();};
 require("node:test")("prematch navigation and the full match lifecycle",async()=>{
  ctx.scheduler={yield:async()=>{}};
  async function simulate(action="simulate"){
+  const quick=action==="quick-sim",priorTimer=timerCount;
+  const round=quick?ctx.FIFOSCore.read(mem)[0].round:null;
   click(action);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(ctx.__pm.state().error||"","");
+  if(quick){
+   // Quick results yield one paint on the dashboard before committing.
+   // Advance just that pending task, leaving the prematch clock intact.
+   assert.equal(ctx.FIFOSCore.read(mem)[0].round,round);
+   const id=timerCount,commit=timers.get(id);
+   assert.equal(id,lastPaintTask,"quick save must wait for a post-paint task");
+   assert.ok(id>priorTimer&&typeof commit==="function");
+   timers.delete(id);commit();
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(ctx.__pm.state().error||"","");
+  }
  }
 await simulate();
 assert.equal(ctx.__pm.state().page,"prematch");assert.equal(ctx.__pm.stage(),0);

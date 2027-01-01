@@ -42,20 +42,157 @@
  function createCareer(manager,league,club,id){manager=String(manager??"").trim();const nameError=managerNameError(manager);if(nameError)throw Error(nameError);if(!league?.ready||!league.teams.some(t=>t.id===club))throw Error("아직 시작할 수 없는 리그입니다.");const career={version:VERSION,legacyWinTickets:0,franceCupExpanded:true,italyCupTierCount:4,germanyCupTierCount:4,id,manager,season:"2026/27",leagueId:league.id,clubId:club,round:1,createdAt:new Date().toISOString(),fixtures:schedule(league.teams.map(t=>t.id))};if(root.FIFOSReferees)career.fixtures=career.fixtures.map(f=>root.FIFOSReferees.attach(career,f));root.FIFOSGrowth?.initialize?.(career);return career;}
  function validSave(s){return s&&s.version===VERSION&&typeof s.id==="string"&&typeof s.manager==="string"&&s.manager.length<=24&&typeof s.leagueId==="string"&&typeof s.clubId==="string"&&Array.isArray(s.fixtures)&&s.fixtures.every(f=>Number.isInteger(f.round)&&typeof f.home==="string"&&typeof f.away==="string"&&f.home!==f.away);}
  // Lossless dictionary encoding of repeated JSON string tokens. Legacy JSON remains readable.
- const PREFIX="FIFOSPACK1\n",TOKEN=/"(?:[^"\\]|\\.)*"/g,MARK="\u0001";
- function encode(records){const json=JSON.stringify(records);if(json.length<10000)return json;const counts=new Map();for(const m of json.matchAll(TOKEN)){const v=m[0];if(v.length>4)counts.set(v,(counts.get(v)||0)+1);}
-  const dictionary=[...counts].map(([v,n])=>({v,score:(v.length-2)*n-v.length-6})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.v.localeCompare(b.v)).slice(0,2048).map(x=>x.v);
-  const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)])),packed=PREFIX+JSON.stringify(dictionary)+"\n"+json.replace(TOKEN,v=>map.get(v)||v);return packed.length<json.length?packed:json;
+ const PREFIX="FIFOSPACK1\n",MARK="\u0001";
+ // JSON.stringify is the only producer here. Walk the quoted strings
+ // without allocating a RegExp result array for every repeated field.
+ // Keep the next escape index so we scan long backslash-free runs once.
+ function visitTokens(source,visit){
+  let escaped=source.indexOf("\\"),start=source.indexOf('"');
+  while(start!==-1){
+   let end=source.indexOf('"',start+1);
+   while(escaped!==-1&&escaped<end){
+    // An escaped backslash consumes another backslash; an escaped
+    // double quote cannot end a string.
+    if(escaped+1===end)end=source.indexOf('"',end+1);
+    escaped=source.indexOf("\\",escaped+2);
+   }
+   if(end===-1)throw Error("저장 문자열 손상");
+   if(end-start>=4)visit(start,end+1);
+   start=source.indexOf('"',end+1);
+  }
  }
- function decode(raw){if(!raw.startsWith(PREFIX))return raw;const split=raw.indexOf("\n",PREFIX.length);if(split<0)throw Error("저장 압축 데이터 손상");const dictionary=JSON.parse(raw.slice(PREFIX.length,split));if(!Array.isArray(dictionary)||dictionary.length>2048||dictionary.some(v=>typeof v!=="string"))throw Error("저장 압축 사전 손상");return raw.slice(split+1).replace(/\u0001([\s\S])/g,(_,c)=>{const v=dictionary[c.charCodeAt(0)-256];if(v===undefined)throw Error("저장 압축 토큰 손상");return v;});}
- function read(storage){const raw=storage.getItem(SAVE_KEY);if(!raw)return [];const arr=JSON.parse(decode(raw));if(!Array.isArray(arr)||!arr.every(validSave))throw Error("저장 데이터가 손상되었거나 지원하지 않는 버전입니다.");// Freeze win tickets earned under the original pricing on first load.
+ // Limit live replacement fragments regardless of season length.
+ function tokenSink(source,start=0){
+  const blocks=[],batch=[];
+  return {
+   put(from,to,value){
+    batch.push(source.slice(start,from),value);start=to;
+    if(batch.length===2048){blocks.push(batch.join(""));batch.length=0;}
+   },
+   finish(){
+    batch.push(source.slice(start));
+    blocks.push(batch.join(""));
+    return blocks.join("");
+   }
+  };
+ }
+ function packTokens(json,map){
+  const output=tokenSink(json);
+  visitTokens(json,(from,to)=>{
+   const token=map.get(json.slice(from,to));
+   if(token!==undefined)output.put(from,to,token);
+  });
+  return output.finish();
+ }
+ function encode(records){return encodeJson(JSON.stringify(records));}
+ function encodeJson(json){
+  if(json.length<10000)return json;
+  const counts=new Map(),ranked=[];
+  visitTokens(json,(from,to)=>{
+   const v=json.slice(from,to);
+   counts.set(v,(counts.get(v)||0)+1);
+  });
+  counts.forEach((n,v)=>{
+   const score=(v.length-2)*n-v.length-6;
+   if(score>0)ranked.push({v,score});
+  });
+  counts.clear();
+  ranked.sort((a,b)=>b.score-a.score||a.v.localeCompare(b.v));
+  const dictionary=ranked.slice(0,2048).map(x=>x.v);
+  const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)])),packed=PREFIX+JSON.stringify(dictionary)+"\n"+packTokens(json,map);
+  return packed.length<json.length?packed:json;
+ }
+ function packetHeader(raw){
+  const split=raw.indexOf("\n",PREFIX.length);
+  if(split<0)throw Error("저장 압축 데이터 손상");
+  const dictionary=JSON.parse(raw.slice(PREFIX.length,split));
+  if(!Array.isArray(dictionary)||dictionary.length>2048||dictionary.some(v=>typeof v!=="string"))throw Error("저장 압축 사전 손상");
+  return {split,dictionary};
+ }
+ // Compare the complete decoded text directly to the previous career. Avoid
+ // allocating another decompressed season and hundreds of thousands of
+ // replacement fragments just to test equality. Mismatches still use the
+ // regular parser for older formats, migrations and multiple save slots.
+ function matchesPacket(raw,json){
+  if(!raw.startsWith(PREFIX))return raw===json;
+  const {split,dictionary}=packetHeader(raw);
+  let j=0;
+  for(let i=split+1;i<raw.length;i++){
+   const code=raw.charCodeAt(i);
+   if(code!==MARK.charCodeAt(0)){
+    if(code!==json.charCodeAt(j++))return false;
+    continue;
+   }
+   const token=dictionary[raw.charCodeAt(++i)-256];
+   if(token===undefined)throw Error("저장 압축 토큰 손상");
+   if(!json.startsWith(token,j))return false;
+   j+=token.length;
+  }
+  return j===json.length;
+ }
+ function decode(raw){
+  if(!raw.startsWith(PREFIX))return raw;
+  const {split,dictionary}=packetHeader(raw);
+  const output=tokenSink(raw,split+1);
+  for(let i=raw.indexOf(MARK,split+1);i!==-1;i=raw.indexOf(MARK,i+2)){
+   const v=dictionary[raw.charCodeAt(i+1)-256];
+   if(v===undefined)throw Error("저장 압축 토큰 손상");
+   output.put(i,i+2,v);
+  }
+  return output.finish();
+ }
+ function read(storage){
+  // The account adapter already has the slots in memory. Still parse a
+  // detached JSON snapshot, without packing and unpacking all three slots.
+  if(typeof storage.readCareersJson==="function")return parseRecords(storage.readCareersJson());
+  const raw=storage.getItem(SAVE_KEY);
+  return raw?parseRecords(decode(raw)):[];
+ }
+ function storeRecords(storage,records,readback){
+  const json=JSON.stringify(records),packed=encodeJson(json);
+  storage.setItem(SAVE_KEY,packed);
+  // Synchronous postmatch refresh only. Check the actual bytes again so a
+  // concurrent tab or an account change wins. No season cache survives it.
+  if(readback)return current=>{
+   if(current!==storage)return read(current);
+   const raw=current.getItem(SAVE_KEY);
+   return raw===packed?parseRecords(json):raw?parseRecords(decode(raw)):[];
+  };
+ }
+ function parseRecords(json){const arr=JSON.parse(json);if(!Array.isArray(arr)||!arr.every(validSave))throw Error("저장 데이터가 손상되었거나 지원하지 않는 버전입니다.");// Freeze win tickets earned under the original pricing on first load.
  for(const c of arr)if(c.legacyWinTickets===undefined)c.legacyWinTickets=c.fixtures.filter(f=>Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&((f.home===c.clubId&&f.homeGoals>f.awayGoals)||(f.away===c.clubId&&f.awayGoals>f.homeGoals))).length;
  for(const c of arr)if(root.ClubDesk&&Object.values(c.contracts||{}).some(x=>x?.expired||x?.years===0))c.discipline=root.ClubDesk.contractDiscipline(c);
  return arr;}
  function write(storage,career){if(!validSave(career))throw Error("저장할 수 없는 커리어입니다.");const nameError=managerNameError(career.manager);if(nameError)throw Error(nameError);const existing=read(storage);if(existing.some(s=>s.id===career.id))throw Error("이미 존재하는 커리어입니다.");storage.setItem(SAVE_KEY,encode([...existing,career]));}
- function persist(storage,previous,next,transition=false,appointment=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||(!appointment&&previous.clubId!==next.clubId)||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");const records=read(storage),idx=records.findIndex(s=>s.id===previous.id);if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");root.FIFOSGrowth?.initialize?.(next,previous);records[idx]=next;storage.setItem(SAVE_KEY,encode(records));}
+ function persist(storage,previous,next,transition=false,appointment=false,readback=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||(!appointment&&previous.clubId!==next.clubId)||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");
+  // The cloud adapter can update one slot with the same stale-write,
+  // account and pending-revision guards. Do not encode/decode all three
+  // seasons twice per match. Preserve the detached, normalised snapshot
+  // the previous setItem + read path stored, even if gameplay mutates next.
+  if(typeof storage.updateCareer==="function"){
+   root.FIFOSGrowth?.initialize?.(next,previous);
+   const snapshot=parseRecords(JSON.stringify([next]))[0];
+   storage.updateCareer(previous,snapshot);
+   return;
+  }
+  // A canonical one-slot local save can be compared exactly without
+  // parsing its entire season and stringifying it again. Fall through
+  // for migrations, legacy JSON formatting and all multi-slot records.
+  const raw=storage.getItem(SAVE_KEY);
+  if(raw&&previous.legacyWinTickets!==undefined&&
+     !(root.ClubDesk&&Object.values(previous.contracts||{}).some(x=>x?.expired||x?.years===0))&&
+     matchesPacket(raw,JSON.stringify([previous]))){
+   root.FIFOSGrowth?.initialize?.(next,previous);
+   return storeRecords(storage,[next],readback);
+  }
+  const records=raw?parseRecords(decode(raw)):[],idx=records.findIndex(s=>s.id===previous.id);
+  if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");
+  root.FIFOSGrowth?.initialize?.(next,previous);
+  records[idx]=next;
+  return storeRecords(storage,records,readback);
+ }
  function appoint(storage,previous,league,id,world){const next=root.FIFOSJourney.move(previous,league,id,world);persist(storage,previous,next,false,true);return next;}
- function update(storage,previous,next){return persist(storage,previous,next);}
+ function update(storage,previous,next,readback=false){return persist(storage,previous,next,false,false,readback);}
  // Training changes only a small ledger. Reuse the saved compression dictionary,
  // or update the cloud slot directly, without repeatedly encoding the full season.
  function updateGrowth(storage,previous,next){
@@ -69,7 +206,7 @@
   if(raw.startsWith(PREFIX)){
    const split=raw.indexOf("\n",PREFIX.length),dictionary=JSON.parse(raw.slice(PREFIX.length,split));
    const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)]));
-   const json=JSON.stringify(records),candidate=raw.slice(0,split+1)+json.replace(TOKEN,v=>map.get(v)||v);
+   const json=JSON.stringify(records),candidate=raw.slice(0,split+1)+packTokens(json,map);
    packed=candidate.length<json.length?candidate:json;
   }else packed=encode(records);
   storage.setItem(SAVE_KEY,packed);

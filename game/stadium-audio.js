@@ -2,7 +2,7 @@
  const root=new URL("audio/",document.currentScript.src);
  let on=true,ctx,started=false,loop,session;
  try{on=localStorage.getItem("fe-stadium")!=="off"}catch{}
- const decoded={},buffers={},seen=new WeakSet(),active=new Set();
+ const decoded={},buffers={},seen=new WeakSet(),active=new Map();
  const CROWD_LEVEL=.155;
  const tracks={pip:"referee-short12","ref-long":"referee-long12",crowd:"stands8"};
  const matchSounds=["pip","ref-long","crowd","goal","groan","post"];
@@ -51,6 +51,23 @@
   return spare[key];
  }
  let cheer,groan,epoch=0,page,tailUntil=0;
+ // Discard the per-play graph as soon as playback ends. A hidden page
+ // can suspend the audio clock before it delivers any remaining events.
+ function release(source){
+  const gain=active.get(source);
+  if(!gain)return;
+  active.delete(source);
+  source.onended=null;
+  source.disconnect?.();gain.disconnect?.();
+  if(source===cheer)cheer=null;
+  if(source===groan)groan=null;
+  if(source===loop)loop=null;
+ }
+ function ended(){release(this)}
+ function connect(source,gain){
+  source.connect(gain).connect(ctx.destination);
+  active.set(source,gain);source.onended=ended;
+ }
  function fadeReaction(source,t){
   if(!source)return;
   const v=source.volume,level=v.value;
@@ -64,7 +81,9 @@
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
   const bed=id==="crowd"||id==="lobby"||id==="matchday";
   if(bed?loop||id!==background():performance.now()-time>(id==="kickoff"||id==="pip"||id==="post"||length?140:id==="goal"||id==="groan"?350:800))return;
-  const source=ctx.createBufferSource(),gain=ctx.createGain(),t=ctx.currentTime;
+  const t=ctx.currentTime;
+  if(id==="groan"&&(cheer||t<quietUntil))return;
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.playbackRate.value=rate;source.buffer=buffer;source.loop=bed;gain.gain.value=level;
   if(bed){
    loop=source;loop.track=id;loop.volume=gain.gain;
@@ -84,7 +103,6 @@
    source.playbackRate.linearRampToValueAtTime(rate*.96,end);
   }
   if(id==="groan"){
-   if(cheer||t<quietUntil)return;
    fadeReaction(groan,t);
    groan=source;source.volume=gain.gain;
    gain.gain.setValueAtTime(0,at);
@@ -109,16 +127,14 @@
    gain.gain.linearRampToValueAtTime(level*.42,t+3.05);
    gain.gain.linearRampToValueAtTime(0,t+4.65);
   }
-  source.connect(gain).connect(ctx.destination);
-  active.add(source);
-  source.onended=()=>{active.delete(source);if(source===cheer)cheer=null;if(source===groan)groan=null};
+  connect(source,gain);
   source.start(at,id==="goal"?.18:0);
   if(length)source.stop(at+length+.01);
   else if(id==="goal")source.stop(at+4.66);
  }
  function stop(){
   epoch++;tailUntil=quietUntil=0;pipEnd=-Infinity;phase=null;
-  for(const source of active)source.stop();active.clear();loop=cheer=groan=null;
+  for(const source of active.keys()){source.stop();release(source);}
  }
  function playing(){
   const s=session?.();
@@ -233,8 +249,7 @@
   power=Math.max(.65,Math.min(1.1,Number(power)||1));
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=snap;source.playbackRate.value=.93+.10*power;gain.gain.value=.66*power;
-  source.connect(gain).connect(ctx.destination);
-  active.add(source);source.onended=()=>active.delete(source);source.start(ctx.currentTime+delay);
+  connect(source,gain);source.start(ctx.currentTime+delay);
  }
  // A restrained boot/ball impact. Cache two tiny buffers and
  // attach sound only to actual releases and receptions, not prediction,
@@ -274,8 +289,7 @@
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   src.buffer=strikes[style];src.playbackRate.value=hard?(release.header?1.13:1):1+.045*Math.sin(touch*19);
   gain.gain.value=hard?(release.header?.14:.35):.09;
-  src.connect(gain).connect(ctx.destination);active.add(src);
-  src.onended=()=>active.delete(src);src.start(now);
+  connect(src,gain);src.start(now);
  }
  function reaction(e){
   if(!allowed()||ctx?.state!=="running"||session?.()?.quick)return;

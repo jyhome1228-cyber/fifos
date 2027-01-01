@@ -35,7 +35,7 @@ const versions=(filename,names)=>{
   return source.slice(start).split(/["'\s]/,1)[0];
  });
 };
-const entry=versions('index.html',['match-display.js','game.js','ai.js','spatial-engine.js']);
+const entry=versions('index.html',['match-display.js','game.js','ai.js','spatial-engine.js','match-view.js','engine.js','touchline.js']);
 const required=entry.concat(versions('match-display.js',['match-3d.mjs']));
 const report={url:url.href,device,viewport,count,graphics:'Chromium software WebGL (SwiftShader)',required,matches,errors,crashes,serverErrors};
 const save=()=>writeFileSync(prefix+'.json',JSON.stringify(report,null,2));
@@ -153,7 +153,8 @@ async function runMatch(match){
  await done.waitFor({timeout:10000});
  const {samples,...metrics}=await page.evaluate(()=>{
   const f=postMatch.fixture;
-  return {...window.enduranceStop(),score:[f.homeGoals,f.awayGoals],teams:[f.home,f.away],round:f.round};
+  const released=!liveSession&&!pitchController&&!document.querySelector('#broadcast-pitch3d canvas');
+  return {...window.enduranceStop(),score:[f.homeGoals,f.awayGoals],teams:[f.home,f.away],round:f.round,released};
  });
  const late=stats(samples.filter(s=>s.minute>=85));
  const summary={device,match,completed:true,elapsedSec:Math.round((Date.now()-start)/1000),
@@ -161,6 +162,7 @@ async function runMatch(match){
   maxTriangles:Math.max(0,...samples.map(s=>s.triangles))};
  matches.push({...summary,windows:samples});save();log('MATCH',summary);
  assert.ok(metrics.score.every(Number.isFinite),'confirmed game result');
+ assert.ok(metrics.released,'match state and pitch released before returning to the career');
  assert.ok(metrics.maxClock>=89&&late.samples>0&&samples.some(s=>s.clock<45),'both halves in 3D');
  assert.ok(summary.maxTriangles>0&&metrics.identityPlayers>0,'geometry and card identity');
  assert.ok(summary.buffers.every(b=>b&&/^\d+x\d+$/.test(b)),'3D drawing buffer');

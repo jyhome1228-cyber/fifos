@@ -5,7 +5,7 @@ import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
 import {buildFor,sculpt} from '../game/player-shape.mjs';
 import {prepareShoulders,poseShoulders} from '../game/shoulder-rig.mjs';
 import {celebratePose,resetCelebration} from '../game/celebration-pose.mjs';
-import {buildApprovedGeometry,unpackApprovedHead} from '../game/approved-head.mjs';
+import {buildApprovedGeometry,unpackApprovedHead,buildApprovedMeshData,packApprovedMesh,attachApprovedGeometry} from '../game/approved-head.mjs';
 import {approvedHeadData} from '../game/approved-head-data.mjs';
 
 // Use the match skeleton and geometry. Skip only image decoding in Node.
@@ -209,6 +209,16 @@ test('all five portrait fingers share a closed palm without crossing',t=>{
  t.after(()=>{skin.geometry=base;g.dispose();source.dispose();});
  const {position,normal,uv,color,nailCoord,skinWeight:w,skinIndex:j}=g.attributes,ids=g.index.array;
  const first=fit.count+g.userData.approvedHead.vertices;
+ // Test the actual worker payload on a fully prepared, coloured rig too.
+ // A raw bind-pose test would skip the extra finger rings entirely.
+ const data=buildApprovedMeshData(unpackApprovedHead(approvedHeadData),raw.array,fit.array,base.index.array);
+ const packed=packApprovedMesh(data,fit.count);
+ const live=attachApprovedGeometry(T,base,packed);
+ t.after(()=>live.dispose());
+ assert.deepEqual(live.index.array,g.index.array);
+ assert.deepEqual(live.groups,g.groups);
+ assert.deepEqual(live.index.array.subarray(live.groups[1].start),packed.indices.subarray(packed.bodyCount));
+ for(const key of Object.keys(g.attributes))assert.deepEqual(live.attributes[key].array,g.attributes[key].array,key);
  // Four 12-wide fingers and a 14-wide thumb, each with eight
  // additional sections and a single pole beyond the terminal ring.
  const widths=[12,12,12,12,14],count=widths.reduce((n,width)=>n+8*width+1,0);

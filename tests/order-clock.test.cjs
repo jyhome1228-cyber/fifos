@@ -22,3 +22,12 @@ test("orders cannot cross injury, substitution check, period boundary or replace
  const {s,order}=setup();const pending=order();s.fixture={};s.minute++;
  await assert.rejects(pending,/상태/);assert.equal(s.tactic,"balanced");
 });
+
+test("do not wait out the presentation of a goal, review, penalty or dismissal",async()=>{
+ for(const [list,type] of [["timeline","goal"],["decisions","var"],["decisions","penalty"],["incidents","red"]]){
+  const {s,order}=setup(22,.8);
+  s.fixture.report[list]=[{type,minute:22,at:.88}];
+  await order();assert.equal(s.fixture.order,22);assert.equal(s.minute,22);
+  assert.equal(s.spatialProgress,.8);
+ }
+});

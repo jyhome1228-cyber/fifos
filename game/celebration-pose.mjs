@@ -24,8 +24,11 @@ function bind(slot){
  const saved=bones.map(Q);
  const rig={bones,saved,active:false,height:0,restore(){
    if(!rig.active)return;
-   bones.forEach((bone,i)=>{if(bone)bone.quaternion.copy(saved[i]);});
-   relaxHands(slot);
+   for(let i=0;i<bones.length;i++){
+    const q=bones[i]?.quaternion;
+    if(q&&!q.equals(saved[i]))q.copy(saved[i]);
+   }
+ relaxHands(slot);
    slot.root.position.y=rig.height;
    rig.active=false;
  }};
@@ -65,7 +68,7 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0,contact=0,clap=0,maxBend=2
  const d=reach.length(),ease=.056;
  const distance=d>long-ease?long-Math.max(0,long+ease-d)**2/(4*ease)
   :d<short+ease?short+Math.max(0,d-short+ease)**2/(4*ease):d;
- reach.normalize();
+ reach.divideScalar(d||1);
  const along=(first*first-second*second+distance*distance)/(2*distance);
  // Keep both elbows below the palms for overhead and chest-level claps.
  if(clap)outward.set(side*(clap===1?.03:-.086),-.9,clap===1?.45:.04);
@@ -239,9 +242,10 @@ export function contactLaneWeight(ax,az,bx,bz,obstacles,partner,scale=1){
  for(const p of obstacles){
   if(p===partner||(p.id!=null&&p.id===partner.id)||p.x===partner.x&&p.z===partner.z)continue;
   const u=clamp(((p.x-ax)*dx+(p.z-az)*dz)/Math.max(.0001,length),0,1);
-  const gap=Math.hypot(p.x-ax-u*dx,p.z-az-u*dz);
   const radius=.26*clamp(p.width??(p.height||179)/179,.84,1.26)*scale;
-  weight=Math.min(weight,smooth(radius*.88,radius+.14*scale,gap));
+  const x=p.x-ax-u*dx,z=p.z-az-u*dz,edge=radius+.14*scale;
+  if(Math.abs(x)>=edge||Math.abs(z)>=edge)continue;
+  weight=Math.min(weight,smooth(radius*.88,edge,Math.hypot(x,z)));
   if(weight<=.001)return 0;
  }
  return weight;
@@ -254,8 +258,6 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
  const partners=p.huddle;
  if(!partners?.length||!bones[7])return 0;
  const chest=bones[7];
- chest.updateWorldMatrix(true,false);
- worldToChest.copy(chest.matrixWorld).invert();
  let count=0,used=0;
  const ownX=slot.root.position.x,ownZ=slot.root.position.z;
  for(const partner of partners){
@@ -280,9 +282,6 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   const index=side<0?0:3,bit=side<0?1:2;
   if(used&bit||!bones[index])continue;
   const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(.01,.34,-side*local.x);
-  shoulderPoint.copy(bones[index].position).applyMatrix4(chest.matrixWorld);
-  const corridor=contactLaneWeight(shoulderPoint.x,shoulderPoint.z,target.x,target.z,p.huddleObstacles,partner,cameraScale);
-  const blend=w*partner.weight*alignment*corridor;
   local.sub(bones[index].position);
   // Reject unreachable targets, rather than letting the hands tunnel
   // through a shirt or stretching the arm to catch a distant player.
@@ -293,6 +292,13 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   // A wrist-to-palm extension of 52 mm puts full reach at 0.59 m.
   // Ease out just before extension and keep the inside elbow uncrossed.
   const reachWeight=facing*(1-smooth(.56,.74,gap))*smooth(.13,.24,gap);
+  // Other shirts can only reduce the blend. Test reach before scanning
+  // the entire group while the partner is still running into place.
+  const strength=w*partner.weight*alignment;
+  if(strength*reachWeight<.005)continue;
+  shoulderPoint.copy(bones[index].position).applyMatrix4(chest.matrixWorld);
+  const corridor=contactLaneWeight(shoulderPoint.x,shoulderPoint.z,target.x,target.z,p.huddleObstacles,partner,cameraScale);
+  const blend=strength*corridor;
   const amount=blend*reachWeight;
   if(amount<.005)continue;
   local.x=side*Math.max(primary?-.075:-.16,side*local.x);
@@ -308,10 +314,8 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
 
 function lookAtPartner(slot,bones,p,primary,t,w,cameraScale){
  if(!p.gaze||!bones[6]||!bones[7])return false;
- const chest=bones[7];
- chest.updateWorldMatrix(true,false);
  gaze.set(p.gaze.x,1.64*clamp(p.gaze.height/179,.84,1.21)*cameraScale,p.gaze.z);
- gaze.applyMatrix4(worldToChest.copy(chest.matrixWorld).invert()).sub(bones[6].position);
+ gaze.applyMatrix4(worldToChest).sub(bones[6].position);
  const yaw=Math.atan2(gaze.x,gaze.z),pitch=Math.atan2(-gaze.y,Math.hypot(gaze.x,gaze.z));
  // Looking across a shoulder is fine; twisting the head backwards isn't.
  // A nearer teammate receives a brief glance even if the scorer faces fans.
@@ -342,7 +346,10 @@ function kneeSlide(slot,bones,t,w){
   bones[i].rotateZ((i===10?1:-1)*.105*w);
  }
  bones[8].rotateX(.12*w);
- slot.root.updateMatrixWorld(true);
+ // Only the two shin/boot pairs inform the landing. Their ancestor
+ // chains include the current pelvis, root scale and knee flexion.
+ bones[12].updateWorldMatrix(true,false);
+ bones[15].updateWorldMatrix(true,false);
  const scale=slot.avatar.scale.x;
  let low=Infinity;
  for(const i of [11,14]){
@@ -438,7 +445,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  const t=seconds-(primary?0:.20+.19*variant);
  const w=smooth(0,.32,p.regret?seconds-p.delay:t);
  if(!w)return rig.restore;
- bones.forEach((bone,i)=>{if(bone)saved[i].copy(bone.quaternion);});
+ for(let i=0;i<bones.length;i++)if(bones[i])saved[i].copy(bones[i].quaternion);
  rig.active=true;rig.height=slot.root.position.y;
  if(p.regret){
   const k=p.regret,age=seconds-p.delay;
@@ -504,7 +511,9 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  if(style==="ear")bones[7]?.rotateZ(.15*solo);
  if(style==="wings")bones[8]?.rotateZ(.16*Math.sin(t*3.2)*solo);
  if(style==="punch")bones[7]?.rotateY(.21*Math.sin((t-.7)*9)*solo);
- for(let i=0;i<=3;i+=3){
+ // At full blend Quaternion.slerp copies its target. Avoid solving the
+ // outgoing arms only when the next layer replaces both completely.
+ if(settle!==1)for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
   const join=p.huddle?0:(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;
   if(join){
@@ -522,8 +531,9 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   if(primary){
    if(style){
     // Drop into a relaxed stance before reaching for the other players.
-    arm(bones,i,side,free,.09,-.48,.14,.45);
-    victoryArms(bones,i,side,solo*(1-join),style,t,release,pressure,spread);
+    const pose=solo*(1-join);
+    if(pose!==1)arm(bones,i,side,free,.09,-.48,.14,.45);
+    if(pose)victoryArms(bones,i,side,pose,style,t,release,pressure,spread);
     continue;
    }
    // Open from the elbows into a wing run, then lift toward the stands.
@@ -554,7 +564,17 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  }
  if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
  if(!primary&&p.join)bones[7]?.rotateX(.045*p.join);
+ // The shoulder reach and gaze share this final torso orientation.
+ // The arm solve below changes only descendants of the chest.
+ if(bones[7]&&(p.huddle?.length||p.gaze&&bones[6])){
+  bones[7].updateWorldMatrix(true,false);
+  worldToChest.copy(bones[7].matrixWorld).invert();
+ }
  if(p.huddle){
+  // Settle both hands before applying the actual pat. A free wing-run
+  // arm must not swing through the teammate on the opposite shoulder.
+  // An upright fist or clap remains inside the shoulders. Do not
+  // pull it down in mid-air just because a teammate has arrived.
   if(settle)for(let i=0;i<=3;i+=3){
    const side=i===0?-1:1;
    const sway=Math.sin(4*t+variant*.93)*side;
