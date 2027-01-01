@@ -25,7 +25,11 @@ export function finishKit({data,width,height},hex,shortHex){
    // Keep that fold in the fabric colour as the arm rotates into view.
    const under=y>228&&y<357&&d>85&&d<156?
     clamp((d-85)/24)*clamp((156-d)/32)*clamp((y-228)/42)*clamp((357-y)/35):0;
-   const blue=b>r*1.09&&b>g*1.05&&b-r>7||under>0&&lum<47&&b>=r;
+   // Mixed navy/skin texels on the inner neckline form a dark dotted
+   // outline unless they follow the binding. Keep warm skin untouched.
+   const binding=y<216&&d<52&&g-b<8&&r-b<53;
+   const cuffShadow=y>330&&y<378&&d>100&&d<165&&b>=g&&b>=r-8;
+   const blue=b>r*1.09&&b>g*1.05&&b-r>7||under>0&&lum<47||cuffShadow||binding;
    let base=shirt,edge=trim,weight=0,shade=clamp(.12+.88*lum/48,.47,1.43);
    if(y<593&&blue){
     // Follow the original raglan cut, including the oblique sleeve openings.
@@ -46,11 +50,20 @@ export function finishKit({data,width,height},hex,shortHex){
      +pull*(.095*crease(y+.88*d-456,7)+.067*crease(y+.61*d-458,6));
     shade*=1-.065*stripe(d-88-(y-315)*.048,2.5)*clamp((y-320)/45);
     if(y<258){
-     const rim=back?181+d*.028:182+34*Math.sqrt(Math.max(0,1-(d/52)**2));
-     if(d<53)weight=.92*stripe(y-rim,5);
-     // Taper into the upper chest before the projected stripe wraps
-     // around the independent sleeve island.
-     if(d>51&&d<105)weight=Math.max(weight,.74*stripe(y-203-(d-52)*.41,3.6)*clamp((105-d)/21));
+     // Use the outer ellipse for the front binding. The inner edge is
+     // the scanned skin boundary, also on the downsampled mobile atlas.
+     if(d<58){
+      const rim=back?y-186+d*.034:Math.hypot(.66*d,y-184)-31;
+      weight=.87*stripe(Math.max(0,rim),4.6)*clamp((58-d)/6);
+      shade+=weight*(clamp(shade,.86,1.04)-shade);
+     }
+     // Follow the higher back neckline, then taper both stripes into
+     // the fabric before the separate sleeve island starts.
+     if(d>43&&d<101){
+      const bend=back?13*clamp((74-d)/30)**2:0;
+      const taper=clamp((101-d)/31);
+      weight=Math.max(weight,.58*taper*stripe(y-203-(d-52)*.41+bend,2.8*taper));
+     }
     }
     if(y>302&&y<390&&d>123){
      const cuff=y-356+(d-149)*.42;

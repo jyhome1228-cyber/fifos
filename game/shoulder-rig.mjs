@@ -50,22 +50,47 @@ export function prepareShoulders(skin){
    }
    continue;
   }
+  // The bottom of the neck sits behind the open shirt rim. Both move
+  // together as the head turns, with the next neck ring fully on the
+  // head for the shared portrait and approved face attachment.
+  if(y>1.52&&y<1.547){
+   if(j.getX(i)===4){
+    j.setY(i,3);w.setXY(i,.28,.72);
+    continue;
+   }
+   if(y>1.54&&j.getX(i)===3){
+    j.setY(i,4);w.setXY(i,.72,.28);
+    continue;
+   }
+  }
   if(y<1.30||y>1.54||x<.042)continue;
   const arm=p.getX(i)<0?5:8,cap=arm===5?17:18;
   if(j.getX(i)===arm||j.getY(i)===arm){
-   // Let the upper sleeve ride with the clavicle before handing off to
-   // the arm. Keep the same two-influence layout on every detail level.
-   const t=smooth(1.432,1.488,y);
+   // Carry the sleeve around the arm, easing in the pull of the
+   // collar over four rows. Mixing nearly opposite rotations equally
+   // would crush the fabric when the elbow goes above the head.
+   const t=.115*smooth(1.393,1.50,y);
    const side=p.getX(i)<0?-1:1;
    // The scanned sleeve centre sits outside the arm axis by about 3 cm
    // after sculpting. Centre the upper rings and tilt them perpendicular
    // to the upper arm, tapering to zero before the cuff.
    const roll=smooth(1.28,1.38,y)*(1-smooth(1.442,1.486,y));
    const d=x-(.186+.40*(1.435-y));
-   p.setXYZ(i,side*(x+roll*(.13*d-.031)),y+roll*d*.30,p.getZ(i));
+   if(y>1.46){
+    // Sink the closed end of each sleeve beneath the shoulder, so
+    // its flat end cannot emerge as a ledge when the arm rolls.
+    const rim=x-(side<0?.157:.160);
+    p.setXYZ(i,side*(x-.010-.46*rim),y-.012+.10*rim,(p.getZ(i)+.006)*.54-.006);
+   }else{
+    const round=.10*smooth(1.31,1.385,y)*(1-smooth(1.418,1.46,y));
+    const inset=smooth(1.407,1.452,y);
+    p.setXYZ(i,side*(x+roll*(.13*d-.031)-round*d-inset*.005),y+roll*d*.30-inset*.004,(p.getZ(i)+.006)*(1-round)-.006);
+   }
    j.setXY(i,arm,cap);w.setXY(i,1-t,t);
   }else if(j.getX(i)===3&&w.getX(i)===1){
-   const t=smooth(.043,.181,x)*smooth(1.31,1.465,y);
+   // The clavicle hinges by the sternum. Pull the outer chest
+   // and shoulder blade with it, fading toward the ribs and neck.
+   const t=.91*smooth(.046,.191,x)*smooth(1.295,1.47,y);
    j.setXY(i,3,cap);w.setXY(i,1-t,t);
   }
  }
@@ -81,12 +106,14 @@ export function poseShoulders(slot){
   // Arm +Y points at the elbow. Use the final chest-local direction,
   // never the previous frame, so replays and substitutions do not drift.
   direction.set(0,1,0).applyQuaternion(arm.quaternion);
-  const lift=smooth(-.93,.50,direction.y);
-  const reach=direction.z;
+  const lift=smooth(-.91,.33,direction.y);
+  const reach=direction.z,across=Math.max(0,-side*direction.x);
+  // Shrug on elevation, protract on forward / cross-body reaches.
+  // Only the fabric moves. Hand contacts keep the original arm pivots.
   cap.position.copy(arm.position);
-  cap.position.y+=lift*.049;
-  cap.position.z+=reach*.023;
-  cap.position.x+=side*(.006*lift-.008*reach*reach);
-  cap.rotation.set(-reach*.09,-side*.13*reach,side*.16*lift);
+  cap.position.y+=lift*.045+reach*reach*.004;
+  cap.position.z+=reach*(.030+.008*across);
+  cap.position.x+=side*(.008*lift-.013*reach*reach-.008*across);
+  cap.rotation.set(-reach*.12,-side*.17*reach,side*.20*lift);
  }
 }
