@@ -23,3 +23,37 @@ test("successful full time drops cached replays without reusing IDs or retiring 
  assert.equal(vm.runInContext("replays.size",ctx),0);
  assert.equal(vm.runInContext("nextKey",ctx),9);
 });
+
+test("fulltime during an outstanding forecast drains checkpoints on reply or cancellation",async()=>{
+ let worker;
+ const messages=[];
+ const ctx=vm.createContext({Worker:class {
+  constructor(){worker=this;}
+  postMessage(msg){if(!msg.versions)messages.push(msg);}
+  terminate(){assert.fail("must keep the compiled worker");}
+ },document:{currentScript:{src:"https://example.test/ai.js"},scripts:[]},URL,structuredClone,performance,setTimeout(){},clearTimeout(){}});
+ vm.runInContext(read("ai.js"),ctx);
+ const ai=ctx.FIFOSAI;
+ const start=preview=>ai.runAsync({},{},{},{},{},"balanced",{},[{minute:0}],true,[],undefined,preview);
+ const preview={},pending=start(preview),owner=worker;
+ ai.releaseOrderCache();
+ ai.releaseOrderCache();
+ assert.equal(messages.length,1);
+ await worker.onmessage({data:{run:{frames:[],result:{}},cacheKey:1,streamed:true}});
+ assert.ok((await pending).result);
+ assert.equal(messages.length,2);
+ assert.equal(messages[1].releaseReplays,true);
+ const cancelled={},job=start(cancelled);
+ ai.releaseOrderCache();
+ cancelled.cancelled=true;
+ const rejected=assert.rejects(job,/Superseded forecast/);
+ await worker.onmessage({data:{aborted:cancelled.id}});
+ await rejected;
+ assert.equal(messages.length,4);
+ assert.equal(messages[3].releaseReplays,true);
+ const next=start({});
+ await worker.onmessage({data:{run:{frames:[],result:{}},cacheKey:2,streamed:true}});
+ await next;
+ assert.equal(worker,owner);
+ assert.equal(messages.length,5,"no stale release during the next fixture");
+});

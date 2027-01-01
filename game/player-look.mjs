@@ -1,6 +1,6 @@
 import {blendReference} from './face-reference.mjs?v=faceuv2';
 import {applyHeadWrap} from './head-wrap.mjs?v=headwrap2';
-import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5-arms6';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -19,14 +19,43 @@ function seed(id){
  return (x^(x>>>15))>>>0;
 }
 
+// Inner and outer silhouettes in Player 03 atlas pixels. The seam pairs
+// use opposite projections with different baked shadows. Fit both to a
+// common falloff once per atlas, before the player's complexion is applied.
+const armRows=[375,390,410,435,460,480,500,520,540,560,575];
+const innerArm=[130,143,156,164,179,193,210,226,241,248,249];
+const outerArm=[189,198,212,224,234,240,248,255,264,270,276];
+function armTone(skin,k,tint,r,g,b,l,y,d,back,row){
+ const t=ramp(armRows[row],armRows[row+1],y);
+ const lo=innerArm[row]+t*(innerArm[row+1]-innerArm[row]);
+ const hi=outerArm[row]+t*(outerArm[row+1]-outerArm[row]);
+ const edge=Math.min(d-lo,hi-d);
+ if(edge<-10)return false;
+ const u=ramp(lo,hi,d),centre=4*u*(1-u);
+ const elbow=ramp(394,421,y)*ramp(452,421,y);
+ const shade=.815+.104*u+.086*centre-.04*elbow*(1-u);
+ // The hand and fingers reuse two small patches of the front forearm
+ // centred near (110,469) and (543,464). Carry the same half-tone over
+ // the heel of the hand and the final three wrist rings in both views.
+ const hand=back?0:ramp(21,8,Math.abs(y-466))*ramp(20,9,Math.abs(d-216));
+ const wrist=ramp(502,543,y),joint=Math.max(hand,wrist);
+ const tone=shade+joint*(.936+.024*centre-.027*(1-u)-shade);
+ const mix=ramp(375,385,y)*ramp(-10,-7,edge)*ramp(586,580,y)*
+  (1-ramp(5,21,edge)*(.54-.12*elbow)*(1-.95*joint));
+ skin.push(k,Math.max(tint,mix),r+mix*(205*tone-r),g+mix*(152*tone-g),b+mix*(117*tone-b),l+mix*(160*tone-l));
+ return true;
+}
+
 export function prepareLook(ctx,source=null){
  const {width,height}=ctx.canvas;
  if(mask?.width===width&&mask.height===height)return mask;
  const image=(source||ctx.getImageData(0,0,width,height)).data;
  const skin=[],hair=[],boot=[];
+ let row=0;
  for(let j=0;j<height;j++){
   const y=(j+.5)*1199/height;
   if(y>211&&y<353||y>668&&y<714||y>865&&y<1075||y>1165)continue;
+  while(row+2<armRows.length&&y>=armRows[row+1])row++;
   for(let i=0;i<width;i++){
    const k=(j*width+i)*4,x=(i+.5)*1312/width,back=x>656,offset=x-(back?983:327),d=Math.abs(offset);
    const r=image[k],g=image[k+1],b=image[k+2],l=r*.25+g*.6+b*.15;
@@ -51,6 +80,9 @@ export function prepareLook(ctx,source=null){
     // Enforce a warm hue on the original image only. This rejects white
     // shorts, navy sleeves/socks, key colour bleed and dark facial details.
     const tint=ramp(knee?35:12,knee?61:43,r-b)*ramp(knee?19:4,knee?32:20,r-g)*(head&&d<27&&y>114&&y<140?1:ramp(0,11,g-b));
+    // Small atlases can mix magenta into the edge even after dilation.
+    // Include those reddish samples, leaving blue fabric and trim intact.
+    if(arm&&y>375&&y<586&&(tint>.005||r>g+24&&r>b+7)&&armTone(skin,k,tint,r,g,b,l,y,d,back,row))continue;
     if(tint>.005)skin.push(k,tint,r,g,b,l);
    }else if(y>=1075&&y<1165&&d>80&&d<169){
     const m=ramp(17,6,b-r)*ramp(20,7,r-g)*ramp(14,35,l)*ramp(1165,1156,y);
@@ -330,8 +362,12 @@ export function applyLook(ctx,look={},source=null,regions=null){
     const edge=ramp(23,32,d)*ramp(103,125,y)*ramp(182,172,y);
     const nape=back?ramp(105,119,y)*ramp(161,150,y):0;
     const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
+    // The front and back meet below each ear. Their projections have
+    // different lengths, so blend both into the same skin tone over the
+    // final neck rows. Keep the shoulder binding outside this mask.
+    const neck=ramp(35,30,d)*ramp(159,165,y)*ramp(back?177:198,back?171:187,y);
     const m=Math.max(ear*.68,edge,nape,collar*.48);
-    if(!m)continue;
+    if(!m&&!neck)continue;
     // Both UV islands cross the temple near d=44. Match the colour
     // and slope there, with a softer falloff above the ear and nape.
     const rim=ramp(29,44,d),grain=Math.sin(.73*d+.41*y+h%13);
@@ -342,6 +378,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
     for(let c=0;c<3;c++){
      const strand=locks[c]*(.87+.06*grain);
      pixels[k+c]+=Math.max(m,ear)*(face[c]*shade*(1-hairMix)+strand*hairMix-pixels[k+c]);
+     if(neck)pixels[k+c]+=neck*(face[c]*(.93-.022*ramp(13,29,d))-pixels[k+c]);
     }
    }
   }

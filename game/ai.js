@@ -107,15 +107,24 @@
  // One preloaded, idle-expiring simulator per game tab. Never send the live
  // replay to it: reading 'players' would expand every packed position.
  const source=root.document?.currentScript?.src;
- let worker=null,workerEpoch=0,previewId=0,busy=false,idle,busyTask=null;
+ let worker=null,workerEpoch=0,previewId=0,busy=false,idle,busyTask=null,releasePending=false;
  function retire(){
-  clearTimeout(idle);worker?.terminate();worker=null;
+  clearTimeout(idle);worker?.terminate();worker=null;releasePending=false;
  }
  function releaseOrderCache(){
   // Drop the finished fixture's checkpoints, keeping the compiled worker
   // warm. Never terminate a worker that still owes the caller a reply.
-  if(!worker||busy)return;
+  if(!worker)return;
+  if(busy){releasePending=true;return;}
+  releasePending=false;
   try{worker.postMessage({releaseReplays:true});}catch{retire();}
+ }
+ function finishOrderTask(){
+  worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
+  idle=setTimeout(retire,60000);busy=false;
+  // A pending forecast can outlive the final whistle. Drain its cache
+  // before returning the worker to the next queued instruction.
+  if(releasePending)releaseOrderCache();
  }
  function warmOrders(){
   if(worker){
@@ -124,7 +133,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-pace4c",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-orders5-contact-fe5",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -148,6 +157,26 @@
   const pair=actions.length===n+2&&(first.change?.type==="tactics"||first.change?.type==="sub")&&second.change?.type==="sub"&&
    !first.step&&!second.step&&first.minute===second.minute;
   return (actions.length===n+1||pair)&&previous.every((a,i)=>a===actions[i]);
+ }
+ // Worker packets arrive much faster than live playback can consume
+ // them. Validate the packed frames immediately, but install the player
+ // accessors only for the minutes that the camera or replay actually reads.
+ // A subsequent order can replace the rest without expanding it at all.
+ function stageOrderMinute(frames,index,minute){
+  if(!Array.isArray(minute)||!minute.length)throw Error("Empty replay minute");
+  for(const sample of minute){
+   if(!sample?.players?.motion)throw Error("Missing replay positions");
+  }
+  const store=value=>Object.defineProperty(frames,index,{configurable:true,enumerable:true,writable:true,value});
+  Object.defineProperty(frames,index,{
+   configurable:true,enumerable:true,
+   get(){
+    for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
+    store(minute);
+    return minute;
+   },
+   set:store
+  });
  }
  function background(args){
   const [home,away,career,fixture,plan,tactic,detail,actions,,previous,onProgress,preview]=args;
@@ -189,16 +218,12 @@
     try{
      if(data.aborted&&preview&&data.aborted===preview.id){
       clearTimeout(timer);settled=true;
-      worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
-      idle=setTimeout(retire,60000);busy=false;
+      finishOrderTask();
       reject(Error("Superseded forecast"));return;
      }
      if(data.batch){
       if(data.start!==cursor||!data.batch.length||cursor+data.batch.length>previous.length)return fail();
-      for(const minute of data.batch){
-       for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
-       restored[cursor++]=minute;
-      }
+      for(const minute of data.batch)stageOrderMinute(restored,cursor++,minute);
       // The next checkpoint can still be computing after an early batch.
       clearTimeout(timer);timer=setTimeout(fail,12000);
       return;
@@ -236,8 +261,7 @@
       }
      }
      replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments,cacheKey:data.cacheKey,workerEpoch});
-     clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
-     settled=true;idle=setTimeout(retire,60000);busy=false;resolve(run);
+     settled=true;finishOrderTask();resolve(run);
     }catch{fail();}
    };
    try{
@@ -399,7 +423,11 @@
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
    options={seed,weather,refereePolicy,eliteLeague,scoreOffset:offset,firstLeg,matchContext,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
-   const save=segments.size<12&&replaySegments.has(frames);
+   // Each command, AI checkpoint and injury can split a match segment.
+   // Truncating after 12 entries forced late orders to simulate already
+   // played minutes. Keep one entry per distinct regulation start (0–89);
+   // added time stays in its packet and future worlds still roll off.
+   const save=segments.size<90&&replaySegments.has(frames);
    const worlds=save&&!reuse&&minute<archiveUntil?new Map():null;
    const stream=progress&&onFrames&&captureFrames&&!reuse&&minute<second;
    if(worlds||stream){

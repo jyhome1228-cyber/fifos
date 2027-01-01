@@ -42,7 +42,9 @@ export function unpackFace(buf){
   for(let j=0;j<3;j++)positions[i*3+j]=view.getInt16(k+j*2,true)/1e5+(j===1?1.65:0);
   for(let j=0;j<2;j++)uv[i*2+j]=view.getUint16(k+6+j*2,true)/65535;
  }
- return {positions,uv,ring,segments:48,index:new Uint16Array(buf,12+n*10,count),image:buf.slice(offset)};
+ // A view here would retain the entire response (including the WebP)
+ // and structured clone would copy it to the fitter on every request.
+ return {positions,uv,ring,segments:48,index:new Uint16Array(buf,12+n*10,count).slice(),image:buf.slice(offset)};
 }
 export async function loadFace(id,signal){
  if(!byId.has(id))throw Error('Unknown model');

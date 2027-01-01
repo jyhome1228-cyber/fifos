@@ -100,6 +100,9 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
  budget.mark(80);ready=false;
  budget.mark(90); // explicit redraw while busy
  assert.equal(budget.busy(110),true);
+ // A continuously polled fence expires on schedule. A suspended
+ // browser is separately covered by the delayed-poll tests below.
+ assert.equal(budget.busy(240),true);
  assert.equal(budget.busy(341),false);
  budget.mark(342);budget.release();budget.release();
  assert.deepEqual(released,[1,2,3,4]);
@@ -154,6 +157,7 @@ test("slow software renderers do not submit a second frame over a pending fence"
  const budget=frameBudget(gl,1200);
  budget.mark(1);
  assert.equal(budget.busy(400),true);
+ assert.equal(budget.busy(1150),true);
  assert.equal(budget.busy(1202),false);
 });
 
@@ -162,9 +166,10 @@ test('three consecutive GPU timeouts stop submissions and signal a single fallba
  const gl={fenceSync:()=>1,clientWaitSync:()=>signal,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){}};
  const budget=frameBudget(gl,250,()=>count++);
  for(const result of [2,2,3,2,2]){
-  signal=result;budget.mark(1);assert.equal(budget.busy(260),false);
+  signal=2;budget.mark(1);assert.equal(budget.busy(130),true);
+  signal=result;assert.equal(budget.busy(260),false);
  }
- budget.mark(300);assert.equal(budget.busy(560),true);
+ budget.mark(300);assert.equal(budget.busy(430),true);assert.equal(budget.busy(560),true);
  assert.equal(count,0);
  await Promise.resolve();
  assert.equal(count,1);
@@ -188,10 +193,27 @@ test('software holds the same fence through a hitch and releases on completion o
  assert.equal(budget.busy(2700),false);
  assert.equal(deleted,1);
  complete=false;budget.mark(2800);
+ assert.equal(budget.busy(6300),true);
  assert.equal(budget.busy(6401),true);
  await Promise.resolve();
  assert.equal(failed,1);
  assert.equal(deleted,2);
+});
+
+test('an absent renderer gets one bounded confirmation window, never an indefinite extension',async()=>{
+ for(const [serial,timeout,first,expiry] of [[false,250,341,461],[false,1200,1202,1322],[true,1200,6401,6521]]){
+  let failed=0,deleted=0;
+  const gl={fenceSync:()=>1,clientWaitSync:()=>2,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){deleted++;}};
+  const gate=frameBudget(gl,timeout,()=>failed++,false,serial);
+  gate.mark(serial?2800:1);
+  assert.equal(gate.busy(first),true);
+  assert.equal(gate.busy(first+60),true);
+  assert.equal(deleted,0);
+  assert.equal(gate.busy(expiry),serial);
+  assert.equal(deleted,1);
+  await Promise.resolve();
+  assert.equal(failed,Number(serial));
+ }
 });
 
 test('high quality bounds a large drawing buffer and keeps ordinary monitors sharp',async()=>{

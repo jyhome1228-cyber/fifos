@@ -1,7 +1,7 @@
 // Player 03 has separate shirt and sleeve surfaces. Give the outer chest
 // and sleeve cap a common moving support, without reparenting the IK arms.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
-import {fitHands} from './hand-rig.mjs?v=hands3';
+import {fitHands} from './hand-rig.mjs?v=hands3-arms6';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 const direction=new T.Vector3();
 
@@ -39,6 +39,13 @@ export function prepareShoulders(skin){
  const {position:p,skinIndex:j,skinWeight:w}=skin.geometry.attributes;
  for(let i=0;i<p.count;i++){
   const y=p.getY(i),x=Math.abs(p.getX(i));
+  // The first exposed ring and the two cuff rows are rigid. Point the
+  // unused second palette slot at the elbow support so the material
+  // can measure the bend with the same two existing matrix fetches.
+  if(p.count===6035&&((i>=2224&&i<2302)||(i>=2729&&i<2807))){
+   if(w.getY(i)===0)j.setY(i,i<2302?19:20);
+   continue;
+  }
   if(y>1.10&&y<1.23){
    const upper=p.getX(i)<0?5:8,near=j.getX(i);
    if((near===upper&&j.getY(i)===upper+1)||(near===upper+1&&j.getY(i)===upper)){
@@ -69,28 +76,21 @@ export function prepareShoulders(skin){
    // Carry the sleeve around the arm, easing in the pull of the
    // collar over four rows. Mixing nearly opposite rotations equally
    // would crush the fabric when the elbow goes above the head.
-   const t=.115*smooth(1.393,1.50,y);
+   const t=y>1.46?.165:.115*smooth(1.393,1.50,y);
    const side=p.getX(i)<0?-1:1;
-   // The scanned sleeve centre sits outside the arm axis by about 3 cm
-   // after sculpting. Centre the upper rings and tilt them perpendicular
-   // to the upper arm, tapering to zero before the cuff.
-   const roll=smooth(1.28,1.38,y)*(1-smooth(1.442,1.486,y));
-   const d=x-(.186+.40*(1.435-y));
    if(y>1.46){
-    // Sink the closed end of each sleeve beneath the shoulder, so
-    // its flat end cannot emerge as a ledge when the arm rolls.
-    const rim=x-(side<0?.157:.160);
-    p.setXYZ(i,side*(x-.010-.46*rim),y-.012+.10*rim,(p.getZ(i)+.006)*.54-.006);
-   }else{
-    const round=.10*smooth(1.31,1.385,y)*(1-smooth(1.418,1.46,y));
-    const inset=smooth(1.407,1.452,y);
-    p.setXYZ(i,side*(x+roll*(.13*d-.031)-round*d-inset*.005),y+roll*d*.30-inset*.004,(p.getZ(i)+.006)*(1-round)-.006);
+    // Only tuck the hidden closing disk. A high disk swings out
+    // through the back during a clap. Keep it close to the pivot
+    // and taper inwards without narrowing the visible sleeve.
+    const centre=side<0?.157:.160,rim=x-centre;
+    p.setXYZ(i,side*(centre-.025+.24*rim),y-.037+.10*rim,(p.getZ(i)+.006)*.24-.006);
    }
    j.setXY(i,arm,cap);w.setXY(i,1-t,t);
   }else if(j.getX(i)===3&&w.getX(i)===1){
    // The clavicle hinges by the sternum. Pull the outer chest
    // and shoulder blade with it, fading toward the ribs and neck.
-   const t=.91*smooth(.046,.191,x)*smooth(1.295,1.47,y);
+   const underarm=smooth(.112,.174,x)*(1-smooth(.030,.090,Math.abs(p.getZ(i)+.006)));
+   const t=.91*smooth(.046,.191,x)*smooth(1.295-.035*underarm,1.47,y);
    j.setXY(i,3,cap);w.setXY(i,1-t,t);
   }
  }
@@ -103,6 +103,13 @@ export function poseShoulders(slot){
   const arm=b[i?8:5],cap=b[17+i],side=i?1:-1;
   const hinge=b[19+i],fore=b[i?9:6];
   hinge.quaternion.fromArray(hinge.userData.rest).slerp(fore.quaternion,.5);
+  // Round the inside of the elbow. Move only the skin support toward
+  // the angle bisector. It is a sibling of the forearm, so fingers and
+  // contacts keep their exact position. Twist alone does not drive it.
+  direction.set(0,1,0).applyQuaternion(fore.quaternion);
+  const bend=smooth(.12,1.63,1-direction.y);
+  direction.y-=1;
+  hinge.position.copy(fore.position).addScaledVector(direction,.0085*bend);
   // Arm +Y points at the elbow. Use the final chest-local direction,
   // never the previous frame, so replays and substitutions do not drift.
   direction.set(0,1,0).applyQuaternion(arm.quaternion);

@@ -547,7 +547,7 @@ console.log('PASS: 96 exact phase-6 pixel outputs, repeated expression cache and
 // Exercise the regular jersey/face atlas as well as the close-up patch.
 // The first live shader upload calls applyLook at both compact and full size.
 const {applyLook,prepareLook}=await import('../game/player-look.mjs');
-const atlasHash=createHash('sha256');
+const atlasHash=createHash('sha256'),unchanged=createHash('sha256');
 for(const width of [256,512]){
  const height=Math.round(1199*width/1312),data=new Uint8ClampedArray(width*height*4);
  for(let i=0;i<data.length;i+=4){data[i]=100+(i*13)%140;data[i+1]=65+(i*19)%110;data[i+2]=35+(i*7)%100;data[i+3]=255;}
@@ -557,10 +557,25 @@ for(const width of [256,512]){
   const image={width,height,data:data.slice()};
   applyLook(ctx,look,image,regions);
   atlasHash.update(image.data);
+  // Only the two projected arm strips can change. The rest of the atlas,
+  // including both neck islands and all hair, must match the prior build.
+  for(let j=0;j<height;j++){
+   const y=(j+.5)*1199/height;
+   if(y<=375||y>=586)continue;
+   for(let i=0;i<width;i++){
+    const x=(i+.5)*1312/width,d=Math.abs(x-(x>656?983:327));
+    if(d>124&&Math.abs(d-155-(y-360)*.48)<49){
+     const k=(j*width+i)*4;
+     image.data.fill(0,k,k+3);
+    }
+   }
+  }
+  unchanged.update(image.data);
  }
 }
-assert.equal(atlasHash.digest('hex'),'fb58415134f2e66d03e4bce51e970a51d78114355368874c2a373e3e3cb480b8','regular 256/512 atlas remains phase-6 pixel-identical');
-console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and unchanged baseline pixels');
+assert.equal(unchanged.digest('hex'),'2f045e04419eb569b00f3692f20d464ed9746e99bf1687b33fcff0f3eff4e959','unchanged pixels outside arm strips');
+assert.equal(atlasHash.digest('hex'),'078ef3f1f51774bf4ed698601009898bd40736744c95839a96af086387daedbe','regular 256/512 atlas with matched arm tones');
+console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and localized arm blend');
 
 // The group camera may substitute the existing medium body only where
 // it is a disconnected island. Exercise all three real head paths.
