@@ -18,6 +18,10 @@
  --portal-body-leading:1.65;--portal-heading-leading:1.35;
  --portal-copy-tracking:-.025em;--portal-heading-tracking:-.03em;--portal-label-tracking:-.01em;
  --portal-transition:180ms ease;
+ /* Shared board and editorial typography. */
+ --read-title:24px;--read-heading:18px;--read-list:17px;
+ --read-copy:16px;--read-summary:15px;--read-meta:13px;
+ --read-leading:1.8;--read-inset:clamp(28px,4.7vw,64px);--read-gap:24px;
 }
 body.portal-design{
  margin:0;color:var(--portal-text);background:var(--site-bg);
@@ -91,7 +95,7 @@ body.portal-design{
 .portal-design :is(.mag-masthead,.page-top){margin-bottom:0}
 .portal-design .updates-hero{min-height:120px;padding-block:22px;background:var(--site-navy);color:var(--portal-paper)}
 .portal-design .updates-hero p:last-child{color:#e0e9f2}
-.portal-design :is(.home-content .heading h2,.guide-title h2,.event-heading h2,.info-section h2,.mag-section-head h2,.section-head h2,.reader h2){
+.portal-design :is(.home-content .heading h2,.guide-title h2,.event-heading h2,.info-section h2,.mag-section-head h2,.section-head h2){
  font-size:var(--portal-section-size);line-height:1.4;font-weight:780;letter-spacing:var(--portal-heading-tracking)
 }
 .portal-design :is(.home-guide .guides strong,.home-help .help-links strong,.mag-card h2,.note-title strong,.guide-section h3,.support-grid h3){
@@ -191,15 +195,13 @@ body.portal-design{
  .portal-design .mag-main,.portal-design .guide-layout,.portal-design .info-container{padding-inline:var(--site-pad)}
  .portal-design .guide-hero{margin-inline:var(--site-pad)}
  .portal-design .home-content .portal-panel,.portal-design .guide-section,.portal-design .info-section,.portal-design .directory-workspace{padding:var(--portal-panel-pad)}
- .portal-design .home-news .home-note-copy p{font-size:12px}
  .portal-design .board-tools{padding:10px;gap:8px}
  .portal-design .note-filters button{font-size:13px;padding-inline:10px}
- .portal-design .note-search input,.portal-design .mag-search-wrap input,.portal-design .directory-field input,.portal-design .directory-field select,.portal-design .home-world .filters select{font-size:16px}
+ body.portal-design :is(.note-search input,.mag-search-wrap input,.directory-field .field,.home-world .filters select){font-size:16px}
  .portal-design .reader header,.portal-design .reader .note-body{padding:var(--portal-panel-pad)}
  .portal-design .portal-subtabs a{font-size:13px}
  .portal-design .mag-card p{font-size:13px}
  .portal-design .mag-section-head{padding-bottom:8px}
- .portal-design .guide-section p,.portal-design .guide-section li{font-size:14px}
  .portal-design .directory-field .field{padding-inline:8px}
  .portal-design .directory-subnav a{font-size:12px}
 }
@@ -379,7 +381,7 @@ body.portal-design .reader .support-grid p{padding:0;margin:0;max-width:none;tex
  .portal-design .reader .support-grid{grid-template-columns:1fr;gap:10px}
  .portal-design .reader .support-grid article{padding:16px}
  .portal-design .reader .note-link{margin-top:16px;font-size:13px}
- .portal-design .reader>a{margin-block:14px;font-size:13px}
+ .portal-design .reader>a{margin-block:14px}
  .portal-design .guide-actions{margin-top:16px;gap:8px}
  .portal-design .guide-actions>a{font-size:13px;padding-inline:12px}
 }
@@ -411,8 +413,6 @@ body.portal-design{background:#edf2f5}
 .portal-design .board-list .note .entry:hover{background:#edf3f7;box-shadow:none}
 .portal-design .board-list .note .entry{padding-block:16px}
 .portal-design .reader{border:1px solid var(--site-line);overflow:hidden}
-.portal-design .reader header h2{font-size:clamp(20px,2vw,26px);line-height:1.4}
-.portal-design .reader .note-body :is(p,li){font-size:15px;line-height:1.8}
 .portal-design .reader .note-link,.portal-design .board-list .note-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--portal-field);border-radius:4px;text-decoration:none;color:#173854;background:#fff;box-shadow:none}
 .portal-design :is(.reader,.board-list) .note-link:hover{background:#edf3f7;border-color:#54718a;color:#173854;text-decoration:none}
 .portal-design .reader>a{background:#173854;color:white;border:1px solid #173854;min-height:44px}
@@ -464,6 +464,39 @@ body.portal-design{background:#edf2f5}
  .portal-design.home-page .home-news .portal-notes>a.home-note-lead{padding:12px 6px}
  .portal-design.home-page .home-world .home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .portal-design.home-page .home-world .countries{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
- .portal-design .reader .note-body :is(p,li){font-size:14px}
  .portal-design .board-list .note .entry{padding-block:12px}
+}
+
+
+@media(max-width:760px){
+ :root{--read-title:20px;--read-heading:17px;--read-list:16px;--read-copy:15px;--read-summary:14px;
+       --read-meta:12px;--read-leading:1.75;--read-inset:18px;--read-gap:20px}
+}
+.portal-design .reading-unit{display:inline-block;max-width:100%;vertical-align:baseline;line-height:inherit;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.portal-design :is(.updates-hero,.mag-masthead,.page-top) p:last-child{font-size:var(--read-summary);line-height:1.65;max-width:66em;text-wrap:pretty}
+.portal-design .updates-hero h1,.portal-design .mag-masthead h1{font-weight:730;margin-bottom:6px}
+.portal-design.home-page .home-news .portal-notes>a{padding:12px 16px;gap:12px;grid-template-columns:74px minmax(0,1fr) auto}
+.portal-design.home-page .home-news .portal-notes>a.home-note-lead{padding:16px}
+.portal-design.home-page .home-news .portal-notes strong{font-size:15px;font-weight:650;line-height:1.45;letter-spacing:-.03em}
+.portal-design.home-page .home-news .portal-notes .home-note-lead strong{font-size:var(--read-list);font-weight:700}
+.portal-design.home-page .home-news .home-note-copy p{font-size:14px;line-height:1.65;text-wrap:pretty}
+.portal-design.home-page .home-news :is(.note-category,time){font-size:var(--read-meta);line-height:1.5;white-space:nowrap}
+@media(max-width:620px),(min-width:761px) and (max-width:990px){
+ .portal-design.home-page .home-news .portal-notes>a,.portal-design.home-page .home-news .portal-notes>a.home-note-lead{
+  padding:14px;gap:6px 12px;grid-template-columns:1fr auto;align-content:center
+ }
+ .portal-design.home-page .home-news .home-note-copy{grid-area:2/1/auto/-1}
+ .portal-design.home-page .home-news .portal-notes time{grid-area:1/2}
+}
+.portal-design .mag-card .mag-card-copy{padding:20px;gap:8px}
+.portal-design .mag-card .mag-card-copy h2{font-size:var(--read-list);font-weight:700;line-height:1.45;letter-spacing:-.03em}
+.portal-design .mag-card .mag-card-copy p,.portal-design .mag-lead .mag-lead-copy p{font-size:var(--read-summary);line-height:1.65}
+.portal-design .mag-article-head h1{font-size:clamp(24px,2.2vw,32px);line-height:1.4;font-weight:730}
+.portal-design .mag-article-head>p,.portal-design .mag-article-body p{font-size:var(--read-copy);line-height:var(--read-leading);letter-spacing:-.025em}
+.portal-design .mag-article-body section{gap:12px}
+.portal-design .mag-article-body section h2{font-size:calc(var(--read-heading) + 2px);font-weight:700;line-height:1.5}
+.portal-design .mag-card:hover h2,.portal-design .mag-lead:hover h2,.portal-design .portal-magazine-list a:hover strong{text-decoration:none;color:#315b80}
+@media(max-width:760px){
+ .portal-design .mag-card .mag-card-copy{padding:16px}
+ .portal-design .mag-filters button:first-child{grid-column:1/-1}
 }

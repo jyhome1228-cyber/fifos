@@ -34,33 +34,21 @@ img.fe-image-failed{object-fit:contain;background:#e5ebf1;color:transparent}.vis
  .fe-nav-column{padding-inline:8px}
 }
 
-/* Keep short Korean descriptions balanced and protect long links on narrow screens. */
-body.portal-design :is(main, .portal-main, .reader, .rival-card, .history) :is(p,li,.note-body,.hero-desc,.home-note-copy,.story,.rival-title),
-body.portal-design :is(.hero-desc,.rival-card p,.history p,.note-body p,.guide-section p,.info-section p) {
+/* Balance short headings only. Korean prose should fill the available line. */
+body.portal-design :where(main, .portal-main, .reader, .rival-card, .history)
+ :where(p,li,figcaption,summary,.note-body,.hero-desc,.home-note-copy,.story,.rival-title,.note-title,.guide-flow span,.event-teaser small) {
   word-break:keep-all;
   overflow-wrap:anywhere;
+  line-break:strict;
   text-wrap:pretty;
-  line-break:strict;
 }
-body.portal-design :is(main,article,section) :is(h1,h2,h3,h4,.note-title,.hero-message,.rival-title),
-body.portal-design :is(main, .portal-main, .reader, .rival-card) :is(.hero-desc,.home-note-copy p,.rival-card p,.guide-three p,.guide-feature-copy p,.home-guide p,.event-help p,.guide-hero-copy p,.guide-steps p,.guide-start-rules p,#match p,.guide-flow span,.guide-feature-pack p,.guide-trade p,.guide-compare p,.reader p,.support-grid p,#environment p) {
+body.portal-design :where(main,article,section)
+ :where(h1,h2,h3,h4,.note-title strong,.home-note-copy strong,.hero-message,.rival-title,.hero-desc,.guide-hero-copy p) {
   word-break:keep-all;
   overflow-wrap:anywhere;
-  text-wrap:balance;
-}
-
-/* Short Korean descriptions also occur outside paragraph tags. */
-body.portal-design :is(.guides a div > span, .guides a strong, .home-note-copy strong,
- .entry .note-title > span, .entry .note-title > strong,
- .event-teaser small, .event-content p, .event-details p, .event-details li, .updates-hero p,
- .guide-title p, .guide-reward p, .guide-footnote, .guide-match-views p,
- .guide-section li, .guide-faq summary, .guide-final p, .support-grid li,
- .mag-card-copy p, .mag-lead-copy p, .home-magazine-lead p, .fe-footer p) {
-  word-break:keep-all;
   line-break:strict;
-  overflow-wrap:anywhere;
   text-wrap:balance;
 }
-body.portal-design :is(.reader,.note-body,.guide-section,.support-grid,.mag-main) :is(a[href],code) {
+body.portal-design :where(.reader,.note-body,.guide-section,.support-grid,.mag-main) :is(a[href],code) {
   overflow-wrap:anywhere;
 }
