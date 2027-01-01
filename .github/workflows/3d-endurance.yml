@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/3d-endurance.yml'
       - 'tests/match-endurance-browser.test.mjs'
+      - 'tests/pitch-resolution.test.mjs'
 permissions:
   contents: read
 concurrency:

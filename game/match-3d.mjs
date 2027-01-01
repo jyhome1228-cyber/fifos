@@ -183,7 +183,7 @@ export function huddleZoom(mode,reduced){
  return !reduced&&mode!=='wide'&&mode!=='goal';
 }
 // Never retry a large backing store on the next match after a lost context.
-let graphicsFault=false;
+let graphicsFault=false,smallSurface=null;
 function touchScreen(){
  return window.navigator.maxTouchPoints>0&&Math.min(window.innerWidth,window.innerHeight)<760;
 }
@@ -990,11 +990,14 @@ export function kickoffQuality(width,device,quality='auto'){
 }
 // All ratios are backing pixels per CSS pixel. Apply the same bounds on
 // mount, fullscreen changes, orientation changes and subsequent samples.
-export function pitchResolution(w,h,dpr,{mobile=false,full=false,guarded=false,software=false,recovery=false}={}){
+export function pitchResolution(w,h,dpr,{mobile=false,full=false,guarded=false,software=false,recovery=false,previous=null}={}){
  w=Math.max(1,w);h=Math.max(1,h);
  const cap=(density,maxWidth,area)=>Math.min(dpr||1,density,maxWidth/w,Math.sqrt(area/(w*h)));
  if(recovery){
-  const safe=Math.min(renderBudget(w,true),cap(1,460,mobile?420000:600000));
+  // A previously rendered, small inset can keep its exact density on
+  // the first retry. Never reuse a fullscreen, rotated or discarded buffer.
+  const same=previous?.w===w&&previous.h===h&&previous.ratio>0&&previous.ratio<=cap(1,500,150000);
+  const safe=same?previous.ratio:Math.min(renderBudget(w,true),cap(1,460,mobile?420000:600000));
   return {start:safe,floor:safe,top:safe};
  }
  if(software){
@@ -1029,8 +1032,13 @@ export function resolutionSample(sample,{fps,p95,frames,busy,protectedView}){
 }
 export function resolutionStep(ratio,direction,bounds){
  if(!direction)return ratio;
- const next=direction<0?Math.max(bounds.floor,ratio*.94):Math.min(bounds.top,ratio*1.06);
+ // A restored pitch can be below its ordinary floor. Never leap up to
+ // that floor on a slow frame. Return in the same bounded steps as usual.
+ const next=direction<0?Math.max(Math.min(ratio,bounds.floor),ratio*.94):Math.min(bounds.top,ratio*1.06);
  return Math.abs(next-ratio)>1e-6?next:ratio;
+}
+export function canRestoreDetail(rendered,elapsed,healthy,discarded){
+ return !discarded&&rendered>=450&&elapsed>=30000&&healthy>=4;
 }
 export function holdResolution(model,options,closeView){
  return !!(options.paused||options.forceFrame||options.orderPending||options.medical||
@@ -1712,11 +1720,12 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  let compact=auto&&(mobile||guarded||host.clientWidth<640||!initial.antialias);
  let stableWindows=0,slowWindows=0,recoverUntil=0,overruns=0,severe=false;
  const samples={stable:0,strained:0};
- let gpuFrames=0,waitedGPU=false,heldWindow=false;
+ let gpuFrames=0,waitedGPU=false,heldWindow=false,firstPresented=null;
  let bounds;
  const measure=(w,h)=>pitchResolution(w,h,window.devicePixelRatio,{
   mobile,guarded,full:!!host.closest?.(".fe-focus"),software:fallbackGPU,
-  recovery:graphicsFault||document.wasDiscarded
+  recovery:graphicsFault||document.wasDiscarded,
+  previous:retrying&&!document.wasDiscarded&&!host.closest?.(".fe-focus")?smallSurface:null
  });
  // A delayed animation callback can be caused by JS, layout or the OS.
  // Spread nonessential work now, without clearing the drawing buffer.
@@ -2082,7 +2091,7 @@ function applyConstants(avatar,constants){
   return true;
  }
  function resolution(r){
-  const value=clamp(r,bounds.floor,bounds.top);
+  const value=clamp(r,Math.min(pixelRatio,bounds.floor),bounds.top);
   if(value===pixelRatio)return;
   const start=performance.now();pixelRatio=value;refreshSize();
   peakResize=Math.max(peakResize,performance.now()-start);
@@ -2109,7 +2118,10 @@ function applyConstants(avatar,constants){
   const contextLost=!!e||renderer?.getContext().isContextLost()===true;
   // An overdue fence on a live context only guards this pitch's retry.
   // Reserve the persistent small recovery buffer for an actual loss.
-  if(contextLost)graphicsFault=true;
+  if(contextLost){
+   smallSurface=!graphicsFault&&rendered&&!host.closest?.(".fe-focus")?{w:width,h:height,ratio:pixelRatio}:null;
+   graphicsFault=true;
+  }
   onError?.(Object.assign(Error(contextLost?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'),{code:'PITCH_GPU_LOST',contextLost}));
  }
  let medics;
@@ -4609,6 +4621,7 @@ function applyConstants(avatar,constants){
     if(waitedGPU||after-submitStarted>=28)gpuFrames++;
    }
    waitedGPU=false;
+   firstPresented??=now;
    lastDisplay=stamp;lastDraw=now;force=false;
    if(now-metricAt>=1200||auto&&frameTimes.length>=4&&now-metricAt>420){
     if(frameTimes.length){
@@ -4624,6 +4637,11 @@ function applyConstants(avatar,constants){
       if(stableWindows>=3)severe=false;
       const direction=resolutionSample(samples,{fps:metrics.fps,p95:metrics.p95,
        frames:times.length,busy:gpuFrames,protectedView:heldWindow||protect});
+      if(graphicsFault&&direction>0&&!recoveringGPU&&
+         canRestoreDetail(rendered,now-firstPresented,stableWindows,document.wasDiscarded)){
+       graphicsFault=false;smallSurface=null;
+       bounds=measure(width,height);
+      }
       if(direction&&!pendingRatio&&(direction<0||!recoveringGPU)){
        const next=resolutionStep(pixelRatio,direction,bounds);
        if(next!==pixelRatio)pendingRatio=next;

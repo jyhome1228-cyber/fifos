@@ -1,11 +1,38 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {pitchResolution,holdResolution,resolutionStep,resolutionSample} from '../game/match-3d.mjs';
+import {pitchResolution,holdResolution,resolutionStep,resolutionSample,canRestoreDetail} from '../game/match-3d.mjs';
 
 const hardware={full:true},phone={mobile:true};
 const good={fps:30,p95:37,frames:14,busy:0};
 const slow={fps:17,p95:100,frames:8,busy:5};
 const fresh=()=>({strained:0,stable:0});
+test('a context reset retains a small live inset but never restores oversized or rotated pixels',()=>{
+ for(const [w,h] of [[1100,619],[350,209]]){
+  const ratio=pitchResolution(w,h,1,{software:true}).start;
+  const previous={w,h,ratio},recovery=true;
+  const safe=pitchResolution(w,h,1,{recovery});
+  assert.equal(pitchResolution(w,h,1,{recovery,previous}).start,ratio);
+  assert.deepEqual(pitchResolution(w,h,1,{recovery,previous:{w:h,h:w,ratio}}),safe);
+  assert.deepEqual(pitchResolution(w,h,1,{recovery,previous:{w,h,ratio:2}}),safe);
+ }
+ const previous={w:500,h:700,ratio:1};
+ assert.deepEqual(pitchResolution(500,700,1,{recovery:true,previous}),pitchResolution(500,700,1,{recovery:true}));
+});
+test('return to normal density requires sustained rendering and never upscales a slow frame',()=>{
+ for(const args of [[449,30000,4,false],[450,29999,4,false],[450,30000,3,false],[450,30000,4,true]])
+  assert.equal(canRestoreDetail(...args),false);
+ assert.equal(canRestoreDetail(450,30000,4,false),true);
+ const safe=pitchResolution(1440,810,1,{recovery:true}),normal=pitchResolution(1440,810,1,{guarded:true});
+ let ratio=safe.start;
+ assert.ok(ratio<normal.floor);
+ assert.equal(resolutionStep(ratio,-1,normal),ratio);
+ for(let i=0;i<30;i++){
+  const next=resolutionStep(ratio,1,normal);
+  assert.ok(next>=ratio&&next<=ratio*1.06);
+  ratio=next;
+ }
+ assert.equal(ratio,normal.top);
+});
 test('a hitch, a tactical pause and slow CPU frames leave the drawing buffer alone',()=>{
  const history=fresh();
  for(const sample of [slow,slow,{...slow,protectedView:true},slow,slow,good,{...slow,frames:2},
