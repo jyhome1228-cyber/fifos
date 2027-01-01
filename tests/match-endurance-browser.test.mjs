@@ -63,7 +63,7 @@ async function openBuild(){
   const html=res.ok()?await res.text():'';
   await res.dispose();
   const urls=Array.from(html.matchAll(/(?:src|href)="\.\/([^"]+\?v=[^"]+)"/g),m=>m[1]);
-  if(entry.every(name=>urls.some(u=>compatible(name,u)))){
+  if((!title||html.includes("data-other-pitch"))&&entry.every(name=>urls.some(u=>compatible(name,u)))){
    log('ORIGIN',{url:url.href,commit:process.env.GITHUB_SHA});
    await page.goto(target.href,{waitUntil:'domcontentloaded'});
    return;
@@ -193,13 +193,14 @@ async function reloadMenu(target,minute){
  const status=await title.evaluate(async id=>{
   const stage=document.querySelector('.career-launch-scene .welcome-image');
   const busy=(await navigator.locks.query()).held.some(l=>l.name==='forza.pitch.0');
-  return {busy,paused:stage?.dataset.welcomePaused==='true',deferred:!!menuClubs&&!leagues.length,
+  return {busy,quietIntro:document.querySelector('#forza-intro')?.hasAttribute('data-other-pitch'),
+   paused:stage?.dataset.welcomePaused==='true',deferred:!!menuClubs&&!leagues.length,
    menu:accountMode==='local'&&!state.career&&
    [...document.querySelectorAll('.career-slot-open[data-save]')].some(el=>el.dataset.save===id)};
  },report.career);
  const row={target,minute,ms:Date.now()-start,...status};
  reloads.push(row);log('MENU',row);
- assert.ok(row.menu&&(!row.busy||row.paused&&row.deferred),'companion should leave the active pitch alone');
+ assert.ok(row.menu&&(!row.busy||row.quietIntro&&row.paused&&row.deferred),'companion should leave the active pitch alone');
 }
 async function runMatch(match){
  await action('simulate');
