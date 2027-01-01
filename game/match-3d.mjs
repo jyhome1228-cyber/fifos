@@ -21,13 +21,13 @@ import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,express
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
-import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
+import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=pose7-outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2';
-import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=pose7-carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2';
+import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=pose7-smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
-import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
+import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pose7-pk22-pk57';
 import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=stream6-balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
@@ -179,12 +179,27 @@ export function preload(quality="auto"){
 }
 // A frame's x/y are normalized pitch coordinates; height is 4 display units/metre.
 // Velocities are normalized per physics second, not wall-clock playback speed.
-export function worldFrame(model){
+export function worldFrame(model,stageCache){
  // Bounce heights are clearance above the grass. Preserve sub-radius
  // hops and ease back to normal boot/glove height at the sample edges.
  const h=Math.max(0,(model.ball.height||0)/4);
  const y=Math.max(BALL_RADIUS,h)+Math.min(BALL_RADIUS,h)*(model.turfBlend||0);
- return {players:model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)})),ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:y,worldZ:(model.ball.y-.5)*68}};
+ const cache=model.penalty?.staging&&stageCache;
+ let players=cache&&cache.get(model.players);
+ if(players){
+  // A penalty setup only changes the four motion channels of each
+  // roster entry. Don't retain the source frame in the world copy.
+  for(let i=0;i<players.length;i++){
+   const p=model.players[i],q=players[i];
+   q.x=p.x;q.y=p.y;q.vx=p.vx;q.vy=p.vy;
+   q.worldX=(p.x-.5)*105;q.worldZ=(p.y-.5)*68;
+   q.speed=Math.hypot((p.vx||0)*105,(p.vy||0)*68);
+  }
+ }else{
+  players=model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)}));
+  if(cache)cache.set(model.players,players);
+ }
+ return {players,ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:y,worldZ:(model.ball.y-.5)*68}};
 }
 // Apply a goal reaction to the display copy only. The engine's next packet
 // is the restart, not a backwards pass from inside the net.
@@ -211,8 +226,19 @@ export function goalRun(snap,celebration,reduce=false){
  if(reduce)return scorer;
  const sx=scorer.worldX,sz=scorer.worldZ;
  const distance=(p,x,z)=>Math.hypot(p.worldX-x,p.worldZ-z);
- const mates=snap.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=='GK')
-  .sort((a,b)=>distance(a,sx,sz)-distance(b,sx,sz)).slice(0,3);
+ // Keep just the three nearest teammates. The order of equal distances
+ // determines the shoulder and portrait slot, so ties stay in lineup order.
+ const mates=[],gaps=[];
+ for(const p of snap.players){
+  if(p===scorer||p.side!==e.side||p.position==='GK')continue;
+  const d=distance(p,sx,sz);
+  let i=mates.length;
+  while(i>0&&d<gaps[i-1]){
+   if(i<3){mates[i]=mates[i-1];gaps[i]=gaps[i-1];}
+   i--;
+  }
+  if(i<3){mates[i]=p;gaps[i]=d;}
+ }
  // Read the frozen defensive line before the scorer and markers coast.
  // Keep the first marker and at most one nearby cover player, never the
  // keeper. A spot kick or a direct free kick has no runner to flag.
@@ -331,7 +357,9 @@ export function goalRun(snap,celebration,reduce=false){
  // Use the actual neighbouring torsos for the hand approach. No contact
  // animation is allowed to reach through a third player's body.
  const target=(p,weight)=>({id:p.id,x:p.worldX,z:p.worldZ,height:p.profile?.heightCm||p.heightCm||179,width:p.huddleWidth,weight});
- const nearby=snap.players.filter(q=>group.some(p=>distance(q,p.worldX,p.worldZ)<2.2)).map(q=>target(q,1));
+ // Avoid a square root for distant pairs, preserving the exact near test.
+ const nearby=snap.players.filter(q=>group.some(p=>Math.abs(q.worldX-p.worldX)<2.2&&
+  Math.abs(q.worldZ-p.worldZ)<2.2&&distance(q,p.worldX,p.worldZ)<2.2)).map(q=>target(q,1));
  for(const p of group){
   let gap=Infinity;
   for(const q of nearby)if(q.id!==p.id)gap=Math.min(gap,Math.hypot(q.x-p.worldX,q.z-p.worldZ)/((q.width+p.huddleWidth)*.5));
@@ -1111,7 +1139,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const fitHair=hairFitter(collect);
  // One compressed face per selected match identity. Queue fitting off the
  // draw path and discard stale work after a substitution or renderer reset.
- const library=new Map(),fitQueue=[];
+ const library=new Map(),fitQueue=[],stageCache=new WeakMap();
  let groupLayout=null;
  // Decode a single close-up asset at a time. A cut to a goal huddle
  // should never start several large image decodes on the same frame.
@@ -1142,7 +1170,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  function scheduleFit(){
   if(disposed||scheduled||fitBusy||!fitQueue.length)return;
   scheduled=true;
-  const run=()=>{
+  const run=deadline=>{
    scheduled=false;if(disposed)return;
    const job=fitQueue.shift(),{slot,look,entry}=job;
    const valid=()=>!disposed&&slot.look===look&&slot.faceRequested===look;
@@ -1183,7 +1211,19 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
     fitter.onmessageerror=retry;
     fitTimer=setTimeout(retry,4000);
     fitter.postMessage({fit:base.attributes.position.array,face:entry.data});
-   }catch{retry();}
+   }catch{retry();return;}
+   // Decoding the WebP does not put it on the GPU. Use the idle time
+   // while the worker fits this exact head to separate its texture upload
+   // from its first mesh upload. With a busy fence or an expired deadline
+   // leave the normal first-use path intact. A shared map only needs this once.
+   if(!entry.uploaded&&deadline&&!deadline.didTimeout&&deadline.timeRemaining()>3&&
+      !document.hidden&&!host.hidden&&budget&&!budget.busy(performance.now(),true)){
+    try{
+     renderer.initTexture(entry.material.map);
+     entry.uploaded=true;
+     metrics.facePrefetches=(metrics.facePrefetches||0)+1;
+    }catch{/* An optional upload must not invalidate a successful fit. */}
+   }
   };
   fitHandle=window.requestIdleCallback?window.requestIdleCallback(run,{timeout:180}):setTimeout(run,24);
  }
@@ -1829,6 +1869,10 @@ function applyConstants(avatar,constants){
   const headProgram=collect(players[0].standardMaterial.clone());
   headProgram.side=T.DoubleSide;
   if(players[0].standardMaterial.onBeforeCompile===bindTwoJoints)headProgram.onBeforeCompile=bindTwoJoints;
+  // The expression patch in paintFace uses a single-sided clone, not
+  // the per-player palette or the double-sided approved head program.
+  // Prime it on another player in the existing one-pixel batch.
+  const expressionProgram=portraitSource?collect(players[1].standardMaterial.clone()):null;
   for(let start=0;start<players.length;start+=batchWidth){
    if(stopped()){dispose();return null;}
    const group=players.slice(start,start+batchWidth);
@@ -1847,9 +1891,11 @@ function applyConstants(avatar,constants){
     renderer.render(scene,camera);
     for(const slot of group)slot.skin.geometry=slot.shapes.medium;
     if(start===0)group[0].skin.material=headProgram;
+    if(start===0&&expressionProgram)group[1].skin.material=expressionProgram;
     renderer.render(scene,camera);
    }finally{
     if(start===0)group[0].skin.material=group[0].standardMaterial;
+    if(start===0&&expressionProgram)group[1].skin.material=group[1].standardMaterial;
     for(const slot of group){
      slot.root.visible=false;
      slot.skin.geometry=lods.low;
@@ -2162,7 +2208,9 @@ function applyConstants(avatar,constants){
    const chip=model.release?.chip?model.release:model.trail?.chip?model.trail:null;
    const reduce=(celebration||pk||chip||model.challenge?.penalty||model.official?.point)&&cameraReduced;
    stands?.userData.react(reduce?null:celebration);
-   const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration,reduce):null;
+   // Reactions mutate their own working copy. Never lend a reusable
+   // setup buffer to open play, the kick itself, or a celebration.
+   const snap=worldFrame(model,staging!==null&&!celebration?stageCache:null),scorer=celebration?goalRun(snap,celebration,reduce):null;
    stands?.userData.netFrame(celebration?.event,snap.netHit,cheer/1000,reduce);
    if(pk&&motion)snap.penalty=pk;
    // One marker mirrors the body feint. The cover defender keeps his line.
@@ -2265,6 +2313,17 @@ function applyConstants(avatar,constants){
     if(lead?.look?.id===scorer.id&&lead.look.faceId){
      if(!lead.faceRequested){faceStarts--;requestFace(lead,lead.look);}
      if(!lead.shownHead&&lead.faceGeometry)faceUploads--;
+    }
+   }
+   // The kicker is already known when the referee awards the penalty.
+   // Load only that identity during the walk, before the close camera.
+   // Never inspect the outcome or attach a mesh before the normal LOD cut.
+   if(staging!==null&&motion&&!scorer&&!paused&&!options.orderPending&&
+      !recoveringGPU&&faceStarts>0&&pk.phase!=='approach'){
+    const taker=snap.players.find(p=>p.id===pk.takerId);
+    const lead=taker&&players[(taker.side==='home'?0:11)+taker.index];
+    if(lead?.look?.faceId&&lead.look.id===pk.takerId&&!lead.faceRequested){
+     faceStarts--;requestFace(lead,lead.look);
     }
    }
    // Pose work is bounded independently of display resolution. A delayed
@@ -3270,7 +3329,8 @@ function applyConstants(avatar,constants){
      joints[5][0].rotateZ(-.38*setFeet);
      joints[6][0].rotateZ(.38*setFeet);
      if(setFeet>.001){
-      slot.root.updateMatrixWorld(true);
+      // getWorldPosition updates the boot's chain, including the root.
+      // Shadows refresh the full rig once the floor offset is applied.
       const floor=Math.min(joints[7][0].getWorldPosition(ray).y,joints[8][0].getWorldPosition(ray).y);
       slot.root.position.y+=clamp(.17*scale-floor,-.08,.08)*setFeet;
      }

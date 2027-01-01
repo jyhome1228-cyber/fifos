@@ -165,16 +165,33 @@
   for(const sample of minute){
    if(!sample?.players?.motion)throw Error("Missing replay positions");
   }
-  const store=value=>Object.defineProperty(frames,index,{configurable:true,enumerable:true,writable:true,value});
+  // A progress replay, the final result and later orders may all share
+  // this minute. Decode once, but replace only the slot that was read.
+  let packed=true;
+  function store(value){Object.defineProperty(this,index,{configurable:true,enumerable:true,writable:true,value});}
   Object.defineProperty(frames,index,{
    configurable:true,enumerable:true,
    get(){
-    for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
-    store(minute);
+    if(packed){
+     for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
+     packed=false;
+    }
+    store.call(this,minute);
     return minute;
    },
    set:store
   });
+ }
+ // Avoid invoking every lazy minute getter when extending a live replay.
+ // Descriptors are copied at the same index. Replacing one replay's
+ // slot later does not change its siblings or retain their full arrays.
+ function copyOrderMinutes(target,source,from,to){
+  for(let i=from;i<to;i++){
+   const slot=Object.getOwnPropertyDescriptor(source,i);
+   if(slot?.get)Object.defineProperty(target,i,slot);
+   else target[i]=source[i];
+  }
+  return target;
  }
  function background(args){
   const [home,away,career,fixture,plan,tactic,detail,actions,,previous,onProgress]=args;
@@ -231,7 +248,9 @@
       result.report={...fixture.report,...result.report};
       if(!validPrefix(result))return fail();
       fitness?.expand(trace);
-      onProgress({through,result,trace,frames:previous.slice(0,played).concat(restored.slice(played,through))});
+      const frames=copyOrderMinutes(new Array(through),previous,0,played);
+      copyOrderMinutes(frames,restored,played,through);
+      onProgress({through,result,trace,frames});
       return;
      }
      if(!data.run)return fail();
@@ -244,7 +263,7 @@
      // Reject it and recompute cooperatively before the live commit guard.
      if(!validPrefix(run.result))return fail();
      fitness?.expand(run.trace);
-     for(let i=0;i<played;i++)run.frames[i]=previous[i];
+     copyOrderMinutes(run.frames,previous,0,played);
      // Stop the worker deadline once a valid reply arrives. Rebuild the
      // packed samples in short slices before publishing the new replay.
      clearTimeout(timer);
@@ -312,6 +331,27 @@
  // Key by the live replay, never by a club or score. Only completed
  // segments are reusable. Keep snapshots isolated from added-time mutations.
  const replaySegments=new WeakMap();
+ // Intermediate checkpoints are private inputs to the next spatial
+ // segment. roles() rebuilds skill, lineup, tactical and fitness data
+ // from the new teams. Keep the movement and mental state it inherits,
+ // including the old slot used to position an incoming substitute.
+ function orderCheckpoint(world){
+  const players=world.players.map(p=>({
+   id:p.id,side:p.side,index:p.index,subAt:p.subAt,
+   x:p.x,y:p.y,vx:p.vx,vy:p.vy,tx:p.tx,ty:p.ty,
+   mental:p.mental,styleReads:p.styleReads,errorAt:p.errorAt,
+   think:p.think,drive:p.drive,slipUntil:p.slipUntil,hold:p.hold,
+   burstUntil:p.burstUntil,burstSide:p.burstSide,burstStart:p.burstStart,
+   knock:p.knock,roll:p.roll,cutOffset:p.cutOffset,evade:p.evade,
+   duel:p.duel,duelRead:p.duelRead,duelTrail:p.duelTrail,
+   shieldExit:p.shieldExit,duelCount:p.duelCount,firstTouch:p.firstTouch,
+   runIn:p.runIn,shotCount:p.shotCount,lastShot:p.lastShot
+  }));
+  // Metrics are already in the report. The next minute recomputes
+  // marking assignments and both sides' matchups before movement.
+  return structuredClone({...world,players,metrics:undefined,markTargets:undefined,
+   matchup:undefined,oppositionOrders:undefined});
+ }
  // A tactical instruction can end a segment before the next AI decision.
  // Ship only the requested world, never a whole archive of minute states.
  function segmentThrough(segment,start,end){
@@ -430,7 +470,7 @@
    if(worlds||stream){
     options.onOrderMinute=part=>{
      const through=part.minute;
-     if(worlds&&part.world&&through<endMinute&&through<=archiveUntil)worlds.set(through,structuredClone(part.world));
+     if(worlds&&part.world&&through<endMinute&&through<=archiveUntil)worlds.set(through,orderCheckpoint(part.world));
      if(!stream||through!==first&&through!==second)return;
      const shots=timeline.concat(part.timeline);
      const goals=side=>shots.filter(e=>e.type==="goal"&&e.side===side).length;

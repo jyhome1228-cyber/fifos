@@ -1,5 +1,5 @@
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
-import {reachGloves} from './throw-in.mjs?v=gloves19';
+import {reachGloves} from './throw-in.mjs?v=pose7-outlet17-gloves19';
 
 const rigs=new WeakMap();
 const first=new T.Vector3(),second=new T.Vector3(),point=new T.Vector3(),carry=new T.Vector3();
@@ -42,7 +42,12 @@ export function resetPenaltyPose(slot){
  const rig=rigs.get(slot);
  if(!rig?.active)return;
  if(rig.active===rig.bones)rig.pelvis.position.copy(rig.base);
- for(let i=0;i<rig.active.length;i++)rig.active[i].quaternion.copy(rig.saved[i]);
+ // An idle glance does not change the legs. Avoid invoking Three's
+ // Euler conversion callback for every joint that already matches.
+ for(let i=0;i<rig.active.length;i++){
+  const q=rig.active[i].quaternion;
+  if(!q.equals(rig.saved[i]))q.copy(rig.saved[i]);
+ }
  rig.active=null;
 }
 

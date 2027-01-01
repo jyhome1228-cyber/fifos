@@ -22,7 +22,7 @@ function bind(slot){
  const saved=bones.map(Q);
  const rig={bones,saved,active:false,height:0,restore(){
    if(!rig.active)return;
-   bones.forEach((bone,i)=>{if(bone)bone.quaternion.copy(saved[i]);});
+   bones.forEach((bone,i)=>{if(bone&&!bone.quaternion.equals(saved[i]))bone.quaternion.copy(saved[i]);});
    slot.root.position.y=rig.height;
    rig.active=false;
  }};
@@ -238,8 +238,6 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
  const partners=p.huddle;
  if(!partners?.length||!bones[7])return 0;
  const chest=bones[7];
- chest.updateWorldMatrix(true,false);
- worldToChest.copy(chest.matrixWorld).invert();
  let count=0,used=0;
  const ownX=slot.root.position.x,ownZ=slot.root.position.z;
  for(const partner of partners){
@@ -281,10 +279,8 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
 
 function lookAtPartner(slot,bones,p,primary,t,w,cameraScale){
  if(!p.gaze||!bones[6]||!bones[7])return false;
- const chest=bones[7];
- chest.updateWorldMatrix(true,false);
  gaze.set(p.gaze.x,1.64*clamp(p.gaze.height/179,.84,1.21)*cameraScale,p.gaze.z);
- gaze.applyMatrix4(worldToChest.copy(chest.matrixWorld).invert()).sub(bones[6].position);
+ gaze.applyMatrix4(worldToChest).sub(bones[6].position);
  const yaw=Math.atan2(gaze.x,gaze.z),pitch=Math.atan2(-gaze.y,Math.hypot(gaze.x,gaze.z));
  // Looking across a shoulder is fine; twisting the head backwards isn't.
  // A nearer teammate receives a brief glance even if the scorer faces fans.
@@ -315,7 +311,10 @@ function kneeSlide(slot,bones,t,w){
   bones[i].rotateZ((i===10?1:-1)*.105*w);
  }
  bones[8].rotateX(.12*w);
- slot.root.updateMatrixWorld(true);
+ // Only the two shin/boot pairs inform the landing. Their ancestor
+ // chains include the current pelvis, root scale and knee flexion.
+ bones[12].updateWorldMatrix(true,false);
+ bones[15].updateWorldMatrix(true,false);
  const scale=slot.avatar.scale.x;
  let low=Infinity;
  for(const i of [11,14]){
@@ -509,6 +508,12 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  }
  if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
  if(!primary&&p.join)bones[7]?.rotateX(.045*p.join);
+ // The shoulder reach and gaze share this final torso orientation.
+ // The arm solve below changes only descendants of the chest.
+ if(bones[7]&&(p.huddle?.length||p.gaze&&bones[6])){
+  bones[7].updateWorldMatrix(true,false);
+  worldToChest.copy(bones[7].matrixWorld).invert();
+ }
  if(p.huddle){
   // Settle both hands before applying the actual pat. A free wing-run
   // arm must not swing through the teammate on the opposite shoulder.

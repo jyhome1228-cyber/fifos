@@ -5616,6 +5616,9 @@ function syncSpatialPopup(s){
  const item=s.spatialAlertItem;if(!item)return;
  const age=Math.max(0,popupClock(s)-item.startedAt),span=item.e.type==="offside"?Math.max(2.3*Math.min(1,playbackRate(s.speed)),playbackRate(s.speed)*2.1):popupSpan(item.priority,s.speed);
  if(age>=span){clearSpatialPopup(s);return;}
+ // broadcastAlert clears this dock for a goal; the lower third animates
+ // separately. Keep expiry above, but don't query the empty node each tick.
+ if(item.e.type==="goal"&&s.goalScene)return;
  const node=el.querySelector("#broadcast-pitch-alert");
  // Goals use the separate pitch ribbon. Keep the match-time expiry
  // above, but do not invalidate an empty dock's style every 3D frame.
@@ -6195,8 +6198,11 @@ function spatialLoop(s){
    else s.penaltyRun.after=elapsed>1e-6?elapsed:0;
   }
   pitchController?.spatial?.(s,s.minute,s.spatialProgress,false,ready);
+  // The clock and scorer/kicker stay fixed inside a cut. A new PK
+  // phase explicitly invalidates eventDockAt above.
+  const sameCut=held&&(held===s.goalScene||held===s.penaltyScene);
   syncSpatialPopup(s);
-  if(refresh||s.finished||s.eventDockAt==null||ts-(s.eventDockAt||0)>=120){s.eventDockAt=ts;refreshEventDock(s);}
+  if(refresh||s.finished||s.eventDockAt==null||!sameCut&&ts-s.eventDockAt>=120){s.eventDockAt=ts;refreshEventDock(s);}
   if(s.autoRefresh){s.autoRefresh=false;spatialRefresh(s,true)}else if(refresh||s.finished)spatialRefresh(s,s.finished||priorMinute!==s.minute&&(s.minute===45||s.minute===90));
   if(!s.finished)spatialRAF=window.requestAnimationFrame(step);else {spatialLast=null;beginFulltime(s);}
  };spatialRAF=window.requestAnimationFrame(step);

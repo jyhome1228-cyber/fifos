@@ -131,27 +131,40 @@
   }
   return scene.elapsedMs>=scene.durationMs;
  }
- function sample(scene){
+ function playersAtRestart(scene){
+  return scene.end.players.map(p=>({...p,active:p.id===scene.takerId}));
+ }
+ // Only the live 3D view consumes a frame synchronously and retains its
+ // last sample for redraws. Alternate two private rosters so that sampling
+ // the next pose never writes into that previous frame. Public samples
+ // and replays must remain independently writable.
+ function createSampler(scene){
+  const buffers=[playersAtRestart(scene),playersAtRestart(scene)];
+  let next=0;
+  return ()=>{const players=buffers[next];next=1-next;return sample(scene,players);};
+ }
+ function sample(scene,players=playersAtRestart(scene)){
   const {end,takerId,dir,forward,spot,approach,pickup,pickupYaw,carryYaw,place,back,ref,refStart,
    phase,phaseT:t,elapsedMs:ms,timings}=scene;
   const official={spotX:spot.x/W,point:0,whistle:0};
   const travel=ms-(scene.depart||0),refMs=scene.refMs||3000;
   walk(official,refStart,ref,clamp(travel/refMs),refMs);
-  const players=end.players.map(p=>{
-   const q={...p,active:p.id===takerId};
-   const move=scene.moves.get(p.id);
+  let keeper,taker;
+  for(const q of players){
+   // walk writes x/y and both velocities from the absolute scene time
+   // even for a keeper who has already reached the line.
+   if(q.id===takerId){taker=q;continue;}
+   if(!keeper&&!q.row&&q.side!==scene.event.side)keeper=q;
+   const move=scene.moves.get(q.id);
    if(move?.stop&&travel<0)walk(q,move.a,move.stop,clamp(ms/move.arrive),move.arrive);
    else if(move)walk(q,move.stop||move.a,move.b,clamp((move.stop?travel:ms)/move.ms),move.ms);
-   return q;
-  });
-  const keeper=players.find(p=>!p.row&&p.side!==scene.event.side);
+  }
   if(keeper){
    const ready=clamp((ms-timings.approach-timings.pickup-timings.carry)/1350);
    const rhythm=(ms-scene.durationMs)*.0047;
    keeper.y+=.19*ready*Math.sin(rhythm)/H;
    keeper.vy+=.89*ready*Math.cos(rhythm)/H;
   }
-  const taker=players.find(p=>p.id===takerId);
   let yaw=forward,crouch=0,hold=0,grip=0;
   const ball={...end.ball,carrierId:null,visibility:1,height:0};
   if(phase==="approach"||phase==="pickup"){
@@ -244,5 +257,5 @@
    elapsed:scene.durationMs/1000+sec,spotX:spot.x/W,spotY:spot.y/H,x:p.x,y:p.y,refX:o.x,refY:o.y};
   return model;
  }
- root.FIFOSPenalty={locate,create,advance,sample,run};
+ root.FIFOSPenalty={locate,create,advance,sample:scene=>sample(scene),createSampler,run};
 })(globalThis);
