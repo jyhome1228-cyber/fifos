@@ -143,16 +143,20 @@
     update(0,false);
   }
 
-  // Search replaces the desk inside the workspace, preserving Korean IME focus.
-  // Observe only this boundary so the mobile group buttons return with each result.
-  const squadUpdates = new MutationObserver(mount);
-  let workspace = null;
+  // The dashboard reuses the shell across tabs and the content container
+  // across lineup edits. Observe each replaceable boundary directly, including
+  // the workspace where an IME search replaces only the squad desk.
+  const dashboardUpdates = new MutationObserver(mount);
+  let boundaries = [];
   function mount() {
-    const next = app.querySelector(".squad-board-workspace");
-    if (next !== workspace) {
-      squadUpdates.disconnect();
-      workspace = next;
-      if (workspace) squadUpdates.observe(workspace, {childList:true});
+    const shell = app.querySelector(".career-shell");
+    const content = shell?.querySelector(".career-content");
+    const workspace = content?.querySelector(".squad-board-workspace");
+    const next = [shell, content, workspace].filter(Boolean);
+    if (next.length !== boundaries.length || next.some((node,i) => node !== boundaries[i])) {
+      dashboardUpdates.disconnect();
+      boundaries = next;
+      for (const node of boundaries) dashboardUpdates.observe(node, {childList:true});
     }
     for (const [selector, setup] of [
       [".menu-match, .postmatch-body", reports],

@@ -63,12 +63,12 @@ test("a skilled dribbler changes direction with the marker and avoids a crowded 
 });
 
 test("skill affects the decision, with both successful take-ons and live dispossessions",()=>{
- let beat=0,lost=0;
+ let beat=0,lost=0,pushes=0;
  const moves=new Set();
- function attempts(skill){
+ function attempts(skill,gap){
   let total=0;
   for(const dir of [-1,1])for(let i=0;i<12;i++){
-   const {play,carrier,marker}=scenario({dir,skill,time:i+.2,seed:"carry"+i});
+   const {play,carrier,marker}=scenario({dir,skill,gap,time:i+.2,seed:"carry"+i});
    const frames=play(),find=(f,p)=>f.players.find(q=>q.id===p.id);
    const move=find(frames[1],carrier).duel;
    if(!move)continue;
@@ -76,18 +76,33 @@ test("skill affects the decision, with both successful take-ons and live disposs
    for(const f of frames.slice(1,9)){
     const p=find(f,carrier),q=find(f,marker);
     if(f.ball.carrierId!==carrier.id){
-     if(f.ball.carrierId===marker.id&&f.challenge?.kind==="tackle")lost++;
+     if(f.ball.carrierId===marker.id&&f.challenge?.kind==="tackle"){
+      assert.equal(f.challenge.id,marker.id);
+      assert.equal(f.challenge.victim,carrier.id);
+      lost++;
+     }
      break;
     }
-    assert.ok(Math.hypot((p.x-f.ball.x)*S.W,(p.y-f.ball.y)*S.H)<1.1);
-    if((p.x-q.x)*S.W*dir>.75){beat++;break;}
+    const distance=Math.hypot((p.x-f.ball.x)*S.W,(p.y-f.ball.y)*S.H);
+    const ahead=(p.x-q.x)*S.W*dir;
+    // A runner who has already beaten the marker may start a sprint
+    // between samples. Keep the tight-touch limit throughout the duel.
+    if(p.duel?.knockDuration){
+     assert.ok(ahead>.75&&p.duel.knockAge>=0&&p.duel.knockAge<p.duel.knockDuration);
+     assert.ok(f.motions?.some(m=>m.id===carrier.id&&m.key==="sprint"));
+     assert.ok((f.ball.x-p.x)*dir>0&&distance<1.8&&f.ball.height===0);
+     pushes++;
+    }else assert.ok(distance<1.1);
+    if(ahead>.75){beat++;break;}
    }
   }
   return total;
  }
- assert.ok(attempts(95)>attempts(56));
+ // At five metres the fullback can arrive late and foul instead of
+ // winning the ball. Also exercise a closer, clean tackling window.
+ for(const gap of [5,4.5])assert.ok(attempts(95,gap)>attempts(56,gap));
  assert.ok(moves.has("feint")&&moves.has("cut"));
- assert.ok(beat>0&&lost>0);
+ assert.ok(beat>0&&lost>0&&pushes>0);
 });
 
 

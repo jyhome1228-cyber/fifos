@@ -7,11 +7,12 @@ const listeners=new Map(),node={setAttribute(){},innerHTML:"",dataset:{},style:{
  return {addEventListener(){},showModal(){},querySelector(sel){return sel==="button"?{addEventListener(){},focus(){}}:null}};
 }};
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
-let clock=0,timerCount=0;const timers=new Map();
-const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,requestAnimationFrame(fn){fn(clock)},setTimeout(fn,ms){
+let clock=0,timerCount=0,inPaint=false;const timers=new Map();
+const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,requestAnimationFrame(fn){const previous=inPaint;inPaint=true;try{fn(clock)}finally{inPaint=previous}},setTimeout(fn,ms){
  const id=++timerCount;timers.set(id,fn);
- // Flush the deferred round setup after first paint, keeping timed UI cues on the fake clock.
- if(ms===0&&ctx.__pm?.state().page==="match-loading")queueMicrotask(()=>{if(timers.delete(id))fn()});
+ // Flush the deferred kickoff setup and quick-result save after first paint.
+ // Keep all timed UI cues on the fake clock.
+ if(ms===0&&(ctx.__pm?.state().page==="match-loading"||inPaint))queueMicrotask(()=>{if(timers.delete(id))fn()});
  return id;
 },clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
 for(const n of ["referees","engine","competitions","world-season","legendary-league","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);

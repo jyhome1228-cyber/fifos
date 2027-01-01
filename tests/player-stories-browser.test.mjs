@@ -25,15 +25,24 @@ try{
   const teamId=leagueId+'-A',playerId=teamId+'-01';
   const mobile=w===390,page=await browser.newPage({viewport:{width:w,height:920},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(String(e)));
+  const pageSize=mobile?8:40; // Four complete rows at the tested mobile and desktop widths.
   await page.goto(base+'/database/#players/'+leagueId,{waitUntil:'domcontentloaded'});
   await page.locator('#player-results .player-card').first().waitFor({timeout:120000});
-  assert.equal(await page.locator('#player-results .player-card').count(),10);
+  assert.equal(await page.locator('#player-results .player-card').count(),pageSize);
   assert.equal(await page.locator('#player-results .fe-story-dossier,#player-results .fe-talent').count(),0);
   const first=await page.locator('#player-results .player-card').first().getAttribute('data-player');
   await page.locator('#pagination [data-page="1"]').click();
-  assert.equal(await page.locator('#player-results .player-card').count(),10);
+  assert.equal(await page.locator('#player-results .player-card').count(),pageSize);
   assert.notEqual(await page.locator('#player-results .player-card').first().getAttribute('data-player'),first);
   await page.locator('#pagination [data-page="-1"]').click();
+  assert.equal(await page.locator('#player-results .player-card').first().getAttribute('data-player'),first);
+  if(leagueId===checkedLeagues[0]){
+   await page.locator('[data-view-scope="players"][data-player-view="table"]').click();
+   assert.equal(await page.locator('#player-results tbody tr').count(),10);
+   await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
+   assert.equal(await page.locator('#player-results .player-card').count(),pageSize);
+   assert.equal(await page.locator('#player-results .player-card').first().getAttribute('data-player'),first);
+  }
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);

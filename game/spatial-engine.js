@@ -4242,13 +4242,26 @@
   // Cutting in on the instep gives a longer path to the far corner.
   // If the keeper already covers it, leave the near post available.
   const insideBoot=!set&&!one&&dy>5&&strong===flank&&c.clear&&c.pressure>2.4;
+  // A free shot just inside 20 m should not scatter more than twice as
+  // much as the same shot from one step farther back. Blend the planted
+  // approach into the distance technique, preserving pressure and weak foot.
+  const clearSpread=lerp(.62,.30,ease((d-15)/5));
   const sign=Math.abs(projected)>(insideBoot?.82:.32)?-Math.sign(projected):c.dy>2?-Math.sign(origin.y-34):rng()<.5?-1:1,
    aim=34+sign*(pk?2.3+rng()*.55:one?1.85+rng()*.85:1.45+rng()*1.35),
    error=(rng()+rng()-1)*mentalFor(p,w,c.pressure,pk?1:one?.75:fk?.45:.15).error*(pk?2.35+(80-accuracy)*.035:one?7.0+(82-accuracy)*.10+d*.10:fk?6.6+(80-accuracy)*.10+d*.08:header?10.6+(85-airAccuracy)*.12+d*.14:9.5+(85-accuracy)*.13+d*.14+(c.pressure<3?2.0:0)),
-   spread=one?clamp(.43+(80-accuracy)*.003+(c.pressure<3?.06:0),.29,.55):insideBoot?.48:long?(c.clear?.30:.42):fk?clamp(.54+(d-24)*.009,.48,.63):!set&&c.clear?.75:0,
+   spread=one?clamp(.43+(80-accuracy)*.003+(c.pressure<3?.06:0),.29,.55):insideBoot?Math.min(.48,clearSpread):long?(c.clear?.30:.42):fk?clamp(.54+(d-24)*.009,.48,.63):!set&&c.clear?clearSpread:0,
    point={x:p.dir>0?W:0,y:aim+error*(!set&&weakFootPressure(w,p)?1+.08*(root.FIFOSPlayerTraits?.weakFoot(p)??1):1)*(spread?spread*w.dispersion:pk?1:w.dispersion*(header?1.38-(airAccuracy-75)*.008:(1.43-(accuracy-75)*.006)))};
   // An unguarded tap-in needs a compact push, not a full-power drive.
   const sitter=!pk&&!fk&&!header&&c.clear&&c.forward<8&&dy<5&&c.pressure>1.6;
+  // A specialist with room to plant can pick out the exposed corner.
+  // Narrow the scatter around the chosen post before flight, without
+  // clamping the result into goal or changing the separate breakaway model.
+  if(!set&&!one&&!sitter&&p.shoot>82){
+   const control=clamp((p.shoot-82)/17,0,1)*clamp((c.pressure-1.2)/2.4,0,1)*
+    (c.clear?1:.55)*clamp((28-d)/8,0,1);
+   const target=34+sign*clamp(2.78-Math.abs(projected)*.18,1.95,2.78);
+   point.y=lerp(point.y,target,.33*control);
+  }
   if(one&&!sitter){
    // A settled runner can place the ball inside the far post. Retain
    // more scatter under pressure and from narrow angles.
@@ -5400,7 +5413,12 @@
    if(threat)freshFoul(w,owner,threat,opp);
    const evidence=eligible&&threat.row?foulEvidence(owner,threat,b,w.foulImpact):null;
    if(eligible&&(evidence||lateKeeper)&&freshFoul(w,owner,threat,opp,true)){
-    const chance=evidence?clamp(foulChance*evidence.load*(evidence.pull?1.12:1),.04,.78):lateRisk;
+    // Once the ball has gone, a trailing leg or a pull across the
+    // runner's line is easier to distinguish from legal shoulder play.
+    // Keep the existing penalty-area and goalkeeper calibration.
+    const lateContact=evidence&&!inArea?clamp((evidence.gap-evidence.space+.05)/.55,0,1):0;
+    const severity=evidence&&!inArea?1.16+lateContact*((evidence.pull||evidence.slide) ? .34 : .24):1;
+    const chance=evidence?clamp(foulChance*evidence.load*(evidence.pull?1.12:1)*severity,.04,.78):lateRisk;
     if(rng()<chance){
      whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy,null,false,evidence);
      return;
@@ -5431,7 +5449,9 @@
    const intent=chasing||inArea||behind||ballFirst?0:pressIntent(threat,individual);
    const leg=closing>.65?Math.min(reach,1.21+.096*Math.min(4.9,closing)):1.12;
    if(balanced&&threat&&gap<leg&&gap<pressure+.44&&(pressure<2.15||chasing&&gap<1.15)&&threat.row!==0&&owner.hold>.26-intent*.09){
-    const attack=(!behind&&proc(w,threat,"tackle",4))||0;
+    // The equipped skill affects the attempt, but a withdrawn boot must
+    // not earn a successful skill activation or consume its cooldown.
+    const attack=!behind&&threat.skills?.includes("tackle")?4:0;
     const escaping=owner.hold<1.4&&opp.filter(q=>distance(owner,q)<4.8).length>=2;
     const protect=owner.duel?.bonus||(escaping&&proc(w,owner,"escape",4))||0;
     if(escaping&&!owner.duel?.duration&&(protect&&owner.skillAt===w.time||
@@ -5452,13 +5472,21 @@
     // Compare the foot race through the next physics step. A player
     // closing fast can reach the rolling ball before the carrier resets.
     const reachGap=gap-clamp(closing*DT,0,.4);
-    const exposed=ballFirst&&loose?ease((1.05-gap)/.55)*ease((distance(owner,b)-reachGap+.16)/.52):0;
+    let exposed=ballFirst&&loose?ease((1.05-gap)/.55)*ease((distance(owner,b)-reachGap+.16)/.52):0;
+    if(exposed&&planted&&owner.roll&&!chasing){
+     // A dribbler catching a short roll can still draw it across the
+     // standing boot. Keep the full risk for a heavy touch or a lunge.
+     const nextReach=Math.hypot(b.x-owner.x+(owner.roll.vx-owner.vx)*DT,
+      b.y-owner.y+(owner.roll.vy-owner.vy)*DT);
+     exposed*=ease((nextReach-.37)/.32);
+    }
     const reachChance=win*(planted?.45:!behind&&closing>1.6&&ballFirst?1.22:1);
     if(roll<lerp(reachChance,.52+chance,exposed)){
     // Poke the ball from the point of contact and cushion it over a stride.
     const dx=b.x-threat.x,dy=b.y-threat.y;
     w.replant={id:owner.id,until:w.time+.74};
     w.challenge=tacklePose(w,owner,threat,"tackle",Math.atan2(dx,dy),gap,closing);
+    if(attack)proc(w,threat,"tackle",attack);
     skillMotion(w,threat,"tackle",.54,w.challenge.leadLeft?-1:1);
     defensiveAction(w,threat,"tackles");
     if(w.challenge.slide){
@@ -5487,10 +5515,19 @@
      }
      w.replant={id:threat.id,until:w.time+(cue.slide?.76:miss?.52:.32)};
      w.challenge=cue;
-     const side=owner.duel?.side||Math.sign(owner.y-threat.y)||owner.dir;
-     const tx=owner.x+owner.dir*2.25,ty=owner.y+side*1.62;
-     if(distToGoal>17&&shotDist<97&&ty>1&&ty<H-1&&owner.vx*d>.65&&
-        !opp.some(q=>q!==threat&&Math.hypot(tx-q.x-.2*q.vx,ty-q.y-.2*q.vy)<1.52)){
+     let side=owner.duel?.side||Math.sign(owner.y-threat.y)||owner.dir;
+     const tx=owner.x+owner.dir*2.25,clearExit=s=>{
+      const ty=owner.y+s*1.62;
+      return ty>1&&ty<H-1&&!opp.some(q=>q!==threat&&Math.hypot(tx-q.x-.2*q.vx,ty-q.y-.2*q.vy)<1.52);
+     };
+     // Against a square marker, a free opposite shoulder can still
+     // offer an exit. Never reverse a committed feint or cut into a hip.
+     const canCut=distToGoal>17&&shotDist<97&&owner.vx*d>.65;
+     if(canCut&&!clearExit(side)){
+      side=!owner.duel&&Math.abs(owner.y-threat.y)<.42&&Math.abs(owner.vy)<1.3&&
+       clearExit(-side)?-side:0;
+     }
+     if(canCut&&side){
       cue.evade=true;cue.escapeSide=side;cue.avoid=clamp(.46+owner.dribble*.004,.58,.91);
       owner.firstTouch={dx:b.x-owner.x,dy:b.y-owner.y,reach:distance(b,owner),start:owner.hold,
        duration:.42,push:d*.14,open:side*.39};
@@ -5965,8 +6002,10 @@
      const stretch=clamp((dist-.3)/1.6,0,1);
      const precision=clamp(((f.finish??65)-77)/11,0,1);
      const routine=clamp((77-(f.finish??65))/12,0,1);
+     // Precision used to fall at the top of the scale. Saturate the
+     // advantage instead and preserve reach and body-line blocks.
      const reactionCost=f.restart||f.header?0:
-      (.18-.10*clamp(((f.finish??65)-83)/6,0,1))*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
+      .18*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
      // Body-line finishes favour a set keeper. Give no extra reach on
      // chips, restarts, second efforts or a dive at full stretch.
      const setBlock=f.chance==="one-on-one"&&!f.chip&&!f.restart&&!recovery?
