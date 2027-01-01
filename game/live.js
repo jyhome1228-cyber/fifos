@@ -163,7 +163,19 @@
   }
  }
  function setTactics(s,tactic,detail,cooperative=false){editable(s);if(!Object.hasOwn(root.FIFOSMatch.TACTICS,tactic))throw Error("팀 전술 오류");const d=root.FIFOSTactics.normalize(detail);if(s.tactic===tactic&&JSON.stringify(s.detail)===JSON.stringify(d))return s;return recalculate(s,s.plan,tactic,d,{minute:s.minute,type:"tactics",tactic,detail:d},cooperative);}
+ // Stage both actions on a copy. They take effect after the same complete
+ // minute, so nothing from a tactics-only replay would be shown.
+ async function planTacticalSub(s,minute,tactic,detail,index,id){
+  if(!Object.hasOwn(root.FIFOSMatch.TACTICS,tactic)||minute%5||minute<=0||minute===45||minute>=90)
+   throw Error("전술 교체 시점을 확인하세요.");
+  const d=root.FIFOSTactics.normalize(detail);
+  const action={minute,step:0,plan:s.plan,tactic,detail:d,change:{minute,type:"tactics",tactic,detail:d}};
+  const draft={...s,paused:true,minute,spatialProgress:1,windows:s.windows.slice(),
+   actions:[...s.actions,action],tactic,detail:d};
+  await substitute(draft,index,id,true);
+  return draft;
+ }
  function tick(session){if(session.paused||session.finished)return session;session.minute=Math.min(DURATION,session.minute+1);if(session.minute===45&&!session.halftime){session.halftime=true;if(!session.frames?.length)session.paused=true;}if(!session.frames?.length&&(session.fixture.report.incidents||[]).some(e=>e.minute===session.minute&&e.side===(session.ownHome?"home":"away")&&(e.type==="injury"||e.type==="red")))session.paused=true;if(session.minute===DURATION){session.finished=true;session.paused=true;}return session;}
  function finish(session){session.minute=DURATION;session.finished=true;session.paused=true;return session;}
- root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subWindowCost,subReason,canSub,substitute,setTactics};
+ root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subWindowCost,subReason,canSub,substitute,setTactics,planTacticalSub};
 })(globalThis);

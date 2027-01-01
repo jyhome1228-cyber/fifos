@@ -11,13 +11,11 @@ self.onmessage=({data})=>{
  const frames=result.run.frames;
  const action=data.args[7].at(-1);
  const played=action.minute-(action.step?1:0);
- // Release ownership of each transferred chunk before serializing the next.
+ // Only minute-owned positions are safe to transfer. A kickoff can reuse
+ // the same goalContact in the next batch, so let postMessage copy it.
  for(let start=played;start<frames.length;start+=3){
   const batch=frames.slice(start,start+3),buffers=new Set();
-  for(const minute of batch)for(const sample of minute){
-   buffers.add(sample.players.motion.buffer);
-   if(sample.goalContact?.players?.motion)buffers.add(sample.goalContact.players.motion.buffer);
-  }
+  for(const minute of batch)for(const sample of minute)buffers.add(sample.players.motion.buffer);
   self.postMessage({start,batch},[...buffers]);
   frames.fill(null,start,start+batch.length);
  }

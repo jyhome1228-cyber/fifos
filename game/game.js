@@ -4794,28 +4794,34 @@ function queueReplacement(s,index,id){
   s.orderPending=false;s.autoRefresh=true;
  });
 }
-function fatigueSub(s,cooperative=false,preview=null){
- if(!s||s.paused&&!s.halftimeBreak||s.finished||s.orderPending||s.minute<5||s.minute%5||s.minute>=90||s.autoChecked===s.minute||s.autoFatigue===false||s.subCount>=live.MAX_SUBS)return;
- s.autoChecked=s.minute;
+function fatigueCandidate(s){
+ if(!live.canSub(s))return;
  const slots=lineup.slots(s.plan.formation),energy=live.fitnessAt(s),level=id=>fitness.value(energy,id);
  const unavailable=new Set((s.fixture.report.incidents||[]).filter(e=>e.minute<=s.minute&&["injury","red"].includes(e.type)).map(e=>e.playerId));
  const tired=s.plan.ids.map((id,i)=>({id,i})).filter(({id,i})=>slots[i].position!=="GK"&&!unavailable.has(id)&&level(id)<55).sort((a,b)=>level(a.id)-level(b.id));
  if(!tired.length)return;
- const byId=new Map(s.team.players.map(p=>[p.id,p])),wasPaused=s.paused;
+ const byId=new Map(s.team.players.map(p=>[p.id,p]));
+ for(const {i} of tired){
+  const rating=p=>lineup.fit(p,slots[i].position)*p.overall+level(p)*.15;
+  const fresh=s.plan.bench.map(id=>byId.get(id)).filter(p=>p&&p.position!=="GK"&&!unavailable.has(p.id)&&level(p.id)>=68&&lineup.fit(p,slots[i].position)>0).sort((a,b)=>rating(b)-rating(a));
+  if(!fresh.length)continue;
+  return {index:i,id:fresh[0].id};
+ }
+}
+function fatigueSub(s,cooperative=false,preview=null){
+ if(!s||s.paused&&!s.halftimeBreak||s.finished||s.orderPending||s.minute<5||s.minute%5||s.minute>=90||s.autoChecked===s.minute||s.autoFatigue===false||s.subCount>=live.MAX_SUBS)return;
+ s.autoChecked=s.minute;
+ const wasPaused=s.paused;
  s.paused=true;
  try{
-  if(!live.canSub(s))return;
-  for(const {i} of tired){
-   const rating=p=>lineup.fit(p,slots[i].position)*p.overall+level(p)*.15;
-   const fresh=s.plan.bench.map(id=>byId.get(id)).filter(p=>p&&p.position!=="GK"&&!unavailable.has(p.id)&&level(p.id)>=68&&lineup.fit(p,slots[i].position)>0).sort((a,b)=>rating(b)-rating(a));
-   if(!fresh.length)continue;
-   if(preview)return prepareReplacement(preview,i,fresh[0].id,s.minute,true);
-   if(s.quick)return live.substitute(s,i,fresh[0].id,true);
-   if(cooperative)return queueReplacement(s,i,fresh[0].id);
-   live.substitute(s,i,fresh[0].id);
-   s.autoRefresh=true;
-   break;
-  }
+  const next=fatigueCandidate(s);
+  if(!next)return;
+  const {index,id}=next;
+  if(preview)return prepareReplacement(preview,index,id,s.minute,true);
+  if(s.quick)return live.substitute(s,index,id,true);
+  if(cooperative)return queueReplacement(s,index,id);
+  live.substitute(s,index,id);
+  s.autoRefresh=true;
  }catch(err){s.actionError=err.message||"자동 교체 실패";s.autoRefresh=true}
  finally{s.paused=wasPaused}
 }
@@ -5911,7 +5917,7 @@ function spatialLoop(s){
   let budget=elapsed(dt,cinematic&&s.matchViewStatus==="3d"&&!s.goalScene&&!s.ruling),refresh=false;
   // Orders can play the verified prefix at normal speed. Keep substitutions
   // and automatic changes on the original single-minute boundary.
-  if(s.orderPending&&!s.ruling&&!s.goalScene){
+  if(s.orderPending&&!s.orderReady&&!s.ruling&&!s.goalScene){
    if(s.orderThrough){
     // Only ease the last 900 ms of verified play on a slow device.
     // Preserve a small tail even after a missed animation frame.
@@ -6683,9 +6689,20 @@ function runningOrder(s,tactic,d){
   !s.ruling&&!s.goalScene&&!s.medicalScene&&!s.penaltyScene&&!s.penaltyRun&&
   !fixture.report.incidents?.some(e=>e.type==="injury"&&e.minute===m);
  s.orderThrough=m+(buffer?1:0);
+ const ticket=s.frames?.length&&pendingReplacements.get(s);
+ if(ticket?.automatic&&ticket.minute===s.orderThrough&&ticket.fixture===fixture&&
+    ticket.minute!==45&&ticket.minute<90&&s.autoFatigue!==false&&!s.quick&&
+    !fixture.report.incidents?.some(e=>e.type==="injury"&&e.minute>=m&&e.minute<=ticket.minute)&&
+    live.planTacticalSub){
+  return runOrderWithSub(s,tactic,d,ticket);
+ }
  if(!buffer)return live.setTactics(s,tactic,d,true);
  const draft={...s,minute:m+1,spatialProgress:0,paused:true};
  return Promise.resolve(live.setTactics(draft,tactic,d,true)).then(async()=>{
+  // Changing the replay invalidates the old substitution forecast. Start
+  // the new one while the confirmed minute is still on screen.
+  const preview=s===liveSession&&state.page==="live"&&s.fixture===fixture&&!s.finished
+   ?forecastAfterOrder(draft):null;
   // A fast worker can return before the clock reaches the chosen minute.
   // Keep the current plan authoritative until then, including for substitutions.
   while(s===liveSession&&state.page==="live"&&s.fixture===fixture&&s.minute===m&&!s.paused&&!s.finished&&spatialRAF!==null){
@@ -6693,7 +6710,47 @@ function runningOrder(s,tactic,d){
   }
   if(s!==liveSession||s.fixture!==fixture||s.minute!==m+1||s.finished)throw Error("경기 상태가 변경되었습니다.");
   for(const key of ["tactic","detail","fixture","next","actions","changes","trace","frames"])s[key]=draft[key];
+  if(preview)pendingReplacements.set(s,preview);
  });
+}
+async function runOrderWithSub(s,tactic,detail,ticket){
+ const {fixture,minute,index,id}=ticket,actions=s.actions;
+ const valid=()=>s===liveSession&&state.page==="live"&&!s.finished&&s.fixture===fixture&&s.actions===actions;
+ // Reuse only the proposed selection, never the obsolete simulation.
+ const combined=await live.planTacticalSub(s,minute,tactic,detail,index,id).catch(()=>null);
+ if(!valid())throw Error("경기 상태가 변경되었습니다.");
+ // Stop easing once ready, while orderThrough still blocks the next minute.
+ s.orderReady=true;
+ try{
+  while(valid()&&!s.paused&&spatialRAF!==null&&(s.minute<minute||s.minute===minute&&s.spatialProgress<1)){
+   await new Promise(resolve=>window.requestAnimationFrame(resolve));
+  }
+  if(!valid()||s.minute!==minute||s.spatialProgress<1)throw Error("경기 상태가 변경되었습니다.");
+  const choice=s.autoFatigue!==false&&s.autoChecked!==minute&&fatigueCandidate({...s,paused:true});
+  pendingReplacements.delete(s);
+  if(combined&&choice?.index===index&&choice.id===id){
+   for(const key of ["plan","tactic","detail","fixture","next","actions","changes","trace","frames","subCount","windows"])s[key]=combined[key];
+   s.autoChecked=minute;s.autoRefresh=true;s.selectedOut=s.selectedIn=null;
+   return;
+  }
+  // Changed eligibility or a failed preview must not drop the instruction.
+  const only={...s,paused:true};
+  await live.setTactics(only,tactic,detail,true);
+  if(!valid()||s.minute!==minute)throw Error("경기 상태가 변경되었습니다.");
+  for(const key of ["tactic","detail","fixture","next","actions","changes","trace","frames"])s[key]=only[key];
+ }finally{delete s.orderReady;}
+}
+function forecastAfterOrder(s){
+ if(!s.frames?.length||s.quick||!window.Worker||s.autoFatigue===false||s.finished||s.subCount>=live.MAX_SUBS)return;
+ // A buffered command at 49 can already be effective at 50. Include the
+ // current boundary, but never forecast across halftime or full time.
+ const at=Math.ceil(s.minute/5)*5;
+ if(at<5||at===45||at>=90||at-s.minute>2||s.autoChecked===at)return;
+ // Keep eligibility and all speculative writes off the live session.
+ // applyReplacement checks the fixture, player and clock again at commit.
+ const shadow={...s,orderPending:false,paused:false};
+ fatigueSub({...shadow,minute:at,spatialProgress:1},true,shadow);
+ return pendingReplacements.get(shadow);
 }
 async function handleLive(b){
  const s=liveSession;if(!s)return;
@@ -6761,12 +6818,18 @@ async function handleLive(b){
       feedback.textContent="전술 적용 중…";
       delete s.spatialHTML?.["broadcast-command"];
      }
+     const startMinute=s.minute;
      const pending=keepClock&&changed?runningOrder(s,tactic,d):live.setTactics(s,tactic,d,true);
      if(wasRunning&&s.frames?.length&&s.minute>0&&s.minute!==45&&s.minute<90&&s.spatialProgress<1){
       s.paused=false;
       if(!keepClock)spatialLoop(s);
      }
      await pending;
+     // In-place commands do not take the buffered draft path above.
+     if(changed&&s===liveSession&&state.page==="live"&&s.minute===startMinute){
+      const preview=forecastAfterOrder(s);
+      if(preview)pendingReplacements.set(s,preview);
+     }
     }finally{s.orderPending=false;delete s.orderThrough;}
    }else live.setTactics(s,tactic,d);
    if(oldTactic!==s.tactic||JSON.stringify(oldDetail)!==JSON.stringify(s.detail)){

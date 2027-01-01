@@ -114,7 +114,7 @@
  function warmOrders(){
   if(worker||!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-goalcopy1",source));
    worker.onerror=retire;
    const versions={};
    for(const script of root.document.scripts)if(script.src){
@@ -130,6 +130,14 @@
   warmOrders();
   return !!worker;
  }
+ // A tactical instruction and an automatic change may share one boundary.
+ // Both leave the same verified prefix intact, including its last minute.
+ function extendsReplay(previous,actions){
+  const n=previous.length,first=actions[n],second=actions[n+1];
+  const pair=actions.length===n+2&&first.change?.type==="tactics"&&second.change?.type==="sub"&&
+   !first.step&&!second.step&&first.minute===second.minute;
+  return (actions.length===n+1||pair)&&previous.every((a,i)=>a===actions[i]);
+ }
  function background(args){
   const [home,away,career,fixture,plan,tactic,detail,actions,,previous]=args;
   // Keep historical seasons, transfer records and scouting data off the
@@ -140,7 +148,7 @@
   const prior=replaySegments.get(previous);
   const last=actions.at(-1),played=last.minute-(last.step?1:0);
   const segments=prior?.career===career&&prior.plan===plan&&prior.tactic===tactic&&prior.detail===detail&&
-   prior.actions.length===actions.length-1&&prior.actions.every((a,i)=>a===actions[i])?prior.segments:null;
+   extendsReplay(prior.actions,actions)?prior.segments:null;
   busy=true;clearTimeout(idle);
   return new Promise((resolve,reject)=>{
    let settled=false;
@@ -194,13 +202,13 @@
     }catch{fail();}
    };
    try{
-    worker.postMessage({args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
+    worker.postMessage({args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed,prefix:prior?.actions.length});
    }catch{fail();}
   });
  }
- function simulateOrder({args,segments,seed}){
+ function simulateOrder({args,segments,seed,prefix}){
   const [,,career,,plan,tactic,detail,actions,,placeholder]=args;
-  if(segments)replaySegments.set(placeholder,{seed,career,plan,tactic,detail,actions:actions.slice(0,-1),segments});
+  if(segments)replaySegments.set(placeholder,{seed,career,plan,tactic,detail,actions:actions.slice(0,prefix??-1),segments});
   const result=run(...args),cache=replaySegments.get(result.frames);
   return {run:result,seed:cache.seed,segments:cache.segments};
  }
@@ -302,8 +310,7 @@
   const played=captureFrames&&playedFrames&&last?Math.min(playedFrames.length,last.minute-(last.step?1:0)):0;
   const prior=replaySegments.get(playedFrames);
   const reusable=prior&&prior.seed===seed&&prior.career===career&&prior.tactic===tactic&&
-   prior.plan===userPlan&&prior.detail===detail&&prior.actions.length===actions.length-1&&
-   prior.actions.every((a,i)=>a===actions[i]);
+   prior.plan===userPlan&&prior.detail===detail&&extendsReplay(prior.actions,actions);
   const segments=new Map();
   if(spatial&&captureFrames&&typeof structuredClone==="function")
    replaySegments.set(frames,{seed,career,tactic,plan:userPlan,detail,actions:actions.slice(),segments});
