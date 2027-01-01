@@ -30,14 +30,24 @@ test("worker stores packed positions directly and unpacking preserves sparse pos
  const expected=viewer.capture(world,7);
  const original=structuredClone(expected);
  world.ball.owner=null;
- world.ball.flight={kind:"shot",origin:{x:22,y:34},point:{x:105,y:31},curl:.4,chip:true,flutter:true};
+ world.ball.flight={kind:"shot",origin:{x:22,y:34},point:{x:105,y:31},curl:.4,chip:true};
  world.sampleStep=2;
  const shot=worker.capture(world,7);
  assert.equal(shot.trail.bend,.4);
  assert.equal(shot.trail.goalX,1);
  assert.equal(shot.trail.chip,true);
- assert.equal(shot.trail.knuckle,true);
+ assert.ok(!shot.trail.knuckle);
  assert.ok(!("footwork" in shot));
+ // Knuckleballs use a wake and flutter, independent of the curl model.
+ world.sampleStep=4;
+ world.ball.flight={...world.ball.flight,curl:0,chip:false,flutter:.36,wake:1.68,dip:.32};
+ const knuckle=worker.capture(world,7);
+ assert.equal(knuckle.trail.knuckle,true);
+ assert.equal(knuckle.trail.flutter,.36);
+ assert.equal(knuckle.trail.wake,1.68);
+ assert.equal(knuckle.trail.dip,.32);
+ assert.ok(!knuckle.trail.bend);
+ assert.equal(shot.trail.bend,.4);
  const copy=structuredClone(first);
  viewer.restoreSample(copy);
  assert.deepEqual(structuredClone(copy),original);

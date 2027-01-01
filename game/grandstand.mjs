@@ -1,4 +1,5 @@
-// All scenery is static. A pair of seeded crowd atlases gives both ends
+import {technicalAreas} from './technical-area.mjs?v=1';
+// A pair of seeded crowd atlases gives both ends
 // their own supporters without updating or drawing individual seat meshes.
 function paintTerrace(ctx, team, seed, cheering=false) {
   const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
@@ -69,26 +70,6 @@ export function paintCrowd(ctx,team,seed){
   paintTerrace(ctx,team,seed);
   ctx.translate(0,384);
   paintTerrace(ctx,team,seed,true);
-}
-// The bench batches have a single unlit colour per instance. Vertices at
-// normal and UV seams therefore give exactly the same output on both faces.
-function benchShape(T,source){
-  const unique=new Map(),positions=[],indices=[],p=source.attributes.position;
-  for(let i=0;i<(source.index?.count??p.count);i++){
-    const j=source.index?source.index.getX(i):i;
-    const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
-    const key=[x,y,z].map(v=>Math.round(v*1e6)).join(',');
-    if(!unique.has(key)){
-      unique.set(key,positions.length/3);
-      positions.push(x,y,z);
-    }
-    indices.push(unique.get(key));
-  }
-  source.dispose();
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  geometry.setIndex(indices);
-  return geometry;
 }
 export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
   const group=new T.Group();
@@ -162,9 +143,17 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
       const w=period?span/period:1;
       const target=typeof batchOrSelector==='function'?batchOrSelector(i):batchOrSelector;
       if(opening&&i===19){
-        // Leave the technical areas open to the field.
-        target.quad(a[i],[-19,y0,a[i][2]],[-19,y1,b[i][2]],b[i],tint,0,29/period);
-        target.quad([19,y0,a[i][2]],a[j],b[j],[19,y1,b[i][2]],tint,0,29/period);
+        // Recess the far advertising run behind the returning substitutes.
+        // The two short returns reconnect with the existing corner boards.
+        for(const side of [-1,1]){
+          const point=(x,y,z)=>[x*side,y,z];
+          const section=(x0,z0,x1,z1)=>{
+            if(side<0){[x0,x1]=[x1,x0];[z0,z1]=[z1,z0];}
+            target.quad(point(x0,y0,z0),point(x1,y0,z1),point(x1,y1,z1-.17),point(x0,y1,z0-.17),tint,0,Math.hypot(x1-x0,z1-z0)/period);
+          };
+          section(18,-40.74,36,-40.74);
+          section(36,-40.74,48,a[i][2]);
+        }
       }else target.quad(a[i],a[j],b[j],b[i],tint,u,u+w);
       u+=w;
     }
@@ -191,98 +180,43 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
   for(const side of [-1,1]){
     const center=10.1*side,l=center-5.45,r=center+5.45;
     const kit=side<0?home:away;
+    const track=(a,b,z0,z1,y,c)=>flat(side*a,side*b,z0,z1,y,c);
+    track(15.45,36,-40.82,-37.5,.025,'#3d5438');
+    track(15.45,36,-40.77,-40.57,.027,'#24372b');
+    track(15.45,36,-37.56,-37.5,.027,'#4d6346');
     flat(l,r,-40.3,-37.55,.04,'#1d2a31');
-    panel(l,r,.04,2.12,-40.15,'#0e181f');
+    panel(l,r,.04,2.25,-40.15,'#111f29');
+    panel(l,r,.05,.32,-39.18,'#33424b');
+    flat(l,r,-39.55,-39,.32,'#253440');
     for(let j=0;j<15;j++){
       const x=l+.26+j*.70;
-      panel(x,x+.55,.38,1.16,-39.44,kit);
-      flat(x,x+.55,-39.44,-38.98,.4,'#575e65');
-      panel(x,x+.55,1.1,1.16,-39.42,'#8f9593');
+      const shoulder=j%2?'#475663':'#405362';
+      panel(x,x+.55,.39,1.15,-39.44,shoulder);
+      panel(x+.045,x+.505,.47,1.10,-39.425,kit);
+      panel(x+.06,x+.49,1.08,1.19,-39.40,'#1f303e');
+      panel(x+.147,x+.404,1.12,1.145,-39.39,kit);
+      flat(x,x+.55,-39.44,-38.98,.405,'#546271');
+      panel(x,x+.55,.32,.405,-38.98,'#293844');
+      for(const k of [-1,1]){
+        const edge=x+.275+.274*k;
+        details.quad([edge,.4,-39.44],[edge-.041*k,.4,-39.05],
+          [edge-.052*k,.94,-39.27],[edge,1.105,-39.44],shoulder);
+        panel(edge-.018,edge+.018,.37,.57,-39.04,'#1b2830');
+        flat(edge-.027,edge+.027,-39.39,-39.02,.57,'#6a7882');
+      }
     }
-    details.quad([l,2.18,-40.26],[r,2.18,-40.26],[r,2.01,-37.92],[l,2.01,-37.92],'#65777f');
-    panel(l,r,1.84,2.05,-37.92,'#1b303c');
+    details.quad([l,2.31,-40.26],[r,2.31,-40.26],[r,2.14,-37.92],[l,2.14,-37.92],'#65777f');
+    panel(l,r,1.972,2.15,-37.92,'#1b303c');
+    panel(l,r,1.978,2.007,-37.91,kit);
     for(let i=0;i<=5;i++){
       const x=l+(r-l)*i/5;
-      flat(x,x+.068,-40.26,-37.92,2.19,'#9caaad');
-      if(i===0||i===5)panel(x,x+.09,.04,2.05,-37.91,'#adb9b7');
+      details.quad([x,2.323,-40.26],[x+.068,2.323,-40.26],[x+.068,2.153,-37.92],[x,2.153,-37.92],'#9caaad');
+      if(i===0||i===5)panel(x,x+.09,.04,2.15,-37.91,'#adb9b7');
     }
     flat(l-1,r+1,-35.21,-35.11,.042,'#d9e4d3');
     for(const x of [l-1,r+1])flat(x,x+.1,-37.7,-35.13,.042,'#d9e4d3');
   }
-  // Fill both technical areas with seated substitutes and staff.
-  // Group by team and primitive so the four batches occupy tight boxes.
-  // A single sphere spanning both benches also covers much of the pitch.
-  const figures={homeBox:[],homeRound:[],awayBox:[],awayRound:[]};
-  const skins=['#d6a781','#9b684c','#e3b18b','#82573f','#bd8d68'];
-  const add=(kind,x,y,z,sx,sy,sz,color,rx=0,rz=0)=>{
-    const key=(x<0?'home':'away')+(kind==='head'||kind==='hair'?'Round':'Box');
-    figures[key].push({x,y,z,sx,sy,sz,color,rx,rz});
-  };
-  for(const side of [-1,1]){
-    const center=10.1*side,l=center-5.45,kit=side<0?home:away,shorts=side<0?'#e7e9e6':'#1c2b40';
-    for(let j=0;j<12;j++){
-      const x=l+.535+j*.70,z=-39.13,skin=skins[(j+(side>0?2:0))%skins.length],staff=j===0||j===10||j===11,top=staff?'#253341':kit,legs=staff?'#303945':shorts,offset=(j%3-1)*.025;
-      // Seat is .40 m high; horizontal thighs and vertical shins sit
-      // in front of the seat back, with heads below the canopy.
-      add('body',x,.83,z,.38,.58,.26,top,-.08);
-      add('head',x,1.29+offset,z+.025,.23,.30,.235,skin);
-      add('hair',x,1.39+offset,z+.01,.235,.125,.24,j%3===0?'#47372e':'#24201f');
-      for(const a of [-1,1]){
-        add('limb',x+a*.117,.49,z+.23,.17,.175,.48,legs);
-        add('limb',x+a*.12,.26,z+.46,.13,.43,.13,staff?legs:skin);
-        add('limb',x+a*.12,.055,z+.53,.18,.12,.29,'#242a30');
-        add('limb',x+a*.233,.82,z+.13,.125,.34,.135,top,.42,a*.10);
-        add('limb',x+a*.22,.61,z+.26,.115,.25,.12,skin,-.87);
-      }
-    }
-    // Standing coach at each team's technical area, facing the pitch.
-    const x=center+side*2.9,z=-36.45,skin=skins[side<0?0:3],coat='#26313b';
-    add('body',x,1.13,z,.47,.68,.27,coat);
-    add('head',x,1.64,z,.24,.31,.24,skin);add('hair',x,1.755,z,.24,.12,.24,'#33302d');
-    for(const a of [-1,1]){
-      add('limb',x+a*.128,.43,z,.175,.83,.18,'#303944');
-      add('limb',x+a*.128,.065,z+.065,.19,.13,.31,'#25282d');
-      add('limb',x+a*.29,1.10,z,.14,.52,.145,coat,0,a*.13);
-      add('limb',x+a*.32,.81,z+.035,.12,.20,.12,skin);
-    }
-  }
-  const dummy=new T.Object3D(),personMaterial=new T.MeshBasicMaterial({toneMapped:false});
-  const round=benchShape(T,new T.SphereGeometry(.5,8,6));
-  const farRound=benchShape(T,new T.IcosahedronGeometry(.55));
-  const box=benchShape(T,new T.BoxGeometry(1,1,1)),batches=[];
-  for(const [kind,items] of Object.entries(figures)){
-    const geometry=kind.endsWith('Round')?round:box;
-    const mesh=new T.InstancedMesh(geometry,personMaterial,items.length);mesh.name='Technical area '+kind;
-    for(let i=0;i<items.length;i++){const f=items[i];dummy.position.set(f.x,f.y,f.z);dummy.rotation.set(f.rx,0,f.rz);dummy.scale.set(f.sx,f.sy,f.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new T.Color(f.color));}
-    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingBox();
-    // Static world-space transforms. Use the same final frustum as ball supply.
-    mesh.boundingBox.expandByScalar(.025);
-    mesh.frustumCulled=false;batches.push(mesh);group.add(mesh);
-  }
-  // Instance buffers belong to each mesh, even when their geometry is shared.
-  group.userData.disposeBenches=()=>{
-    // The renderer collects attached geometry during its final traversal.
-    for(const mesh of batches){
-      if(mesh.geometry===farRound)mesh.geometry=round;
-      mesh.dispose();
-    }
-    farRound.dispose();
-  };
-  const nearest=new T.Vector3();
-  group.userData.cullBenches=(frustum,focalPx)=>{
-    for(const mesh of batches){
-      mesh.visible=!frustum||frustum.intersectsBox(mesh.boundingBox);
-      if(!mesh.visible||mesh.geometry===box)continue;
-      // Use the nearest corner of this team's box, not the average depth.
-      // Enter below 3 pixels and restore at 4, including after a lens cut.
-      const near=frustum?.planes?.[5];
-      if(!near||!(focalPx>0)){mesh.geometry=round;continue;}
-      const {min,max}=mesh.boundingBox,n=near.normal;
-      nearest.set(n.x>=0?min.x:max.x,n.y>=0?min.y:max.y,n.z>=0?min.z:max.z);
-      const depth=near.distanceToPoint(nearest);
-      mesh.geometry=depth*(mesh.geometry===farRound?4:3)>.31*focalPx?farRound:round;
-    }
-  };
+  technicalAreas(T,group,home,away,compact);
   const sections={home:lower.commit(),away:visitors.commit()};
   for(const b of [leds,concrete,details])b.commit();
   let active=null;

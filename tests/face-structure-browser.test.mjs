@@ -192,6 +192,37 @@ try{
    };
   });
   await click('[data-speed="4"]');
+  // Inspect the same packets used by the live 3D view. Deduplicate
+  // releases that span two samples. Never force a chance into a fixture.
+  const plays=await page.evaluate(()=>{
+   const seen=new Set(),runs=[],cutbacks=[],deliveries=[],evades=[];
+   let run=null;
+   for(const packet of liveSession.frames){
+    for(const f of packet||[]){
+     if(!f.step)continue;
+     const carrier=f.ball.carrierId,r=f.release;
+     if(carrier!==run?.id||f.restart)run=null;
+     if(carrier&&!f.restart&&f.phase?.includes('돌파')&&!run)
+      run={id:carrier,x:f.ball.x,minute:f.minute,dir:(f.ball.side==='home'?1:-1)*(f.minute>45?-1:1)};
+     if(run&&!run.counted&&(f.ball.x-run.x)*run.dir*105>=5){
+      runs.push(run.minute);run.counted=true;
+     }
+     if(f.challenge?.evade&&carrier===f.challenge.victim&&!seen.has('evade'+f.challenge.time)){
+      seen.add('evade'+f.challenge.time);evades.push(f.minute);
+     }
+     if(!r||r.kind!=='pass'||seen.has(r.time))continue;
+     seen.add(r.time);
+     if(r.restart==='freekick'&&r.cross){
+      const pairs=f.trail?.pairs||[];
+      deliveries.push({minute:f.minute,runners:new Set(pairs.map(p=>p.runnerId)).size,
+       markers:new Set(pairs.map(p=>p.markerId)).size});
+     }
+     if(f.phase?.includes('컷백')&&f.trail?.receiver)cutbacks.push(f.minute);
+    }
+   }
+   return {runs,cutbacks,deliveries,evades};
+  });
+  console.log('ATTACK_QA '+JSON.stringify({device,match,...plays}));
   const samples=[],start=Date.now();let captureCount=0,maxIdentityFaces=0,maxContactHands=0,maxGazePlayers=0;const fieldModes=new Set();
   while(Date.now()-start<300000){
    if(await page.locator('#postmatch-heading').count())break;
@@ -247,7 +278,7 @@ try{
   const low=samples.find(s=>Number(s.fps)===fps[0]);
   const lowestWindow=low&&{clock:Number(low.clock),p95Ms:Number(low.p95),triangles:Number(low.triangles),
    players:Number(low.visible),goal:low.goal!=null,gpuPeakToDateMs:Number(low.gpuWaitMaxMs)||0};
-  matches.push({match,completed:true,samples:fps.length,lowestWindow,
+  matches.push({match,completed:true,plays,samples:fps.length,lowestWindow,
    medianTriangles:triangles[Math.floor(triangles.length/2)],
    below10Fps:fps.filter(n=>n<10).length,
    medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),gpuWaitMaxMs:Math.max(0,...samples.map(s=>Number(s.gpuWaitMaxMs)||0)),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),portraitCacheHits:Math.max(0,...samples.map(s=>Number(s.portraitCacheHits)||0)),prepMaxMs:Math.max(0,...samples.map(s=>Number(s.prepMaxMs)||0)),submitMaxMs:Math.max(0,...samples.map(s=>Number(s.submitMaxMs)||0)),fenceMaxMs:Math.max(0,...samples.map(s=>Number(s.fenceMaxMs)||0)),resizeMaxMs:Math.max(0,...samples.map(s=>Number(s.resizeMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers,fieldModes:[...fieldModes]});

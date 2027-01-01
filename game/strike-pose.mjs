@@ -72,7 +72,8 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
   j[6].rotateZ(duel.exit*(.13*check-.20*hook-.13*cut));
   j[10].rotateY(-duel.exit*(.15*check-.19*cut));
   j[7].rotateY(duel.exit*(.13*hook+.24*cut));
- }else if(pass){
+ }
+ if(!fake&&pass){
   // Ground split passes open the ankle and push straight through.
   // The lofted version gets its scoop from the underlying kick.
   const open=strike.loft?.14:.42;
@@ -82,17 +83,22 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
   j[7].rotateY(sign*(strike.loft?.08:.14)*recoil);
   j[k+2].rotateX((strike.loft?-.09:.05)*recoil);
   j[6].rotateX((strike.loft?-.11:.085)*brace);
- }else{
+ }else if(!pass&&strike){
+  // Blend the actual striking leg in as the check yields. Its knee
+  // must already be flexed on the last frame carrying the fake cue.
+  const amount=fake?1-mix:1,side=strike.foot==='L'?-1:1,leg=side<0?3:0;
+  const wind=fake?amount*ramp(-.39,-.17,strike.age):load;
+  const drive=fake?0:follow,finish=fake?0:recoil;
   if(power){
-   j[k].rotateX(.22*load-.18*follow);
-   j[k+1].rotateX(.30*load+.19*recoil);
-   j[k+2].rotateX(-.13*brace);
-   j[7].rotateX(.16*recoil-.065*load);
+   j[leg].rotateX(.22*wind-.18*drive);
+   j[leg+1].rotateX(.30*wind+.19*finish);
+   j[leg+2].rotateX(-.13*brace*amount);
+   j[7].rotateX(.16*finish-.065*wind);
   }
   if(curl){
-   j[k].rotateZ(sign*(.12*load-.22*follow));
-   j[k+2].rotateY(sign*.23*brace);
-   j[6].rotateY(sign*(.21*load-.18*follow));
+   j[leg].rotateZ(side*(.12*wind-.22*drive));
+   j[leg+2].rotateY(side*.23*brace*amount);
+   j[6].rotateY(side*(.21*wind-.18*drive));
   }
  }
  // The dedicated shot solver owns the supporting leg and root together.

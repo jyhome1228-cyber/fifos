@@ -16,19 +16,134 @@ const playback=[
  extract("const popupPriority=","function renderSpatialLive(")
 ].join("\n");
 
-function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=13}){
+function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=13,frames,addedTime}){
  let step;
  const alerts=[],sounds=[];
- const report={timeline,decisions,incidents,home:{offsides:0},away:{offsides:0}};
- const s={fixture:{report},speed,minute,spatialProgress:0,spatialRevealed:0,spatialDecisions:0,spatialIncidents:0,matchView:view,matchViewStatus:view};
+ const report={timeline,decisions,incidents,addedTime,home:{offsides:0},away:{offsides:0}};
+ const s={fixture:{report},speed,minute,frames,spatialProgress:0,spatialRevealed:0,spatialDecisions:0,spatialIncidents:0,matchView:view,matchViewStatus:view};
  const ctx={stadiumCaption(){},fatigueSub(){},liveSession:s,state:{page:"live"},spatialRAF:null,spatialLast:null,document:{hidden:false},
   live:FIFOSLive,match:FIFOSMatch,discipline:FIFOSDiscipline,el:{querySelector:()=>null},pitchController:{spatial(){}},
   window:{ForzaStadium:{event(e,stage){sounds.push(stage||e.type);},frame(){}},requestAnimationFrame(callback){step=callback;}},broadcastAlert(e){if(e)alerts.push(e);},refreshEventDock(){},spatialRefresh(){},showPitchGoal(){},beginFulltime(){}};
  vm.runInNewContext(playback+"\nspatialLoop(liveSession)",ctx);
  let time=0;
  step(0);
- return {s,alerts,sounds,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s)};
+ return {s,alerts,sounds,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s),
+  clock:()=>ctx.playedClock(s),resume(){s.paused=false;ctx.spatialLast=null;ctx.spatialLoop(s);step(time);}};
 }
+const {test}=require("node:test");
+const frames=Array.from({length:90},()=>[{},{}]);
+const shot={minute:13,at:.94,side:"home",type:"miss",xg:.11,origin:{x:.85,y:.5},end:{x:1,y:.44}};
+// Normal playback uses successive draws. Single long frames exercise the
+// separate hitch budget, which intentionally carries time to later draws.
+function play(h,ms){
+ while(ms>0){const dt=Math.min(10,ms);h.frame(dt);ms-=dt;}
+}
+function advanceUntil(h,until){
+ for(let t=0;t<=8000;t+=10){
+  if(until())return t;
+  const before=h.clock();h.frame(10);
+  assert.ok(h.clock()>before||h.s.goalScene||h.s.ruling,"the ball clock must keep moving");
+ }
+ assert.fail("playback stalled");
+}
+test("wide shots, saves, blocks and woodwork play through a minute change without a cut or duplicate event",()=>{
+ for(const view of ["2d","3d"])for(const speed of [1.5,2,4])for(const [attrs,tail,ms] of [
+  [{},.18,837],[{nearMiss:true},.20,1020],[{woodwork:"bar"},.20,1090],
+  [{type:"save"},.22,957],[{type:"save",contact:{parry:true}},.18,783],[{blocked:true},.12,420]
+ ]){
+  const e=Object.freeze({...shot,...attrs});
+  const h=setup({timeline:[e],frames,view,speed});
+  advanceUntil(h,()=>h.s.spatialRevealed===1);
+  const duration=advanceUntil(h,()=>h.clock()>=12+e.at+tail-1e-8);
+  assert.ok(Math.abs(duration-ms/(1+.1*Math.max(0,speed-2)))<12,JSON.stringify({duration,attrs,speed}));
+  assert.equal(h.s.minute,14);
+  advanceUntil(h,()=>h.clock()>=13.25);
+  const then=h.clock();play(h,60);
+  assert.ok(Math.abs(h.clock()-then-60*speed/3000)<1e-8);
+  assert.deepEqual(h.sounds,[e.type]);
+  assert.equal(h.visible().home.shots,1);
+  assert.equal(h.visible().home.goals,0);
+ }
+});
+test("additional time, slow frames and a pause do not discard the moving shot or leak into the second half",()=>{
+ const e={...shot,minute:45,at:.25};
+ const h=setup({minute:45,addedTime:{first:{minutes:3}},speed:4,timeline:[e],frames});
+ h.frame(2500);
+ assert.ok(h.clock()>44&&h.clock()<44.04,"a hitch cannot consume the entire approach");
+ advanceUntil(h,()=>h.clock()>44.88);
+ assert.ok(h.clock()<45);
+ advanceUntil(h,()=>h.s.spatialRevealed===1);
+ const at=h.clock();h.s.paused=true;h.frame(3000);h.resume();
+ assert.equal(h.clock(),at);
+ h.frame(1100);
+ assert.ok(h.clock()>at&&h.clock()-at<.04);
+ advanceUntil(h,()=>h.clock()>45.3);
+ assert.equal(h.s.minute,45);
+ assert.deepEqual(h.sounds,["miss"]);
+ const after=setup({minute:46,speed:4,timeline:[{...shot,minute:45,at:.997}],frames});
+ play(after,75);assert.ok(Math.abs(after.s.spatialProgress-.1)<1e-8);
+});
+test("a follow-up shot can score during a parry and a hitch cannot skip the net or the subsequent VAR",()=>{
+ for(const approved of [true,false]){
+  const save={...shot,type:"save",at:.4,contact:{parry:true}};
+  const goal={...shot,type:"goal",at:.48,playerId:"ST",decisionId:"tight"};
+  const call={...goal,type:"var",subject:"goal",result:approved?"confirmed":"overturned"};
+  const h=setup({speed:4,timeline:approved?[save,goal]:[save],decisions:[call],frames});
+  advanceUntil(h,()=>h.s.spatialRevealed===1);
+  const continued=advanceUntil(h,()=>h.s.goalScene);
+  assert.ok(continued>275&&continued<305);
+  assert.ok(Math.abs(h.s.spatialProgress-.48)<1e-8);
+  assert.equal(h.visible().home.goals,0);
+  h.frame(1200);assert.equal(h.s.goalScene.elapsedMs,125);
+  for(let i=0;i<40&&!h.s.ruling;i++)h.frame(100);
+  assert.equal(h.s.ruling.stage,"checking");assert.equal(h.visible().home.goals,0);
+  h.frame(h.s.ruling.durationMs);
+  assert.equal(h.visible().home.goals,+approved);
+  assert.deepEqual(h.sounds,["save","goal","checking","result"]);
+ }
+});
+test("wide and deep free-kick runs and deliveries remain visible at every speed, while the direct wall is unchanged",()=>{
+ for(const m of ["referees","engine","competitions","fitness","lineup","tactics","season-stats","ratings","ai","spatial-engine","roster"])require("../game/"+m+".js");
+ const [home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
+ const opts={endMinute:0,seed:"test-playback",homeDetails:FIFOSTactics.normalize(),awayDetails:FIFOSTactics.normalize(),homeTactic:"balanced",awayTactic:"balanced"};
+ for(const [x,y,direct] of [[80,5,false],[62,35,false],[82,34,true]]){
+  const w=FIFOSSpatial.run(home,away,opts).world;
+  const p=w.players.find(p=>p.row===3&&p.side==="home");
+  w.restart={side:"home",kind:"freekick",direct,takerId:p.id,point:{x,y},left:0};
+  Object.assign(w.ball,{x,y,z:0,side:"home",owner:null,flight:null,vx:0,vy:0,vz:0});
+  const r=FIFOSSpatial.run(home,away,{...opts,previous:w,endMinute:1,captureFrames:true});
+  const samples=r.frames[0],cross=samples.find(f=>f.trail?.restart==="freekick"&&f.trail.cross);
+  const call={type:"freekick",minute:1,side:"home",delivery:!direct,direct,at:0};
+  for(const speed of [1.5,2,4]){
+   const h=setup({speed,minute:1,frames:r.frames,decisions:[call],timeline:r.timeline});
+   if(direct){
+    assert.ok(samples.some(f=>f.restart?.wall)&&!cross);
+    play(h,120);assert.ok(Math.abs(h.clock()-120*speed/3000)<1e-8);
+    continue;
+   }
+   assert.ok(samples[0].restart.delivery&&cross);
+   const touch=samples.find(f=>f.step>cross.step&&!f.trail?.cross);
+   const at=f=>f.step/samples.at(-1).step;
+   const run=advanceUntil(h,()=>h.clock()>=at(cross)-1e-8);
+   const flight=advanceUntil(h,()=>h.clock()>=at(touch)-1e-8);
+   assert.ok(run>=1350&&run<=1650);
+   assert.ok(flight>=800&&flight<=1500);
+   assert.deepEqual(h.sounds,["freekick"]);
+  }
+ }
+});
+test("a delivery carries over into added time, ends on a clearance and cannot slow another restart",()=>{
+ const replay=frames.slice(),setupBall={kind:"freekick",delivery:true},loft={restart:"freekick",cross:true};
+ replay[43]=Array.from({length:26},(_,k)=>({step:2*k,restart:k>=17?setupBall:null}));
+ replay[44]=Array.from({length:76},(_,k)=>({step:2*k,restart:k<4?setupBall:null,trail:k>=4&&k<12?loft:null}));
+ const h=setup({speed:4,minute:44,frames:replay,addedTime:{first:{minutes:2}}});
+ play(h,510);assert.ok(Math.abs(h.clock()-43.68)<1e-8);
+ const run=advanceUntil(h,()=>h.clock()>=44.16-1e-8);
+ assert.ok(run>=1350&&run<=1370);
+ advanceUntil(h,()=>h.clock()>=44.48);
+ const start=h.clock();play(h,75);assert.ok(Math.abs(h.clock()-start-.1)<1e-8);
+ assert.deepEqual(h.sounds,[]);
+});
 for(const speed of [1,2,4]){
  const goal={minute:13,side:"home",at:.5,type:"goal",xg:.3};
  const {frame,s,visible,alerts}=setup({speed,view:"2d",timeline:[goal]});

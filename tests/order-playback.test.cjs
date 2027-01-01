@@ -80,7 +80,9 @@ test("live orders play the verified minute then reveal only the updated future",
   assert.equal(s.tactic,"attacking");
   h.advance();
   assert.equal(s.minute,m+1);
-  assert.ok(Math.abs(s.spatialProgress-16/750)<1e-6,"do not repay time held at the boundary");
+  // This shot is at .10, so its .12 approach already began in the
+  // previous minute. Only one 16 ms draw can play after the worker wait.
+  assert.ok(Math.abs(s.spatialProgress-16/(3400/1.2))<1e-6,"do not repay time held at the boundary");
   h.advance(40);
   assert.deepEqual(h.cues,["save"]);
   assert.equal(s.next.fixtures[0],s.fixture);
@@ -96,7 +98,9 @@ test("a buffered instruction can play one extra immutable minute, never a second
  assert.ok(Math.abs(s.spatialProgress-(55*16-675)/750)<1e-6);
  h.advance(70);assert.equal(s.minute,12);assert.equal(s.spatialProgress,1);
  assert.deepEqual(h.cues,[]);
- h.finish();await command;h.advance(8);
+ h.finish();await command;h.advance(17);
+ assert.deepEqual(h.cues,[],"do not reveal the save during its approach");
+ h.advance();
  assert.equal(s.minute,13);assert.deepEqual(h.cues,["save"]);
 });
 
@@ -197,10 +201,15 @@ test("early packets extend the verified clock without committing a provisional r
  assert.equal(s.minute,11);
  assert.equal(s.orderThrough,12);
  assert.ok(s.frames[10][0].updated);
+ assert.deepEqual(h.cues,[]);
+ h.advance(4);
  assert.deepEqual(h.cues,["save"]);
  assert.equal(s.actions.length,0);
  assert.equal(s.next.fixtures[0],h.initial);
  h.advance(120);
+ assert.equal(s.minute,12);
+ assert.ok(s.spatialProgress>0&&s.spatialProgress<1,"save recovery uses its own clock");
+ h.advance(16);
  assert.equal(s.minute,12);
  assert.equal(s.spatialProgress,1);
  h.finish();await command;
@@ -216,7 +225,7 @@ test("early packets extend the verified clock without committing a provisional r
 test("failure after a streamed goal restores the original clock, score and next shot",async()=>{
  const h=setup(10),{s}=h;
  const command=h.click({liveTactic:"attacking"});
- h.stream(12,"goal");h.advance(60);
+ h.stream(12,"goal");h.advance(64);
  assert.ok(s.goalScene);assert.equal(h.score(),1);
  assert.deepEqual(h.cues,["goal"]);
  h.fail();await command;
@@ -314,6 +323,8 @@ test("a validated stream removes the extra 4x minute for early orders but keeps 
  assert.equal(early.calls[0].minute,73);
  early.stream(75);
  early.advance(44);
+ assert.equal(early.s.minute,73,"finish the shot approach before the boundary");
+ early.advance(2);
  assert.equal(early.s.minute,74);
  assert.equal(early.s.orderPlayback.playingPlan.tactic,"attacking");
  early.finish();await order;

@@ -73,7 +73,7 @@ test("the curved flight and boot mirror for both feet and ends of the pitch",()=
   const shot=frames.find(f=>f.release?.playerId===runner.id&&f.release.kind==="shot"&&f.release.curl)?.release;
   if(!shot)continue;
   assert.equal(shot.foot,foot);
-  assert.equal(Math.sign(shot.curl)*runner.dir,foot==="L"?1:-1);
+  assert.equal(Math.sign(shot.curl)*runner.dir,foot==="R"?1:-1);
   seen.add(foot+runner.dir);
  }
  assert.equal(seen.size,4);

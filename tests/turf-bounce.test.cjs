@@ -39,6 +39,29 @@ test("wet turf and snow reduce the bounce and never add hops to a rolling ball",
  assert.ok(speed("clear")>speed("rain")&&speed("rain")>speed("blizzard"));
  assert.ok(!attempt(1,"rain",true).frames.some(f=>f.turf));
 });
+
+test("a firm dry landing has a final low skip before rolling, with no extra lift on wet grass",()=>{
+ for(const weather of ["clear","rain"]){
+  const {view}=attempt(1,weather),hits=[];
+  for(let j=0;j<165;j++){
+   const t=j/100,cue=view(t).turf;
+   if(!cue||hits.at(-1)?.time===cue.time)continue;
+   hits.push({...cue,at:t-cue.age});
+  }
+  const settle=hits.pop();
+  assert.ok(settle.settled);
+  assert.equal(hits.length,weather==="clear"?3:2);
+  let previous=1;
+  for(const {at,speed} of hits){
+   const peak=view(at+speed/9.8).ball.height/4;
+   assert.equal(view(at).ball.height,0);
+   assert.ok(peak>0&&peak<previous&&Math.abs(peak-speed*speed/19.6)<1e-6);
+   previous=peak;
+  }
+  assert.equal(view(settle.at+.03).ball.height,0);
+  if(weather==="clear")assert.ok(previous<.025);
+ }
+});
 test("3D shows even a low second hop and blends in and out without a height jump",async()=>{
  const {worldFrame}=await import("../game/match-3d.mjs");
  const {frames,view}=attempt(),y=s=>worldFrame(view(s)).ball.worldY;

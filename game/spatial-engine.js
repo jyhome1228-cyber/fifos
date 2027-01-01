@@ -535,22 +535,28 @@
   }
   return {x:Math.min(x,Math.max(bd-.3,offside-.8+1.8*Math.max(0,cycle))),y};
  }
- // A corner has a setup cut, then a timed run-up. Store only ids and
- // metre coordinates so a tactical replay can resume halfway through it.
+ // Corners and attacking free kicks share a setup cut, then a timed run-up.
+ // Keep near central shots and routine restarts out of the crossing scheme.
+ function freeKickPlan(point,d){
+  const x=depth(point,d),wide=Math.abs(point.y-34);
+  if(wide<=13.5&&Math.hypot(W-x,wide)<29)return "direct";
+  return x>=59&&Math.hypot(95-x,wide)<=47?"delivery":"pass";
+ }
+ // Store ids and metre coordinates so a tactical replay can resume mid-run.
  function designated(players,key){return players.find(p=>p.active&&p.row>0&&p.setPieceTakers?.[key]===p.id)}
- function setCorner(w,r,rng,minute){
-  const {point,side}=r,sign=point.y<34?-1:1;
+ function setDelivery(w,r,rng,minute){
+  const {point,side,delivery}=r,sign=point.y<34?-1:1;
   const own=w.players.filter(p=>p.active&&p.side===side&&p.row);
   const opp=w.players.filter(p=>p.active&&p.side!==side&&p.row);
   const merit=p=>p.pass*.35+(wing(p)?4:0)-distance(p,point)*.32;
-  const taker=designated(own,'corner')||own.sort((a,b)=>merit(b)-merit(a))[0],d=taker.dir;
+  const taker=delivery?restartTaker(r,own):designated(own,'corner')||own.sort((a,b)=>merit(b)-merit(a))[0],d=taker.dir;
   const at=(x,y)=>({x:fx(x,d),y:34+sign*y});
   const threat=p=>p.physical*.48+p.shoot*.25+p.heightCm*.28+p.row*3;
   const runners=own.filter(p=>p!==taker).sort((a,b)=>threat(b)-threat(a));
   // The same restart cut that places the other runners brings the GK into
   // the attacking third. The last 18–20 metres are a live run, not a jump
   // to the drop point. Keep row/position unchanged for the return sprint.
-  const joining=minute>=90&&!w.firstLeg&&flow(w,side).diff===-1&&runners.length>=3&&
+  const joining=!delivery&&minute>=90&&!w.firstLeg&&flow(w,side).diff===-1&&runners.length>=3&&
    w.players.find(p=>p.active&&!p.row&&p.side===side);
   if(joining)runners.splice(2,0,joining);
   const markers=opp.sort((a,b)=>(b.def-a.def)+(b.heightCm-a.heightCm)*.28+(a.row-b.row)*5);
@@ -558,16 +564,28 @@
   // Near post, penalty spot, far post, then two late runners for a clearance.
   // A tighter central delivery asks the keeper to decide whether to come out.
   const tight=rng()<.38;
-  const routes=[
+  // A free kick has a live offside line. Start behind the last defender
+  // and delay the final run on a deep ball so the runner meets the drop.
+  const wait=delivery?clamp((distance(point,at(96,0))-24)*.025,0,.52):0;
+  const routes=delivery?[
+   [at(89.6,2),at(98.5,4.2),-.68+wait],
+   [at(87.4,-1.2),tight?at(97.8,.6):at(94.9,.2),(tight?-.92:-.59)+wait],
+   [at(88.6,-8.3),at(96.9,-4.7),-.51+wait],
+   [at(85,2.5),at(87.5,7.1),.10],
+   [at(84,-10.5),at(88,-6.8),.25]
+  ]:[
    [at(90,2.1),at(99.6,4.5),-.54],
    [at(86,-1.2),tight?at(100.5,.6):at(94.7,.1),tight?-1.02:-.68],
    [at(joining?78:89,-8.5),tight?at(98.7,-4.4):at(96.5,-4.6),joining?-2.4:-.32],
    [at(82,11),at(87,6.5),.10],
    [at(82,-13),at(89,-7),.28]
   ];
+  const spot=depth(point,d);
   for(const [i,p] of runners.entries()){
    if(i>=routes.length){
-    starts[p.id]=i===5?at(96,27):at(i===6?73:64,(i-7)*12-4);
+    starts[p.id]=delivery?(i===5?at(spot-6,Math.abs(point.y-34)-7):
+     at(Math.min(spot-12,63)-(i===8?10:0),i===6?11:i===7?-11:0)):
+     i===5?at(96,27):at(i===6?73:64,(i-7)*12-4);
     continue;
    }
    const [start,end,go]=routes[i],q=markers[i];
@@ -578,12 +596,21 @@
    starts[q.id]={x:start.x+d*1.18,y:start.y+sign*.55};
    pairs.push({markerId:q.id,runnerId:p.id});assign[q.id]=p.id;
   }
-  // Leave a legal gap at the flag, two zonal defenders, and an outlet.
-  const reserve=[at(92,20),at(98,9),at(94,-10),at(76,1),at(61,9)];
+  // Leave a single screen in the line of the free kick, clear of the
+  // 9.15 m arc. Keep a covering defender and two outlets behind the pairs.
+  const reserve=delivery?[at(92.5,-1.5),at(85,-17),at(67,-21),at(49,-7)]:[at(92,20),at(98,9),at(94,-10),at(76,1),at(61,9)];
+  if(delivery){
+   const scale=9.75/distance(point,goal(d));
+   reserve.splice(1,0,{x:lerp(point.x,goal(d).x,scale),y:lerp(point.y,34,scale)});
+   // The broadcast cut ends the appeal. A marker must not walk back
+   // towards the referee or replay an earlier fall during the new run.
+   delete r.whistle;delete r.protest;w.challenge=null;
+   w.phase="프리킥 · 세트피스 준비";
+  }
   for(let i=routes.length;i<markers.length;i++)starts[markers[i].id]=reserve[i-routes.length];
   const keeper=w.players.find(p=>p.active&&p.side!==side&&!p.row);
   if(keeper)starts[keeper.id]=at(102.9,.85);
-  const short=!joining&&!!runners[5]&&rng()<.085;
+  const short=!delivery&&!joining&&!!runners[5]&&rng()<.085;
   const receiver=short?runners[5]:runners[Math.floor(rng()*Math.min(3,runners.length))];
   const target=short?starts[receiver.id]:lanes[receiver.id].end;
   const error=clamp(1.5-skillDelta(taker.pass)*.035,.62,2.4);
@@ -600,9 +627,9 @@
    skillMotion(w,joining,"lastCorner",1.45,d*sign).stage="signal";
    w.phase="골키퍼 공격 가담";
   }
-  cornerStride(r,taker);
+  deliveryStride(r,taker);
  }
- function cornerStride(r,taker){
+ function deliveryStride(r,taker){
   const t=clamp(1-r.left,0,1),back=2.95-2.45*t*t;
   const dx=Math.sin(r.yaw),dy=Math.cos(r.yaw);
   const x=r.point.x-dx*back,y=r.point.y-dy*back;
@@ -615,7 +642,7 @@
  function cornerRestart(w,side,point,minute,index,decisions,rng){
   const decisionId=side+"-"+minute+(w.addedMinute?"+ "+w.addedMinute:"")+"-"+index+"-corner";
   restart(w,side,point,"corner",2.4,{decisionId});
-  setCorner(w,w.restart,rng,minute);
+  setDelivery(w,w.restart,rng,minute);
   const taker=w.players.find(p=>p.id===w.restart.takerId);
   decisions.push({minute,at:index/STEPS,side,type:"corner",decisionId,...(w.restart.corner.joiningId?{joiningId:w.restart.corner.joiningId}:{}),playerId:taker.id,playerName:taker.name,location:{x:point.x/W,y:point.y/H}});
  }
@@ -648,21 +675,27 @@
   }
   return plan.starts[p.id];
  }
- function takeCorner(w,r,taker,rng){
+ function takeDelivery(w,r,taker,rng){
   const len=distance(r.point,r.aim);
-  const travelTime=r.short?arrival(len,w?.ball.decay):clamp(len/18,1.27,2.18);
+  const travelTime=r.short?arrival(len,w?.ball.decay):r.delivery?clamp(len/18.5,1.33,2.4):clamp(len/18,1.27,2.18);
   // Drive the near-post ball at forehead level and float a longer
   // delivery a little higher for the runner attacking the far post.
   const receiver=w.players.find(p=>p.id===r.receiver);
   const targetHeight=clamp(receiver.heightCm*.01+.08+(len-30)*.019,1.78,2.14);
   w.restart=null;
-  kick(w,taker,r.aim,"pass",rng,{origin:r.point,receiver:r.receiver,travelTime,restart:"corner",
+  kick(w,taker,r.aim,"pass",rng,{origin:r.point,receiver:r.receiver,travelTime,restart:r.kind,
    cross:!r.short,loft:!r.short,targetHeight,decisionId:r.decisionId,corner:r.corner});
-  if(r.short){
-   const pace=rollSpeed(len)/len;
-   Object.assign(w.ball,{vx:(r.aim.x-r.point.x)*pace,vy:(r.aim.y-r.point.y)*pace,z:0,vz:0});
-   w.ball.flight.rolling=true;
-  }else bend(w,-taker.dir*(.85+rng()*.85));
+  if(r.delivery){
+   const b=w.ball;
+   w.lastStrike.foot=taker.preferredFoot==="L"?"L":"R";
+   // Bend transverse to the predominant direction of travel, including
+   // a deep central pass with almost no lateral displacement.
+   const across=Math.abs(b.vx)>Math.abs(b.vy);
+   b.flight.bendAcross=across;
+   const turn=w.lastStrike.foot==="R"?1:-1;
+   bend(w,(across?Math.sign(b.vx):-Math.sign(b.vy))*turn*clamp(len*.045,.68,1.8));
+   w.phase="프리킥 · 크로스";
+  }else if(!r.short)bend(w,-taker.dir*(.85+rng()*.85));
  }
  // Motion is a record of the action, independent of equipped-skill bonuses.
  // A player owns one cue at a time. Never mutate arrays held by older frames.
@@ -746,25 +779,51 @@
   const b=w.ball,trap=p.firstTouch,speed=Math.hypot(p.vx,p.vy);
   if(!p.row||p.duel||chasingTouch(p)||w.restart||b.z>.01)return null;
   const prior=p.roll;
-  if(trap&&p.hold-(trap.start||0)<trap.duration){
+  // A ball fed into the run can be pushed on as soon as it clears
+  // the support leg. A check, cross-body turn or shield needs the full
+  // cushion. Keep the roll in world space even if the hips turn later.
+  const follow=trap?.roll&&!trap.exit&&p.hold>=trap.roll.coast+.085&&
+   p.hold<trap.duration&&speed>2.15&&
+   (trap.roll.vx*p.vx+trap.roll.vy*p.vy)>speed*speed*.72&&
+   ((b.x-p.x)*p.vx+(b.y-p.y)*p.vy)>-.12*speed&&
+   Math.abs((b.x-p.x)*p.vy-(b.y-p.y)*p.vx)<.41*speed;
+  if(trap&&!follow&&!prior?.following&&p.hold-(trap.start||0)<trap.duration){
    // Preserve the measured impact and cushion in world coordinates,
    // including diagonal passes received while changing direction.
    if(!trap.incoming)return null;
    const target=controlFoot(p);
    const limit=1.05+Math.max(0,(trap.reach||0)-1.05)*(1-ease((p.hold-(trap.start||0))/DT));
    const pace=Math.hypot(target.x-b.x,target.y-b.y);
-   // Straight receipts remain precisely on their measured instep path.
-   // Only a hard step across the body needs the extra damping.
-   if(pace<=DT*(speed+7.8))return null;
+   // The cushioning foot can redirect a moving ball, not pull it
+   // through the stance in a single step during a sharp change of heading.
+   if(pace<=DT*(speed+(trap.roll?3.8:7.8)))return null;
    return cushionCarry(p,b,target,prior,limit);
   }
-  if(speed<1.45){
+  if(trap?.roll&&!follow&&!prior&&p.hold<trap.duration+DT){
+   // Brake or change feet over one control step instead of snapping to
+   // the idle stance as soon as the reception animation ends.
+   const target=controlFoot(p);
+   if(distance(b,target)>DT*(speed+2.5))return cushionCarry(p,b,target,prior);
+  }
+  if(speed<1.05){
+   if(trap?.roll&&p.hold<trap.duration+.55){
+    // When checking the run, let the ball come to rest on the grass.
+    // A small adjustment of the stance must not tow it backwards.
+    const gap=distance(p,b);
+    if(gap>.31&&gap<.80&&(b.x-p.x)*p.dir>-.08){
+     const drag=.52;
+     const vx=prior?.settling?prior.vx*drag:0,vy=prior?.settling?prior.vy*drag:0;
+     const x=b.x+vx*DT,y=b.y+vy*DT;
+     if(Math.hypot(x-p.x,y-p.y)<.82)
+      return {at:p.hold,x:clamp(x,.12,W-.12),y:clamp(y,.12,H-.12),
+       vx,vy,drag,ticks:0,foot:prior?.foot,age:DT,settling:true};
+    }
+   }
    if(!prior)return null;
    const target=runningFoot(p),gap=distance(b,target);
-   // A normal short control step is already physically timed. Catch
-   // only the abrupt orientation reset: keep movement in pitch space
-   // when the old roll and the new boot are far apart.
-   if(gap<.92||!prior.settling&&Math.hypot(prior.vx,prior.vy)<1.3)return null;
+   // A stopped runner may still be turning across the previous roll.
+   // Release to the idle stance only when it is one control step away.
+   if(gap<=DT*(speed+2.5))return null;
    return cushionCarry(p,b,target,prior);
   }
   const ux=p.vx/speed,uy=p.vy/speed,dx=b.x-p.x,dy=b.y-p.y;
@@ -799,20 +858,28 @@
   const technique=clamp((Math.min(p.dribble,p.shoot)-86)/13,0,1);
   const finish=technique*ease((depth(p,p.dir)-72)/14)*ease((18-Math.abs(p.y-34))/8);
   const boot=p.preferredFoot==="L"?-1:1;
-  const foot=prev?-prev.foot:boot;
-  const ticks=3+Math.round(3*space*(1-.7*finish));
+  const foot=prev?.foot?-prev.foot:trap?.roll&&p.hold<trap.duration+DT?trap.roll.foot:boot;
+  const tight=affinity(p,"tight"),direct=affinity(p,"directTouch");
+  const ticks=3+Math.round(3*space*(1-.7*finish)-.65*tight*(1-space));
   const along=dx*ux+dy*uy+speed*DT,across=dy*ux-dx*uy;
-  // Aim the impulse so a runner maintaining pace meets it on the
-  // next stride. Solve the finite geometric sum for the launch speed.
-  const drag=.92-.065*space;
-  const gain=(1-drag)/(1-drag**ticks);
-  const lead=.43+.055*run+.03*room;
+  // The first 100 ms include the push off the instep and a short skid.
+  // Then the free roll loses pace more slowly. Solve both phases together
+  // so the ball returns to the next stride without an extra correction.
+  const drag=.936-.076*space;
+  const tail=(1-drag**(ticks-1))/(1-drag),maxStep=speed*DT+.31;
+  // At sprint pace the capped push must still cover one full cycle.
+  const skid=Math.max(drag-.055-.045*(1-run),(ticks*speed*DT/maxStep-1)/tail);
+  const gain=1/(1+skid*tail);
+  const lead=.43+.055*run+.03*room+.05*(direct*space-tight*(1-space));
   const cross=clamp((lerp(foot*.105,boot*.20,finish)*room+(.24+.14*finish)*shield-across)*gain,-.16,.16);
-  const stride=clamp((speed*DT*ticks+lead-along)*gain,.025,speed*DT+.31);
+  const stride=clamp((speed*DT*ticks+lead-along)*gain,.025,maxStep);
   const sx=ux*stride-uy*cross,sy=uy*stride+ux*cross;
-  if((dx+sx)**2+(dy+sy)**2>1.075**2)return null;
+  // After a knock-on, let the runner close the last gap before another
+  // push. A full running stride here would leave the ball out in front.
+  if((dx+sx)**2+(dy+sy)**2>1.075**2)
+   return cushionCarry(p,b,{x:p.x+ux*lead-uy*across*.5,y:p.y+uy*lead+ux*across*.5},prev);
   return {at:p.hold,x:clamp(b.x+sx,.12,W-.12),y:clamp(b.y+sy,.12,H-.12),
-   vx:sx/DT*drag,vy:sy/DT*drag,drag,ticks:ticks-1,foot,age:DT};
+   vx:sx/DT*skid,vy:sy/DT*skid,drag,ticks:ticks-1,foot,age:DT,...(follow?{following:true}:{})};
  }
  function foot(p){
   if(p.roll&&p.roll.at===p.hold)return {x:p.roll.x,y:p.roll.y};
@@ -822,12 +889,32 @@
   const normal=runningFoot(p),touch=p.firstTouch;
   if(!touch||!Number.isFinite(touch.dx)||!Number.isFinite(touch.dy))return normal;
   const age=p.hold-(touch.start||0);
-  if(age>=touch.duration)return normal;
+  // A receiver checking back can still be pivoting through the ball as
+  // the cushion ends. Cover the first two control steps of that pivot.
+  const guide=touch.instX!=null&&!touch.exit&&age<touch.duration+2*DT;
+  if(age>=touch.duration&&!guide)return normal;
   const t=clamp(age/touch.duration,0,1),weight=1-t*t*(3-2*t);
   // The foot yields most quickly just after a driven pass hits it.
   const pulse=4*t*(1-t)*(1+(touch.absorb||0)*(1-2*t));
   let x=lerp(normal.x,p.x+touch.dx,weight)+pulse*(touch.push||0);
   let y=lerp(normal.y,p.y+touch.dy,weight)+pulse*(touch.open||0);
+  // On a turn the direct line to the next stride can pass through the
+  // standing leg. Roll around the instep chosen at contact, keeping both
+  // endpoints and any deliberate escape from a press intact.
+  if(touch.roll){
+   const r=touch.roll,k=Math.min(age,r.coast);
+   const travel=k*(1-.74*k)+(age-k)*(1-1.48*k);
+   // Wait until the instep has yielded before seeking the next step.
+   const blend=ease((age-r.coast)/(touch.duration-r.coast));
+   x=lerp(r.x+r.vx*travel,normal.x,blend);
+   y=lerp(r.y+r.vy*travel,normal.y,blend);
+  }
+  if(guide){
+   const along=(x-p.x)*touch.instY-(y-p.y)*touch.instX;
+   const across=(x-p.x)*touch.instX+(y-p.y)*touch.instY;
+   const arc=ease((.53-Math.abs(along))/.31)*ease((age-.09)/.11)*ease((across+.32)/.32)*clamp(.29-across,0,.32);
+   x+=arc*touch.instX;y+=arc*touch.instY;
+  }
   // Draw an opposite-side reception around the planted leg. Both ends
   // of the arc are fixed at the measured touch and the next running step.
   if(touch.loft&&touch.dx*(normal.x-p.x)+touch.dy*(normal.y-p.y)<0){
@@ -1224,7 +1311,7 @@
    sample.groundTouch={...w.groundTouch,age:w.time-w.groundTouch.time};
   // lastPass is set only when a different teammate controls a legal pass.
   if(w.lastPass&&w.lastPass.to===b.owner&&w.lastPass.restart!=="throw"&&w.time-w.lastPass.time<.4)
-   sample.passTouch={time:w.lastPass.time,age:w.time-w.lastPass.time};
+   sample.passTouch={time:w.groundTouch?.time??w.lastPass.time,age:w.time-(w.groundTouch?.time??w.lastPass.time)};
   if(w.scoop&&b.owner===w.scoop.keeperId)sample.scoop={event:w.scoop,seconds:w.time-w.scoop.time};
   if(w.restart?.protest&&w.time-w.restart.protest.time<w.restart.protest.duration)
    sample.protest={...w.restart.protest,age:w.time-w.restart.protest.time};
@@ -1253,8 +1340,8 @@
   const flight=b.flight;
   if(flight){
    const shot=flight.kind==="shot",trail=sample.trail={x:flight.origin.x/W,y:flight.origin.y/H,shot};
-   if(shot&&flight.curl){trail.bend=flight.curl;trail.goalX=flight.point.x/W;}
-   if(flight.flutter)trail.knuckle=true;
+   if(flight.rolling&&b.decay)trail.loss=-Math.log(b.decay)/DT;
+   if(shot&&(flight.curl||flight.flutter))Object.assign(trail,shotShape(flight));
    if(flight.chip)trail.chip=true;
    trail.receiver=flight.receiver;
    trail.restart=shot&&flight.restart==="corner"?undefined:flight.restart;
@@ -1263,7 +1350,7 @@
   }else sample.trail=null;
   sample.restart=w.restart&&!w.restart.foulHold?{kind:w.restart.kind,side:w.restart.side,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
     ...(w.restart.supply?{supplyAge:w.time-w.restart.supply.time,exitBall:w.restart.supply.exit}:{}),
-    ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs,...(w.restart.corner.joiningId?{joiningId:w.restart.corner.joiningId}:{})}:{}),
+    ...(w.restart.corner?{...(w.restart.delivery?{delivery:true}:{}),approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs,...(w.restart.corner.joiningId?{joiningId:w.restart.corner.joiningId}:{})}:{}),
     ...(w.restart.direct&&w.restart.kind==="freekick"?{direct:true,wall:w.restart.wall,yaw:w.restart.yaw,run:w.restart.run,setupAge:1.1-w.restart.left}:{})}:null;
   return sample;
  }
@@ -1469,10 +1556,58 @@
  }
  // Work in the receiver's moving frame. Running onto a ball takes pace
  // off it, while checking back towards the passer increases the load.
- function instep(w,p,dx,dy,spill=false){
-  const b=w.ball,pace=Math.hypot(b.vx-p.vx,b.vy-p.vy);
-  return w.groundTouch={id:p.id,time:w.time,x:(p.x+dx)/W,y:(p.y+dy)/H,
-   pace,load:clamp((pace-5)/14,0,1),spill};
+ function instep(w,p,dx,dy,spill=false,early=0){
+  const b=w.ball,pace=Math.hypot(b.vx-p.vx,b.vy-p.vy),yaw=Math.atan2(-b.vx,-b.vy);
+  // Local +X is the avatar's left. Select once at the actual instant
+  // of impact, before a change of heading can swap the receiving boot.
+  // With a trailing pass the runner is already facing away from the
+  // sender. Open on the anatomically correct side of that stride.
+  const facing=Math.hypot(p.vx,p.vy)>1.4?Math.atan2(p.vx,p.vy):p.dir*b.vx>0?p.dir*Math.PI/2:yaw;
+  const forward=Math.cos(facing-yaw)<0;
+  const lateral=(dx+p.vx*early)*Math.cos(facing)-(dy+p.vy*early)*Math.sin(facing);
+  const foot=Math.abs(lateral)>.085?(lateral>0?"L":"R"):(p.preferredFoot==="L"?"L":"R");
+  return w.groundTouch={id:p.id,time:w.time-early,x:b.x/W,y:b.y/H,yaw,foot,
+   pace,load:clamp((pace-5)/14,0,1),spill,ground:true,forward};
+ }
+ // Solve the approach against the moving player over this 100 ms step.
+ // Meet a straight pass in front of the boot, or a diagonal pass at the
+ // near instep. Do not stop it at the edge of the old collection radius.
+ function meetRoll(p,old,dx,dy){
+  const sx=old.x-p.x+p.vx*DT,sy=old.y-p.y+p.vy*DT;
+  const vx=dx-p.vx*DT,vy=dy-p.vy*DT,v2=vx*vx+vy*vy;
+  if(v2<1e-8)return sx*sx+sy*sy<.55*.55?0:null;
+  const t=-(sx*vx+sy*vy)/v2;
+  const across2=Math.max(0,sx*sx+sy*sy-v2*t*t);
+  const stretch=.89+.10*clamp(Math.hypot(p.vx,p.vy)/5,0,1);
+  if(across2>stretch*stretch||t<0&&sx*sx+sy*sy>.55*.55)return null;
+  const lead=Math.sqrt(Math.max(0,.49*.49-.60*across2));
+  const u=Math.max(0,t-lead/Math.sqrt(v2));
+  return u<=1?u:null;
+ }
+ // Let the ball leave the instep in world space. Preserve part of the
+ // incoming pace, with more give on hard passes and less on an open run.
+ // The next stride can meet the roll, but turning the hips cannot steer it.
+ function receiveRoll(p,b,cue,touch,control,early){
+  const speed=Math.max(.01,Math.hypot(b.vx,b.vy)),ux=b.vx/speed,uy=b.vy/speed;
+  const along=ux*p.vx+uy*p.vy;
+  // A slow pass reaching a runner from behind has very little residual
+  // pace. Only a ball overtaking the receiver can roll through his stride.
+  const run=clamp(along/4.2,0,1)*clamp((speed-along)/6,0,1);
+  const yieldM=.075+cue.load*(.13+.19*(1-control))+.38*run;
+  const side=(b.y-p.y+p.vy*early)*ux-(b.x-p.x+p.vx*early)*uy;
+  const sign=Math.abs(side)>.10?Math.sign(side):(cue.foot==="L"?1:-1)*(cue.forward?-1:1);
+  const open=clamp(.19-Math.abs(side)*.6,0,.19)*sign;
+  const duration=touch.duration=Math.max(touch.duration,.34+.07*cue.load);
+  const coast=.16+.045*cue.load;
+  const dx=ux*yieldM-uy*open+touch.push*.42;
+  const dy=uy*yieldM+ux*open+touch.open*.42;
+  const vx=p.vx+dx/coast,vy=p.vy+dy/coast;
+  touch.roll={x:b.x,y:b.y,vx,vy,coast,foot:cue.foot==="L"?-1:1};
+  touch.start=0;cue.duration=duration;
+  // The free segment is also available to the camera if the first
+  // captured frame already lies beyond the instant of contact.
+  cue.rollX=vx/W;cue.rollY=vy/H;cue.coast=coast;
+  touch.instX=-uy*sign;touch.instY=ux*sign;
  }
  // Read the defender's momentum at contact. A press can be beaten on
  // either shoulder, but not by forcing a turn through the cover player.
@@ -1501,6 +1636,12 @@
    if(score>best){best=score;exit={marker:marker.id,side,dx,dy};}
   }
   return exit;
+ }
+ // Drop from the measured contact with the remaining downward momentum.
+ // A high driven delivery needs a quicker cushion than a soft lob.
+ function dropHeight(c,age){
+  const u=clamp(age/c.duration,0,1);
+  return (1-u)*(c.height+4.9*c.duration*c.duration*u);
  }
  const sternumHeight=p=>clamp((p.heightCm||179)*.0076,1.26,1.53);
  // Sweep against the moving receiver's chest, independently of the
@@ -1534,7 +1675,7 @@
   const c=w.chest,b=w.ball,u=clamp((w.time-c.time)/c.duration,0,1);
   const ease=u*u*(3-2*u);
   b.x=lerp(c.x*W,b.x,ease);b.y=lerp(c.y*H,b.y,ease);
-  b.z=(1-u)*(c.height+4.9*c.duration*c.duration*u);
+  b.z=dropHeight(c,w.time-c.time);
   w.phase=c.surface==="thigh"?"허벅지 트래핑":"가슴 트래핑";
  }
  // A loft retains its flight type even after it has bounced and settled.
@@ -1549,7 +1690,7 @@
   const u=clamp(age/touch.duration,0,1);
   return (1-u)*(touch.height+4.9*touch.duration*touch.duration*u);
  }
- function pickUp(w,p,trap=null){w.foulReads=null;w.plantLane=null;w.breakUntil=0;w.flankRun=null;w.keeperCut=null;w.chest=null;w.groundTouch=null;w.loftTouch=null;const b=w.ball,old=b.flight;
+ function pickUp(w,p,trap=null,early=0){w.foulReads=null;w.plantLane=null;w.breakUntil=0;w.flankRun=null;w.keeperCut=null;w.chest=null;w.groundTouch=null;w.loftTouch=null;const b=w.ball,old=b.flight;
   // A stretched block is only a turnover if an onside opponent actually
   // wins the loose ball. A recovery by the defence ends the sequence.
   w.turnover=old?.miscontrol&&p.side!==old.side&&!(w.receipt?.marginM>1e-8)?
@@ -1567,15 +1708,17 @@
   p.spillAt=old?.rebound&&old.side!==p.side?w.time:null;
   // Meet a deflection on the side it arrives from before rolling it
   // onto the next stride. Do not move a spill through the runner's body.
+  // A deliberate back-pass reaches the keeper at the feet as well.
+  // Opposing deliveries, saves and loose balls retain their glove paths.
+  const measured=old?.rolling&&old.kind==="pass"&&old.side===p.side&&
+   w.lastPass?.to===p.id&&w.lastPass.time===w.time;
   if(trap)p.firstTouch=trap;
   else if(old?.deflected&&p.row>0){
    p.firstTouch={duration:.26};
-  }else if(old?.rolling&&p.row>0){
+  }else if(old?.rolling&&(p.row||measured)){
    const dx=b.x-p.x,dy=b.y-p.y;
-   const measured=old.kind==="pass"&&!old.restart&&!old.releaseRestart&&!old.keeperBall&&
-    old.receiver===p.id&&w.lastPass?.to===p.id&&w.lastPass.time===w.time;
-   const cue=measured?instep(w,p,dx,dy):null;
-   if(cue)skillMotion(w,p,"touch",.46,(dy*p.dir)||1);
+   const cue=measured?instep(w,p,dx,dy,false,early):null;
+   if(cue&&old.receiver===p.id&&!old.restart&&!old.releaseRestart&&!old.keeperBall)skillMotion(w,p,"touch",.46,(dy*p.dir)||1);
    else if(old.kind==="pass"&&old.side!==p.side)skillMotion(w,p,"read",.43,dy*p.dir);
    const duration=clamp(.28+.009*(cue?.pace??Math.hypot(b.vx,b.vy))-.003*(p.dribble-70),.22,.48);
    // Cushion a quick pass across the body. A clean touch opens toward
@@ -1591,7 +1734,7 @@
    p.firstTouch={duration,incoming:!!cue,absorb:cue?cue.load*.58:0,
     push:clamp(vx*carry*(1-space*.65)+shield*.14+p.vx*.036*control*(1-space),-.35,.35),
     open:clamp(vy*carry+side*control*.36+p.vy*.035*(1-space),-.42,.42)};
-   const exit=cue&&receivingLane(w,p,marker,old,control);
+   const exit=cue&&!old.restart&&!old.releaseRestart&&old.receiver===p.id&&receivingLane(w,p,marker,old,control);
    if(exit){
     cue.exit=exit;
     const touch=p.firstTouch;
@@ -1599,20 +1742,24 @@
     touch.push=touch.push*.24+exit.dx*.32;
     touch.open=touch.open*.25+exit.dy*(.38+.14*control);
    }
+   if(cue)receiveRoll(p,b,cue,p.firstTouch,control,early);
   }
   w.bootTouch=null;
-  if(p.row&&(trap||old?.rolling||old?.kind==="loose"||old?.deflected)){
+  if(measured||p.row&&(trap||old?.rolling||old?.kind==="loose"||old?.deflected)){
    // The pose can shorten its leg, never the path into the touch.
-   const dx=b.x-p.x,dy=b.y-p.y,reach=Math.hypot(dx,dy);
+   // Measure reach at impact. The end of the tick can put a moving
+   // foot more than a metre away and create a second, later boot cue.
+   const rewind=p.firstTouch?.roll?early:0;
+   const dx=b.x-p.x+p.vx*rewind,dy=b.y-p.y+p.vy*rewind,reach=Math.hypot(dx,dy);
    const touch=p.firstTouch??={duration:.3};
    Object.assign(touch,{dx,dy,reach,duration:Math.max(touch.duration,.19+reach*.13)});
    if(reach>1.05)w.bootTouch={id:p.id,time:w.time,ballX:b.x/W,ballY:b.y/H,reach,duration:touch.duration};
   }
-  b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.drive=0;p.hold=0;p.burstUntil=0;p.evade=p.cutOffset=0;p.think=.15+p[movement].control*.22;Object.assign(b,foot(p));}
+  b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.drive=0;p.hold=p.firstTouch?.roll?early:0;p.burstUntil=0;p.evade=p.cutOffset=0;p.think=.15+p[movement].control*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
   w.breakUntil=0;w.flankRun=null;w.keeperCut=null;
   const source=extra.restart||extra.releaseRestart;
-  if(source==="corner"||source==="freekick"&&depth(p,p.dir)>65)
+  if(source==="corner"||source==="freekick"&&(extra.cross||depth(p,p.dir)>65))
    w.delivery={side:p.side,kind:source,until:w.time+4.2};
   if(kind==="clearance")breakFromSet(w,p);
   const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):extra.header?clamp(14+p.physical*.08,16,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
@@ -1657,7 +1804,7 @@
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
    b.vx=dx*scale;b.vy=dy*scale;if(extra.keeperMethod==="punt")b.z=extra.startHeight;
    b.vz=4.9*t+(.77-b.z)/t;b.flight.travelTime=t;
-  }else if(extra.keeperBall||kind==="pass"&&extra.receiver&&!extra.restart&&!extra.loft&&!extra.cross&&!extra.origin){
+  }else if(extra.keeperBall||kind==="pass"&&extra.receiver&&!extra.loft&&!extra.cross&&!extra.header&&extra.restart!=="throw"){
    const pace=rollSpeed(d);
    b.vx=dx/d*pace;b.vy=dy/d*pace;b.vz=b.z=0;
    b.flight.rolling=true;b.flight.travelTime=arrival(d,b.decay);
@@ -1673,8 +1820,14 @@
    b.z=2.05;b.vx=dx/d*velocity;b.vy=dy/d*velocity;b.vz=4.9*t-1.4/t;
   }
   w.lastStrike={restart:extra.restart??extra.releaseRestart,time:w.time,playerId:p.id,kind,quick:!!extra.quick||!!extra.wall,through:!!extra.through,volley:!!extra.volley,header:!!extra.header,cross:!!extra.cross,height:b.z,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
-  if(extra.through){
-   w.lastStrike.loft=!!extra.loft;
+  // A driven ball can skim a few centimetres before rolling. Save the
+  // launch impulse once, without moving the interception or offside line.
+  if(b.flight.rolling&&!w.lastStrike.restart&&!extra.keeperBall&&!extra.wall){
+   const drive=ease((Math.hypot(b.vx,b.vy)-12)/9);
+   if(drive>.04)w.lastStrike.skipSpeed=1.18*Math.sqrt(drive)*(b.restitution??.36)/.36;
+  }
+  if(extra.through)w.lastStrike.loft=!!extra.loft;
+  if(extra.through||b.flight.rolling){
    w.lastStrike.foot=p.preferredFoot==="L"?"L":"R";
   }
   if(kind==="pass")count(w,p.side,"passes");p.think=extra.wall?0:.7;w.runPlan=w.offball=null;p.shieldExit=null;p.duel=null;p.firstTouch=null;p.roll=null;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
@@ -1690,6 +1843,43 @@
  // at u=1. Keeper forecasts and live collisions use the same curve.
  function crossBend(f,u){
   return f.curl*(f.lateBend?1.5*Math.sqrt(3)*u*(1-u*u):4*u*(1-u));
+ }
+ function crossOffset(f,x,y){
+  const u=f.bendAcross?(x-f.origin.x)/(f.point.x-f.origin.x):(y-f.origin.y)/(f.point.y-f.origin.y||1);
+  return crossBend(f,clamp(u,0,1));
+ }
+ // Signed displacement in metres from the line of aim. The same functions
+ // sample the 10 Hz collision path and fill gaps in a 5 Hz replay.
+ function shotShape(f){
+  return {goalX:f.point.x/W,dip:f.dip||0,...(f.flutter?
+   {knuckle:true,flutter:f.flutter,wake:f.wake}:{bend:f.curl,opening:f.opening||0,turn:f.turn})};
+ }
+ function shotBend(f,u){
+  const envelope=4*u*(1-u);
+  if(f.flutter)return envelope*f.flutter*Math.sin(Math.PI*u*((f.wake??1.65)+.93*u));
+  // A rational arc keeps the turn continuous. As the lateral speed
+  // increases, the same change of heading needs more bend per metre of X.
+  if(f.turn)return envelope*(f.curl||f.bend)/(1+f.turn*(1-2*u));
+  return envelope*(f.curl||f.bend||0)*(.82+.36*u+(f.opening||0)*(1-2*u));
+ }
+ function shotDip(f,u){
+  // A little extra hang before the late drop. Both ends stay fixed.
+  return (f.dip||0)*6.75*u*u*(1-u);
+ }
+ // The kick sets speed along the actual flight, including the bend.
+ // An equal distance along the straight chord each tick accelerates a
+ // wide finesse sharply just as it hooks back towards the post.
+ function shotDistances(f){
+  const segments=f.turn?128:16;
+  const dx=(f.point.x-f.origin.x)/segments,dy=(f.point.y-f.origin.y)/segments;
+  const lengths=[0];
+  let previous=0;
+  for(let i=1;i<=segments;i++){
+   const offset=shotBend(f,i/segments);
+   lengths[i]=lengths[i-1]+Math.hypot(dx,dy+offset-previous);
+   previous=offset;
+  }
+  return f.arcLengths=lengths;
  }
  // An isolated midfielder with a marker already closing can lay the
  // ball off instead of committing to a late feint without any support.
@@ -1726,6 +1916,31 @@
    for(const [m,dt] of [[3,.32],[6,.68]]){
     if(Math.hypot(q.x+q.vx*dt-p.x-p.dir*m,q.y+q.vy*dt-p.y-lane*m/6)<3.2)return false;
    }
+  }
+  return true;
+ }
+ // A runner can have a clean route through a half-space even if a
+ // defender stands just outside his shooting lane. Check the moving
+ // cover at each end of the next stride, not just the static goal line.
+ // This is a decision to keep running, never an extra one-on-one bonus.
+ function finishRunway(p,c,opps){
+  if(!p.row||c.one||c.through||c.forward<4||c.d>37||
+     c.dy>15||c.dy>.84*c.forward||p.vx*p.dir<.85||c.pressure<1.6||
+     !strideAligned(p,p.dir*c.forward,34-p.y,.39))return false;
+  const dx=p.dir*c.forward/c.d,dy=(34-p.y)/c.d;
+  const pace=clamp(p.vx*dx+p.vy*dy,4,8);
+  for(const q of opps){
+   if(!q.row)continue;
+   const x=q.x-p.x,y=q.y-p.y,along=x*dx+y*dy;
+   if(along<-.25||along>c.d+.6)continue;
+   const offset=Math.abs(x*dy-y*dx);
+   if(offset<1.85+.68*along/c.d)return false;
+   if(along>9)continue;
+   // Closest approach over the next two touches. Ignore a defender
+   // running away from the lane, but yield to a covering diagonal.
+   const vx=q.vx-pace*dx,vy=q.vy-pace*dy;
+   const t=clamp(-(x*vx+y*vy)/Math.max(.01,vx*vx+vy*vy),0,.75);
+   if(Math.hypot(x+t*vx,y+t*vy)<2.1)return false;
   }
   return true;
  }
@@ -2042,7 +2257,7 @@
   release.sidePass={runYaw,speed};
   release.foot=Math.sin(turn)>0?"R":"L";
  }
- function executePass(w,p,choice,rng,phase=null,wall=false,style=null){
+ function executePass(w,p,choice,rng,phase=null,wall=false,style=null,contact=null){
   const held=p.hold;
   const dx=choice.point.x-p.x,dy=choice.point.y-p.y,len=Math.max(1,Math.hypot(dx,dy)),pressure=clearSpace(p,w.players.filter(q=>q.active&&q.side!==p.side));
   const runner=choice.q;
@@ -2089,7 +2304,22 @@
   const styled=()=>{
    const key=technique||(Math.abs(dy)>=22?"switchPlay":len>=30?"long":len<=15?"short":null);
    if(key)recordPass(w,p,key);
-   markSidePass(p,w.lastStrike,w.ball.flight,held);
+   if(!contact&&!immediate)markSidePass(p,w.lastStrike,w.ball.flight,held);
+   // Record the approach separately from the ball's departure. A runner
+   // can play square with the inside of the far boot and continue forward.
+   // Freeze the plant at this instant, before the follow-up run turns away.
+   if(!w.lastStrike.sidePass&&!contact&&!immediate&&p.row&&w.ball.flight.rolling&&(!technique||technique==="wall")){
+    const kick=w.lastStrike,speed=Math.hypot(p.vx,p.vy);
+    if(speed>1.45){
+     const yaw=Math.atan2(p.vx,p.vy);
+     const angle=Math.atan2(Math.sin(kick.yaw-yaw),Math.cos(kick.yaw-yaw));
+     const reach=((kick.x*W-p.x)*p.vx+(kick.y*H-p.y)*p.vy)/speed;
+     if(Math.abs(angle)<2.35&&reach>.27&&reach<.94){
+      kick.runPass={yaw,speed,x:p.x/W,y:p.y/H};
+      if(Math.abs(angle)>.66)kick.foot=angle>0?"R":"L";
+     }
+    }
+   }
    if(style){styleEvent(w,p,style,{receiverId:runner.id});w.lastStrike.style=style;w.ball.flight.style=style;w.phase=phase||w.phase;if(style==="overlapPasses")w.overlap=null;}};
   // Leave the passing lane after release, keeping a triangle behind the ball.
   if(p.row>=2&&len<27&&!wall&&choice.gain>1&&!quick){
@@ -2125,13 +2355,72 @@
   const switchPlay=choice.len>29&&choice.clearance<5;
   // Only a measured diagonal into space warrants a high switch. Leave
   // straight outlets, one-touch returns and through runs on their line.
-  const cushion=switchPlay&&p.row&&runner.row&&!quick&&!wall&&!timedRun&&!immediate&&
+  const cushion=!contact&&switchPlay&&p.row&&runner.row&&!quick&&!wall&&!timedRun&&!immediate&&
    len<46&&Math.abs(dy)>15&&pressure>1.7&&choice.space>4.2&&
    Math.hypot(runner.vx,runner.vy)<4.6&&depth(point,p.dir)<86;
-  kick(w,p,point,"pass",rng,{wall,quick:quick||immediate||technique==="heel",receiver:runner.id,
+  kick(w,p,point,"pass",rng,{...(contact?{origin:contact}:{}),wall,quick:quick||immediate||technique==="heel",receiver:runner.id,
    travelTime:cushion?len/18.5:len/clamp(10+len*.34,12,24),loft:switchPlay,
    ...(cushion?{cushion:sternumHeight(runner)}:{})});
   if(timedRun)w.lastStrike.timedRun=true;if(phase)w.phase=phase;styled();
+ }
+ // Redirect an open ground delivery at the measured instep crossing.
+ // A ball behind the stride, a contested lane, or an unresolved flag
+ // leaves the normal control and subsequent decision in place.
+ function redirectRoll(w,p,f,mates,rivals,rng,early){
+  const cue=w.groundTouch;
+  if(!cue?.ground||cue.id!==p.id||f.receiver!==p.id||!p.row||f.deflected||
+     f.cross||f.loft||f.keeperBall||f.restart||f.releaseRestart||w.receipt?.marginM>1e-8||
+     cue.pace<5||cue.pace>20||p.vx*p.dir<-.65)return false;
+  const spot={x:cue.x*W,y:cue.y*H},d=depth(spot,p.dir);
+  const dx=spot.x-p.x+p.vx*early,dy=spot.y-p.y+p.vy*early;
+  if(Math.hypot(dx,dy)>.8||dx*p.dir<-.1||spot.y<2||spot.y>H-2)return false;
+  const room=rivals.every(q=>distance(q,spot)>1.1+early*(d<87?17:30));
+  if(!room)return false;
+  if(f.wall&&d<87){
+   const back=passChoice(p,mates,rivals,()=>.5,w,c=>c.q.id===f.playerId&&
+    c.len<22&&c.gain>.5&&c.clearance>1.7&&c.space>2.2&&
+    depth(c.q,p.dir)<=Math.max(d,secondDefender(w.players,p.side,p.dir))+.18);
+   if(!back||dx*(back.point.x-spot.x)+dy*(back.point.y-spot.y)<-.08*back.len)return false;
+   executePass(w,p,back,rng,"원투패스",false,null,spot);
+  }else if(!f.wall&&p.row>=2&&d>32&&d<81&&p.pass>=65&&p.fatigue>46&&
+           Math.abs(Math.cos(cue.yaw))>.48&&w.time-(w.lastOneTouch??-20)>2.8){
+   // Open up to a third runner on an angled feed. A square ball
+   // behind the planted leg still needs a control touch and a turn.
+   const line=Math.max(d,secondDefender(w.players,p.side,p.dir));
+   const next=passChoice(p,mates,rivals,()=>.5,w,c=>
+    c.q.row>0&&c.q.id!==f.playerId&&c.len>=5&&c.len<17&&c.gain>1&&
+    c.clearance>2.6&&c.space>3.4&&depth(c.q,p.dir)<=line+.1&&
+    dx*(c.point.x-spot.x)+dy*(c.point.y-spot.y)>-.08*c.len);
+   if(!next)return false;
+   executePass(w,p,next,rng,"원터치 전진 연계",false,"oneTouchPasses",spot);
+   w.lastOneTouch=w.time;
+  }else{
+   if(p.row<2||d<91||d>99||Math.abs(spot.y-34)>3||Math.abs(Math.cos(cue.yaw))<.64||
+      w.time-(w.lastParry??-10)<2.5||needsTurn(p)||!strideAligned(p,p.dir,0,.7))return false;
+   const chance=chanceFor(p,rivals);
+   if(!chance.clear||!chance.one||!chance.keeper||depth(chance.keeper,chance.keeper.dir)>4||
+      !shoot(w,p,rivals,rng,null,false,spot))return false;
+  }
+  const b=w.ball,hit=w.lastStrike,shot=hit.kind==="shot";
+  // Select the striking foot in the outgoing stance. Returning across
+  // the body can put the nearer boot opposite the usual receiving boot.
+  const across=dx*Math.cos(hit.yaw)-dy*Math.sin(hit.yaw);
+  const foot=Math.abs(across)>.075?(across>0?"L":"R"):cue.foot;
+  Object.assign(hit,{direct:true,quick:true,early,incomingYaw:cue.yaw,foot,height:0});
+  if(early>0){
+   const atContact=w.players.map(q=>({active:q.active,id:q.id,side:q.side,x:q.x-q.vx*early,y:q.y-q.vy*early}));
+   b.flight.passLine=passLine(atContact,p,spot);
+  }
+  w.groundTouch=w.bootTouch=null;
+  // The striking boot redirects the incoming ball in one impulse. Only
+  // the unused fraction of this step belongs to the outgoing flight.
+  b.x+=b.vx*early;b.y+=b.vy*early;b.flight.age=early;
+  if(shot){
+   b.z=Math.max(0,early*(b.vz-4.9*early));b.vz-=9.8*early;
+  }
+  const drag=Math.pow(shot?.992:rollingLoss(b,b.flight),early/(shot?.20:DT));
+  b.vx*=drag;b.vy*=drag;
+  return true;
  }
  function clearUpfield(w,p,rng){
   // Lift a clearance beyond the first press into the near channel.
@@ -2550,8 +2839,8 @@
   const drag=Math.pow(.992,DT/.20),span=DT*(1-Math.pow(drag,t/DT))/(1-drag);
   let x=b.x+b.vx*span,y=b.y+b.vy*span;
   if(f.curl){
-   const u=clamp((y-f.origin.y)/(f.point.y-f.origin.y||1),0,1);
-   x+=crossBend(f,u)-(f.offset||0);
+   const change=crossOffset(f,x,y)-(f.offset||0);
+   if(f.bendAcross)y+=change;else x+=change;
   }
   const depthToGoal=depth({x},p.dir);
   // A far post run through bodies costs more than a straight step out.
@@ -2726,7 +3015,7 @@
    const drive=1-.24*stretch-(impact?.11:0);
    b.vx*=drive;b.vy=lane*(6+stretch*3)+clamp(Math.sin(yaw)*p.dir,-1,1);
    b.vz=2.65+drive*.85;
-   b.flight.cornerReturn=f.side;
+   b.flight.cornerReturn=f.side;b.flight.returnSource=f.restart;
   }
   // Use the remainder of the contact step so the outgoing arc is
   // already moving in the next sample, even at a slow playback speed.
@@ -3453,6 +3742,9 @@
  // path on a private copy, without advancing the live flight.
  function travelBall(b){
   const f=b.flight,z=b.z,vz=b.vz;
+  // A lofted delivery that has finished bouncing is now a rolling
+  // pass. Keep its identity and original offside line for the pickup.
+  if(f?.kind==="pass"&&!f.rolling&&f.turfSettle&&!z&&!vz)f.rolling=true;
   b.x+=b.vx*DT;b.y+=b.vy*DT;
   // A curved pass and both teams' interception predictions share this path.
   // The sideways displacement returns to zero at the intended receiver.
@@ -3465,24 +3757,48 @@
   b.vz=b.z>0?vz-9.8*DT:0;
   let drag=f?.rebound&&b.z===0?.94:f?.second&&b.z===0?.88:f?.rolling?rollingLoss(b,f):Math.pow(b.z>0?.992:.977,DT/.20);
   // A shot retains its separately forecast swept goal-plane path.
-  if(!b.z&&z>0&&f&&f.kind!=="shot"&&!f.rolling){
+  if(!b.z&&(z>0||vz>0)&&f&&f.kind!=="shot"&&!f.rolling){
    const down=Math.sqrt(vz*vz+19.6*z),count=(f.turf?.count||0)+1;
-   if(count<=2&&down>(count===1?3.2:2.1)){
-    const impact=clamp((vz+down)/9.8,0,DT),rest=DT-impact;
-    const angle=down/Math.sqrt(down*down+b.vx*b.vx+b.vy*b.vy);
-    const speed=Math.min(3.25,down*(b.restitution??.36)*(.92+.15*angle));
-    if(speed>.68){
-     b.z=rest*(speed-4.9*rest);b.vz=speed-9.8*rest;
-     drag*=1-angle*.06;
-     f.turf={time:f.age+impact,count,speed,down,x:(b.x-b.vx*rest)/W,y:(b.y-b.vy*rest)/H,kind:f.kind,playerId:f.playerId};
-    }
+   const impact=clamp((vz+down)/9.8,0,DT),rest=DT-impact;
+   const angle=down/Math.sqrt(down*down+b.vx*b.vx+b.vy*b.vy);
+   // The inflated ball springs back on a firm strike. Keep the last
+   // low skip distinct from the roll and retain the surface response.
+   const spring=(count===3?1.04:.92)+.15*angle+.16*ease((down-2.2)/2);
+   const speed=Math.min(count===1?3.58:1.43,down*(b.restitution??.36)*spring);
+   const hit={time:f.age+impact,count,speed,down,x:(b.x-b.vx*rest)/W,y:(b.y-b.vy*rest)/H,kind:f.kind,playerId:f.playerId};
+   // A shallow skid keeps more pace than a steep drop. Apply the
+   // horizontal loss only after contact, including the remaining substep.
+   const loss=Math.min(.18,down*.014)*(.32+.68*angle);
+   b.x-=b.vx*rest*loss;b.y-=b.vy*rest*loss;drag*=1-loss;
+   // Each accepted hop lasts longer than a physics step. Two contacts
+   // can still share one 200 ms broadcast sample, including a live hop.
+   if(f.turf&&hit.time-f.turf.time<STRIDE*DT)hit.previous=f.turf;
+   if(count<=3&&speed>.50){
+    b.z=rest*(speed-4.9*rest);b.vz=speed-9.8*rest;
+    f.turf=hit;
+   }else{
+    hit.settled=true;hit.speed=0;hit.count=count-1;
+    f.turfSettle=hit;
    }
-   // Record the final contact as well, without changing the simulated
-   // velocity or the existing two-rebound budget.
-   if(b.z===0&&f.turf&&!f.turfSettle){
-    const impact=clamp((vz+down)/9.8,0,DT),rest=DT-impact;
-    f.turfSettle={time:f.age+impact,count:f.turf.count,speed:0,down,x:(b.x-b.vx*rest)/W,y:(b.y-b.vy*rest)/H,kind:f.kind,playerId:f.playerId,settled:true};
+  }else if(!b.z&&!z&&!vz&&f?.kind!=="shot"){
+   // Exponential drag alone never stops a stray ball. Fade into rolling
+   // resistance below pass pace, also in the chasers' private forecast.
+   const speed=Math.hypot(b.vx,b.vy);
+   if(speed>0&&speed<4){
+    const resistance=(1.05+4*(b.gripLoss||0))*(1-speed/4);
+    const next=Math.max(0,speed*drag-resistance*DT);
+    const moving=next>0?DT:Math.min(DT,speed/resistance);
+    const correction=DT-.5*moving*(1+next/speed);
+    b.x-=b.vx*correction;b.y-=b.vy*correction;
+    drag=next/speed;
    }
+  }
+  // Passing the intended receiver is not an impact. An unclaimed
+  // delivery carries through the air, then loses speed on the turf.
+  // The chasers see the same overrun as the live ball.
+  if(f?.cross||f?.loft&&(f.keeperBall||f.through)){
+   if(!f.crossLanded&&(b.x-f.point.x)*b.vx+(b.y-f.point.y)*b.vy>=0)f.crossLanded=true;
+   if(f.crossLanded&&!b.z&&!z)drag*=.94;
   }
   b.vx*=drag;b.vy*=drag;
   if(f)f.age+=DT;
@@ -3499,7 +3815,7 @@
  }
  function raceForBall(list,b){
   const f=b.flight,probe={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,
-   restitution:b.restitution,decay:b.decay,flight:f&&{...f}};
+   restitution:b.restitution,decay:b.decay,gripLoss:b.gripLoss,flight:f&&{...f}};
   let best=null,gap=Infinity;
   for(let step=1;step<=20;step++){
    travelBall(probe);
@@ -3629,7 +3945,7 @@
   const landing=w.claim&&w.time-w.claim.time<.45?w.claim:null;
   // Markers and runners share the same lane in the box. The usual
   // two-metre tactical spacing would pull them apart before the jump.
-  const packed=w.restart?.kind==="corner"||!!ball.flight?.corner;
+  const packed=!!(w.restart?.corner||ball.flight?.corner);
   const crossing=dropping&&ball.flight?.cross&&!packed;
   const grounded=w.parry&&w.time<w.parry.rise?w.parry.id:null;
   const set=w.restart?.kind==="freekick"&&w.restart.direct&&!hit?w.restart:null;
@@ -3834,7 +4150,7 @@
    origin:point,passLine:passLine(w.players,p,point),second:!clear};
   if(clear)breakFromSet(w,p);
   if(p.row)skillMotion(w,p,"aerial",.48,lane*p.dir);
-  if(f.corner&&clear)b.flight.cornerReturn=f.side;
+  if(f.corner&&clear){b.flight.cornerReturn=f.side;b.flight.returnSource=f.restart;}
   b.z=height;b.vx=vx;b.vy=vy;b.vz=clear?3.7:1.15;b.side=p.side;
   w.lastStrike={kind:b.flight.kind,time:w.time,playerId:p.id,aerial:duel,
    x:b.x/W,y:b.y/H,height,yaw:Math.atan2(vx,vy)};
@@ -3864,6 +4180,7 @@
   if(flight.style)e.style=flight.style;
   if(flight.secondEffort)e.secondEffort=true;
   if(flight.halfVolley)e.halfVolley=true;
+  if(flight.fromFreeKick){e.fromFreeKick=true;e.setPieceId=e.decisionId=flight.decisionId;}
   if(flight.volley){e.volley=true;e.origin.height=flight.startHeight*4;}
   if(flight.chip){
    e.chip=true;
@@ -4075,8 +4392,8 @@
   const chance=(p.skills?.includes(key)?.69:overhead?.15:.23)+skillDelta(p.shoot)*.003;
   if(hash(p.id+"|air|"+p.mental.form+"|"+w.time)<chance)return key;
  }
- function shoot(w,p,opponents,rng,set=null,afterDribble=false){
-  const c=chanceFor(p,opponents),pk=set?.kind==="penalty",fk=set?.kind==="freekick",header=set?.header===true,corner=set?.kind==="corner",one=!set&&(c.one||settlingBreak(w,c)),g=c.keeper,origin=set?.point||foot(p);
+ function shoot(w,p,opponents,rng,set=null,afterDribble=false,contact=null){
+  const c=chanceFor(p,opponents),pk=set?.kind==="penalty",fk=set?.kind==="freekick",header=set?.header===true,corner=set?.kind==="corner",one=!set&&(c.one||settlingBreak(w,c)),g=c.keeper,origin=set?.point||contact||foot(p);
   const d=distance(origin,goal(p.dir)),dy=Math.abs(origin.y-34),quality=pk?clamp(.76+(p.shoot-(g?.keeper??65))*.002,.66,.87):fk?clamp(.08+(p.shoot-60)*.0015+(30-d)*.003,.055,.23):header?clamp(.07+(p.physical-55)*.002+(18-d)*.005,.04,.29):
    clamp((.031+.275*Math.exp(-d/15))*(.79+p.shoot/145)*(c.pressure<3&&!one?.72:1)*(1-dy/73)*(one?1.19:1),.025,.76);
   // Finish toward the larger exposed side of goal; skill and pressure control
@@ -4085,10 +4402,11 @@
   // The technique choice uses a local roll. The accuracy, keeper
   // reaction and continuation of play retain the match's random stream.
   const shapeRoll=hash(p.id+"|shape|"+p.mental.form+"|"+w.time);
-  // Some older squad files have no preferred foot. Let those runners
-  // take the outside touch with whichever boot faces the touchline.
-  const outsideSide=strongSide(p)||Math.sign(origin.y-34);
-  const outside=!set&&!one&&d>9&&dy>3&&c.pressure>1.45&&outsideSide*(origin.y-34)>0&&
+  // Facing +X, the right boot sits on +Y of the pitch. Its inside can
+  // send a ball out right before the spin takes it left. The same arc
+  // with the outside of the boot requires the opposite foot.
+  const flank=Math.sign(origin.y-34),strong=strongSide(p);
+  const outside=!set&&!one&&d>9&&dy>3&&c.pressure>1.45&&(!strong||strong===-flank)&&
    shapeRoll<(p.skills?.includes("outsideShot")?.72:.19);
   const knuckle=!outside&&long&&c.pressure>1.8&&dy<12&&
    shapeRoll>1-(p.skills?.includes("knuckle")?.65:.14);
@@ -4101,14 +4419,27 @@
   const projected=g?(g.y-34)+(g.vy||0)*.12-(origin.y-34)*depth(g,g.dir)/Math.max(2,c.forward):0;
   // Cutting in on the instep gives a longer path to the far corner.
   // If the keeper already covers it, leave the near post available.
-  const insideBoot=!set&&!one&&dy>5&&strongSide(p)*(origin.y-34)<0&&c.clear&&c.pressure>2.4;
+  const insideBoot=!set&&!one&&dy>5&&strong===flank&&c.clear&&c.pressure>2.4;
+  // A free shot just inside 20 m should not scatter more than twice as
+  // much as the same shot from one step farther back. Blend the planted
+  // approach into the distance technique, preserving pressure and weak foot.
+  const clearSpread=lerp(.62,.30,ease((d-15)/5));
   const sign=Math.abs(projected)>(insideBoot?.82:.32)?-Math.sign(projected):c.dy>2?-Math.sign(origin.y-34):rng()<.5?-1:1,
    aim=34+sign*(pk?2.3+rng()*.55:one?1.85+rng()*.85:1.45+rng()*1.35),
    error=(rng()+rng()-1)*mentalFor(p,w,c.pressure,pk?1:one?.75:fk?.45:.15).error*(pk?2.35+(80-accuracy)*.035:one?7.0+(82-accuracy)*.10+d*.10:fk?6.6+(80-accuracy)*.10+d*.08:header?10.6+(85-airAccuracy)*.12+d*.14:9.5+(85-accuracy)*.13+d*.14+(c.pressure<3?2.0:0)),
-   spread=one?clamp(.43+(80-accuracy)*.003+(c.pressure<3?.06:0),.29,.55):insideBoot?.48:long?(c.clear?.30:.42):fk?clamp(.54+(d-24)*.009,.48,.63):!set&&c.clear?.75:0,
+   spread=one?clamp(.43+(80-accuracy)*.003+(c.pressure<3?.06:0),.29,.55):insideBoot?Math.min(.48,clearSpread):long?(c.clear?.30:.42):fk?clamp(.54+(d-24)*.009,.48,.63):!set&&c.clear?clearSpread:0,
    point={x:p.dir>0?W:0,y:aim+error*(!set&&weakFootPressure(w,p)?1+.08*(root.FIFOSPlayerTraits?.weakFoot(p)??1):1)*(spread?spread*w.dispersion:pk?1:w.dispersion*(header?1.38-(airAccuracy-75)*.008:(1.43-(accuracy-75)*.006)))};
   // An unguarded tap-in needs a compact push, not a full-power drive.
   const sitter=!pk&&!fk&&!header&&c.clear&&c.forward<8&&dy<5&&c.pressure>1.6;
+  // A specialist with room to plant can pick out the exposed corner.
+  // Narrow the scatter around the chosen post before flight, without
+  // clamping the result into goal or changing the separate breakaway model.
+  if(!set&&!one&&!sitter&&p.shoot>82){
+   const control=clamp((p.shoot-82)/17,0,1)*clamp((c.pressure-1.2)/2.4,0,1)*
+    (c.clear?1:.55)*clamp((28-d)/8,0,1);
+   const target=34+sign*clamp(2.78-Math.abs(projected)*.18,1.95,2.78);
+   point.y=lerp(point.y,target,.33*control);
+  }
   if(one&&!sitter){
    // A settled runner can place the ball inside the far post. Retain
    // more scatter under pressure and from narrow angles.
@@ -4233,9 +4564,9 @@
   }
   // Bend around the defender, returning to the original aim at the line.
   const shaped=!set&&!followUp&&!chip&&d>9&&dy>3&&c.pressure>1.45;
-  const ordinaryCurl=insideBoot&&d>9|| (afterDribble?shaped&&dy>=4&&(!strongSide(p)||strongSide(p)*(origin.y-34)<0):
+  const ordinaryCurl=insideBoot&&d>9|| (afterDribble?shaped&&dy>=4:
    fk||long&&c.pressure>2.4&&rng()<clamp(.49+skillDelta(p.shoot)*.008+(root.FIFOSPlayerTraits?.action(p,"shot","curl")??0)*.018,.27,.72)||
-   shaped&&rng()<clamp((!one&&dy>5&&strongSide(p)*(origin.y-34)<0?.58:.30)+(p.shoot-70)*.006+(root.FIFOSPlayerTraits?.action(p,"shot","curl")??0)*.018+(c.clear?.09:0)-(one?.13:0)+(!one&&dy>6&&d>13?.12:0),.17,.71));
+   shaped&&rng()<clamp((!one&&dy>5&&strong===flank?.58:.30)+(p.shoot-70)*.006+(root.FIFOSPlayerTraits?.action(p,"shot","curl")??0)*.018+(c.clear?.09:0)-(one?.13:0)+(!one&&dy>6&&d>13?.12:0),.17,.71));
   const curl=!farDrive&&!knuckle&&(ordinaryCurl||outside||shaped&&p.skills?.includes("curl")&&shapeRoll<.54);
   if(!set&&!chip){
    w.lastStrike.foot=p.preferredFoot==="L"?"L":"R";
@@ -4250,35 +4581,49 @@
   if(curl){
    // Keep the endpoint fixed. The keeper and the ball use the same bend.
    const technique=clamp((accuracy+(!bonus&&!outside&&!fk?proc(w,p,"curl",4):0)-65)/30,0,1);
-   const inside=shaped&&dy>5&&strongSide(p)*(origin.y-34)<0&&!one;
-   let amount=fk?1.75:inside?clamp(d*(.094+.022*technique),1.05,2.22):long?1.44+.34*technique:clamp(d*(.077+.015*technique),.72,1.52);
+   let amount=fk?1.75:long?1.44+.34*technique:clamp(d*(.077+.015*technique),.72,1.52);
    // A regular finesse from the side must bow AWAY from the goal centre
    // before returning to its chosen post. Do not reverse the curve just
    // because the player normally favours the other boot. The mirrored
    // contact animation follows the actual instep; outside-foot kicks,
    // free kicks and short one-on-one finishes retain their own geometry.
    const wideFinesse=!fk&&!outside&&!one&&!set&&dy>3;
-   const arc=wideFinesse?Math.sign(origin.y-34):outside?outsideSide:-strongSide(p)||(fk||long&&!afterDribble?sign:dy>3?Math.sign(origin.y-34):sign);
+   const arc=wideFinesse||outside?flank:strong||(fk||long&&!afterDribble?sign:dy>3?flank:sign);
    if(wideFinesse){
-    // Keep the same aim and shot dispersion, but give the flight enough
-    // outward clearance that its initial tangent can point past the post.
-    // Only the curve grows, not the goal mouth or accuracy.
-    const swing=clamp(d*(.115+.025*technique),1.65,4.4);
-    const tangent=Math.abs(point.y-origin.y)*.34;
+    // Aim the instep outward, not at a fixed lateral displacement.
+    // That used to exaggerate shallow shots and force a sharp hook at
+    // the start of steep cross-goal efforts. Solve for the departure
+    // slope while keeping the chosen post and shot dispersion intact.
+    const forward=Math.abs(point.x-origin.x),across=arc*(origin.y-point.y);
+    const steep=ease((across/Math.max(.1,forward)-.38)/.53);
+    const turn=w.ball.flight.turn=.17+.20*steep;
+    const outward=forward*lerp(.218+.054*technique,.12+.026*technique,steep);
     const touchline=arc>0?H-origin.y:origin.y;
-    amount=Math.min(Math.max(swing,tangent),4.8,Math.max(.3,touchline*.82));
+    amount=Math.min(Math.max(.065*forward,(outward+across)*(1+turn)/4),Math.max(.3,touchline*.82));
    }
-   w.ball.flight.foot=w.lastStrike.foot=arc*p.dir*(outside?-1:1)>0?"L":"R";
+   w.ball.flight.foot=w.lastStrike.foot=arc*p.dir*(outside?-1:1)>0?"R":"L";
    bend(w,arc*amount*(one&&arc!==sign?.35:1));
+   // Keep yaw as the original aim for reports. The plant and the
+   // follow-through must face the actual departure from the instep.
+   const liftOff=4*(wideFinesse?1/(1+w.ball.flight.turn):.82)*w.ball.flight.curl;
+   w.lastStrike.launchYaw=Math.atan2(point.x-origin.x,point.y-origin.y+liftOff);
   }
+  if(knuckle){
+   // Seam orientation is independent of which corner was aimed at. Vary
+   // when the wake changes sides without drawing another match RNG value.
+   const seam=hash(p.id+"|seam|"+w.attackSeed+"|"+Math.round(w.time/DT));
+   w.ball.flight.flutter=(seam<.5?-1:1)*(.29+.11*shapeRoll);
+   w.ball.flight.wake=1.54+.26*(seam*2%1);
+  }
+  const pathLength=curl||knuckle?shotDistances(w.ball.flight).at(-1):distance(origin,point);
   if(fk){
-   const b=w.ball,t=distance(origin,point)/Math.hypot(b.vx,b.vy)*1.017;
+   const b=w.ball,t=pathLength/Math.hypot(b.vx,b.vy)*1.017;
    b.vz=4.9*t+(1.12+rng()*1.14)/t;
   }else if(!set&&!chip&&!one&&!sitter&&!farDrive&&!followUp&&(curl||d>=18)){
    // Match the distance-shot skill at 18 m. Use the actual path to the
    // chosen post, including air drag, to launch from the boot under gravity.
-   // Shorter curls use a local roll to preserve the match decision stream.
-   const roll=long?rng():hash(p.id+"|loft|"+w.time+"|"+point.y);
+   // Tiny shifts in the boot contact must not redraw the launch height.
+   const roll=long?rng():hash(p.id+"|loft|"+w.attackSeed+"|"+Math.round(w.time/DT));
    const b=w.ball,speed=Math.hypot(b.vx,b.vy);
    const low=curl?.07:.17;
    // A placed effort from just outside the box has less pace than
@@ -4289,13 +4634,15 @@
    b.vx*=pace/speed;b.vy*=pace/speed;
    w.lastStrike.pace=pace;
    const drag=Math.pow(.992,DT/.20);
-   const t=DT*Math.log1p(-distance(origin,point)*(1-drag)/(pace*DT))/Math.log(drag);
+   const t=DT*Math.log1p(-pathLength*(1-drag)/(pace*DT))/Math.log(drag);
    // Keep some driven efforts low. A high miss can still clear the bar.
    const target=roll<low?.12+.44*roll/low:
     lerp(curl?1.08:.78,2.32,(roll-low)/(1-low))+Math.max(0,roll-.94)*5;
    b.vz=4.9*t+(target-b.z)/t;
+   if(roll>=low&&(knuckle||curl)){
+    b.flight.dip=knuckle?.24+.14*shapeRoll:clamp(.05*Math.abs(b.flight.curl),.06,.18);
+   }
   }
-  if(knuckle)w.ball.flight.flutter=sign*(.31+.09*shapeRoll);
   const situational=pk?"penalty":fk?"freeKick":
    !set&&w.time-(w.lastParry??-10)<=2.5?"rebound":
    !set&&dy>8&&dy>c.forward*.68?"tight":null;
@@ -4497,7 +4844,7 @@
   }
   p.tx=x;p.ty=y;p.think=0;
  }
- function finishContact(w,players,r){
+ function finishContact(w,players,r,rng,minute){
   const hit=w.challenge,age=w.time-hit.time;
   if(age+1e-6>=whistleSteps*DT)w.phase="반칙 · 경기 중단";
   if(age+1e-6<r.foulHold)return;
@@ -4506,6 +4853,7 @@
   if(hit.card==="red"&&defender)defender.active=false;
   Object.assign(w.ball,r.point,{vx:0,vy:0,vz:0,z:0});
   w.phase=hit.penalty?"페널티킥 준비":"프리킥 준비";
+  if(r.delivery){setDelivery(w,r,rng,minute);return;}
   if(r.kind==="freekick"&&r.direct){setFreeKick(w,r,players);return;}
   if(!hit.penalty)return;
   const taker=restartTaker(r,players),keeper=players.find(q=>q.side!==r.side&&q.row===0);
@@ -4583,17 +4931,19 @@
   incidents.push(event);
   if(event.type==="yellow")refreshDrive(o,incidents,minute);
   w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
-   direct=!inBox&&distance(point,goal(ad))<31&&Math.abs(point.y-34)<22,
-   taker=designated(team,inBox?"penalty":"freekick")||(inBox?team.slice().sort((a,b)=>b.shoot-a.shoot)[0]:direct?team.slice().sort((a,b)=>(b.shoot-distance(b,point)*1.5)-(a.shoot-distance(a,point)*1.5))[0]:nearest(team,point)),
+   plan=inBox?"penalty":freeKickPlan(point,ad),direct=plan==="direct",delivery=plan==="delivery",
+   taker=designated(team,inBox?"penalty":"freekick")||(inBox?team.slice().sort((a,b)=>b.shoot-a.shoot)[0]:
+    direct?team.slice().sort((a,b)=>(b.shoot-distance(b,point)*1.5)-(a.shoot-distance(a,point)*1.5))[0]:
+    delivery?team.slice().sort((a,b)=>b.pass-a.pass+(distance(a,point)-distance(b,point))*.4)[0]:nearest(team,point)),
    id=side+"-"+minute+(w.addedMinute?"+ "+w.addedMinute:"")+"-"+index+"-set",common={minute,at,side,decisionId:id,playerId:taker?.id||p.id,playerName:taker?.name||p.name,...detail,location:base.location};
   Object.assign(event,detail,{decisionId:id});
   const review=Math.abs(boxDepth-88.5)<1.6&&Math.abs(point.y-34)<20.2&&rng()<.65||inBox&&rng()<.24;
   if(review)decisions.push({...common,type:"var",subject:"penalty",result:inBox?"confirmed":"overturned"});
   const kind=inBox?"penalty":"freekick",spot=inBox?{x:fx(94,ad),y:34}:point;
-  decisions.push({...common,type:kind,direct});
+  decisions.push({...common,type:kind,direct,...(delivery?{delivery:true}:{})});
   if(arm){
    w.challenge={id:o.id,time:w.time,yaw:Math.atan2(p.x-o.x,p.y-o.y),kind:"handball",arm:arm.side,foul:true,penalty:inBox,decisionId:id};
-   restart(w,side,spot,kind,inBox?2.3:direct?2.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker.id,direct,decisionId:id,offenderId:o.id,foulHold:.6});
+   restart(w,side,spot,kind,inBox?2.3:direct?2.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker.id,direct,delivery,decisionId:id,offenderId:o.id,foulHold:.6});
    Object.assign(w.ball,{x:arm.x,y:arm.y,z:arm.height});
    w.phase="핸드볼";return;
   }
@@ -4615,7 +4965,7 @@
    crossHit:clamp(Math.sin(Math.atan2(o.x-p.x,o.y-p.y)-(Math.hypot(p.vx,p.vy)>.5?Math.atan2(p.vx,p.vy):p.dir*Math.PI/2)),-1,1),
    location:base.location,decisionId:id,carry:Math.min(2.4,(evidence?.runner??Math.hypot(p.vx,p.vy))*.52),
    lunge:evidence?clamp((gap-.80)*7.1,1.2,5.2):clamp((distance(p,o)-.85)*7.1,1.2,9)};
-  restart(w,side,spot,kind,inBox?2.3:direct?2.6:grounded?1.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker?.id||p.id,direct,decisionId:id,offenderId:o.id,foulHold:grounded?1.3:.6});
+  restart(w,side,spot,kind,inBox?2.3:direct?2.6:grounded?1.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker?.id||p.id,direct,delivery,decisionId:id,offenderId:o.id,foulHold:grounded?1.3:.6});
   Object.assign(w.ball,ballAtFoot);
   w.phase=strike?"폭력 행위":slide?"슬라이딩 태클":o.row===0?"골키퍼 경합":"태클 경합";
  }
@@ -4677,23 +5027,56 @@
   }
   return event.bootBlock;
  }
+ // Locate a partial step on the same arc as the full simulation tick.
+ // Linear interpolation cuts inside the bend, which makes the ball
+ // change direction abruptly just before reaching a glove or boot.
+ function placeOnBend(b,f,path,i,travelled){
+  const segments=path.length-1;
+  while(i<segments-1&&path[i+1]<travelled)i++;
+  const v=(i+(travelled-path[i])/(path[i+1]-path[i]))/segments;
+  b.x=lerp(f.origin.x,f.point.x,v);
+  b.y=lerp(f.origin.y,f.point.y,v)+shotBend(f,v);
+  return v;
+ }
+ function advanceShapedShot(b,f){
+  const {x,y}=b,span=f.point.x-f.origin.x;
+  const path=f.arcLengths||shotDistances(f),segments=path.length-1,end=path[segments];
+  const u=clamp((x-f.origin.x)/span,0,1),n=u*segments;
+  if(u>=1-1e-9)return travelBall(b);
+  let i=Math.min(Math.floor(n),segments-1);
+  const start=lerp(path[i],path[i+1],n-i);
+  const travel=Math.hypot(b.vx,b.vy)*DT,finish=start+travel;
+  if(f.turn){f.bendStart=start;f.bendStep=travel;f.bendIndex=i;}
+  const lift=shotDip(f,u);
+  b.z=Math.max(0,b.z-lift);
+  travelBall(b);
+  if(finish>=end){
+   // Complete the swept segment through the actual aim. Clamping a
+   // beyond-line offset to zero early used to pull shots off target.
+   const scale=travel/Math.max(1e-7,end-start);
+   b.x=x+(f.point.x-x)*scale;
+   b.y=y+(f.point.y-y)*scale;
+   b.z=Math.max(0,b.z+lift*(1-scale));
+  }else{
+   const v=placeOnBend(b,f,path,i,finish);
+   b.z+=shotDip(f,v);
+  }
+  // Keep the post-drag speed while pointing deflections and exits along
+  // the incoming flight, instead of the original line of aim.
+  const speed=Math.hypot(b.vx,b.vy)/Math.max(1e-7,Math.hypot(b.x-x,b.y-y));
+  b.vx=(b.x-x)*speed;b.vy=(b.y-y)*speed;
+ }
  function advanceFlight(b){
   const f=b.flight;
+  if(f?.kind==="shot"&&(f.curl||f.flutter)&&Math.abs(f.point.x-f.origin.x)>.01)
+   return advanceShapedShot(b,f);
   travelBall(b);
-  if(f?.flutter){
-   // Seams alternately shed the wake. Offset from the original chord
-   // instead of accumulating impulses so the shot and its forecast agree.
-   const t=clamp((b.x-f.origin.x)/(f.point.x-f.origin.x||1),0,1);
-   const wave=f.flutter*4*t*(1-t)*Math.sin((1.85+t)*Math.PI*t);
-   b.y+=wave-(f.offset||0);f.offset=wave;
-  }
-  if(f?.curl){
-   const cross=f.kind==="pass",axis=cross?"y":"x",lateral=cross?"x":"y";
-   const span=f.point[axis]-f.origin[axis];
-   const u=clamp((b[axis]-f.origin[axis])/(span||1),0,1);
+  if(f?.curl&&f.kind==="pass"){
    // Keep the aerial forecast and the actual pass on the same arc.
-   const offset=cross?crossBend(f,u):f.curl*4*u*(1-u)*(.82+.36*u);
-   b[lateral]+=offset-(f.offset||0);f.offset=offset;
+   const offset=crossOffset(f,b.x,b.y);
+   if(f.bendAcross)b.y+=offset-(f.offset||0);
+   else b.x+=offset-(f.offset||0);
+   f.offset=offset;
   }
  }
  function goalLineAttempt(p,x,y,b){
@@ -5072,14 +5455,15 @@
   if(pendingKick?.kind==="freekick"&&!pendingKick.foulHold){
    const taker=restartTaker(pendingKick,players);
    if(!taker)return;
-   if(pendingKick.takerId!==taker.id){pendingKick.takerId=taker.id;pendingKick.marks=null;pendingKick.run=false;}
+   if(pendingKick.takerId!==taker.id){pendingKick.takerId=taker.id;pendingKick.marks=pendingKick.corner=null;pendingKick.run=false;}
    if(set&&(!set.marks||set.wall.some(id=>!sides[other(set.side)].some(p=>p.id===id))))setFreeKick(w,set,players);
   }
   if(w.restart?.whistle!=null&&w.time+1e-6>=w.restart.whistle&&w.official&&
      !w.restart.protest)beginProtest(w,players,w.restart);
-  const corner=w.restart?.kind==="corner"?w.restart:null;
-  if(corner&&(!corner.corner||corner.corner.joiningId&&!sides[corner.side].some(p=>p.id===corner.corner.joiningId&&!p.row)||!sides[corner.side].some(p=>p.id===corner.takerId)||!sides[corner.side].some(p=>p.id===corner.receiver)))
-   setCorner(w,corner,rng,minute);
+  const corner=pendingKick?.kind==="corner"||pendingKick?.delivery&&!pendingKick.foulHold?pendingKick:null;
+  if(corner&&(!corner.corner||corner.corner.joiningId&&!sides[corner.side].some(p=>p.id===corner.corner.joiningId&&!p.row)||!sides[corner.side].some(p=>p.id===corner.takerId)||!sides[corner.side].some(p=>p.id===corner.receiver)||
+     corner.delivery&&corner.corner.pairs.some(pair=>!sides[corner.side].some(p=>p.id===pair.runnerId)||!sides[other(corner.side)].some(p=>p.id===pair.markerId))))
+   setDelivery(w,corner,rng,minute);
   const scheme=corner?.corner||(b.flight?.corner&&b.flight.age<b.flight.travelTime+.16?b.flight.corner:null);
   // Read all shoulders before either team steps. Otherwise the home
   // marker would always react a simulation tick later than the away one.
@@ -5091,19 +5475,19 @@
   const keeperHit=separate(players,w,sides.pairX);
   // Only the active ball phase needs to inspect this tick. Keep
   // possession and flight decisions separate from movement planning.
-  if(w.restart)return playRestart(w,rng,players,sides,corner,set);
+  if(w.restart)return playRestart(w,rng,players,sides,corner,set,minute);
   if(owner)return playPossession(w,minute,index,rng,incidents,decisions,policy,sides,owner,keeperHit,individual,overload,split);
   return playFlight(w,minute,index,rng,events,incidents,decisions,policy,players,sides,chasers);
  }
- function playRestart(w,rng,players,sides,corner,set){
+ function playRestart(w,rng,players,sides,corner,set,minute){
    const b=w.ball;
    const r=w.restart;r.left-=DT;
-   if(r.foulHold){finishContact(w,players,r);sides.changed=true;return;}
+   if(r.foulHold){finishContact(w,players,r,rng,minute);sides.changed=true;return;}
    if(corner){
     const taker=sides[r.side].find(p=>p.id===r.takerId);
-    cornerStride(r,taker);
-    if(r.run)w.phase="코너킥 · 도움닫기";
-    if(r.left<=1e-8)takeCorner(w,r,taker,rng);
+    deliveryStride(r,taker);
+    if(r.run)w.phase=r.delivery?"프리킥 · 도움닫기":"코너킥 · 도움닫기";
+    if(r.left<=1e-8)takeDelivery(w,r,taker,rng);
     return;
    }
    if(set){
@@ -5171,7 +5555,12 @@
  function playPossession(w,minute,index,rng,incidents,decisions,policy,sides,owner,keeperHit,individual,overload,split){
    const b=w.ball;
    owner.hold+=DT;owner.roll=carryRoll(owner,w);Object.assign(b,foot(owner));b.z=0;
-   if(w.chest?.id===owner.id&&w.time-w.chest.time<w.chest.duration){chestDrop(w);return;}
+   if(w.chest?.id===owner.id&&w.time-w.chest.time<w.chest.duration){chestDrop(w);if(w.chest.surface==="chest"||b.z>.18)return;}
+   const touch=w.groundTouch;
+   if(touch?.height&&touch.id===owner.id&&w.time-touch.time<touch.duration){
+    b.z=dropHeight(touch,w.time-touch.time);
+    if(b.z>.16)return;
+   }
    const receiving=w.loftTouch?.id===owner.id&&w.time-w.loftTouch.time<w.loftTouch.duration;
    if(receiving){
     b.z=loftHeight(w.loftTouch,w.time-w.loftTouch.time);
@@ -5270,7 +5659,12 @@
    if(threat)freshFoul(w,owner,threat,opp);
    const evidence=eligible&&threat.row?foulEvidence(owner,threat,b,w.foulImpact):null;
    if(eligible&&(evidence||lateKeeper)&&freshFoul(w,owner,threat,opp,true)){
-    const chance=evidence?clamp(foulChance*evidence.load*(evidence.pull?1.12:1),.04,.78):lateRisk;
+    // Once the ball has gone, a trailing leg or a pull across the
+    // runner's line is easier to distinguish from legal shoulder play.
+    // Keep the existing penalty-area and goalkeeper calibration.
+    const lateContact=evidence&&!inArea?clamp((evidence.gap-evidence.space+.05)/.55,0,1):0;
+    const severity=evidence&&!inArea?1.16+lateContact*((evidence.pull||evidence.slide) ? .34 : .24):1;
+    const chance=evidence?clamp(foulChance*evidence.load*(evidence.pull?1.12:1)*severity,.04,.78):lateRisk;
     if(rng()<chance){
      whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy,null,false,evidence);
      return;
@@ -5301,7 +5695,9 @@
    const intent=chasing||inArea||behind||ballFirst?0:pressIntent(threat,individual);
    const leg=closing>.65?Math.min(reach,1.21+.096*Math.min(4.9,closing)):1.12;
    if(balanced&&threat&&gap<leg&&gap<pressure+.44&&(pressure<2.15||chasing&&gap<1.15)&&threat.row!==0&&owner.hold>.26-intent*.09){
-    const attack=(!behind&&proc(w,threat,"tackle",4))||0;
+    // The equipped skill affects the attempt, but a withdrawn boot must
+    // not earn a successful skill activation or consume its cooldown.
+    const attack=!behind&&threat.skills?.includes("tackle")?4:0;
     const escaping=owner.hold<1.4&&opp.filter(q=>distance(owner,q)<4.8).length>=2;
     const protect=owner.duel?.bonus||(escaping&&proc(w,owner,"escape",4))||0;
     if(escaping&&!owner.duel?.duration&&(protect&&owner.skillAt===w.time||
@@ -5316,11 +5712,27 @@
     const roll=rng()/(1+intent*.44),win=!chasing&&gap>.32&&pressure<2.02&&
      (!w.challenge||w.time-w.challenge.time>.62)&&!owner.duel?.release?chance:rate(chance);
     const planted=Math.hypot(threat.vx,threat.vy)<1.3&&closing<1;
-    if(roll<win*(planted?.45:!behind&&closing>1.6&&ballFirst?1.22:1)){
+    // A long touch rolled onto a waiting boot needs no lunging step.
+    // Keep the reach penalty when the defender still has to stretch.
+    const loose=chasing||owner.roll||owner.firstTouch&&owner.hold-(owner.firstTouch.start||0)<owner.firstTouch.duration;
+    // Compare the foot race through the next physics step. A player
+    // closing fast can reach the rolling ball before the carrier resets.
+    const reachGap=gap-clamp(closing*DT,0,.4);
+    let exposed=ballFirst&&loose?ease((1.05-gap)/.55)*ease((distance(owner,b)-reachGap+.16)/.52):0;
+    if(exposed&&planted&&owner.roll&&!chasing){
+     // A dribbler catching a short roll can still draw it across the
+     // standing boot. Keep the full risk for a heavy touch or a lunge.
+     const nextReach=Math.hypot(b.x-owner.x+(owner.roll.vx-owner.vx)*DT,
+      b.y-owner.y+(owner.roll.vy-owner.vy)*DT);
+     exposed*=ease((nextReach-.37)/.32);
+    }
+    const reachChance=win*(planted?.45:!behind&&closing>1.6&&ballFirst?1.22:1);
+    if(roll<lerp(reachChance,.52+chance,exposed)){
     // Poke the ball from the point of contact and cushion it over a stride.
     const dx=b.x-threat.x,dy=b.y-threat.y;
     w.replant={id:owner.id,until:w.time+.74};
     w.challenge=tacklePose(w,owner,threat,"tackle",Math.atan2(dx,dy),gap,closing);
+    if(attack)proc(w,threat,"tackle",attack);
     skillMotion(w,threat,"tackle",.54,w.challenge.leadLeft?-1:1);
     defensiveAction(w,threat,"tackles");
     if(w.challenge.slide){
@@ -5349,10 +5761,19 @@
      }
      w.replant={id:threat.id,until:w.time+(cue.slide?.76:miss?.52:.32)};
      w.challenge=cue;
-     const side=owner.duel?.side||Math.sign(owner.y-threat.y)||owner.dir;
-     const tx=owner.x+owner.dir*2.25,ty=owner.y+side*1.62;
-     if(distToGoal>17&&shotDist<97&&ty>1&&ty<H-1&&owner.vx*d>.65&&
-        !opp.some(q=>q!==threat&&Math.hypot(tx-q.x-.2*q.vx,ty-q.y-.2*q.vy)<1.52)){
+     let side=owner.duel?.side||Math.sign(owner.y-threat.y)||owner.dir;
+     const tx=owner.x+owner.dir*2.25,clearExit=s=>{
+      const ty=owner.y+s*1.62;
+      return ty>1&&ty<H-1&&!opp.some(q=>q!==threat&&Math.hypot(tx-q.x-.2*q.vx,ty-q.y-.2*q.vy)<1.52);
+     };
+     // Against a square marker, a free opposite shoulder can still
+     // offer an exit. Never reverse a committed feint or cut into a hip.
+     const canCut=distToGoal>17&&shotDist<97&&owner.vx*d>.65;
+     if(canCut&&!clearExit(side)){
+      side=!owner.duel&&Math.abs(owner.y-threat.y)<.42&&Math.abs(owner.vy)<1.3&&
+       clearExit(-side)?-side:0;
+     }
+     if(canCut&&side){
       cue.evade=true;cue.escapeSide=side;cue.avoid=clamp(.46+owner.dribble*.004,.58,.91);
       owner.firstTouch={dx:b.x-owner.x,dy:b.y-owner.y,reach:distance(b,owner),start:owner.hold,
        duration:.42,push:d*.14,open:side*.39};
@@ -5396,7 +5817,25 @@
    // Control a low clearance before hitting it with the next stride.
    if(w.time-owner.cornerTouch<.86&&owner.hold>=.2&&chance.d<25&&chance.dy<14&&
       chance.pressure>1.45&&(chance.clear||chance.pressure>2.35)&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
-    w.lastStrike.secondCorner=true;w.phase="코너킥 세컨드볼 슈팅";return;
+    w.lastStrike.secondCorner=true;w.phase=owner.returnSource==="freekick"?"프리킥 세컨드볼 슈팅":"코너킥 세컨드볼 슈팅";return;
+   }
+   // A return from the byline is a finish for the arriving teammate,
+   // not a reset. Keep it only for a materially wider view of goal and
+   // an unobstructed, onside runner inside the penalty area.
+   if(owner.row>=2&&owner.hold>=.2&&chance.forward<12&&
+      chance.dy>Math.max(8,1.2*chance.forward)&&chance.dy<24){
+    const opening=Math.atan2(7.32*chance.forward,chance.d**2-3.66**2);
+    const runner=passChoice(owner,mates,opp,()=>.5,w,c=>{
+     if(c.q.row<2||c.gain>-.5||c.gain< -11||c.len>26||
+        c.space<2.5||c.clearance<1.85||Math.abs(c.point.y-34)>7.5||
+        depth(c.point,d)<88.5||depth(c.q,d)>shotDist)return false;
+     // A fast runner can cover the last metre before a long square
+     // pass arrives. Let the normal cross decision lead that run.
+     if(c.q.vx*d>2&&c.len>11&&c.gain>=-1)return false;
+     const gap=distance(c.point,goal(d));
+     return Math.atan2(7.32*(chance.forward-c.gain),gap*gap-3.66**2)>opening+.14;
+    });
+    if(runner){executePass(w,owner,runner,rng,"컷백");return;}
    }
    if(takeKeeperOn(w,owner,chance,opp))return;
    // A clean first touch allows an early finish. A fast pass received
@@ -5446,6 +5885,7 @@
    }
    // A first reception already deep beside the goal has no forward runway.
    // Preserve an immediate cross there when the shooting angle is closed.
+   const runwayToGoal=finishRunway(owner,chance,opp);
    const byline=chance.forward<12&&chance.dy>17&&w.flankRun!==owner.id;
    const wideOpen=!byline&&openFlank(owner,opp);
    if(wideOpen)w.flankRun=owner.id;
@@ -5455,7 +5895,7 @@
     // Look for the free runner once cover arrives. Keep the ball if
     // there is no onside teammate with a clean line into the box.
     const selling=owner.duel?.shoulder&&owner.hold-owner.duel.start<owner.duel.duration*.44;
-    if(arrived&&owner.hold>=.2&&shotDist>72&&(!selling||chance.pressure<1.6)){
+    if(!runwayToGoal&&arrived&&owner.hold>=.2&&shotDist>72&&(!selling||chance.pressure<1.6)){
      const support=passChoice(owner,mates,opp,rng,w,c=>c.q.row>=2&&
       c.len<27&&c.space>2.15&&c.clearance>1.65&&Math.abs(c.point.y-34)<12&&
       depth(c.point,d)>82&&c.gain>(inBox?-10:0)&&
@@ -5472,7 +5912,7 @@
     }
     if(!wideOpen&&!inBox&&!chance.through)w.flankRun=null;
    }
-   if(overload&&!chance.through&&!wideOpen&&finishBreak(w,owner,opp,chance,overload,rng))return;
+   if(overload&&!chance.through&&!runwayToGoal&&!wideOpen&&finishBreak(w,owner,opp,chance,overload,rng))return;
    // After beating a marker, a runner cutting onto the strong foot can
    // use a brief open lane before the covering defender steps across.
    const beaten=owner.duelTrail;
@@ -5487,6 +5927,14 @@
    if(!chance.one&&!chance.through&&openFinish(owner,chance)){
     if(owner.hold>.19&&shoot(w,owner,opp,rng))return;
     w.phase="슈팅 준비";return;
+   }
+   // Keep a clear diagonal run ahead of the generic pass timer. Recheck
+   // next step so a closing defender can still force a layoff. A byline
+   // cutback is evaluated separately, before the finish.
+   if(runwayToGoal){
+    if(chance.d<18.5&&owner.hold>.19&&!needsTurn(owner)&&!owner.duel?.duration&&
+       shoot(w,owner,opp,rng))return;
+    w.phase="드리블 돌파";return;
    }
    const transferring=owner.duel?.duration&&owner.hold-owner.duel.start<owner.duel.duration*.76&&pressure>1.45;
    // In space the carrier can take another stride as the run develops.
@@ -5596,17 +6044,10 @@
  }
  function playFlight(w,minute,index,rng,events,incidents,decisions,policy,players,sides,chasers){
   const b=w.ball;
-  const f=b.flight,old={x:b.x,y:b.y,z:b.z};
+  const f=b.flight,old={x:b.x,y:b.y,z:b.z,vz:b.vz};
   // Recompute for every new strike, after any touch, curl or launch adjustment.
   if(f?.kind==="shot"&&f.onFrame===undefined)f.onFrame=onFrame(b);
   advanceFlight(b);
-  // A cross drops into the six-yard / penalty-spot area, not a long lateral
-  // ball that keeps sailing after its intended target. Preserve actual
-  // interception and landing; reduce horizontal speed only past the target.
-  if((f?.cross||f?.keeperBall&&f.loft||f?.through&&f.loft&&b.z<.8)&&((b.x-f.point.x)*b.vx+(b.y-f.point.y)*b.vy>=0||f.crossLanded)){
-   if(!f.crossLanded){f.crossLanded=true;b.vx*=.42;b.vy*=.42;}
-   else{b.vx*=.79;b.vy*=.79;}
-  }
   // Segment/point intersection prevents tunnelling at high ball speed.
   const dx=b.x-old.x,dy=b.y-old.y,l2=dx*dx+dy*dy;
   const highBall=f?.cross||f?.loft&&(f.keeperBall||f.kind==="clearance");
@@ -5638,6 +6079,11 @@
     }
    }
    let u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1);
+   const rollingTeam=f?.rolling&&f.kind==="pass"&&p.side===f.side&&!f.deflected&&p.id!==f.playerId;
+   if(rollingTeam){
+    u=meetRoll(p,old,dx,dy);
+    if(u==null)continue;
+   }
    // A deflection already at a player's feet can be played immediately.
    // Otherwise a runner behind the ball wins at u=0 even as the ball
    // rolls away from him towards an opponent standing over it.
@@ -5649,7 +6095,19 @@
     u=Math.max(u,(old.z-headCeiling(p))/(old.z-b.z));
     if(u>1)continue;
    }
-   const px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
+   const px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u);
+   const prior=rollingTeam?(1-u)*DT:0,dist=Math.hypot(p.x-p.vx*prior-px,p.y-p.vy*prior-py),keeper=p.row===0&&depth(p,p.dir)<17;
+   // An airborne collection must reach a real foot, thigh or chest.
+   // Leave headers, glove catches and deflected challenges to their own
+   // contact envelopes. A rising ball cannot be trapped two metres away.
+   if(p.row&&f?.kind==="pass"&&!f.rolling&&!f.deflected&&height<=1.15&&
+      !(f.cross&&height>1.05)&&dist>(height>.72?.79:1.01))continue;
+   // The edge of the collection radius is not the receiver's boot.
+   // Let an approaching delivery travel the remaining fraction of a
+   // stride when it will come closer on the next swept segment.
+   if(u===1&&p.row&&f?.kind==="pass"&&p.id===f.receiver&&!f.deflected&&!f.cross&&
+      !f.rolling&&height>.13&&height<1.15&&old.z>height&&dist>.86&&
+      (p.x-px)*(dx-p.vx*DT)+(p.y-py)*(dy-p.vy*DT)>.2)continue;
    if(f?.trick&&p.id===f.markerId&&f.age<.91){
     // Check the actual line between the boots instead of trapping the
     // ball inside the usual collecting radius before it reaches the legs.
@@ -5807,8 +6265,10 @@
      const stretch=clamp((dist-.3)/1.6,0,1);
      const precision=clamp(((f.finish??65)-77)/11,0,1);
      const routine=clamp((77-(f.finish??65))/12,0,1);
+     // Precision used to fall at the top of the scale. Saturate the
+     // advantage instead and preserve reach and body-line blocks.
      const reactionCost=f.restart||f.header?0:
-      (.18-.10*clamp(((f.finish??65)-83)/6,0,1))*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
+      .18*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
      // Body-line finishes favour a set keeper. Give no extra reach on
      // chips, restarts, second efforts or a dive at full stretch.
      const setBlock=f.chance==="one-on-one"&&!f.chip&&!f.restart&&!recovery?
@@ -5853,6 +6313,8 @@
    }
   }
   if(intercept){b.x=old.x+dx*interceptT;b.y=old.y+dy*interceptT;
+   if(f?.kind==="shot"&&f.turn&&f.bendStep&&interceptT>0&&interceptT<1)
+    placeOnBend(b,f,f.arcLengths,f.bendIndex,f.bendStart+interceptT*f.bendStep);
    // Model an outstretched arm on a moving block. Reject central body
    // contacts, short-range ricochets and keepers before awarding a restart.
    if(intercept.row>0&&f&&intercept.side!==f.side&&(f.cross||f.kind==="shot")&&
@@ -5950,6 +6412,9 @@
      const flight=Math.max(.001,f.age-DT+interceptT*DT);
      const reaction=clamp(flight-keeperRead(intercept,f),.045,.56);
      const height=lerp(old.z,b.z,interceptT);
+     // As on a goal or a block, the reported end of the flight is
+     // the measured ball position, not a default ground-level point.
+     events.at(-1).end.height=height*4;
      // Short, lateral blocks use bent elbows and a split stance. A
      // full-length dive here would move the hips away from the shot.
      const bodyLine=Math.abs(b.y-intercept.y)<.78&&Math.abs(b.x-intercept.x)<1.15&&height<1.65;
@@ -6059,7 +6524,10 @@
      (chance.clear||intercept.shoot>=66)&&chance.dy<11;
     const volley=!!acrobatic||intercept.row>0&&b.vz<=0&&chance.d<17&&(sideFinish||height<=.24&&chance.clear&&!needsTurn(intercept));
     if(chance.d<18&&(header||volley)&&shoot(w,intercept,sides[other(f.side)],rng,
-       {kind:f.restart,header,acrobatic,volley:volley&&height>.24,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
+       {kind:f.restart==="freekick"?undefined:f.restart,header,acrobatic,volley:volley&&height>.24,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
+     // A finish from the delivery belongs to the receiver, not the direct
+     // free-kick shot model. Keep its trace back to the original decision.
+     if(f.restart==="freekick")b.flight.fromFreeKick=true;
      if(aerial)w.lastStrike.aerial=aerial;
      if(f.cross){
       w.lastStrike.fromCross=true;
@@ -6095,7 +6563,7 @@
     }
    }
    if(f?.cross&&intercept.side!==f.side&&intercept.row>0&&depth(intercept,intercept.dir)<22&&rng()<.58){
-    pickUp(w,intercept);clearUpfield(w,intercept,rng);w.phase=f.restart==="corner"?"코너킥 수비 · 걷어내기":"크로스 차단";return;
+    pickUp(w,intercept);clearUpfield(w,intercept,rng);w.phase=f.restart==="corner"?"코너킥 수비 · 걷어내기":f.restart==="freekick"?"프리킥 수비 · 걷어내기":"크로스 차단";return;
    }
    if(!intercept.row&&((f?.rebound&&intercept.id===f.playerId)||(f?.kind==="pass"&&f.side!==intercept.side&&!f.loft&&depth(intercept,intercept.dir)<15&&Math.abs(intercept.y-34)<18&&interceptDistance<1.25))){
     // A recovery is not another shot or save. Record only the local
@@ -6134,11 +6602,12 @@
      w.lastStrike.secondCorner=true;
      w.lastStrike.incomingYaw=Math.atan2(-dx,-dy);
      w.lastStrike.early=(1-interceptT)*DT;
-     w.phase="코너킥 세컨드볼 슈팅";return;
+     w.phase=f.returnSource==="freekick"?"프리킥 세컨드볼 슈팅":"코너킥 세컨드볼 슈팅";return;
     }
    }
-   if(f?.cornerReturn===intercept.side&&intercept.row&&f.age<2.4)
-    intercept.cornerTouch=w.time;
+   if(f?.cornerReturn===intercept.side&&intercept.row&&f.age<2.4){
+    intercept.cornerTouch=w.time;intercept.returnSource=f.returnSource;
+   }
    const bounce=turfContact(f,interceptT);
    // A half-volley is a genuine rising contact in the box, not a
    // ground shot with an airborne animation. Do not manufacture a shot
@@ -6170,7 +6639,8 @@
     const speed=Math.hypot(b.vx,b.vy);
     const load=clamp(.65+(speed-9)*.055+interceptDistance*.18,.65,1.35);
     if(lapseRoll(w,intercept,"touch")<lapseRisk(intercept,w,space,intercept.dribble,"touch",load)){
-     instep(w,intercept,b.x-intercept.x,b.y-intercept.y,true);
+     const elapsed=stretched?0:(1-interceptT)*DT;
+     instep(w,intercept,b.x-intercept.x,b.y-intercept.y,true,elapsed);
      const origin={x:b.x,y:b.y},retain=clamp(.38+load*.12,.40,.55);
      b.vx=b.vx*retain+intercept.vx*.16;b.vy=b.vy*retain+intercept.vy*.16;
      b.z=0;b.vz=0;b.owner=null;b.side=intercept.side;
@@ -6180,6 +6650,7 @@
      b.flight={kind:"loose",rolling:true,side:intercept.side,playerId:intercept.id,origin,
       point:{x:clamp(b.x+b.vx,0,W),y:clamp(b.y+b.vy,0,H)},age:0,
       passLine:stretched?f.passLine:passLine(players,intercept,b)};
+     b.x+=b.vx*elapsed;b.y+=b.vy*elapsed;
      if(stretched){b.flight.deflected=true;b.flight.miscontrol=w.lastLapse;}
      w.phase="퍼스트 터치 실수 · 루즈볼";return;
     }
@@ -6192,14 +6663,30 @@
    if(!aerial)secondBallContact(w,intercept,f,chasers,bounce?.height??lerp(old.z,b.z,interceptT),false,bounce,interceptT);
    const cut=intercept.row&&f?.kind==="pass"&&f.rolling&&!f.deflected&&
     intercept.side!==f.side&&lerp(old.z,b.z,interceptT)<.42;
-   const dropping=openLoft&&intercept.row&&!aerial;
-   const pace=dropping?Math.hypot(b.vx-intercept.vx,b.vy-intercept.vy):0;
-   const height=dropping?(bounce?.height??lerp(old.z,b.z,interceptT)):0;
+   const dropping=!aerial&&f?.kind==="pass"&&!f.rolling&&!f.deflected&&intercept.row&&
+    f.receiver===intercept.id&&f.side===intercept.side&&!(w.receipt?.marginM>1e-8);
+   const elapsed=interceptT*DT,early=DT-elapsed;
+   const drop=old.z+elapsed*(old.vz-4.9*elapsed);
+   const down=9.8*elapsed-old.vz;
+   // A loose loft has its own swept contact marker. A timed through
+   // ball keeps the intended receiver's instep or chest trajectory.
+   const lofted=openLoft&&intercept.row&&!aerial&&!(f.through&&dropping);
+   const airborne=!aerial&&f?.kind==="pass"&&!f.rolling&&intercept.row&&!f.deflected;
+   const receiveHeight=bounce?.height??Math.max(0,drop);
+   const lowTrap=airborne&&receiveHeight>.025&&receiveHeight<.72;
+   const control=clamp((intercept.dribble-45)/50,0,1);
+   // Meet a falling pass at the boot, never teleport it from shin height
+   // to the next running stride. Yield slightly in the incoming direction.
    const lateral=(b.x-intercept.x)*dy-(b.y-intercept.y)*dx;
-   // Pass the actual offset to controlFoot, just as for a driven pass.
-   // A first touch must not overwrite the incoming point with runningFoot.
-   pickUp(w,intercept,cut?interceptBoot(w,intercept,dx,dy,interceptT):dropping?
-    {loft:true,duration:clamp(.32+.006*pace-.002*(intercept.dribble-70),.32,.5),bend:lateral<0?-.36:.36}:null);
+   const trap=airborne?{duration:.31+.12*(1-control),absorb:.36,
+    push:clamp((b.vx-intercept.vx)*(.016-.01*control),-.21,.21),
+    open:clamp((b.vy-intercept.vy)*(.016-.01*control),-.21,.21)}:null;
+   const pace=airborne||lofted?Math.hypot(b.vx-intercept.vx,b.vy-intercept.vy):0;
+   const impactX=b.x/W,impactY=b.y/H;
+   const cushion=lofted?{...trap,loft:true,duration:clamp(.32+.006*pace-.002*(intercept.dribble-70),.32,.5),
+    bend:lateral<0?-.36:.36}:trap;
+   pickUp(w,intercept,cut?interceptBoot(w,intercept,dx,dy,interceptT):cushion,early);
+   if(f?.rolling&&f.kind==="pass"&&redirectRoll(w,intercept,f,sides[intercept.side],sides[other(intercept.side)],rng,early))return;
    if(!intercept.row&&f?.kind==="shot"&&events.at(-1)?.type==="save")
     secureSave(w,intercept,events.at(-1),w.time-(1-interceptT)*DT);
    if(!aerial&&chest?.id===intercept.id&&w.lastPass?.time===w.time){
@@ -6213,26 +6700,28 @@
     Object.assign(b,foot(intercept));
     chestDrop(w);return;
    }
-   if(!aerial&&f?.kind==="pass"&&f.loft&&!f.cross&&!f.deflected&&!f.turf&&f.restart!=="throw"&&
-      intercept.row&&f.receiver===intercept.id&&f.side===intercept.side&&w.lastPass?.time===w.time&&
-      intercept.detail.approach==="possession"&&old.z<sternumHeight(intercept)-.13&&
-      descentM>.22&&Math.hypot(intercept.vx,intercept.vy)<4.8&&clearSpace(intercept,sides[other(intercept.side)])>2.6){
-    // The slower possession build-up can cushion a lower dropping pass
-    // on the thigh instead of attempting a standing chest control.
-    const contact=clamp((intercept.heightCm||179)*.0051,.82,1.00);
-    const u=clamp((old.z-contact)/descentM,0,interceptT);
-    const height=old.z-descentM*u;
+   if(dropping&&!f.turf&&!f.turfSettle&&w.lastPass?.time===w.time&&
+      descentM>.16&&Math.hypot(intercept.vx,intercept.vy)<5.6&&clearSpace(intercept,sides[other(intercept.side)])>2.05){
+    const sternum=sternumHeight(intercept);
+    // Contact surface follows the incoming height, not a team's tactics.
+    const thigh=old.z<sternum-.13;
+    const contact=thigh?clamp((intercept.heightCm||179)*.0051,.82,1.00):sternum;
+    const atHeight=(old.vz+Math.sqrt(Math.max(0,old.vz*old.vz+19.6*(old.z-contact))))/9.8;
+    const u=clamp(atHeight/DT,0,interceptT);
+    const height=old.z+u*DT*(old.vz-4.9*u*DT);
     if(Math.abs(height-contact)<.105){
      const age=(1-u)*DT,x=old.x+dx*u,y=old.y+dy*u;
      const rx=x-intercept.x+intercept.vx*age,ry=y-intercept.y+intercept.vy*age;
      if(Math.hypot(rx,ry)<.76&&rx*dx+ry*dy<0){
-      if(dropping){intercept.firstTouch=null;Object.assign(b,foot(intercept));}
-      w.chest={id:intercept.id,time:w.time-age,height,x:x/W,y:y/H,yaw:Math.atan2(-dx,-dy),duration:.35,surface:"thigh",leg:rx*(-dy)-ry*(-dx)>0?"R":"L"};
+      if(lofted){intercept.firstTouch=null;Object.assign(b,foot(intercept));}
+      const duration=(thigh?.35:.45)-clamp(down-4,0,6)*.006*(1-.5*control);
+      w.chest={id:intercept.id,time:w.time-age,height,x:x/W,y:y/H,yaw:Math.atan2(-dx,-dy),duration,...(thigh?{surface:"thigh",leg:rx*(-dy)-ry*(-dx)>0?"R":"L"}:{})};
       chestDrop(w);return;
      }
     }
    }
-   if(dropping){
+   if(lofted){
+    const height=receiveHeight;
     const time=w.time-(1-interceptT)*DT;
     // An actual duel already has a contact position and a cushioning pose.
     if(w.secondBall?.id===intercept.id&&w.secondBall.time===time&&!w.secondBall.clear){
@@ -6242,6 +6731,24 @@
      duration:Math.min(.42,Math.sqrt(height/4.9)*.88),pace,load:clamp((pace-5)/14,0,1),
      surface:height>=.58?"thigh":"instep",leg:lateral>0?"R":"L",yaw:Math.atan2(-dx,-dy)};
     b.z=loftHeight(w.loftTouch,w.time-time);
+   }else if(airborne&&receiveHeight>=.72){
+    // A glancing trap or a ball rising off turf has no descending
+    // sternum crossing. Keep its measured path instead of dropping it
+    // immediately to the stance on the next replay frame.
+    const thigh=receiveHeight<(intercept.heightCm||179)*.0065;
+    w.chest={id:intercept.id,time:w.time-early,height:receiveHeight,x:impactX,y:impactY,
+     yaw:Math.atan2(-dx,-dy),duration:thigh?.33:.42,
+     ...(thigh?{surface:"thigh",leg:(b.x-intercept.x)*(-dy)+(b.y-intercept.y)*dx>0?"R":"L"}:{})};
+    chestDrop(w);return;
+   }
+   else if(airborne){
+    const height=lowTrap?receiveHeight:0;
+    const duration=height?Math.min(.29,Math.sqrt(height/4.9)*.89,.145+height*.23+.018*control):trap.duration;
+    const cue=w.groundTouch={id:intercept.id,time:w.time-early,x:impactX,y:impactY,
+     height,pace,load:clamp((pace+down*.5-5)/14,0,1),duration,yaw:Math.atan2(-dx,-dy),airborne:true};
+    b.z=dropHeight(cue,early);
+    if(height)w.phase="발등 트래핑";
+    return;
    }
    if(readPass){styleEvent(w,intercept,"readInterceptions",{passerId:f.playerId});w.phase="예측 인터셉트";return;}
    if(f?.miscontrol){w.phase="루즈볼 확보";return;}
@@ -6262,6 +6769,9 @@
     }
     resolveShot(w,f,type,keeper,minute,events,index-1+u,{x:overGoal?edge:b.x,y:atY});
     events.at(-1).end.height=atZ*4;
+    // Retain the final curved segment in metres/second before kickoff
+    // replaces the live ball. The net needs the actual entry direction.
+    if(type==="goal")events.at(-1).goalVelocity={x:dx/DT,y:dy/DT,z:(atZ-old.z)/(u*DT||DT)};
     if(overGoal&&attacker===f.side&&!scoring){
      // Measure the ball at the goal plane, not its aim or the end of
      // the physics tick. Only the outside of the frame can redirect out.
@@ -6379,8 +6889,13 @@
    if(w.restart?.kind==="freekick"){
     const taker=restartTaker(w.restart,players);
     if(taker&&w.restart.takerId!==taker.id){
-     Object.assign(w.restart,{takerId:taker.id,marks:null,run:false});
+     Object.assign(w.restart,{takerId:taker.id,marks:null,corner:null,run:false});
      if(w.restart.direct&&!w.restart.foulHold)setFreeKick(w,w.restart,players);
+    }
+    const r=w.restart;
+    if(taker&&!r.foulHold&&!r.indirect&&!r.marks&&!r.corner&&freeKickPlan(r.point,taker.dir)==="delivery"){
+     r.delivery=true;r.direct=false;
+     setDelivery(w,r,rng,minute);
     }
    }
    // A minute owns one backing store. Separate views keep every replay
@@ -6410,7 +6925,33 @@
     }
     step(w,minute,i,rng,events,incidents,decisions,refereePolicy,active,sides);followPlay(w);w.sampleStep=i;if(!w.restart){liveTicks++;if(w.ball.side==="home")homeTicks++;
      if(heat&&i%10===0)for(const p of players)if(p.active&&p.row>0){const x=clamp(Math.floor(depth(p,p.dir)/W*8),0,7),y=clamp(Math.floor((p.dir>0?p.y:H-p.y)/H*5),0,4);const cell=y*8+x;heat[p.side][cell]++;const samples=playerHeat[p.side];samples[p.id]=(samples[p.id]||"")+root.FIFOSTactics.HEAT_ALPHABET[cell];}
-    }if(captureFrames&&(i%STRIDE===0||i===STEPS))record();}
+    }
+    if(captureFrames){
+     // Keep the 5 Hz team packets. Only the ball needs its 10 Hz
+     // control point between them. A new impulse starts at the *old*
+     // position, before the foot sends the ball down the next segment.
+     const last=samples.at(-1),b=w.ball;
+     // Keep a receipt that is followed immediately by a one-touch
+     // return, shot or tackle before the next team packet is recorded.
+     if(i%STRIDE&&w.groundTouch&&w.time-w.groundTouch.time<=DT+1e-7&&!w.restart&&
+        (w.groundTouch.id===b.owner||w.groundTouch.spill))
+      last.midReceipt={...w.groundTouch,age:w.time-w.groundTouch.time-DT};
+     if(b.owner&&!w.restart&&b.owner===last.ball.carrierId&&!last.restart){
+      const start=i%STRIDE?last:last.mid;
+      if(start){
+       const roll=players.find(p=>p.id===b.owner)?.roll;
+       if(roll?.age===DT&&!roll.settling){
+        start.tap=roll.foot;
+        const drive=ease((Math.hypot(roll.vx,roll.vy)-2.4)/4.5);
+        if(drive>.05)start.skipSpeed=.90*Math.sqrt(drive)*(b.restitution??.36)/.36;
+       }
+       if(i%STRIDE&&b.z===0&&!last.ball.height)
+        last.mid={x:b.x/W,y:b.y/H};
+      }
+     }
+     if(i%STRIDE===0||i===STEPS)record();
+    }
+   }
    if(heat)w.metrics.heat=Object.fromEntries(["home","away"].map(side=>[side,heat[side].map(n=>root.FIFOSTactics.HEAT_ALPHABET[Math.min(63,n)]).join("")]));
    if(playerHeat)w.metrics.playerHeat=Object.fromEntries(["home","away"].map(side=>[side,Object.entries(playerHeat[side])]));
    if(w.metrics.network)for(const side of ["home","away"])w.metrics.network[side]=Object.values(w.metrics.network[side]);
@@ -6428,5 +6969,5 @@
   Object.defineProperty(sample,"players",{enumerable:true,configurable:true,get:()=>readPositions(packet)});
   if(sample.goalContact?.players?.motion)restoreSample(sample.goalContact);
  }
- root.FIFOSSpatial={loftHeight,restartTaker,foulEvidence,freshFoul,runLine,timedRunTarget,shieldReleaseLane,cushionCarry,chestContact,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
+ root.FIFOSSpatial={loftHeight,dropHeight,shotBend,shotDip,restartTaker,foulEvidence,freshFoul,runLine,timedRunTarget,shieldReleaseLane,cushionCarry,chestContact,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
 })(globalThis);

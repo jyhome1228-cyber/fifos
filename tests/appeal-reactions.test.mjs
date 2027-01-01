@@ -18,8 +18,11 @@ function fixture(x){
  const w=S.run(home,away,{...opts,endMinute:0}).world;
  const victim=w.players.find(p=>p.row===1&&p.side==='home');
  const offender=w.players.find(p=>p.row===1&&p.side==='away');
- Object.assign(victim,{x,y:28,vx:2,vy:0,hold:.19});
- Object.assign(offender,{x:x+1.25,y:28,vx:-.25,vy:0});
+ // Give the referee a genuine lateral challenge. The midfield brush is
+ // lighter so the player can stay up, while the two attacking fouls trip him.
+ Object.assign(victim,{x,y:28,vx:x===56?2:3.4,vy:0,hold:.22,tx:x+5,ty:28,think:1});
+ const vx=x===56?-.9:-2;
+ Object.assign(offender,{x:x+.8,y:29.1,vx,vy:-2,tx:x+.8+vx,ty:27.1,think:1});
  Object.assign(w.ball,{x:x+.75,y:28,owner:victim.id,side:'home'});w.restart=null;
  const ref=w.official={x:x===97?85:52.5+(x-52.5)*.79-4,y:x===97?26:31+5*Math.tanh(((x-52.5)*.79-4)/16),vx:0,vy:0,burst:6};
  const [runner,second]=w.players.filter(p=>p.side==="away"&&p.row===2);

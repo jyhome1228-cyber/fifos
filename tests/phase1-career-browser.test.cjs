@@ -5,15 +5,24 @@ const out=process.env.CAREER_QA_SCREENSHOTS||'/tmp';
 const dims=process.env.CAREER_QA_WIDTH?[Number(process.env.CAREER_QA_WIDTH)]:[1363,390];
 const timeout=60000;
 const wait=(p,sel,t=timeout)=>p.locator(sel).waitFor({state:'visible',timeout:t});
-async function ready(p){await wait(p,'[data-account-action="local"]'); await p.locator('[data-account-action="local"]').click();}
+async function ready(p){
+ const local=p.locator('[data-account-action="local"]'),launch=p.locator('[data-action="new"], .career-slot-open[data-save]').first();
+ await local.or(launch).first().waitFor({timeout});
+ if(await local.isVisible())await local.click();
+ await launch.waitFor({timeout});
+}
 async function createCareer(p){
- await wait(p,'[data-action="new"]'); await p.locator('[data-action="new"]').click();
- await p.locator('#manager').fill('Phase 1 QA'); await p.locator('[data-action="next"]').click();
- await p.locator('.coach-carousel-card[aria-hidden="false"]').first().waitFor({timeout}); await p.locator('.coach-carousel-card[aria-hidden="false"]').first().click();
- await p.locator('[data-action="next"]').click(); await wait(p,'[data-club="ENG3-A"]');
- await p.locator('[data-club="ENG3-A"]').click(); await p.locator('[data-action="next"]').click();
- await p.locator('[data-action="start"]').click();
+ const button=name=>p.getByRole('button',{name,exact:true});
+ await p.locator('[data-action="new"]').click();
+ await p.locator('#manager').fill('Phase 1 QA');
+ await button('프로필 선택').click();
+ await p.getByRole('button',{name:/마커스 휘트필드/}).click();
+ await p.locator('.onboarding-step-1 [data-action=next]').click();
+ await p.getByRole('button',{name:/애슈본 FC/}).click({timeout});
+ await button('이 구단 선택').click();
+ await button('커리어 시작').click();
  await wait(p,'.focus-home');
+ assert.equal(await p.evaluate(()=>state.career.clubId),'ENG3-A');
 }
 async function metrics(p){
  return p.evaluate(()=>({buttons:[...document.querySelectorAll('main button')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden').length,
@@ -133,7 +142,7 @@ async function run(browser,w){
   // Verify all current routes exactly once, including both special competitions.
   await p.locator('[data-open-menu]').click();await wait(p,'dialog.career-map[open]');
   const route=p.locator('dialog.career-map');
-  const expected=['overview','news','match','schedule','standings','world','records','cups','europe','legendary','challenger','club','finance','contracts','achievements','squad','lineup','training','hidden-skills','market'];
+  const expected=['overview','news','match','schedule','standings','world','records','cups','europe','legendary','challenger','club','finance','contracts','achievements','squad','lineup','training','hidden-skills','market','missions','rewards'];
   const routes=await route.locator('[data-tab]').evaluateAll(links=>links.map(link=>link.dataset.tab));
   assert.deepEqual(routes.sort(),expected.sort(),'Full menu excludes retired collection links and keeps every current destination');
   await route.locator('[data-menu-close]').click();

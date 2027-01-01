@@ -5,16 +5,7 @@ const out=process.env.CAREER_QA_SCREENSHOTS||'/tmp';
 const dims=process.env.CAREER_QA_WIDTH?[Number(process.env.CAREER_QA_WIDTH)]:[1363,390];
 const timeout=60000;
 const wait=(p,sel,t=timeout)=>p.locator(sel).waitFor({state:'visible',timeout:t});
-async function ready(p){await wait(p,'[data-account-action="local"]'); await p.locator('[data-account-action="local"]').click();}
-async function createCareer(p){
- await wait(p,'[data-action="new"]'); await p.locator('[data-action="new"]').click();
- await p.locator('#manager').fill('선수단 QA'); await p.locator('[data-action="next"]').click();
- await p.locator('.coach-carousel-card[aria-hidden="false"]').first().waitFor({timeout}); await p.locator('.coach-carousel-card[aria-hidden="false"]').first().click();
- await p.locator('[data-action="next"]').click(); await wait(p,'[data-club="ENG3-A"]');
- await p.locator('[data-club="ENG3-A"]').click(); await p.locator('[data-action="next"]').click();
- await p.locator('[data-action="start"]').click();
- await wait(p,'.focus-home');
-}
+const {ready,createCareer}=require('./phase1-career-browser.test.cjs');
 async function screen(p,key,sel) {
  const w=p.viewportSize().width;
  await p.locator(sel).first().waitFor();
@@ -91,7 +82,7 @@ async function more(p,w,click){
  await click(trigger);await menu.waitFor();
  assert.equal(await expanded(),'true');
  const routes=await menu.locator('[data-tab]').evaluateAll(btns=>btns.map(b=>b.dataset.tab));
- assert.equal(routes.length,20);assert.equal(new Set(routes).size,20);assert.ok(!routes.includes("cards")&&!routes.includes("legend-catalog"),"Hidden collection routes must stay out of the directory");assert.ok(routes.includes("legendary")&&routes.includes("challenger"));
+ assert.equal(routes.length,22);assert.equal(new Set(routes).size,22);assert.ok(routes.includes('missions')&&routes.includes('rewards'));assert.ok(!routes.includes("cards")&&!routes.includes("legend-catalog"),"Hidden collection routes must stay out of the directory");assert.ok(routes.includes("legendary")&&routes.includes("challenger"));
  assert.ok(routes.includes('overview'));assert.ok(await menu.locator('[data-league-guide]').isVisible());
  assert.equal(await menu.locator('[data-tab][aria-current=page]').getAttribute('data-tab'),'squad');
  await p.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
@@ -103,7 +94,7 @@ async function more(p,w,click){
   const target=nav.locator('[data-tab='+route+']');
   if(route!=='finance')await target.click();
   await wait(p,'.focus-subnav [data-tab='+route+'][aria-current=page]');
-  assert.equal(await nav.locator('[data-tab]:visible').count(),5,route);
+  assert.equal(await nav.locator('[data-tab]:visible').count(),7,route);
   assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),route+' horizontal scroll');
   if(route==='contracts'){
    const panel=p.locator('details.contract-negotiation'),summary=panel.locator(':scope > summary');

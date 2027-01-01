@@ -60,7 +60,46 @@ test('a checked reach cannot activate a successful tackle while the attacker eva
  assert.ok(f.challenge.evade);
  assert.equal(f.ball.carrierId,f.challenge.victim);
  assert.ok(!f.motions?.some(m=>m.id===defender.id&&m.key==='tackle'));
+ assert.ok(!r.teamMetrics[0].activations?.some(([id,k])=>id===defender.id&&k==='tackle'));
 });
+// Keep the decision draw and the two players fixed. Change only the cover
+// or the length of the last touch, then mirror the whole approach.
+function closeDuel(dir,cover,lead=.65){
+ const defending=equip(opponent,"tackle");
+ const [home,away]=dir>0?[team,defending]:[defending,team];
+ const opt={...options,seed:"stop-0"},w=S.run(home,away,{...opt,endMinute:0}).world;
+ const owner=w.players.find(p=>p.dir===dir&&p.row===2);
+ const [marker,left,right]=w.players.filter(p=>p.dir!==dir&&p.row===1);
+ const put=(p,x,y,v=0)=>Object.assign(p,{x:dir>0?x:S.W-x,y:dir>0?y:S.H-y,vx:v*dir,vy:0});
+ w.restart=null;
+ for(const p of w.players)put(p,p.dir===dir?12:94,p.dir===dir?6:62);
+ put(owner,52,34,3);owner.hold=.52;
+ put(marker,53.3,34,-3);
+ if(cover.includes(-1))put(left,54.6,32.3);
+ if(cover.includes(1))put(right,54.6,35.7);
+ Object.assign(w.ball,{x:owner.x+lead*dir,y:owner.y,owner:owner.id,side:owner.side});
+ const result=S.run(home,away,{...opt,endMinute:1,previous:w});
+ const [,contact,next]=result.frames[0];
+ return {owner,marker,contact,next,metrics:result.teamMetrics[0]};
+}
+for(const dir of [1,-1]){
+ test('a close touch escapes to the uncovered shoulder, direction '+dir,()=>{
+  for(const side of [-1,1]){
+   const {owner,contact,next}=closeDuel(dir,[side]);
+   assert.ok(contact.challenge.evade);
+   assert.equal(contact.challenge.escapeSide,-dir*side);
+   assert.equal(next.ball.carrierId,owner.id);
+   assert.ok((next.ball.y-.5)*S.H*contact.challenge.escapeSide>.35);
+  }
+  assert.ok(!closeDuel(dir,[-1,1]).contact.challenge.evade);
+ });
+ test('a heavier touch can still be won and credited at first contact, direction '+dir,()=>{
+  const {marker,contact,metrics}=closeDuel(dir,[],.93);
+  assert.equal(contact.challenge.kind,'tackle');
+  assert.equal(contact.ball.carrierId,marker.id);
+  assert.ok(metrics.activations.some(([id,k])=>id===marker.id&&k==='tackle'));
+ });
+}
 function stop(key,side,seed,atBoundary=false){
  const h=equip(team,key),a=equip(opponent,key);
  const w=S.run(h,a,{...options,endMinute:0,seed}).world;
@@ -111,7 +150,7 @@ function scenario(key,side='home'){
  if(!clips.has(name)){
   const result=pass.includes(key)?{r:route(key)}:
    key==='goalLine'||key==='block'?stop(key,side,'line0'):
-   // Same approach as the evasion above, here the first poke succeeds.
+   // The same approach can end in a clean dispossession later in the play.
    key==='tackle'?defense(key,'stop-1'):defense(key);
   clips.set(name,{...result,...atMotion(result.r,key)});
  }

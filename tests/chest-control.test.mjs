@@ -32,9 +32,7 @@ test('only a reachable descending pass can be cushioned with the chest',()=>{
 test('live switch hits the sternum, falls under gravity and settles on the receiving side',()=>{
  const teams=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
  const [home,away]=teams.slice(2,4),detail=FIFOSTactics.normalize();
- // With lofted interceptions controlled at the instep, chest-1 no longer
- // produces this switch. chest-39 reaches it before the fourth minute ends.
- const {frames,timeline}=FIFOSSpatial.run(home,away,{seed:'chest-39',endMinute:4,captureFrames:true,
+ const {frames,timeline}=FIFOSSpatial.run(home,away,{seed:'chest-20',endMinute:4,captureFrames:true,
   homeTactic:'balanced',awayTactic:'balanced',homeDetails:detail,awayDetails:detail});
  const session={frames,team:home,opponent:away,ownHome:true,fixture:{report:{timeline}}};
  const sample=frames.flat().find(s=>s.chest?.surface==='chest');

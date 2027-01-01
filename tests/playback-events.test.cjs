@@ -32,6 +32,21 @@ function replay(speed,minute,timeline,decisions=[]){
  return {s,cues,draws,frame,now:()=>now,score:()=>ctx.spatialVisible(s).home.goals};
 }
 
+function continuousUntil(sim,t){
+ while(sim.now()<t)sim.frame(Math.min(16,t-sim.now()));
+ return sim.draws.at(-1);
+}
+
+test("ordinary play recovers the exact wall clock after clustered hitches",()=>{
+ for(const speed of [1,1.5,4]){
+  const {draws,frame,now}=replay(speed,13,[]);
+  frame(400);
+  for(let n=0;n<100;n++)frame();
+  frame(399);frame(600);
+  for(let n=0;n<500;n++)frame();
+  assert.ok(Math.abs(draws.at(-1)-now())<1e-6);
+ }
+});
 test("visible play recovers clustered hitches without combining two shots into one frame",()=>{
  for(const speed of [1,1.5,4]){
   // The two events are 240 ms apart in playback time, including at 4×.
@@ -45,7 +60,11 @@ test("visible play recovers clustered hitches without combining two shots into o
   assert.deepEqual(cues.map(e=>e[0]),["miss","save"]);
   assert.ok(cues[0][1]<cues[1][1]);
   assert.ok(draws.every((t,i)=>!i||t>=draws[i-1]));
-  assert.ok(Math.abs(draws.at(-1)-now())<1e-6,"no drift after recovery");
+  // Shot approach and keeper recovery have their own rate curve. Compare
+  // to uninterrupted replay of the same shots within one 60 Hz draw.
+  const reference=continuousUntil(replay(speed,13,shots),now());
+  assert.ok(reference<now(),"the shot windows were actually played");
+  assert.ok(Math.abs(draws.at(-1)-reference)<16,"no frame of drift after recovery");
  }
 });
 
@@ -84,7 +103,9 @@ test("a hitch spanning the end of a celebration resumes the restart before the n
  assert.ok(draws.at(-1)-start<130,"do not spend all 525 ms of open play at once");
  for(let i=0;i<250;i++)frame();
  assert.deepEqual(cues.map(e=>e[0]),["goal","miss"]);
- assert.ok(Math.abs(draws.at(-1)-start-(now()-restartAt))<1e-6);
+ const reference=continuousUntil(replay(4,13,[goal,miss]),now());
+ assert.ok(reference-start<now()-restartAt,"keep the missed shot's approach");
+ assert.ok(Math.abs(draws.at(-1)-reference)<16);
 });
 
 test("2D fallback and renderer startup continue without a ready 3D surface",()=>{
@@ -133,11 +154,14 @@ test("4x tactical cut keeps the impact, full reaction and restart clock without 
   for(let n=0;n<65&&!s.goalScene;n++)frame();
   const start=now(),scene=s.goalScene;
   assert.ok(scene?.style);
-  frame(300);assert.equal(scene.elapsedMs,300);
-  frame(160);assert.equal(scene.elapsedMs,460);
+  // Keep the new net reaction's 125 ms per-draw cap at the impact.
+  for(let i=0;i<3;i++)frame(100);
+  assert.equal(scene.elapsedMs,300);
+  frame(80);frame(80);assert.equal(scene.elapsedMs,460);
   const overlap=input===12||input===13;
   frame(100);assert.equal(scene.elapsedMs,overlap?660:560);
   const total=overlap?460+(scene.durationMs-460)/2:scene.durationMs;
+  while(scene.elapsedMs<900)frame(100);
   frame(total-(now()-start)-24);
   assert.ok(s.goalScene);
   assert.equal(scene.durationMs-scene.elapsedMs,overlap?48:24);
@@ -146,6 +170,16 @@ test("4x tactical cut keeps the impact, full reaction and restart clock without 
   assert.equal(score(),1);assert.deepEqual(cues.map(c=>c[0]),['goal']);
   assert.ok(Math.abs((s.spatialProgress-goal.at)*750-8)<1e-6);
  }
+});
+
+test("a slow first draw cannot consume the impact or double-count the restart",()=>{
+ const {s,frame,score}=replay(4,13,[goal]);
+ s.goalOrderMinute=13;
+ for(let n=0;n<65&&!s.goalScene;n++)frame();
+ frame(300);
+ assert.equal(s.goalScene.elapsedMs,125);
+ assert.equal(s.spatialProgress,goal.at);
+ assert.equal(score(),1);
 });
 
 test("a pending order never compresses VAR, penalties, corner runs, reduced motion or the opposite half",()=>{

@@ -394,7 +394,7 @@
    }
    ctx.restore();
   }
-  if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  if(model.restart?.kind==="corner"||model.restart?.delivery){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffffff30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
   const hit=model.challenge,duel=hit?.foul&&hit.age>=.1&&hit.age<1.3&&(hit.fall||hit.offenderFall||hit.penalty);
   markers?.prepare(model);
@@ -418,7 +418,12 @@
    if(!markers?.blit(ctx,i,x,y-jump))paintMarker(ctx,p,model.colors[p.side],x,y-jump);
    if(!duel&&p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
-  ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
+  const air=clamp(lift/14,0,1);
+  ctx.save();ctx.globalAlpha=(model.ball.visibility??1)*(1-.72*air);ctx.fillStyle="#071d1770";
+  ctx.beginPath();ctx.ellipse(bx+1+air,by+3,5.1+1.5*air,3+.8*air,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.arc(bx,by-lift,5.15,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";
+  ctx.beginPath();ctx.arc(bx,by-lift,1.8,0,Math.PI*2);ctx.fill();ctx.restore();
   const phase=model.phase||"경기 진행";ctx.textAlign="left";const labelW=Math.min(230,ctx.measureText(phase).width+20);ctx.fillStyle="#142439df";ctx.fillRect(G.left+7,H-25,labelW,19);ctx.fillStyle="#f4f7f8";ctx.fillText(phase,G.left+17,H-15.5,labelW-16);
  }
 
@@ -478,7 +483,7 @@
    // An open-play volley also strikes the ball at the swept point,
    // even if its outgoing flight was recorded on an exact sample.
    const volley=release.volley&&!release.fromCross&&!release.restart;
-   const early=release.early&&(release.halfVolley||volley||Math.round(release.age*10)%stride)?release.early:0;
+   const early=release.early&&(release.direct||release.halfVolley||volley||Math.round(release.age*10)%stride)?release.early:0;
    // The inverse time transform can leave a tiny negative remainder at
    // exact contact and show the wind-up instead of the headed clearance.
    const elapsed=release.age+(at-step)*.10+early;
@@ -488,6 +493,7 @@
    if(nearest&&nearest.restart==="throw"&&nearest.age<=.12)continue;
    if(nearest&&!throwing&&Math.abs(nearest.age)<=Math.abs(age))continue;
    nearest={...release,age};
+   if(Number.isFinite(release.launchYaw))nearest.yaw=release.launchYaw;
   }
   return nearest;
  }
@@ -707,13 +713,54 @@
   liveWindows.set(report,hit);
   return hit;
  }
+ // Recover the nearest real boot impulse, including touches either side
+ // of a minute boundary. Never preview a different player's possession.
+ function carryTap(s,minute,i,at,id,model){
+  const frames=s.frames[minute-1];
+  let nearest,skip=0;
+  for(let k=i-1;k<=i+1;k++){
+   let f=frames[k],step=f?.step;
+   if(k<0&&minute!==46){
+    const prev=s.frames[minute-2];f=prev?.at(-2);step=-2;
+   }else if(k===frames.length-1&&minute!==45)f=s.frames[minute]?.[0]||f;
+   if(!f||f.ball.carrierId!==id||f.restart)continue;
+   for(let j=0;j<2;j++){
+    const foot=j?f.mid?.tap:f.tap;
+    if(!foot)continue;
+    const age=(at-step-j)*.1;
+    // A new backswing can be nearer than the last push. Finish the
+    // outgoing arc independently of which boot the pose follows.
+    if(age>=0&&age<.2)skip=bootSkip((j?f.mid:f).skipSpeed,age,false);
+    if(age<0&&skip)skip*=smooth(clamp(-age/.055,0,1));
+    if(age>=-.12&&age<.22&&(!nearest||Math.abs(age)<Math.abs(nearest.age)))
+     nearest={foot,age};
+   }
+  }
+  if(skip){
+   const next=model.release?.age;
+   model.skipHeight=skip*(next<0?smooth(clamp(-next/.07,0,1)):1);
+  }
+  return nearest;
+ }
+ // Metres above the running surface. Time comes from the recorded boot,
+ // never the render rate. Only a driven pass has enough pace to skip twice.
+ function bootSkip(speed,age,pass){
+  if(!speed||age<=0)return 0;
+  const flight=speed/4.9;
+  if(age<flight)return age*(speed-4.9*age);
+  if(!pass)return 0;
+  age-=flight;
+  return Math.max(0,age*(.42*speed-4.9*age));
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],next=samples[i+1]||a;
   // The whistle is at the collision. The PK setup is a separate camera cut,
   // never an interpolated run of the fouled player, taker, keeper and ball.
-  const setup=a.challenge?.foul&&!a.restart&&next.restart&&(next.restart.kind==="penalty"||next.restart.kind==="freekick")&&at<next.step;
+  const deliveryCut=next.restart?.delivery&&!a.restart?.delivery;
+  const setup=at<next.step&&(deliveryCut||a.challenge?.foul&&!a.restart&&next.restart&&
+   (next.restart.kind==="penalty"||next.restart.kind==="freekick"));
   // The corner uses a broadcast cut. Keep the ball crossing the byline
   // but don't slide both teams across the field into their set positions.
   const cornerCut=a.restart?.kind!=="corner"&&next.restart?.kind==="corner"&&at<next.step;
@@ -734,11 +781,12 @@
     ball.height=lerp(release.height*4,other.height||0,blend);ball.carrierId=null;
    }
   }
-  const cornerKick=release?.restart==="corner"&&release.kind==="pass";
-  if(release&&(cornerKick||release.restart==="penalty"||release.restart==="freekick"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20&&!a.trail?.bend){
+  const deliveryKick=release?.kind==="pass"&&(release.restart==="corner"||
+   release.restart==="freekick"&&release.cross);
+  if(release&&(deliveryKick||release.restart==="penalty"||release.restart==="freekick"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20&&!a.trail?.bend){
    const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
    ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
-   ball.height=lerp(release.restart==="throw"?8.2:.48,to.height||0,u);
+   ball.height=lerp((release.height??(release.restart==="throw"?2.05:.12))*4,to.height||0,u);
   }
   if(release?.age<0&&["kickoff","goalkick","penalty","freekick","corner"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
   // At a scored shot the engine resets the ball to the centre spot in
@@ -752,10 +800,10 @@
   const flagPending=crossing?.type==="var"&&q<=crossing.at+1e-7&&s.ruling?.stage!=="result";
   let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
   if(cornerCut)restart=null;
-  if(a.restart?.direct&&release?.restart==="freekick"||cornerKick&&a.restart?.kind==="corner"){
+  if(a.restart?.direct&&release?.restart==="freekick"||deliveryKick&&(a.restart?.kind==="corner"||a.restart?.delivery)){
    restart=release.age<0?a.restart:null;
    if(restart){phase=a.phase;trail=null;}
-   else if(cornerKick){phase=b.phase;trail=b.trail;}
+   else if(deliveryKick){phase=b.phase;trail=b.trail;}
   }
   if(restart?.direct&&restart.wall){
    const age=lerp(a.restart?.setupAge??0,b.restart?.setupAge??a.restart?.setupAge??0,t);
@@ -852,17 +900,46 @@
   // recorded contact point rather than starting the ball before the swing.
   const hit=release?at-release.age*10:-1;
   const split=release&&(!release.restart||release.header||release.volley)&&hit>fromStep+1e-6&&hit<toStep-1e-6;
+  if(a.mid&&seconds&&!discontinuous&&!split&&from.carrierId&&
+     (from.carrierId===to.carrierId||release?.playerId===from.carrierId&&Math.abs(hit-toStep)<1e-6)){
+   // Do not average the free roll into the next tap. The intermediate
+   // point is an actual position, not an extra simulated player frame.
+   const left=t<.5?from:a.mid,right=t<.5?a.mid:to,u=t<.5?2*t:2*t-1;
+   if(a.mid.tap){
+    // A real push changes velocity at this point.
+    ball.x=lerp(left.x,right.x,u);ball.y=lerp(left.y,right.y,u);
+   }else{
+    // Join the two roll segments without an artificial velocity step
+    // halfway through the stride. Preserve every measured position.
+    const vx=(to.x-from.x)/seconds,vy=(to.y-from.y)/seconds;
+    const dx=(right.x-left.x)*2/seconds,dy=(right.y-left.y)*2/seconds;
+    ball.x=stridePosition(left.x,right.x,t<.5?dx:vx,t<.5?vx:dx,u,seconds*.5);
+    ball.y=stridePosition(left.y,right.y,t<.5?dy:vy,t<.5?vy:dy,u,seconds*.5);
+   }
+  }
+  // Hold a grounded strike until its contact. A keeper is already
+  // lowering the ball, and a first-time rebound is still in play.
+  const grounded=release&&!release.header&&!release.volley&&!release.keeperMethod&&
+   !release.secondEffort&&!from.height&&from.carrierId===release.playerId;
+  if(grounded&&!release.restart&&
+     Math.abs(hit-toStep)<1e-6&&release.age<0){
+   ball.carrierId=from.carrierId;trail=a.trail;phase=a.phase;ball.height=from.height;
+  }
   if(split&&(!discontinuous||before)){
    const beforeKick=at<hit,u=beforeKick?(at-fromStep)/(hit-fromStep):(at-hit)/(toStep-hit);
    const point={x:release.x,y:release.y,height:release.height*4};
    const l=beforeKick?from:point,r=beforeKick?point:to;
-   ball.x=lerp(l.x,r.x,u);ball.y=lerp(l.y,r.y,u);ball.height=lerp(l.height,r.height,u);
+   // A first-time relay has two free segments. The instep changes the
+   // velocity at the measured point, without an intervening owned frame.
+   const v=release.direct&&beforeKick?u+.5*(a.trail?.loss??.205)*(hit-fromStep)*.1*u*(1-u):u;
+   ball.x=lerp(l.x,r.x,v);ball.y=lerp(l.y,r.y,v);ball.height=lerp(l.height,r.height,u);
+   if(beforeKick&&grounded)ball.height=from.height;
    ball.carrierId=beforeKick?from.carrierId:null;
    trail=beforeKick?a.trail:b.trail;
   }
   // A sampled kick at the end of the step bypasses the split above.
   // Keep possession through the glance and plant, up to boot contact.
-  if(release?.sidePass&&release.age<0&&from.carrierId===release.playerId&&!restart&&!setup)
+  if((release?.sidePass||release?.runPass)&&release.age<0&&from.carrierId===release.playerId&&!restart&&!setup)
    ball.carrierId=release.playerId;
   // Split at glove or boot impact so a rebound cannot cut the corner
   // between samples. Only a keeper contact can credit a save.
@@ -895,7 +972,9 @@
      restart={...b.restart,supplyAge:(at-edge)*.1};
      trail=null;
     }
-    if(deflection.bootBlock)trail=beforeHit?a.trail:b.trail;
+    // End spin at the glove or blocking boot, even when the impact is
+    // in the first half of a packet and the old shot is still nearer.
+    if(deflection.bootBlock||a.trail?.shot)trail=beforeHit?a.trail:b.trail;
    }
   }
   // A second touch is a change of possession, not a second save event.
@@ -976,32 +1055,109 @@
     if(duration>1e-6&&at>=startStep){
      const u=clamp((at-startStep)/(endStep-startStep),0,1);
      if(ball.height>.08)ball.height+=4*4.9*duration*duration*u*(1-u);
-     if(arc.bend){
-      const offset=x=>{
-       const k=clamp((x-arc.x)/(arc.goalX-arc.x||1),0,1);
-       return arc.bend*4*k*(1-k)*(.82+.36*k);
+     if(arc.bend||arc.flutter){
+      // Keep the spin through the very last segment to the glove or line.
+      // The receiver, restart or rebound owns the next segment.
+      trail=arc;
+      const {shotBend,shotDip}=root.FIFOSSpatial;
+      const span=arc.goalX-arc.x||1;
+      const k0=clamp((x0-arc.x)/span,0,1),k1=clamp((x1-arc.x)/span,0,1);
+      const y0=(launch?release.y:from.y)*68,y1=(impact?impact.end.y:to.y)*68;
+      const a0=shotBend(arc,k0),a1=shotBend(arc,k1);
+      const dx=(x1-x0)*105,dy=y1-y0,straight=dy-(a1-a0);
+      // Interpolate progress with the local tangents. Linear x makes a
+      // curler visibly accelerate on the final turn of each sample.
+      const length=Math.hypot(dx,dy);
+      const rate=k=>{
+       const slope=(shotBend(arc,k+.001)-shotBend(arc,k-.001))*500;
+       return clamp(length/Math.max(.001,Math.hypot(dx,straight+slope*(k1-k0))),.5,1.5);
       };
-      ball.y+=(offset(ball.x)-lerp(offset(x0),offset(x1),u))/68;
-      if(!impact&&arc.restart!=="freekick")phase="감아차기";
+      let v=u+u*(1-u)*lerp(rate(k0)-1,1-rate(k1),u);
+      if(arc.turn&&length>.001&&u>0&&u<1){
+       // A tangent fit alone accelerates then brakes on tight curves.
+       // Match distance travelled on the same arc as the engine, using
+       // two bounded corrections and the flight's .992 / 200 ms drag.
+       const metric=t=>{
+        const h=lerp(k0,k1,t),w=1-2*h,m=arc.turn;
+        const slope=4*arc.bend*(w+m*(1-2*h*(1-h)))/(1+m*w)**2;
+        return Math.hypot(dx,straight+slope*(k1-k0));
+       };
+       const start=metric(0),along=(t,end)=>t*(start+4*metric(t*.5)+end)/6;
+       const target=along(1,metric(1))*u*(1+.02008*duration*(1-u));
+       for(let j=0;j<2;j++){
+        const speed=metric(v);
+        v=clamp(v+(target-along(v,speed))/Math.max(.001,speed),0,1);
+       }
+      }
+      const k=lerp(k0,k1,v);
+      ball.x=lerp(x0,x1,v);
+      ball.y=(y0+straight*v+shotBend(arc,k)-a0)/68;
+      if(arc.dip)ball.height=Math.max(0,ball.height+4*(shotDip(arc,k)-lerp(shotDip(arc,k0),shotDip(arc,k1),u)));
+      if(!impact&&arc.restart!=="freekick")phase=arc.knuckle?"무회전 슈팅":"감아차기";
      }
     }
    }
   }
+  // Restore the missing part of each flight arc. No lift is added to
+  // rolling passes. Keep one curve through each uninterrupted delivery.
+  if(seconds&&!discontinuous&&!deflection&&!crossing&&!b.turf&&!from.carrierId&&!to.carrierId&&
+     !split&&!ball.claim&&!ball.scoop&&a.trail&&!a.trail.shot&&b.trail&&!b.trail.shot&&
+     a.trail.x===b.trail.x&&a.trail.y===b.trail.y){
+   if(from.height>0&&to.height>0)ball.height+=19.6*seconds*seconds*t*(1-t);
+   else if(!from.height&&!to.height&&a.trail.receiver){
+    // The measured speed falls on grass throughout the interval. Keep
+    // the endpoints fixed even when a replay is scrubbed in reverse.
+    const u=t+.5*(a.trail.loss??.205)*seconds*t*(1-t);
+    ball.x=lerp(from.x,to.x,u);ball.y=lerp(from.y,to.y,u);
+   }
+  }
+  // The first few centimetres slide faster than the settled roll. A
+  // finite push at contact converges to the measured pace with no snap
+  // at the next sample, including a kick halfway through the interval.
+  if(release?.kind==="pass"&&!release.height&&hit>=fromStep-1e-6&&hit<toStep-1e-6&&
+     release.age>=0&&!to.height&&b.trail?.receiver&&!to.carrierId&&!b.restart&&!setup&&
+     !discontinuous&&!deflection&&!crossing&&!ball.scoop&&!ball.claim){
+   const u=clamp((at-hit)/(toStep-hit),0,1);
+   const skid=release.direct?.5*(b.trail.loss??.205)*(toStep-hit)*.1*u*(1-u):.14*u*(1-u)*(1-u);
+   ball.x+=(to.x-release.x)*skid;ball.y+=(to.y-release.y)*skid;
+   ball.carrierId=null;trail=b.trail;
+  }
   // A reception can be one tick before the next recorded frame. Split
   // the path at the instep, including when the ball squirts loose.
   let groundTouch;
-  const receiptFrame=b.groundTouch?b:a.groundTouch?a:samples[i+2]?.groundTouch?samples[i+2]:null;
-  if(receiptFrame&&seconds&&!split&&!discontinuous&&!deflection&&!crossing&&!setup){
-   const cue=receiptFrame.groundTouch,impact=receiptFrame.step-Math.round(cue.age*10);
+  const receiptFrame=a.midReceipt?{step:fromStep,groundTouch:a.midReceipt}:
+   b.groundTouch?b:a.groundTouch?a:samples[i+2]?.groundTouch?samples[i+2]:null;
+  if(receiptFrame&&seconds&&!discontinuous&&!deflection&&!crossing&&!setup){
+   const cue=receiptFrame.groundTouch,impact=receiptFrame.step-cue.age*10;
    const age=Math.abs(at-impact)<1e-7?0:(at-impact)*.1;
-   if(impact>fromStep&&impact<=toStep&&!from.carrierId&&a.trail?.receiver===cue.id){
-    const other=age<0?from:to,span=age<0?impact-fromStep:toStep-impact;
-    const u=clamp(Math.abs(age)*10/Math.max(1,span),0,1);
-    ball.x=lerp(cue.x,other.x,u);ball.y=lerp(cue.y,other.y,u);ball.height=lerp(0,other.height||0,u);
+   const receiving=a.trail&&!a.trail.shot&&(a.trail.receiver===cue.id||cue.ground||cue.airborne);
+   const returning=release?.playerId===cue.id&&hit>impact&&hit<=toStep+1e-6;
+   if(impact>fromStep+1e-7&&impact<=toStep+1e-7&&!from.carrierId&&receiving&&
+      (returning?at<hit:!split)){
+    const other=age<0?from:returning?release:to;
+    const span=age<0?impact-fromStep:(returning?hit:toStep)-impact;
+    const u=clamp(Math.abs(age)*10/Math.max(1e-7,span),0,1);
+    // Preserve the velocity break at the instep. The incoming pass
+    // decelerates through the last segment. After impact the ball rolls
+    // independently, even if the player is already taking the next step.
+    const v=cue.ground&&age<0?u-.5*(a.trail.loss??.205)*span*.1*u*(1-u):u;
+    ball.x=lerp(cue.x,other.x,v);ball.y=lerp(cue.y,other.y,v);
+    if(cue.coast&&age>0){
+     const travel=age*(1-.74*age),end=span*.1*(1-.074*span);
+     const drift=smooth(u);
+     ball.x=cue.x+cue.rollX*travel+(other.x-cue.x-cue.rollX*end)*drift;
+     ball.y=cue.y+cue.rollY*travel+(other.y-cue.y-cue.rollY*end)*drift;
+    }
+    ball.height=lerp((cue.height||0)*4,other.height||0,u);
+    if(cue.height&&age<0)ball.height+=.196*span*span*u*(1-u);
     ball.carrierId=age<0||cue.spill?null:cue.id;
-    trail=age<0?a.trail:b.trail;phase=age<0?a.phase:b.phase;
+    trail=age<0?a.trail:returning?null:b.trail;phase=age<0?a.phase:b.phase;
    }
-   if(age>=-.15&&age<(cue.exit&&!cue.spill?.45:.35)&&(age<0?trail?.receiver===cue.id:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
+   if(cue.height&&age>=0&&ball.carrierId===cue.id&&age<cue.duration+seconds){
+    ball.height=4*root.FIFOSSpatial.dropHeight(cue,age);
+    if(age<cue.duration)phase="발등 트래핑";
+   }
+   if(age>=-.18&&age<(cue.exit&&!cue.spill?.45:.35)&&(age<0?trail?.receiver===cue.id||(cue.ground||cue.airborne)&&!!trail&&!trail.shot:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
     groundTouch={...cue,age};
   }
   // A tackle, evasion or interception can land between snapshots.
@@ -1183,10 +1339,15 @@
   // positive heights with a line would leave the ball hovering over grass.
   let turfCue;
   if(b.turf&&seconds&&!split&&!deflection&&!crossing&&!discontinuous&&!from.carrierId&&!to.carrierId&&!ball.scoop&&!ball.claim){
-   const turf=b.turf,offset=turf.age-(toStep-at)*.1;
+   const end=b.turf,remaining=(toStep-at)*.1;
+   const gap=end.previous?end.time-end.previous.time:0;
+   const both=gap>0&&end.age+gap<=seconds+1e-7;
+   const first=both&&remaining>end.age+1e-7;
+   const turf=first?end.previous:end,offset=end.age+(first?gap:0)-remaining;
    const age=Math.abs(offset)<1e-7?0:offset;
-   if(turf.age<=seconds+1e-7){
-    const other=age<0?from:to,span=age<0?seconds-turf.age:turf.age;
+   if(end.age<=seconds+1e-7){
+    const other=age<0?from:first?end:to;
+    const span=age<0?seconds-end.age-(first?gap:0):first?gap:end.age;
     const u=clamp(Math.abs(age)/Math.max(.000001,span),0,1);
     ball.x=lerp(turf.x,other.x,u);ball.y=lerp(turf.y,other.y,u);
    }
@@ -1237,6 +1398,10 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
   const model={minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  if(ball.carrierId&&!restart&&!e&&!setup&&!discontinuous&&!ball.height&&!trail){
+   const tap=carryTap(s,minute,i,at,ball.carrierId,model);
+   if(tap)model.carryTap=tap;
+  }
   // Hold possession through the last fraction of the delivery stride.
   // Sampling the nearer frame alone can detach the ball 100 ms early.
   const outlet=a.outlet||b.outlet;
@@ -1275,6 +1440,13 @@
   // descent just before a bounce and the handoff to the receiving boot.
   if(seconds&&!discontinuous&&(a.turf||b.turf))
    model.turfBlend=a.turf&&b.turf?1:smooth(a.turf?1-t:t);
+  if(b.turf&&!a.turf&&model.turfBlend!=null){
+   // Reach the full centre offset by first impact, even for a complete
+   // low hop contained within a single pair of camera samples.
+   const end=b.turf,first=end.previous||end;
+   const lead=seconds-end.age-(end.time-first.time);
+   model.turfBlend=lead>0?smooth(clamp(t*seconds/lead,0,1)):1;
+  }
   if(turfCue)model.turf=turfCue;
   // Keep the visual radius correction through the actual boot contact
   // and fade only after the new shot has left the foot.
@@ -1321,13 +1493,12 @@
      ball.height=lerp(from.height,cue.height*4,u)+19.6*u*(1-u)*startAge*startAge;
      ball.carrierId=null;model.trail=a.trail;
     }else if(age>=0){
-     const u=clamp(age/duration,0,1);
      if(startAge<0){
       const end=Math.max(.00001,startAge+seconds);
-      const blend=cue.surface==="chest"?clamp(smooth(u)/smooth(clamp(end/duration,0,1)),0,1):clamp(age/end,0,1);
+      const blend=cue.surface==="chest"?clamp(smooth(clamp(age/duration,0,1))/Math.max(.000001,smooth(clamp(end/duration,0,1))),0,1):clamp(age/end,0,1);
       ball.x=lerp(cue.x,to.x,blend);ball.y=lerp(cue.y,to.y,blend);
      }
-     ball.height=4*(cue.height*(1-u)+4.9*duration*duration*u*(1-u));
+     ball.height=4*root.FIFOSSpatial.dropHeight(cue,age);
      ball.carrierId=cue.id;model.phase=cue.surface==="thigh"?"허벅지 트래핑":"가슴 트래핑";model.trail=null;
     }
    }else if(startAge<duration&&age>=duration&&(split?at<hit:to.height===0))ball.height=0;
@@ -1336,8 +1507,15 @@
   // boot contact, not the half-step while the passer still owned the ball.
   if(trail?.receiver&&!trail.shot&&!trail.cross&&!trail.restart&&!restart&&!ball.carrierId&&seconds>0){
    const start=split&&at>=hit?release:from;
-   const span=start===from?seconds:(toStep-hit)*.1;
-   model.incomingPace=model.chest?.pace??clamp(Math.hypot((to.x-start.x)*105,(to.y-start.y)*68)/Math.max(.01,span),6,36);
+   const end=split&&at<hit&&release.direct?release:to;
+   const span=end===release?(hit-fromStep)*.1:start===from?seconds:(toStep-hit)*.1;
+   model.incomingPace=model.chest?.pace??clamp(Math.hypot((end.x-start.x)*105,(end.y-start.y)*68)/Math.max(.01,span),6,36);
+   if(!ball.height&&!turfCue&&!deflection&&release?.skipSpeed&&release.kind==="pass"&&
+      release.age>0&&release.age<.35&&trail.x===release.x&&trail.y===release.y){
+    const contact=groundTouch?.age;
+    const clearance=contact==null?1:smooth(clamp(-contact/.075,0,1));
+    model.skipHeight=bootSkip(release.skipSpeed,release.age,true)*clearance;
+   }
   }
   // Show the decoy step only for the marker who committed to this runner.
   // Preserve the final balancing stride over sample and minute boundaries.
@@ -1360,8 +1538,10 @@
   }
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.
-  const touch=next.passTouch && at+1e-7>=next.step-Math.round(next.passTouch.age*10)?next.passTouch:a.passTouch;
+  const touch=next.passTouch && at+1e-7>=next.step-next.passTouch.age*10?next.passTouch:a.passTouch;
   if(touch&&!(loftTouch?.age<0&&touch.time>loftTouch.time-1e-6))model.passTouch=touch.time;
+  else if(a.midReceipt?.ground&&!a.midReceipt.spill&&groundTouch?.age>=0&&ball.carrierId===groundTouch.id)
+   model.passTouch=groundTouch.time;
   if(!s.penaltyRun&&!s.ruling&&!s.goalScene&&!s.medicalScene){
    const call=callAt(samples,at,model);
    if(call)model.passCall=call;
