@@ -29,9 +29,9 @@ try{
    scene.add(actor);actor.position.x=.7*side;
    let mesh;actor.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
    const slim=twoJointRig(mesh.geometry.attributes.skinWeight),rig=mesh.skeleton;
-   if(!slim||rig.bones.length!==31)throw Error('unexpected shoulder rig');
+   if(!slim||rig.bones.length!==33)throw Error('unexpected shoulder rig');
    const Kit=side===1?T.MeshBasicMaterial:T.MeshLambertMaterial;
-   const stock=new Kit({color:side===1?0x44aaff:0xff5522});
+   const stock=new Kit({vertexColors:true,color:side===1?0x44aaff:0xff5522});
    if(slim)stock.onBeforeCompile=bindTwoJoints;
    const fast=stock.clone();
    if(kitPalette(fast,rig,32,slim))throw Error('low uniform limit must fall back');
@@ -106,11 +106,79 @@ try{
    }
    mesh.geometry=original;ref.dispose();packed.dispose();
   }
+  // Isolate the palmar shading on each wrist. Keep nail beds, colour,
+  // lighting, pose and projection fixed. Identical blank renders would
+  // otherwise pass the stock-versus-palette checks above.
+  const palmPixels=[];
+  for(const [i,a] of avatars.entries()){
+   for(const b of avatars)b.actor.visible=b===a;
+   // Clear the previous save animation and compare under the same
+   // skin colour, independent of the red/blue kit used for field tests.
+   a.mesh.skeleton.pose();
+   a.fast.map=null;
+   a.fast.color.setHex(0xd19873);
+   a.fast.needsUpdate=true;
+   const hand=a.actor.getObjectByName(i?'handL':'handR');
+   poseHands({skin:a.mesh},'clap',1.28,1,0,true,1);
+   a.actor.updateMatrixWorld(true);
+   const targetAt=hand.localToWorld(new T.Vector3(0,.047,0));
+   const normal=new T.Vector3(i?-.361:.361,0,.932568).transformDirection(hand.matrixWorld);
+   camera.position.copy(targetAt).addScaledVector(normal,.4);
+   camera.up.set(0,1,0).transformDirection(hand.matrixWorld);
+   camera.lookAt(targetAt);camera.near=.32;camera.far=.48;camera.zoom=27;camera.updateProjectionMatrix();
+   const detail=a.mesh.geometry.attributes.nailCoord,start=i?5687:5339;
+   const both=render('fast'),saved=detail.array.slice();
+   detail.array.fill(0,2*start,2*(start+100));detail.needsUpdate=true;
+   const plain=render('fast');
+   detail.array.set(saved);detail.needsUpdate=true;
+   let altered=0;
+   for(let k=0;k<plain.length;k+=4)if(Math.abs(both[k]-plain[k])>2)altered++;
+   palmPixels.push(altered);
+  }
+  // Render only the four sleeve rows rigidly bound to each upper arm.
+  // Flexing the forearm should move the hem and shift the cloth folds
+  // even with the arm, camera, light and all skin weights held fixed.
+  const sleevePixels=[];
+  for(const [i,a] of avatars.entries()){
+   for(const b of avatars)b.actor.visible=b===a;
+   a.mesh.skeleton.pose();
+   a.actor.updateMatrixWorld(true);
+   const start=(i?2599:2094)+3*26;
+   const geo=a.mesh.geometry.clone(),idx=geo.index.array,strip=[];
+   for(let k=0;k<idx.length;k+=3){
+    const tri=idx.subarray(k,k+3);
+    if(tri.every(v=>v>=start&&v<start+104))strip.push(...tri);
+   }
+   geo.setIndex(strip);a.mesh.geometry=geo;
+   const mid=new T.Vector3();
+   for(let k=start;k<start+104;k++){
+    const v=new T.Vector3().fromBufferAttribute(geo.attributes.position,k);
+    mid.add(a.mesh.localToWorld(a.mesh.applyBoneTransform(k,v)));
+   }
+   mid.divideScalar(104);
+   camera.position.copy(mid);camera.position.z+=1;
+   camera.up.set(0,1,0);camera.lookAt(mid);
+   camera.near=.5;camera.far=1.5;camera.zoom=12;camera.updateProjectionMatrix();
+   poseShoulders({skin:a.mesh});
+   const relaxed=render('fast');
+   a.mesh.skeleton.bones[i?9:6].rotateX(2.1);
+   poseShoulders({skin:a.mesh});
+   const bent=render('fast');
+   let edge=0,fold=0;
+   for(let j=0;j<bent.length;j+=4){
+    if(!!bent[j]!==!!relaxed[j])edge++;
+    else if(Math.abs(bent[j]-relaxed[j])>2)fold++;
+   }
+   sleevePixels.push({edge,fold});
+   a.mesh.geometry=original;geo.dispose();
+  }
   const error=gl.getError();target.dispose();renderer.dispose();
-  return {diff,lit,changed,uploads,fastUploads,error,fieldDiff,counts,frames};
+  return {sleevePixels,palmPixels,diff,lit,changed,uploads,fastUploads,error,fieldDiff,counts,frames};
  },base);
  console.log('KIT_PALETTE',result);
  assert.deepEqual(errors,[]);
+ assert.ok(result.sleevePixels.every(({edge,fold})=>edge>20&&fold>150),JSON.stringify(result.sleevePixels));
+ assert.ok(result.palmPixels.every(n=>n>250),JSON.stringify(result.palmPixels));
  assert.ok(result.lit>3000&&result.changed>1000&&result.uploads>=8);
  assert.equal(result.fieldDiff,0);assert.equal(result.frames,18);
  assert.deepEqual(result.counts,{low:666,medium:1808});

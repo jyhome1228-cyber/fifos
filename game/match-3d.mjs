@@ -5,35 +5,35 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live6-motion10-fit3-approved-head1-shirt5-fe5';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live07-live6-motion10-fit3-approved-head1-shirt5-fe5';
 import {selectFace,loadFace} from './face-library.mjs?v=f50d';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8-pad9-flex10-drape11';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1-nedqa17';
-import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2-shirt5-arms6-grip7';
-import {buildFor,sculpt,fitHeadUV,smoothNeck,smoothKitSeams} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5-arms6';
+import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2-shirt5-arms6-grip7-drape11';
+import {buildFor,sculpt,fitHeadUV,smoothNeck,smoothKitSeams} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5-arms6-drape11';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
-import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
+import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=live07-pose7-outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b';
-import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=live07-carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8-pad9-flex10';
+import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=live07-smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
-import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
+import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=live07-pose7-pk22-pk57';
 import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=stream6-balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=live6-drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b';
-import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9-flex10-drape11';
+import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5-drape11';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
 // During a turf rebound offset the centre by that difference, otherwise
@@ -131,6 +131,19 @@ let graphicsFault=false;
 function touchScreen(){
  return window.navigator.maxTouchPoints>0&&Math.min(window.innerWidth,window.innerHeight)<760;
 }
+// Only the three runners already selected by goalRun can enter this
+// close-up. Start with the closest; never read a future event or an
+// outgoing player's slot. Selection does not change the shot or its LOD.
+export function nextHuddleFace(players,snap){
+ let best=null,rank=4;
+ for(const p of snap.players){
+  if(p.cheer!==1||!(p.cheerSlot>0&&p.cheerSlot<rank))continue;
+  const slot=players[(p.side==='home'?0:11)+p.index];
+  if(slot?.look?.id!==p.id||!slot.look.faceId||slot.faceRequested)continue;
+  best=slot;rank=p.cheerSlot;
+ }
+ return best;
+}
 export function constrainedStart(device,discarded=false){
  return discarded||graphicsFault||previousSlow||
   (device?.deviceMemory>0&&device.deviceMemory<=4)||
@@ -177,14 +190,54 @@ export function preload(quality="auto"){
  }
  return assetsPromise;
 }
+// The live renderer owns one scratch row per displayed player. Only the
+// interpolated channels of spatialFrame change within a lineup. Replace
+// the row on a roster, role or direction change so a lingering passer and
+// a delayed kit callback can never refer to the next wearer of a slot.
+function liveWorldPlayers(rows,out){
+ for(let i=0;i<rows.length;i++){
+  const p=rows[i];
+  let q=out[i];
+  if(!q||!p.profile||q.id!==p.id||q.profile!==p.profile||q.side!==p.side||
+     q.index!==p.index||q.row!==p.row||q.position!==p.position||q.number!==p.number||
+     q.name!==p.name||q.dir!==p.dir||q.own!==p.own||q.receiving!==p.receiving||
+     q.spill!==undefined||q.spillYaw!==undefined){
+   q=out[i]={...p};
+  }else{
+   q.x=p.x;q.y=p.y;q.vx=p.vx;q.vy=p.vy;
+   q.active=p.active;q.duel=p.duel;q.carryCue=p.carryCue;
+  }
+  q.worldX=(p.x-.5)*105;q.worldZ=(p.y-.5)*68;
+  q.speed=Math.hypot((p.vx||0)*105,(p.vy||0)*68);
+ }
+ out.length=rows.length;
+ return out;
+}
 // A frame's x/y are normalized pitch coordinates; height is 4 display units/metre.
 // Velocities are normalized per physics second, not wall-clock playback speed.
-export function worldFrame(model){
+export function worldFrame(model,stageCache,liveRows){
  // Bounce heights are clearance above the grass. Preserve sub-radius
  // hops and ease back to normal boot/glove height at the sample edges.
  const h=Math.max(0,(model.ball.height||0)/4);
  const y=Math.max(BALL_RADIUS,h)+Math.min(BALL_RADIUS,h)*(model.turfBlend||0);
- return {players:model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)})),ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:y,worldZ:(model.ball.y-.5)*68}};
+ const cache=model.penalty?.staging&&stageCache;
+ let players=cache&&cache.get(model.players);
+ if(players){
+  // A penalty setup only changes the four motion channels of each
+  // roster entry. Don't retain the source frame in the world copy.
+  for(let i=0;i<players.length;i++){
+   const p=model.players[i],q=players[i];
+   q.x=p.x;q.y=p.y;q.vx=p.vx;q.vy=p.vy;
+   q.worldX=(p.x-.5)*105;q.worldZ=(p.y-.5)*68;
+   q.speed=Math.hypot((p.vx||0)*105,(p.vy||0)*68);
+  }
+ }else if(liveRows&&!model.penalty){
+  players=liveWorldPlayers(model.players,liveRows);
+ }else{
+  players=model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)}));
+  if(cache)cache.set(model.players,players);
+ }
+ return {players,ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:y,worldZ:(model.ball.y-.5)*68}};
 }
 // Apply a goal reaction to the display copy only. The engine's next packet
 // is the restart, not a backwards pass from inside the net.
@@ -211,8 +264,19 @@ export function goalRun(snap,celebration,reduce=false){
  if(reduce)return scorer;
  const sx=scorer.worldX,sz=scorer.worldZ;
  const distance=(p,x,z)=>Math.hypot(p.worldX-x,p.worldZ-z);
- const mates=snap.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=='GK')
-  .sort((a,b)=>distance(a,sx,sz)-distance(b,sx,sz)).slice(0,3);
+ // Keep just the three nearest teammates. The order of equal distances
+ // determines the shoulder and portrait slot, so ties stay in lineup order.
+ const mates=[],gaps=[];
+ for(const p of snap.players){
+  if(p===scorer||p.side!==e.side||p.position==='GK')continue;
+  const d=distance(p,sx,sz);
+  let i=mates.length;
+  while(i>0&&d<gaps[i-1]){
+   if(i<3){mates[i]=mates[i-1];gaps[i]=gaps[i-1];}
+   i--;
+  }
+  if(i<3){mates[i]=p;gaps[i]=d;}
+ }
  // Read the frozen defensive line before the scorer and markers coast.
  // Keep the first marker and at most one nearby cover player, never the
  // keeper. A spot kick or a direct free kick has no runner to flag.
@@ -245,6 +309,7 @@ export function goalRun(snap,celebration,reduce=false){
  const outer=corner?-side:Math.sign((mates[2]?.worldX??sx)-tx)||flank;
  const targets=[[tx,tz],[tx+flank*.86,tz-.13],[tx-flank*.88,tz-.15],[tx+outer*1.72,tz-.86]];
  let trailing=0;
+ const decay=Math.exp(-t*4.4),coast=(1-decay)/4.4;
  for(const p of snap.players){
   const i=group.indexOf(p);
   if(i<0&&corner&&p.side===e.side&&p.position!=="GK"){
@@ -259,7 +324,6 @@ export function goalRun(snap,celebration,reduce=false){
    continue;
   }
   if(i<0){
-   const decay=Math.exp(-t*4.4),coast=(1-decay)/4.4;
    p.worldX+=p.vx*105*coast;p.worldZ+=p.vy*68*coast;
    p.speed*=decay;p.vx*=decay;p.vy*=decay;
    if(p.side!==e.side){
@@ -315,7 +379,10 @@ export function goalRun(snap,celebration,reduce=false){
     cx+=along*ax;cz+=along*az;
    }
    const dx=cx-q.worldX,dz=cz-q.worldZ,d2=dx*dx+dz*dz;
-   const pair=(q===scorer||p===scorer)&&q!==mates[2]&&p!==mates[2];
+   // Each width is clamped to 1.26, so 1.04 * 1.26 is the
+   // largest possible collision distance, even before the hug.
+   if(d2>1.72)continue;
+   const pair=p===scorer&&q!==mates[2];
    const bodySpace=(p.huddleWidth+q.huddleWidth)*.5;
    const space=(p.cheer&&q.cheer?1.04-(pair?.19:.12)*settle:1.02)*bodySpace;
    if(d2>=space*space||separate===0)continue;
@@ -331,7 +398,9 @@ export function goalRun(snap,celebration,reduce=false){
  // Use the actual neighbouring torsos for the hand approach. No contact
  // animation is allowed to reach through a third player's body.
  const target=(p,weight)=>({id:p.id,x:p.worldX,z:p.worldZ,height:p.profile?.heightCm||p.heightCm||179,width:p.huddleWidth,weight});
- const nearby=snap.players.filter(q=>group.some(p=>distance(q,p.worldX,p.worldZ)<2.2)).map(q=>target(q,1));
+ // Avoid a square root for distant pairs, preserving the exact near test.
+ const nearby=snap.players.filter(q=>group.some(p=>Math.abs(q.worldX-p.worldX)<2.2&&
+  Math.abs(q.worldZ-p.worldZ)<2.2&&distance(q,p.worldX,p.worldZ)<2.2)).map(q=>target(q,1));
  for(const p of group){
   let gap=Infinity;
   for(const q of nearby)if(q.id!==p.id)gap=Math.min(gap,Math.hypot(q.x-p.worldX,q.z-p.worldZ)/((q.width+p.huddleWidth)*.5));
@@ -709,6 +778,16 @@ function gaitWeights(speed,out){
  const locomotion=smooth(.10,.85,speed),jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
  out[0]=1-locomotion;out[1]=locomotion*(1-jog);out[2]=locomotion*jog*(1-sprint);out[3]=locomotion*jog*sprint;
 }
+// Idle is a paused clip sampled solely from the match clock and the
+// fixed slot index. The celebration runs on a separate clock. Keep
+// applying the moving upper-body layers even when that base is unchanged.
+export function mixGait(slot,clock,action,fresh){
+ const w=slot.weights;
+ const idle=!action&&w[0]===1&&w[1]===0&&w[2]===0&&w[3]===0;
+ if(idle&&!fresh&&slot.idleClock===clock)return;
+ slot.mixer.update(0);
+ slot.idleClock=idle?clock:null;
+}
 // MSAA must be chosen when creating the context, before the first FPS
 // sample. On constrained hardware start near the adaptive width target,
 // retaining the full initial pixel ratio on narrow, high-DPI screens.
@@ -812,29 +891,153 @@ export function bindTwoJoints(shader){
  const base=T.ShaderChunk.skinbase_vertex;
  if(!base.includes('skinIndex.z')||!base.includes('skinIndex.w'))return;
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
+ // Share one varying across disjoint surfaces. Positive coverage is
+ // palm skin, negative coverage is the sleeve. A zero value preserves
+ // the original nail coordinates. No additional vertex attributes.
+ shader.vertexShader=`
+#ifdef USE_COLOR
+ attribute vec2 nailCoord;
+ varying vec4 feNail;
+#endif
+`+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+#ifdef USE_COLOR
+ feNail=vec4(nailCoord,0.,0.);
+#endif`);
+ if(typeof shader.fragmentShader==='string')shader.fragmentShader=`
+#ifdef USE_COLOR
+ varying vec4 feNail;
+ // Height runs up from the elbow. The folds gather on the flexor
+ // side and open diagonally away from it. Fade before the binding.
+ float feSleeveFold(vec4 cloth,float footprint){
+  float h=cloth.x,load=-cloth.y,wrap=cloth.w;
+  float phase=h-.163-.014*load+.023*wrap;
+  vec2 d=vec2(phase,phase-.031+.014*wrap);
+  vec2 width=vec2(.014,.011)+min(.01,footprint*.46);
+  vec2 valley=1.-smoothstep(vec2(0.),width,abs(d));
+  vec2 ridge=1.-smoothstep(vec2(0.),width,abs(d-.72*width));
+  float mask=smoothstep(.13,.151,h)*(1.-smoothstep(.186,.216,h));
+  return mask*(1.-smoothstep(.013,.044,footprint))*(.48+.62*load)*
+   dot(.79*ridge-valley,vec2(.242,.165));
+ }
+ // A soft trough and a thinner lit lip, blended out below pixel scale.
+ float feFold(float d,float width){
+  float valley=1.-smoothstep(.0,width,abs(d));
+  float lip=1.-smoothstep(.0,width*.83,abs(d-width*.88));
+  return valley-.38*lip;
+ }
+#endif
+`+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+#ifdef USE_COLOR
+ // Evaluate derivatives before diverging at the palm silhouette.
+ vec2 pixel=fwidth(feNail.xy);
+ if(feNail.z<-.85){
+  diffuseColor.rgb*=1.+feSleeveFold(feNail,pixel.x);
+ }else if(feNail.z>.75){
+  vec2 p=vec2(feNail.x,-feNail.y);
+  float visible=smoothstep(.76,.998,feNail.z)*(1.-smoothstep(.024,.098,max(pixel.x,pixel.y)));
+  float x=p.x,y=p.y;
+  float w=.0145+min(.021,.42*(pixel.x+pixel.y));
+  // The two transverse flexion folds converge toward the index.
+  // The thenar fold sweeps around the thumb pad, ending at the heel.
+  float upper=y-(.726+.033*x+.39*(x-.236)*(x-.236));
+  float middle=y-(.398+.482*x-.024*smoothstep(.23,.51,x));
+  float radial=x-(.471+.083*y+1.27*(y-.308)*(y-.308));
+  float outer=smoothstep(.047,.222,x);
+  float inner=1.-smoothstep(.60,.778,x);
+  float span=smoothstep(.182,.371,y)*(1.-smoothstep(.633,.763,y));
+  float folds=feFold(upper,w)*outer*(1.-smoothstep(.49,.755,x));
+  folds+=feFold(middle,w*.96)*smoothstep(.121,.352,x)*inner;
+  folds+=feFold(radial,w*1.18)*span;
+  float branch=radial-.026-.24*(.51-y);
+  folds+=.34*feFold(branch,w*.74)*smoothstep(.21,.39,y)*(1.-smoothstep(.41,.58,y));
+  folds+=.42*feFold(upper-.038+.23*(x-.16),w*.70)*outer*(1.-smoothstep(.15,.32,x));
+  float full=1.-smoothstep(.09,.37,abs(radial-.24));
+  float hollow=(1.-smoothstep(.01,.27,abs(x-.413)))*(1.-smoothstep(.02,.25,abs(y-.53)));
+  float pressure=feNail.w;
+  float gain=.137*full*span*inner-.104*hollow-.089*span*(1.-smoothstep(.0,.115,abs(radial)));
+  gain-=(.188+.141*pressure)*folds;
+  float tint=outer*(1.-smoothstep(.56,.85,x))*smoothstep(.122,.32,y)*(1.-smoothstep(.78,.96,y));
+  diffuseColor.rgb*=vec3(1.)+visible*(gain*vec3(.88,1.,1.04)+tint*vec3(.071,.020,.013));
+ }else if(feNail.y>.04){
+  float s=feNail.x*1.69;
+  float q=s*s;
+  float bottom=.31+.081*q;
+  float top=.905-.064*q;
+  float y=feNail.y-.58;
+  float edge=min(min(feNail.y-bottom,top-feNail.y),.29*(1.-q)-.30*y*y);
+  float bed=smoothstep(-.025,.036,edge);
+  float arc=1.-smoothstep(.021,.10,top-feNail.y);
+  float groove=1.-smoothstep(.00,.064,abs(edge+.012));
+  vec3 skin=diffuseColor.rgb;
+  vec3 plate=skin*vec3(1.02,.90,.90)+vec3(.064,.042,.041);
+  plate+=vec3(.070,.065,.059)*arc;
+  plate+=.026*(1.-smoothstep(.0,.58,s));
+  diffuseColor.rgb=mix(skin,plate,bed)-skin*(.14*groove);
+ }
+#endif`);
  // Measure flexion in the upper arm's frame. The elbow helper takes
  // half the bend, so the biceps and hem can deform without a third
  // joint, vertex uploads, per-player uniforms or changing hand IK.
  shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',slim+`
 #ifdef USE_SKINNING
+ #ifdef USE_COLOR
+ if(nailCoord.y>0. && (skinIndex.x==7. || skinIndex.x==10.)){
+  feNail.y=-nailCoord.y;
+  feNail.z=1.;
+  if(skinIndex.y==31. || skinIndex.y==32.){
+   // Ratio cancels the player's uniform scale. The rest-pose palm
+   // normal is parallel to the third column of the bind-space matrix.
+   float rest=dot(boneMatX[2].xyz,boneMatX[2].xyz);
+   float pad=dot(boneMatY[2].xyz,boneMatY[2].xyz);
+   feNail.w=smoothstep(.012,.12,1.-pad/max(.0001,rest));
+  }
+ }
+ #endif
  vec3 feBiceps=vec3(0.0);
- if((skinIndex.x==5.0 && skinIndex.y==19.0) ||
-    (skinIndex.x==8.0 && skinIndex.y==20.0)){
+ if(skinIndex.x==5. || skinIndex.x==8.){
   float side=sign(position.x);
-  vec3 axis=vec3(-side*.409, .9125, -.0067);
-  vec3 fore=normalize((mat3(boneMatY)*(-axis))*mat3(boneMatX));
-  float bend=smoothstep(.023,.465,1.0+dot(fore,axis));
+  vec3 axis=vec3(-side*.409,.9125,-.0067);
   vec3 limb=position-vec3(.28523*side,1.16425,-.006);
   float h=dot(limb,axis);
   vec3 radial=normalize(limb-h*axis);
-  // Rise toward the shortening side, preserve the tendon at the
-  // elbow and let the contraction fall away inside the sleeve.
-  float arc=clamp((h-.085)/.062,-1.0,1.0);
-  float bell=1.0-arc*arc;
-  float inner=smoothstep(-.20,.72,dot(radial,fore));
-  float lift=bend*(.0015+.0058*inner);
-  feBiceps=bell*bell*lift*radial;
-  objectNormal+=axis*(4.0/.062*arc*bell*lift);
+  if(skinIndex.y==19. || skinIndex.y==20.){
+   // Read the hinge in the upper arm frame. Its longitudinal
+   // component separates flexion from forearm rotation.
+   vec3 fore=normalize((mat3(boneMatY)*(-axis))*mat3(boneMatX));
+   float bend=smoothstep(.020,.49,1.+dot(fore,axis));
+   float inner=smoothstep(-.24,.63,dot(radial,fore));
+   float load=bend*(.27+.73*inner);
+   float arc=clamp((h-.088-.017*bend)/.100,-1.,1.);
+   float bell=1.-arc*arc;
+   float rise=bend*(.0012+.0068*inner);
+   float cloth=smoothstep(.087,.109,h);
+   float wrap=.67*side*radial.x+.58*radial.z;
+   float tuck=cloth*load*(1.-smoothstep(.142,.209,h));
+   // Lift the binding with the contracting belly. Keep a separate
+   // fabric allowance as the tendon narrows on the way to the elbow.
+   float hem=tuck*(.0012-.0017*smoothstep(.111,.142,h));
+   float pull=.0058*tuck+.0013*bell*bend;
+   feBiceps=(bell*bell*rise+hem)*radial+pull*axis;
+   objectNormal+=axis*(40.*arc*bell*rise+.046*tuck);
+   #ifdef USE_COLOR
+    feNail=vec4(h,-load,-1.,wrap);
+    float edge=smoothstep(.047,.084,h)*(1.-smoothstep(.092,.11,h));
+    vColor.rgb*=1.+.082*load*bell-edge*(.066+.058*bend);
+   #endif
+  }else if((skinIndex.y==17. || skinIndex.y==18.) && skinWeight.y<.15){
+   // Follow actual elevation relative to the moving clavicle. The
+   // underside shortens while the outer deltoid rolls over the seam.
+   vec3 down=normalize((mat3(boneMatX)*(-axis))*mat3(boneMatY));
+   float raised=smoothstep(-.895,.45,down.y);
+   float outer=side*radial.x;
+   float dome=1.-smoothstep(.005,.066,abs(h-.271));
+   float gain=dome*raised;
+   feBiceps=radial*gain*(.001+.0056*outer);
+   #ifdef USE_COLOR
+    vColor.rgb*=1.+gain*(.05+.14*outer);
+    feNail=vec4(h,-raised,-1.,.67*outer+.58*radial.z);
+   #endif
+  }
  }
 #endif`).replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_SKINNING
@@ -860,13 +1063,13 @@ export function fittedHeadMaterial(kit,map,skin){
  };
  return material;
 }
-// The fitted player has 31 bones. Software WebGL otherwise uploads
+// The fitted player has 33 bones. Software WebGL otherwise uploads
 // a floating point texture for each visible player on every draw and
 // fetches four texels for each bone of each vertex. Keep the same pose
 // matrices, bind transforms and weights in a small per-kit uniform array.
 export function kitPalette(material,rig,maxVectors,slim){
  const count=rig?.bones?.length;
- if(!count||count>32||!(maxVectors>=count*4+64)||!rig.computeBoneTexture)return false;
+ if(!count||count>33||!(maxVectors>=count*4+64)||!rig.computeBoneTexture)return false;
  // Three replaces boneMatrices with a padded array on first use. Make
  // that change once before taking a view, even for a later head swap.
  if(!rig.boneTexture)rig.computeBoneTexture();
@@ -1190,7 +1393,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
  let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,supply,updateCamera,observer,disposed=false;
  const pendingLooks=new Map();
- const resources=new Set(),players=[],currentById=new Array(PLAYERS+3);
+ const resources=new Set(),players=[],liveRows=[],currentById=new Array(PLAYERS+3);
  // A manual detail preference cannot increase the mobile allocation
  // limit or bypass recovery after a discarded tab or a GPU reset.
  const guarded=constrainedStart(window.navigator,document.wasDiscarded);
@@ -1224,11 +1427,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const fitHair=hairFitter(collect);
  // One compressed face per selected match identity. Queue fitting off the
  // draw path and discard stale work after a substitution or renderer reset.
- const library=new Map(),fitQueue=[];
+ const library=new Map(),fitQueue=[],stageCache=new WeakMap();
  let groupLayout=null;
  // Decode a single close-up asset at a time. A cut to a goal huddle
  // should never start several large image decodes on the same frame.
- let decodeTail=Promise.resolve(),faceStarts=0,faceUploads=0;
+ let decodeTail=Promise.resolve(),faceStarts=0,faceUploads=0,nextHeadStart=0,nextHeadUpload=0;
  function queueFace(id){
   const job=decodeTail.then(()=>{
    if(disposed)return;
@@ -1251,14 +1454,14 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // Start the module and copy the common rig during stadium loading.
  // No player portraits are fetched or uploaded by this step.
  function startFitter(base){
-  fitter=new Worker(new URL('./head-fit-worker.mjs?v=live6-fe5-motion10-fit3',import.meta.url),{type:'module'});
+  fitter=new Worker(new URL('./head-fit-worker.mjs?v=live07-live6-fe5-motion10-fit3',import.meta.url),{type:'module'});
   fitter.onerror=e=>{e.preventDefault();fitDisabled=true;stopFitter();};
   fitter.postMessage({raw:sourceMesh.geometry.attributes.position.array,index:base.index.array});
  }
  function scheduleFit(){
   if(disposed||scheduled||fitBusy||!fitQueue.length)return;
   scheduled=true;
-  const run=()=>{
+  const run=deadline=>{
    scheduled=false;if(disposed||!fitQueue.length)return;
    const job=fitQueue.shift(),{slot,look,entry}=job;
    const valid=()=>!disposed&&slot.look===look&&slot.faceRequested===look;
@@ -1293,6 +1496,9 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
     if(!fitter)startFitter(base);
     fitter.onmessage=({data})=>{
      clearTimeout(fitTimer);
+     // The event target outlives each fit. Release the completed job's
+     // closure, including its look, mesh buffers and slot.
+     if(fitter)fitter.onmessage=fitter.onmessageerror=fitter.onerror=null;
      if(!data)return retry();
      complete(data);
     };
@@ -1300,9 +1506,25 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
     fitter.onmessageerror=retry;
     fitTimer=setTimeout(retry,4000);
     fitter.postMessage({fit:base.attributes.position.array,face:entry.data});
-   }catch{retry();}
+   }catch{retry();return;}
+   // Decoding the WebP does not put it on the GPU. Use the idle time
+   // while the worker fits this exact head to separate its texture upload
+   // from its first mesh upload. With a busy fence or an expired deadline
+   // leave the normal first-use path intact. A shared map only needs this once.
+   if(!entry.uploaded&&deadline&&!deadline.didTimeout&&deadline.timeRemaining()>3&&
+      !document.hidden&&!host.hidden&&budget&&!budget.busy(performance.now(),true)){
+    try{
+     renderer.initTexture(entry.map);
+     entry.uploaded=true;
+     metrics.facePrefetches=(metrics.facePrefetches||0)+1;
+    }catch{/* An optional upload must not invalidate a successful fit. */}
+   }
   };
-  fitHandle=window.requestIdleCallback?window.requestIdleCallback(run,{timeout:180}):setTimeout(run,24);
+  // A worker dispatch only copies the current fit. A 180 ms idle
+  // timeout per player used to outlast the entire close-up run-in on
+  // slow phones. Keep the longer idle window for the CPU fallback.
+  const delay=fitter&&!fitDisabled?32:180;
+  fitHandle=window.requestIdleCallback?window.requestIdleCallback(run,{timeout:delay}):setTimeout(run,24);
  }
  function pilotLook(profile,look){
   const fitted=applyAppearanceHair(profile,look);
@@ -1324,6 +1546,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   if(material&&resources.delete(material))material.dispose();
   slot.faceRequested=slot.faceOwner=slot.faceMaterials=slot.shownHead=null;
   for(let i=fitQueue.length-1;i>=0;i--)if(fitQueue[i].slot===slot)fitQueue.splice(i,1);
+  slot.requestAt=null;
   if(slot.faceGeometry){
    if(slot.skin.geometry===slot.faceGeometry)slot.skin.geometry=slot.shapes.low;
    slot.skin.material=slot.standardMaterial;
@@ -1337,10 +1560,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    if(resources.delete(entry.map))entry.map.dispose();
   });
  }
- function requestFace(slot,look){
+ function requestFace(slot,look,preloadOnly=false){
   if(!look.faceId||slot.faceRequested===look)return;
   if(slot.faceRequested)retireFace(slot);
-  slot.faceRequested=look;slot.requestAt=performance.now();
+  // A speculative start must not consume the visible fallback timeout.
+  slot.faceRequested=look;slot.requestAt=preloadOnly?null:performance.now();
   const id=look.faceId;
   let task=library.get(id);
   if(!task)library.set(id,task=queueFace(id).then(result=>{
@@ -1370,12 +1594,14 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   if(!slot.faceRequested&&faceStarts<=0&&!scoring)return null;
   if(!slot.faceRequested)faceStarts--;
   requestFace(slot,slot.look);
+  if(slot.faceRequested)slot.requestAt??=performance.now();
   if(!slot.faceGeometry||slot.faceOwner!==slot.look)return null;
   // A decoded identity can become ready together with several others
   // after a long frame. Sequence the first GL uploads as well as decodes.
   if(slot.shownHead!==slot.faceGeometry){
    if(!scoring&&faceUploads<=0)return null;
    faceUploads--;slot.shownHead=slot.faceGeometry;
+   nextHeadUpload=performance.now()+150;
   }
   slot.skin.material=slot.faceMaterials;
   if(scoring&&host.dataset.facePlayer!==String(slot.look.id)){
@@ -1574,6 +1800,9 @@ function applyConstants(avatar,constants){
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame);cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
   stopFitter();faceAbort.abort();library.clear();fitQueue.length=0;
+  for(const slot of players){
+   slot.faceRequested=slot.faceOwner=slot.shownHead=slot.faceMaterials=slot.portraitMaterials=null;
+  }
   if(scheduled){
    if(window.cancelIdleCallback)window.cancelIdleCallback(fitHandle);else clearTimeout(fitHandle);
   }
@@ -1614,6 +1843,7 @@ function applyConstants(avatar,constants){
   players.length=currentById.length=0;resources.clear();
   scene?.clear();scene=camera=medics=observer=budget=null;
   shirtBuffers.clear();
+  liveRows.length=0;
   sharedPaint=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
  }
  try{
@@ -1951,6 +2181,10 @@ function applyConstants(avatar,constants){
   const headProgram=collect(players[0].standardMaterial.clone());
   headProgram.side=T.DoubleSide;
   if(players[0].standardMaterial.onBeforeCompile===bindTwoJoints)headProgram.onBeforeCompile=bindTwoJoints;
+  // The expression patch in paintFace uses a single-sided clone, not
+  // the per-player palette or the double-sided approved head program.
+  // Prime it on another player in the existing one-pixel batch.
+  const expressionProgram=portraitSource?collect(players[1].standardMaterial.clone()):null;
   for(let start=0;start<players.length;start+=batchWidth){
    if(stopped()){dispose();return null;}
    const group=players.slice(start,start+batchWidth);
@@ -1969,9 +2203,11 @@ function applyConstants(avatar,constants){
     renderer.render(scene,camera);
     for(const slot of group)slot.skin.geometry=slot.shapes.medium;
     if(start===0)group[0].skin.material=headProgram;
+    if(start===0&&expressionProgram)group[1].skin.material=expressionProgram;
     renderer.render(scene,camera);
    }finally{
     if(start===0)group[0].skin.material=group[0].standardMaterial;
+    if(start===0&&expressionProgram)group[1].skin.material=group[1].standardMaterial;
     for(const slot of group){
      slot.root.visible=false;
      slot.skin.geometry=lods.low;
@@ -2287,7 +2523,12 @@ function applyConstants(avatar,constants){
    const chip=model.release?.chip?model.release:model.trail?.chip?model.trail:null;
    const reduce=(celebration||pk||chip||model.challenge?.penalty||model.official?.point)&&cameraReduced;
    stands?.userData.react(reduce?null:celebration);
-   const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration,reduce):null;
+   // Reactions mutate their own working copy. Never lend a reusable
+   // setup buffer to open play, the kick itself, or a celebration.
+   // A celebration mutates its own world copy. Keep those poses, medical
+   // cutaways and penalty staging out of the ordinary playback roster.
+   const rows=!celebration&&!options.medical&&!pk&&model.assistants&&model.eventProgress!=null?liveRows:null;
+   const snap=worldFrame(model,staging!==null&&!celebration?stageCache:null,rows),scorer=celebration?goalRun(snap,celebration,reduce):null;
    stands?.userData.netFrame(celebration?.event,snap.netHit,cheer/1000,reduce);
    if(pk&&motion)snap.penalty=pk;
    // One marker mirrors the body feint. The cover defender keeps his line.
@@ -2391,11 +2632,38 @@ function applyConstants(avatar,constants){
      if(!lead.faceRequested){faceStarts--;requestFace(lead,lead.look);}
      if(!lead.shownHead&&lead.faceGeometry)faceUploads--;
     }
+    // On a busy phone late frames may span the entire run-in. Issue at
+    // most one queued decode per 110 ms before the first shoulder shot.
+    // The actual mesh is still attached only by useFace at the same size.
+    if(!paused&&!forceFrame&&faceStarts>0&&cheer<1500&&drawStarted>=nextHeadStart){
+     const mate=nextHuddleFace(players,snap);
+     if(mate){
+      nextHeadStart=drawStarted+110;faceStarts--;
+      requestFace(mate,mate.look,true);
+      metrics.huddleStarts=(metrics.huddleStarts||0)+1;
+     }
+    }
+   }
+   // The kicker is already known when the referee awards the penalty.
+   // Load only that identity during the walk, before the close camera.
+   // Never inspect the outcome or attach a mesh before the normal LOD cut.
+   if(staging!==null&&motion&&!scorer&&!paused&&!options.orderPending&&
+      !recoveringGPU&&faceStarts>0&&pk.phase!=='approach'){
+    const taker=snap.players.find(p=>p.id===pk.takerId);
+    const lead=taker&&players[(taker.side==='home'?0:11)+taker.index];
+    if(lead?.look?.faceId&&lead.look.id===pk.takerId&&!lead.faceRequested){
+     faceStarts--;requestFace(lead,lead.look);
+    }
    }
    // Pose work is bounded independently of display resolution. A delayed
    // callback must not queue more head uploads and distant rigs at once.
    const late=modest&&!paused&&!forceFrame&&rendered&&gapBefore>64;
-   if(late){faceStarts=0;faceUploads=0;}
+   if(late){
+    faceStarts=0;
+    // A string of >64 ms frames previously starved even fully fitted
+    // teammates. Only admit one ready map, and never over the scorer.
+    if(!groupShot||!scorer||drawStarted<nextHeadUpload)faceUploads=0;
+   }
    const reuse=(strained||software||guarded)&&!force&&!forceFrame&&!paused&&!cut&&
     !pk&&!options.medical&&!model.restart&&!model.shoulderSet&&!model.shoulderRecovery&&(!sameClock||!!scorer);
    const ref=model.official;
@@ -2936,11 +3204,11 @@ function applyConstants(avatar,constants){
     const portraitView=groupShot||pixels>=(slot.fullKit?82:94);
     // Reserve the close camera for the scorer first. A teammate on
     // the far side of the pitch still uses the regular distance LOD.
-    const groupMember=scorer&&portraitView&&p.cheer===1&&
-     closeMate(pixels,Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<6,modest,slot.wasCloseMate);
+    const companion=scorer&&portraitView&&p.cheer===1;
+    const toScorer=companion?Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ):Infinity;
+    const groupMember=companion&&closeMate(pixels,toScorer<6,modest,slot.wasCloseMate);
     slot.wasCloseMate=!!groupMember;
-    let mate=scorer&&groupMember&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
-     Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
+    let mate=scorer&&groupMember&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&toScorer<5;
     if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)hairDetail(slot,pixels,!!(options.medical||pk||scorer&&(!modest||p.cheer===2)));
     const visibleRegret=p.regret&&(p.offsideAppeal||pixels>=(slot.regretNear?40:52));
@@ -2969,7 +3237,7 @@ function applyConstants(avatar,constants){
     // Fall back on a stalled request, and always satisfy paused inspection.
     const pendingHead=!paused&&!forceFrame&&scorer&&slot.look?.faceId&&
      (slot.faceGeometry?slot.shownHead!==slot.faceGeometry:
-      slot.faceRequested===slot.look?drawStarted-slot.requestAt<600:cheer<450);
+      slot.faceRequested===slot.look?(slot.requestAt==null||drawStarted-slot.requestAt<600):cheer<450);
     if(!pendingHead&&!slot.faceGeometry&&scorer&&portraitView&&mode!=='wide'&&cheer<450&&headWarmBudget&&
        (mainFace||groupMember&&p.cheerSlot>0&&p.cheerSlot<4)){
      const i=mainFace?0:p.cheerSlot,head=heads[i];
@@ -3024,12 +3292,12 @@ function applyConstants(avatar,constants){
     const fullGeo=customHead|| (pendingHead&&(mate||portraitShot)?slot.shapes.high:mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):mateDeferred?slot.shapes.medium:close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
     const groupSubject=groupLayout&&scorer&&p.cheer&&!options.medical&&(customHead||mate||portraitShot);
     const defer=!paused&&!forceFrame&&(strained||promotedMate);
-    // Keep the scorer's high-detail face. On a constrained renderer the
+    // Keep the scorer's fitted head and fingers. On a constrained renderer the
     // secondary player's medium-body layout is indistinguishable at
     // this backing-buffer size, and avoids several thousand triangles
     // being promoted during the same pan.
     const groupPixels=groupShot&&auto&&(software||strained)&&!mainFace?pixels*.82:pixels;
-    const groupLOD=groupSubject&&keepHuddleLOD(groupPixels,slot.groupLOD,defer);
+    const groupLOD=groupSubject&&!(mainFace&&customHead)&&keepHuddleLOD(groupPixels,slot.groupLOD,defer);
     if(groupSubject&&slot.groupLOD&&!groupLOD)promotedMate=true;
     slot.groupLOD=!!groupLOD;
     const geo=groupLOD?groupLayout(fullGeo):fullGeo;
@@ -3066,7 +3334,7 @@ function applyConstants(avatar,constants){
      }
      resetTechnique(slot);
      slot.lastMixed=now;
-     slot.mixer.update(0);// Stagger distant rigs so they do not all refresh on one frame.
+     mixGait(slot,clock,a,fresh);
      const distant=(software||guarded||auto&&severe||recoveringGPU)&&!featured&&pixels<(recoveringGPU||severe?52:32);
      slot.nextPose=now+(distant?(recoveringGPU||severe?61:45)+(i%5)*6:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
@@ -3306,8 +3574,8 @@ function applyConstants(avatar,constants){
      celebratePose(slot,p.poseTime??cheer/1000,p.cheer===2,p,cameraScale);
      contactHands+=slot.celebrationContacts||0;
      gazePlayers+=Number(!!slot.celebrationGaze);
-     if(p.knees>.85&&cheer>=1130)host.dataset.kneeSlide="1";
-     if(p.join>.95&&cheer>=2230)host.dataset.teamHug="1";
+     if(p.knees>.85&&cheer>=1130&&host.dataset.kneeSlide!=="1")host.dataset.kneeSlide="1";
+     if(p.join>.95&&cheer>=2230&&host.dataset.teamHug!=="1")host.dataset.teamHug="1";
     }
     if(preparing)onGlove=applyPenaltyPose(slot,pk,displayBall,radius)||onGlove;
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
@@ -3401,7 +3669,8 @@ function applyConstants(avatar,constants){
      joints[5][0].rotateZ(-.38*setFeet);
      joints[6][0].rotateZ(.38*setFeet);
      if(setFeet>.001){
-      slot.root.updateMatrixWorld(true);
+      // getWorldPosition updates the boot's chain, including the root.
+      // Shadows refresh the full rig once the floor offset is applied.
       const floor=Math.min(joints[7][0].getWorldPosition(ray).y,joints[8][0].getWorldPosition(ray).y);
       slot.root.position.y+=clamp(.17*scale-floor,-.08,.08)*setFeet;
      }

@@ -11,6 +11,7 @@ self.onmessage=({data})=>{
   replays.clear();
   return;
  }
+ if(data.clearReplays===true){replays.clear();return;}
  if(data.versions){
   const modules=["player-trait-index","player-traits","referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","mindset","career-development"];
   importScripts(...modules.map(name=>name+".js"+(data.versions[name+".js"]||"")));
@@ -24,12 +25,24 @@ self.onmessage=({data})=>{
   }
   return;
  }
+ // A different fixture cannot reuse either preview. Drop both before
+ // the new simulation reaches its peak, even if the previous tab view
+ // disappeared without calling its normal disposal hook.
+ if(data.seed!=null)for(const [key,entry] of replays){
+  if(entry.seed!==data.seed)replays.delete(key);
+ }
  const cached=replays.get(data.cacheKey);
  if(cached&&cached.seed===data.seed){
   data.segments=cached.segments;
   // Multiple alternative previews may branch from the same live replay.
   replays.delete(data.cacheKey);
   replays.set(data.cacheKey,cached);
+ }
+ // Worker-local only. Slow commands may continue feeding playback
+ // while the complete result is pending validation on the main thread.
+ if(data.progress&&!data.previewId&&typeof performance!=="undefined"){
+  const started=performance.now();
+  data.progress=()=>performance.now()-started;
  }
  const action=data.args[7].at(-1);
  let cursor=action.minute-(action.step?1:0);
@@ -45,7 +58,15 @@ self.onmessage=({data})=>{
    // restart, possibly across two messages and a world checkpoint.
    // Structured-clone that small shared pose: transferring it here
    // detaches it from the next batch and aborts the entire order.
-   for(const minute of batch)for(const sample of minute)buffers.add(sample.players.motion.buffer);
+   for(const minute of batch){
+    // Adjacent samples normally share a whole regulation-minute buffer.
+    // Added minutes can introduce more buffers within the same packet.
+    let prior;
+    for(const sample of minute){
+     const buffer=sample.players.motion.buffer;
+     if(buffer!==prior){buffers.add(buffer);prior=buffer;}
+    }
+   }
    self.postMessage({start,batch},[...buffers]);
    frames.fill(null,start,cursor);
   }

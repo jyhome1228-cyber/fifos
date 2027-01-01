@@ -1,6 +1,6 @@
 import {blendReference} from './face-reference.mjs?v=faceuv2';
 import {applyHeadWrap} from './head-wrap.mjs?v=headwrap2';
-import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5-arms6';
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4-shirt5-arms6-drape11';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -87,6 +87,15 @@ export function prepareLook(ctx,source=null){
    const arm=y>353&&y<668&&d>124&&Math.abs(d-155-(y-360)*.48)<49;
    const knee=y>=714&&y<865&&d>27&&d<134;
    if(head||arm||knee){
+    // Keep the binding in finishKit free of the scan's uneven skin
+    // edge. A common strip of shadow softens the join on both sides.
+    if(arm&&d>148&&d<178&&y<390){
+     if(y>=375){
+      const tone=.79+.139*ramp(375,390,y)+.035*ramp(151,174,d);
+      skin.push(k,1,205*tone,152*tone,117*tone,160*tone);
+     }
+     continue;
+    }
     // The brow, eyes, lips and beard are part of the face, not the hair.
     const fringe=back?144-Math.max(0,d-25)*.74:53+Math.max(0,d-26)*2.6;
     if(head&&y<fringe+10&&d<54){

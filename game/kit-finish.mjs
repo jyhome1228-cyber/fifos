@@ -72,7 +72,15 @@ export function finishKit({data,width,height},hex,shortHex){
    const cuffShadow=y>330&&y<378&&d>100&&d<165&&b>=g&&b>=r-8;
    const blue=b>r*1.09&&b>g*1.05&&b-r>7||under>0&&lum<47||cuffShadow||binding;
    let base=shirt,edge=trim,weight=0,shade=clamp(.12+.88*lum/48,.47,1.43);
-   if(y<593&&blue){
+   // The fitted sleeve wraps both projections around one horizontal
+   // binding. Give all four islands the same texel rows at both atlas
+   // resolutions. The corresponding skin mask begins at row 375.
+   if(y>317&&y<375&&d>148&&d<178){
+    const t=clamp((y-317)/17);
+    const tension=.87+.033*(d-163)/12-.105*bell(y-373,7);
+    shade+=t*(tension-shade);
+    weight=.94*stripe(y-350,6.2);
+   }else if(y<593&&blue){
     // Follow the original raglan cut, including the oblique sleeve openings.
     const panel=clamp((d-58-(y-194)*.57)/11)*clamp((353-y)/34);
     const side=clamp((d-84-Math.abs(y-418)*.16)/12)*clamp((y-290)/45);

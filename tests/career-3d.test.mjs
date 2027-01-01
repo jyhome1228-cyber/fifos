@@ -207,7 +207,13 @@ const strikes=new Set();
 for(const packet of s.frames){
  for(const sample of packet)if(sample.release){
   const kick=sample.release,heading=strikeHeading(kick.yaw+Math.PI,{...kick,age:0});
-  assert.ok(Math.cos(heading-kick.yaw)>.999);
+  if(kick.passSkill==="heel"){
+   // At a backheel the player faces away from the outgoing ball.
+   // Check both an already aligned stance and an incoming turn.
+   assert.equal(kick.kind,"pass");
+   assert.ok(Math.cos(heading-kick.yaw)<-.999);
+   assert.ok(Math.cos(strikeHeading(kick.yaw,{...kick,age:0})-kick.yaw)<-.999);
+  }else assert.ok(Math.cos(heading-kick.yaw)>.999);
   if(kick.kind==="shot"&&!kick.header){
    const stride=kick.yaw+.85;
    const facing=age=>strikeHeading(stride,{...kick,age});

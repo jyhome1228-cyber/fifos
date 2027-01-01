@@ -1,4 +1,4 @@
-import {reachGloves} from './throw-in.mjs?v=gloves19';
+import {reachGloves} from './throw-in.mjs?v=pose7-outlet17-gloves19';
 
 // The reach in Player 03's clips peaks one third of a second in.
 // Drive the whole pose from the event clock, including paused / skipped frames.
