@@ -606,7 +606,7 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
  approved.dispose();medium.dispose();assert.equal(released,1);
 }
 
-// Exercise the real shirt topology after fitting the two auxiliary joints.
+// Exercise both sleeve and elbow supports on the real shirt topology.
 // Sample a ring around each sleeve in 3D, independent of camera angle.
 {
  const {prepareShoulders,poseShoulders}=await import('../game/shoulder-rig.mjs');
@@ -622,16 +622,24 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
   assert.equal(ids.length,26);
   return ids;
  });
+ const sections=[5,8].map(arm=>[1.18756,1.14870,1.10984,1.07876,1.04767,1.01658,.98549,.9544].map(y=>{
+  const ids=[];
+  for(let i=0;i<position.count;i++){
+   if(Math.abs(position.getY(i)-y)<.0001&&(j.getX(i)===arm+1||j.getY(i)===arm+1))ids.push(i);
+  }
+  assert.equal(ids.length,26,'full arm section at '+y);
+  return ids;
+ }));
  const original=position.array.slice();
  prepareShoulders(source);
  const fitted=position.array.slice();
  prepareShoulders(source);
  assert.deepEqual(position.array,fitted);
- assert.equal(source.skeleton.bones.length,19);
+ assert.equal(source.skeleton.bones.length,21);
  assert.ok(twoJointRig(w));
  for(let i=0;i<position.count;i++){
   assert.ok(Math.abs(w.getX(i)+w.getY(i)-1)<1e-6);
-  assert.ok(j.getX(i)<19&&j.getY(i)<19);
+  assert.ok(j.getX(i)<21&&j.getY(i)<21);
   if(original[i*3+1]<1.30||original[i*3+1]>1.54)
    for(let a=0;a<3;a++)assert.equal(position.array[i*3+a],original[i*3+a]);
  }
@@ -644,7 +652,7 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
  const point=new T.Vector3();
  // Opposite points on a cross-section must stay separated even when
  // the outer seam and the top of the chest are facing the camera.
- const edges=rings.map(ids=>{
+ const diameters=ids=>{
   const result=[];
   for(const i of ids){
    const a=new T.Vector3().fromBufferAttribute(xyz,i);
@@ -656,13 +664,27 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
    result.push([i,other,diameter]);
   }
   return result;
- });
+ };
+ const edges=rings.map(diameters);
+ const elbows=sections.flatMap(side=>side.slice(0,2).map(diameters));
+ for(const side of sections){
+  const widths=side.slice(2).map(ids=>Math.max(...diameters(ids).map(d=>d[2])));
+  for(let i=1;i<widths.length;i++){
+   const ratio=widths[i]/widths[i-1];
+   assert.ok(ratio>.84&&ratio<1,'gradual forearm taper to the hand: '+ratio);
+  }
+  assert.ok(widths.at(-1)>.047&&widths.at(-1)<.054,'wrist proportions');
+ }
  const at=i=>skin.applyBoneTransform(i,new T.Vector3().fromBufferAttribute(xyz,i));
  const cap=skin.skeleton.bones[17];
  assert.notEqual(cap,source.skeleton.bones[17]);
  poseShoulders(slot);
  const rest=cap.position.clone();
- let min=1;
+ const hinges=skin.skeleton.bones.slice(19);
+ const neutral=hinges.map(b=>b.quaternion.clone());
+ assert.deepEqual(hinges.map(b=>b.name),['elbowR','elbowL']);
+ assert.notEqual(hinges[0],source.skeleton.bones[19]);
+ let min=1,minElbow=1;
  for(const style of ['wings','fists','sky','jump','badge','clap','ear','corner','knees','punch']){
   for(let i=1;i<350;i+=2){
    celebratePose(slot,i/100,true,{celebrationStyle:style});
@@ -670,11 +692,19 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
    root.updateMatrixWorld(true);
    if(style==='sky'&&i===121)assert.ok(cap.position.y>rest.y+.03);
    for(const ring of edges)for(const [a,b,width] of ring)min=Math.min(min,at(a).distanceTo(at(b))/width);
+   for(const ring of elbows)for(const [a,b,width] of ring)minElbow=Math.min(minElbow,at(a).distanceTo(at(b))/width);
+   for(const i of [6,9]){
+    const q=skin.skeleton.bones[i].quaternion;
+    // +Y follows the bone axis. Forearm roll must not count as flexion.
+    assert.ok(1-2*(q.x*q.x+q.z*q.z)>Math.cos(2.32),style+' elbow overfold');
+   }
   }
  }
  assert.ok(min>.55,'collapsed sleeve '+min);
+ assert.ok(minElbow>.80,'collapsed elbow '+minElbow);
  resetCelebration(slot);poseShoulders(slot);
  assert.ok(cap.position.equals(rest),'seek back to neutral');
+ hinges.forEach((b,i)=>assert.ok(b.quaternion.angleTo(neutral[i])<.001,'reset elbow'));
  assert.ok(source.skeleton.bones[17].position.equals(source.skeleton.bones[5].position));
  for(const side of [-1,1]){
   const behind={x:side*.62,z:-.53,height:179,weight:1};
@@ -682,5 +712,5 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
   assert.equal(slot.celebrationContacts,0,'no shoulder tap behind the player');
   resetCelebration(slot);
  }
- console.log('PASS: ten celebrations, both sleeves, independent clavicles and rear reach limit');
+ console.log('PASS: ten celebrations, both sleeves, tapered forearms, elbow thickness and rear reach limit');
 }
