@@ -788,7 +788,11 @@
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
-  const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],next=samples[i+1]||a;
+  const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2;
+  // A swept receipt can land exactly on the first step of a packet.
+  // Remove clock subtraction noise before selecting the interpolation pair.
+  const raw=q*steps,boundary=Math.round(raw/stride)*stride,at=Math.abs(raw-boundary)<1e-7?boundary:raw;
+  const i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],next=samples[i+1]||a;
   // The whistle is at the collision. The PK setup is a separate camera cut,
   // never an interpolated run of the fouled player, taker, keeper and ball.
   const deliveryCut=next.restart?.delivery&&!a.restart?.delivery;
@@ -1192,7 +1196,7 @@
    const age=Math.abs(at-impact)<1e-7?0:(at-impact)*.1;
    const receiving=a.trail&&!a.trail.shot&&(a.trail.receiver===cue.id||cue.ground||cue.airborne);
    const returning=release?.playerId===cue.id&&hit>impact&&hit<=toStep+1e-6;
-   if(impact>fromStep+1e-7&&impact<=toStep+1e-7&&!from.carrierId&&receiving&&
+   if(impact>=fromStep-1e-7&&impact<=toStep+1e-7&&!from.carrierId&&receiving&&
       (returning?at<hit:!split)){
     const other=age<0?from:returning?release:to;
     const span=age<0?impact-fromStep:(returning?hit:toStep)-impact;

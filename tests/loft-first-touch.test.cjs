@@ -24,6 +24,8 @@ function receive(z,markerY){
 function checkContact({hit,at},winner,surface){
  assert.equal(hit.id,winner.id);
  assert.equal(hit.surface,surface);
+ assert.equal(at(-.00001).passTouch,undefined);
+ assert.equal(at(0).passTouch,winner.side==="home"?hit.time:undefined);
  const first=at(0).ball;
  assert.equal(at(-.00001).ball.carrierId,null);
  assert.equal(first.carrierId,hit.id);

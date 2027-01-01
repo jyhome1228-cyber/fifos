@@ -1313,8 +1313,10 @@
      (w.groundTouch.spill?!b.owner&&b.flight?.kind==="loose"&&b.flight.playerId===w.groundTouch.id:b.owner===w.groundTouch.id))
    sample.groundTouch={...w.groundTouch,age:w.time-w.groundTouch.time};
   // lastPass is set only when a different teammate controls a legal pass.
-  if(w.lastPass&&w.lastPass.to===b.owner&&w.lastPass.restart!=="throw"&&w.time-w.lastPass.time<.4)
-   sample.passTouch={time:w.groundTouch?.time??w.lastPass.time,age:w.time-(w.groundTouch?.time??w.lastPass.time)};
+  if(w.lastPass&&w.lastPass.to===b.owner&&w.lastPass.restart!=="throw"&&w.time-w.lastPass.time<.4){
+   const time=w.groundTouch?.time??w.loftTouch?.time??w.lastPass.time;
+   sample.passTouch={time,age:w.time-time};
+  }
   if(w.scoop&&b.owner===w.scoop.keeperId)sample.scoop={event:w.scoop,seconds:w.time-w.scoop.time};
   if(w.restart?.protest&&w.time-w.restart.protest.time<w.restart.protest.duration)
    sample.protest={...w.restart.protest,age:w.time-w.restart.protest.time};

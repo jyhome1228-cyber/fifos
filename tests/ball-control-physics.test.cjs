@@ -30,16 +30,20 @@ test("a diagonal first touch carries some incoming motion without crossing the s
   assert.notEqual(next.y,target.y);
  }
 });
-test("goal camera pan does not allocate a larger automatic framebuffer",()=>{
+test("goal camera pan does not allocate a larger automatic framebuffer",async()=>{
  const s=require("node:fs").readFileSync(require.resolve("../game/match-3d.mjs"),"utf8");
+ const {holdResolution}=await import("../game/match-3d.mjs");
+ assert.equal(holdResolution({},{celebration:{}},false),true);
  assert.match(s,/const closeView=!groupShot&&/);
- assert.match(s,/if\(!groupShot\|\|next<pixelRatio-\.025\)/);
+ assert.match(s,/if\(protect\)\{\s*pendingRatio=0;/);
+ assert.match(s,/if\(!protect&&pendingRatio\)\{[^}]*resolution\(next\)/);
  assert.match(s,/facePaintBudget=software\|\|severe\|\|groupShot\?1:2/);
 });
 test("the period whistle is checked after interrupted last-tick scenes, before advancing",()=>{
  const source=require("node:fs").readFileSync(require.resolve("../game/game.js"),"utf8");
- const marker=source.indexOf("if(s.orderPending&&s.spatialProgress>=1)break;",source.indexOf("function spatialLoop("));
+ const marker=source.indexOf("if(s.spatialProgress>=1){",source.indexOf("function spatialLoop("));
  const next=source.indexOf("spatialNextMinute(s);",marker);
+ assert.ok(marker>0&&next>marker);
  const guard=source.slice(marker,next);
  assert.match(guard,/if\(s.minute===45&&!s.halftimeShown\).*beginHalftime\(s\);return;/s);
  assert.match(guard,/if\(s.minute===90\)\{s.finished=true;s.paused=true;refresh=true;break;/);

@@ -3,6 +3,21 @@ const {test}=require("node:test"),assert=require("node:assert/strict");
 for(const name of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","match-view"])require("../game/"+name+".js");
 const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
 const detail=FIFOSTactics.normalize(),options={seed:"track",homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced",endMinute:1,captureFrames:true};
+test("a pass received at the first instant of a new packet changes owner and taps together",()=>{
+ const id="r",players=[{id,side:"home",x:.4,y:.42,vx:0,vy:0}],time=291.6;
+ const cue={id,time,age:2.3e-14,x:.4,y:.42,ground:true,spill:false};
+ const a={step:0,players,ball:{x:.38,y:.42,height:0,carrierId:null},trail:{receiver:id}};
+ const b={step:2,players,ball:{x:.4,y:.42,height:0,carrierId:null},trail:{receiver:id},midReceipt:cue};
+ const c={step:4,players,ball:{x:.41,y:.42,height:0,carrierId:id},passTouch:{time,age:.20000000000004547}};
+ const state={frames:[[a,b,c]],fixture:{report:{timeline:[]}}};
+ const at=step=>FIFOSPitch.spatialFrame(state,1,step/4);
+ assert.equal(at(1.9999).passTouch,undefined);
+ assert.equal(at(1.9999).ball.carrierId,null);
+ const frame=at(c.step-c.passTouch.age*10);
+ assert.equal(frame.ball.carrierId,id);
+ assert.equal(frame.groundTouch.age,0);
+ assert.equal(frame.passTouch,time);
+});
 function scene(speed,run,press=false,seed="track"){
  const w=S.run(home,away,{...options,seed,endMinute:0}).world;
  w.restart=null;
