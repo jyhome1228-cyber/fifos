@@ -111,6 +111,12 @@
  function retire(){
   clearTimeout(idle);worker?.terminate();worker=null;
  }
+ function releaseOrderCache(){
+  // Drop the finished fixture's checkpoints, keeping the compiled worker
+  // warm. Never terminate a worker that still owes the caller a reply.
+  if(!worker||busy)return;
+  try{worker.postMessage({releaseReplays:true});}catch{retire();}
+ }
  function warmOrders(){
   if(worker){
    if(!busy){clearTimeout(idle);idle=setTimeout(retire,60000);}
@@ -118,7 +124,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-pace4a",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-pace4c",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -507,6 +513,6 @@
   report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={canPreviewOrder,warmOrders,simulateOrder,orderSteps,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
+ root.FIFOSAI={canPreviewOrder,warmOrders,releaseOrderCache,simulateOrder,orderSteps,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
 })(globalThis);
 

@@ -6,6 +6,11 @@ self.packedOrderReplay=true;
 const replays=new Map();
 let nextKey=0,forecast=null;
 self.onmessage=({data})=>{
+ if(data.releaseReplays){
+  // Preserve nextKey. A stale reference must never match a new fixture.
+  replays.clear();
+  return;
+ }
  if(data.versions){
   const modules=["player-trait-index","player-traits","referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","mindset","career-development"];
   importScripts(...modules.map(name=>name+".js"+(data.versions[name+".js"]||"")));
