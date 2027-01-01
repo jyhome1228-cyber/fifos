@@ -392,17 +392,25 @@
   }
   return {
    setMode,setZoom(value){zoom=value;view?.setZoom?.(value);drawCurrent(true);},setCamera(value){camera=value;view?.setCamera(value);drawCurrent(true);},
-   spatial(s,minute,progress,force=false){
+   // Poll before advancing the live clock. Leave independent seeks,
+   // redraws and paused frames on the normal display path below.
+   readyForFrame(s){
+    if(disposed||parked||status!=="3d"||!view)return true;
+    if(s.orderPending&&!s.goalScene&&!s.medicalScene&&!s.ruling&&!s.penaltyScene&&
+       last?.s===s&&!last.held&&!last.model.penalty&&performance.now()<nextPendingDraw)return false;
+    try{return !view.busy?.();}
+    catch(error){fallback(error);return true;}
+   },
+   spatial(s,minute,progress,force=false,ready=false){
     if(disposed)return;
-    // A pending GPU fence would discard this interpolated frame. Keep
-    // the match clock running and sample the latest state when ready.
+    // Calls outside the live loop still need to check the GPU fence.
     const stage=s.ruling?.stage,held=s.medicalScene||s.goalScene||s.ruling;
     if(!force&&!s.paused&&!s.finished&&status==="3d"&&last?.s===s&&last.frames===s.frames&&last.model.minute===minute&&last.report===s.fixture.report){
      // A celebration changes elapsed time only. Hold the exact shot sample
      // while the display animates its own copy. VAR stage changes still
      // resample, as do a replacement report, tactics and a new minute.
      if(held&&last.held===held&&last.stage===stage&&last.progress===progress){
-      if(!view?.busy?.())drawCurrent();
+      if(ready||!view?.busy?.())drawCurrent();
       return;
      }
      if(!held&&!last.held){
@@ -412,11 +420,11 @@
        // Under load avoid issuing another batch faster than the GPU
        // can present it. The simulation keeps its own continuous clock.
        // Busy polls must not consume the next available presentation slot.
-       if(view?.busy?.())return;
+       if(!ready&&view?.busy?.())return;
        const gap=view?.metrics?.()?.p95||0;
        nextPendingDraw=now+Math.min(42,Math.max(16,gap*.5));
       }
-      if((!s.orderPending||s.penaltyScene||last.model.penalty)&&progress>0&&progress<1&&view?.busy?.())return;
+      if(!ready&&(!s.orderPending||s.penaltyScene||last.model.penalty)&&progress>0&&progress<1&&view?.busy?.())return;
      }
     }
     const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);

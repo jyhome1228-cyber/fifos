@@ -5794,25 +5794,31 @@ function goalDistance(s,events,span){
  const e=events.find((event,index)=>index>=s.spatialRevealed&&event.type==="goal");
  return e?Math.max(0,((e.at??.82)-s.spatialProgress)*span):Infinity;
 }
-// A missed vsync should not skip the whole jump or landing. After a run
-// of normal frames, spread one hitch over the next few visible frames.
-// Keep at most 180ms outstanding, never accrue drift at sustained low FPS.
+// Work in wall milliseconds between drawable frames. An isolated stall
+// must not consume the ball flight in one sample, even in fast playback.
 function presentationStep(){
- let carried=0,steady=0;
- return (dt,visible)=>{
-  if(!visible||dt>=400){
-   const total=dt+carried;steady=carried=0;return total;
+ let carried=0,previous=0,older=0,ceiling=0,active=true;
+ return (dt,visible,speed=1)=>{
+  if(!visible||!active){
+   const total=dt+carried;
+   active=visible;carried=previous=older=ceiling=0;
+   return total;
   }
-  const hitch=steady>=3&&dt>=90;
-  steady=dt>0&&dt<55?Math.min(3,steady+1):0;
-  if(hitch){
-   const hold=Math.min(180-carried,dt-55);
-   carried+=hold;
-   return dt-hold;
-  }
-  const repay=Math.min(carried,dt*.25,10);
-  carried-=repay;
-  return dt+repay;
+  if(!(dt>0))return 0;
+  // 82.5 ms at 1x is 0.1375 seconds of motion, within the planted-foot
+  // window. Adapt to repeated slow draws instead of slowing a whole match.
+  // A single long frame can only raise the next ceiling by half.
+  const base=Math.min(55,82.5/speed);
+  ceiling=Math.max(base,Math.min(ceiling*1.5,Math.max(previous,older)*1.25));
+  older=previous;previous=dt;
+  // Keep the short-frame limit through ordinary recovery. Only relax it
+  // for repeated hitches with more than 450 ms still pending. Bound the
+  // queue at 1.5s, or one longer gap, with at most 25% catch-up per frame.
+  const available=dt+carried,reserve=Math.max(1500,dt,carried);
+  const limit=Math.max(ceiling,(carried-450)*.5);
+  const played=Math.max(available-reserve,Math.min(available,dt*1.25,limit));
+  carried=available-played;
+  return played;
  };
 }
 // Complete the current simulation packet before making an injury substitution.
@@ -5906,9 +5912,20 @@ function spatialLoop(s){
  };
  const step=ts=>{
   spatialRAF=null;if(liveSession!==s||state.page!=="live"||s.paused||s.finished)return;
-  const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
   const cinematic=!document.hidden,priorMinute=s.minute;
-  let budget=elapsed(dt,cinematic&&s.matchViewStatus==="3d"&&!s.goalScene&&!s.ruling),refresh=false;
+  // A skipped RAF is not a displayed frame. Keep the old timestamp so
+  // the next drawable frame receives the entire gap just once. Don't
+  // reveal a score or play a whistle while the previous draw is pending.
+  const ready=cinematic&&s.matchViewStatus==="3d"?pitchController?.readyForFrame?.(s):undefined;
+  if(ready===false){
+   spatialLast??=ts;
+   spatialRAF=window.requestAnimationFrame(step);return;
+  }
+  const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
+  // Cutaways own their elapsed time. Repay any delayed open play only
+  // after the celebration, ruling, penalty setup or treatment has ended.
+  const held=s.goalScene||s.ruling||s.penaltyScene||s.medicalScene;
+  let budget=held||!s.frames?.length?dt:elapsed(dt,cinematic,s.speed),refresh=false;
   // Orders can play the verified prefix at normal speed. Keep substitutions
   // and automatic changes on the original single-minute boundary.
   if(s.orderPending&&!s.ruling&&!s.goalScene){
@@ -5953,6 +5970,9 @@ function spatialLoop(s){
     const review=s.goalScene.review;
     budget-=left;clearGoalScene(s);refresh=true;
     if(review){showRuling(s,review,"checking");break;}
+    // A late celebration frame may straddle the restart. Only the
+    // remainder belongs to open play and must pass through its clock.
+    if(cinematic&&s.frames?.length&&budget>0)budget=elapsed(budget,true,s.speed);
     clearSpatialPopup(s);
    }else{
     // Only the already committed minute may play while the new plan is
@@ -6046,7 +6066,7 @@ function spatialLoop(s){
    if(elapsed>=3||!s.penaltyRun.saved&&elapsed>1e-6||s.penaltyPending)s.penaltyRun=null;
    else s.penaltyRun.after=elapsed>1e-6?elapsed:0;
   }
-  pitchController?.spatial?.(s,s.minute,s.spatialProgress);
+  pitchController?.spatial?.(s,s.minute,s.spatialProgress,false,ready);
   syncSpatialPopup(s);
   if(refresh||s.finished||s.eventDockAt==null||ts-(s.eventDockAt||0)>=120){s.eventDockAt=ts;refreshEventDock(s);}
   if(s.autoRefresh){s.autoRefresh=false;spatialRefresh(s,true)}else if(refresh||s.finished)spatialRefresh(s,s.finished||priorMinute!==s.minute&&(s.minute===45||s.minute===90));
