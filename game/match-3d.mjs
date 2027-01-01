@@ -5,14 +5,14 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8-pad9';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8-pad9';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
@@ -24,7 +24,7 @@ import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8-pad9';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -32,7 +32,7 @@ import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.m
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
@@ -888,13 +888,13 @@ export function fittedHeadMaterial(kit,map,skin){
  };
  return material;
 }
-// The fitted player has 31 bones. Software WebGL otherwise uploads
+// The fitted player has 33 bones. Software WebGL otherwise uploads
 // a floating point texture for each visible player on every draw and
 // fetches four texels for each bone of each vertex. Keep the same pose
 // matrices, bind transforms and weights in a small per-kit uniform array.
 export function kitPalette(material,rig,maxVectors,slim){
  const count=rig?.bones?.length;
- if(!count||count>32||!(maxVectors>=count*4+64)||!rig.computeBoneTexture)return false;
+ if(!count||count>33||!(maxVectors>=count*4+64)||!rig.computeBoneTexture)return false;
  // Three replaces boneMatrices with a padded array on first use. Make
  // that change once before taking a view, even for a later head swap.
  if(!rig.boneTexture)rig.computeBoneTexture();

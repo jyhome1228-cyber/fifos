@@ -1,6 +1,6 @@
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 
-import {poseHands,relaxHands} from './hand-rig.mjs?v=hands3-arms6-grip7b-nails8';
+import {poseHands,relaxHands} from './hand-rig.mjs?v=hands3-arms6-grip7b-nails8-pad9';
 const rigs=new WeakMap(), smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();
@@ -374,7 +374,7 @@ function victoryJump(slot,bones,t){
 
 // Hand targets are in metres from the shoulder, in the local chest frame.
 // Keep the same elbow and wrist constraints as a teammate's shoulder pat.
-function victoryArms(bones,i,side,weight,style,t,release){
+function victoryArms(bones,i,side,weight,style,t,release,pressure,spread){
  const lift=smooth(.32,.95,t),right=side<0;
  const pulse=(1+Math.cos((t-1.18)*11.6))*.5;
  const wave=Math.sin(5*t+side*.18);
@@ -402,7 +402,7 @@ function victoryArms(bones,i,side,weight,style,t,release){
    break;
   }
   case "clap":{
-   const spread=.5+.5*Math.cos((t-1)*11.1),gap=T.MathUtils.lerp(.010+.155*spread,.206,release);
+   const gap=T.MathUtils.lerp(.010+.155*spread*smooth(0,.05,spread)-.00121*pressure,.206,release);
    const shoulder=Math.abs(bones[i]?.position.x??.16);
    arm(bones,i,side,weight,.16+(gap-shoulder-.16)*lift,-.18+.59*lift,.39-.12*lift,spread,0,0,1);
    break;
@@ -488,6 +488,14 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  const settle=p.huddle?w*clamp(Math.max(p.join||0,(p.crowd||0)*clearance),0,1):0;
  const release=1-Math.max(0,1-settle/.42)**2;
  const solo=w*(1-smooth(1.95,2.51,t));
+ // A short pressure pulse at minimum separation. Use the same phase as
+ // the arm targets, and release before the huddle opens either arm.
+ let pressure=0,spread=1;
+ if(primary?style==="clap":variant===1){
+  spread=primary?.5+.5*Math.cos((t-1)*11.1):1-smooth(.16,.52,t)*(.5-.5*Math.cos(10.8*t));
+  pressure=(1-smooth(.001,.042,spread))*(1-smooth(0,.035,release))*
+   (primary?smooth(.76,1,t)*(1-smooth(1.95,2.08,t)):1);
+ }
  if(style==="jump")victoryJump(slot,bones,t);
  if(style==="sky"||style==="knees")bones[6]?.rotateX(-.30*solo);
  if(style==="badge")bones[6]?.rotateX(.31*solo);
@@ -513,7 +521,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
    if(style){
     // Drop into a relaxed stance before reaching for the other players.
     arm(bones,i,side,free,.09,-.48,.14,.45);
-    victoryArms(bones,i,side,solo*(1-join),style,t,release);
+    victoryArms(bones,i,side,solo*(1-join),style,t,release,pressure,spread);
     continue;
    }
    // Open from the elbows into a wing run, then lift toward the stands.
@@ -535,7 +543,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
    }else if(variant!==2)arm(bones,i,side,.52*w,.08+.08*lift,-.31+.08*lift-.05*wave,.24+.10*wave,.75);
   }else if(variant===1){
    // Repeated claps forward of the chest, not crossed forearms.
-   const spread=1-smooth(.16,.52,t)*(.5-.5*Math.cos(10.8*t)),gap=T.MathUtils.lerp(.009+.148*spread,.164,release);
+   const gap=T.MathUtils.lerp(.009+.148*spread*smooth(0,.05,spread)-.00119*pressure,.164,release);
    arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.01,.44,spread,0,0,2);
   }else if(side===turn||variant===2){
    const rise=lift*(.90+.08*Math.sin(t*8+side));
@@ -552,7 +560,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   }
   slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
  }
- poseHands(slot,style,t,w,variant,primary);
+ poseHands(slot,style,t,w,variant,primary,pressure);
  slot.celebrationGaze=lookAtPartner(slot,bones,p,primary,t,w,cameraScale);
  if(primary&&!style&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);

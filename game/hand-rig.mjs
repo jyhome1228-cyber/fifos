@@ -1,7 +1,7 @@
 // Player 03 has a palm and five separate digit islands, all bound to
 // the same wrist. Keep the original field and huddle indices.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
-import {fitNails} from './hand-detail.mjs?v=nails8';
+import {fitNails} from './hand-detail.mjs?v=nails8-pad9';
 import {fitHandBack} from './hand-back.mjs?v=nails8';
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const hands=[-1,1].map((side,i)=>({
@@ -22,7 +22,7 @@ const fingers=[
  {u:[22.5,24.1,23.8,23.1],y:[73,93,113,121.8],z:[-1,3,18,32.3],width:.99}
 ];
 
-// The stock palette accepts up to 32 joints. Each hand needs five:
+// Keep the ten existing finger joints in clip order. Each hand uses
 // two for the middle, ring and little fingers together, two for the
 // independently extended index finger, and one opposing thumb.
 export function fitHands(geometry,bones,inverse){
@@ -92,7 +92,8 @@ export function fitHands(geometry,bones,inverse){
     const t=[.32,.14,.825,1][row];
     j.setXY(i,row===0?joint:joint+1,row===0?hand:joint);
     w.setXY(i,t,1-t);
-    shade(i,[.86,.99,.90,.96][row]*(1-.35*edge*edge-.13*Math.max(0,-back)));
+    // Ease the occlusion up the shaft from a broad, skin-coloured web.
+    shade(i,[.97,.99,.90,.96][row]*(1-[.075,.18,.28,.29][row]*edge*edge-.06*Math.max(0,-back)));
     continue;
    }
    if(k>=292){
@@ -122,6 +123,14 @@ export function fitHands(geometry,bones,inverse){
    }
    if(k<100){
     fitHandBack(v,across,normal,sign,k,shade,i,j,w,hand,root,index);
+    // Only the palmar arc bears pressure. Leave the wrist, dorsal
+    // ridges and web free of the pad's expansion.
+    const column=Math.abs(k%20-15);
+    if(k<80&&column<=5){
+     const t=(k<60?[1,.69,.93,1,.69,.41]:[.49,.42,.51,.66,.37,.19])[column];
+     j.setXY(i,hand,hand===7?31:32);
+     w.setXY(i,1-t,t);
+    }
    }else{
     const row=Math.floor((k-292)/14),edge=Math.cos((k-292)*Math.PI/7);
     const u=sign*v.dot(across);
@@ -138,6 +147,19 @@ export function fitHands(geometry,bones,inverse){
    p.setXYZ(i,v.x,v.y,v.z);
   }
  }
+ // One soft pad under each palm. Its Z axis follows the hand normal
+ // even as the forearm turns. Scale about the contact patch, not the
+ // wrist, to let the sides spread without stretching the fingers.
+ for(const {hand,suffix} of hands){
+  const pad=new T.Bone();
+  pad.name='palmPad'+suffix;
+  pad.position.y=.047;
+  pad.rotation.y=(hand===7?1:-1)*Math.asin(.360994);
+  bones[hand].add(pad);
+  pad.updateMatrix();
+  inverse.push(pad.matrix.clone().invert().multiply(inverse[hand]));
+  bones.push(pad);
+ }
 }
 
 // The base of the thumb travels with opposition. Always derive it from
@@ -152,10 +174,10 @@ function curl(bones,j,axis,g){
  // Zero is the model's half-open running hand. Negative grip flattens
  // the pads for a tap. The second joint finishes closing slightly later.
  bones[j].quaternion.setFromAxisAngle(axis,g>0?1.018*g:.175*g);
- bones[j+1].quaternion.setFromAxisAngle(axis,g>0?1.30*g*(.71+.29*g):.662*g);
+ bones[j+1].quaternion.setFromAxisAngle(axis,g>0?1.30*g*(.71+.29*g)+.017*smooth(.90,1,g):.662*g);
 }
 
-export function poseHands(slot,style,t,weight,variant,primary){
+export function poseHands(slot,style,t,weight,variant,primary,contact=0){
  const b=slot.skin?.skeleton?.bones;
  if(b?.[21]?.name!=='knucklesR'||slot.gloves?.length)return;
  const rise=smooth(.16,.65,t);
@@ -182,8 +204,13 @@ export function poseHands(slot,style,t,weight,variant,primary){
   curl(b,j,across,g);
   const index=g-point*1.94*amount;
   curl(b,j+2,across,index>0?index*(.8+.2*index):index);
+  // The curled pads settle into the soft tissue at the very end of
+  // closure. Compression comes off immediately when reaching to pat.
+  const tension=smooth(.90,1,g);
+  const tap=contact*amount;
+  const pad=b[31+i];
+  if(pad)pad.scale.set(1+.042*tension+.068*tap,1+.012*tension+.025*tap,1-.063*tension-.049*tap);
   // Flatten the thumb against its own palm plane at clap contact.
-  // The back of the thumb must clear both the index and the other hand.
   const flat=style==='clap'||(!primary&&variant===1);
   const close=g>0?smooth(.04,1,g):g*(flat?.38:.22);
   // Open the thumb web while the fingers pass, then lay the thumb
@@ -202,5 +229,6 @@ export function relaxHands(slot){
  const b=slot.skin?.skeleton?.bones;
  if(b?.[21]?.name!=='knucklesR')return;
  thumbBase(b[25],0,0);thumbBase(b[30],1,0);
+ for(let i=31;i<=32;i++)b[i]?.scale.set(1,1,1);
  for(let j=21;j<31;j++)b[j].quaternion.identity();
 }

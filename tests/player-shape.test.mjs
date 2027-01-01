@@ -650,11 +650,11 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and l
  const fitted=position.array.slice();
  prepareShoulders(source);
  assert.deepEqual(position.array,fitted);
- assert.equal(source.skeleton.bones.length,31);
+ assert.equal(source.skeleton.bones.length,33);
  assert.ok(twoJointRig(w));
  for(let i=0;i<position.count;i++){
   assert.ok(Math.abs(w.getX(i)+w.getY(i)-1)<1e-6);
-  assert.ok(j.getX(i)<31&&j.getY(i)<31);
+  assert.ok(j.getX(i)<33&&j.getY(i)<33);
   const seam=(i>=2536&&i<2562)||(i>=3041&&i<3067);
   if(!seam&&i<5339&&(original[i*3+1]<1.30||original[i*3+1]>1.54))
    for(let a=0;a<3;a++)assert.equal(position.array[i*3+a],original[i*3+a]);
@@ -763,7 +763,7 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and l
  // Use the actual skinned pads, not only the rotation controls. The
  // last ring on each digit is the fingertip in the Player 03 atlas.
  const palmFrame=new T.Matrix4();
- const digits=skin.skeleton.bones.slice(21);
+ const digits=skin.skeleton.bones.slice(21,31);
  const sample=(style,t=1.18,primary=true)=>{
   celebratePose(slot,t,primary,{celebrationStyle:style,cheerVariant:1});
   poseShoulders(slot);root.updateMatrixWorld(true);
@@ -777,7 +777,33 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and l
    return centre.multiplyScalar(1/12).applyMatrix4(palmFrame).y;
   });
  };
+ // Compare the actual skinned central pad and edges in wrist space.
+ // A rigid translation or a changed elbow pose cannot pass both tests.
+ const padShape=hand=>{
+  palmFrame.copy(skin.skeleton.bones[hand].matrixWorld).invert();
+  const sign=hand===7?1:-1,base=hand===7?5339:5687;
+  const local=k=>at(base+k).clone().applyMatrix4(palmFrame);
+  return {
+   depth:1000*local(55).dot(new T.Vector3(sign*.360994,0,.932568)),
+   width:1000*local(51).distanceTo(local(59))
+  };
+ };
  for(const hand of [7,10]){
+  for(const [style,time,primary] of [['fists',1,true],['clap',1+Math.PI/11.1,true],['clap',.39+3*Math.PI/10.8,false]]){
+   sample(style,time,primary);
+   const compressed=padShape(hand);
+   const helper=skin.skeleton.bones[hand===7?31:32];
+   assert.ok(helper.scale.z<1&&helper.scale.x>1);
+   helper.scale.set(1,1,1);
+   root.updateMatrixWorld(true);
+   const rest=padShape(hand);
+   assert.ok(rest.depth-compressed.depth>.65&&rest.depth-compressed.depth<1.6,'soft pad pressure');
+   assert.ok(compressed.width-rest.width>1&&compressed.width-rest.width<4.5,'soft pad widening');
+   sample(style,time,primary);
+   assert.deepEqual(padShape(hand),compressed,'repeatable pressure after rewind');
+   sample('clap',1.12);
+   assert.ok(helper.scale.equals(new T.Vector3(1,1,1)),'pressure released when palms separate');
+  }
   sample('fists');const fist=tips(hand);
   assert.ok(fist.every(y=>y>.032&&y<.057),'fold the four pads into the palm');
   sample('sky');const sky=tips(hand);
@@ -820,7 +846,13 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and l
  }
  resetCelebration(slot);
  assert.ok(digits.every(b=>b.quaternion.equals(new T.Quaternion())),'no residual curl on resume');
- assert.ok(source.skeleton.bones.slice(21).every(b=>b.quaternion.w===1),'independent hand rig per avatar');
+ assert.ok(source.skeleton.bones.slice(21,31).every(b=>b.quaternion.w===1),'independent hand rig per avatar');
+ for(const i of [31,32]){
+  const pad=skin.skeleton.bones[i],original=source.skeleton.bones[i];
+  assert.notEqual(pad,original);
+  assert.ok(pad.quaternion.equals(original.quaternion),'palm axes preserved on resume');
+  for(const b of [pad,original])assert.ok(b.scale.equals(new T.Vector3(1,1,1)),'no residual palm pressure');
+ }
  console.log('PASS: actual finger pad positions, mirrored claps, replay and reset');
  console.log('PASS: ten celebrations, both sleeves, tapered forearms, elbow thickness and rear reach limit');
 }
