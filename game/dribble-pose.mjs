@@ -1,6 +1,7 @@
 // Player 03's walk, jog and sprint land at different points in the gait.
 // Lock the planted boot in pitch space, never the runner's root or the ball.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+import {plantStep} from './plant-step.mjs?v=1';
 
 const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
@@ -40,12 +41,15 @@ export function resetDribble(slot){
 
 // Solve the ankle target in pelvis space. Carry the clip's knee bend plane
 // with the new aim, limiting extension before the leg straightens or flips.
+function saveLeg(leg){
+ leg.active=true;
+ leg.savedHip.copy(leg.hip.quaternion);
+ leg.savedKnee.copy(leg.knee.quaternion);
+ leg.savedFoot.copy(leg.foot.quaternion);
+}
 function solve(leg,scale){
  const {hip,knee,foot,a,b}=leg;
- leg.active=true;
- leg.savedHip.copy(hip.quaternion);
- leg.savedKnee.copy(knee.quaternion);
- leg.savedFoot.copy(foot.quaternion);
+ saveLeg(leg);
  inverse.setFromRotationMatrix(frame.extractRotation(hip.parent.matrixWorld)).invert();
  shin.multiplyQuaternions(hip.quaternion,knee.quaternion);
  upper.copy(knee.position).applyQuaternion(hip.quaternion);
@@ -186,7 +190,7 @@ function cutPlant(slot,leg,scale,sin,cos,amount,reset){
  target.slerp(shuffleHeading,amount);
 }
 
-export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace}){
+export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,carry=1}){
  if(!enabled||slot.runSpeed<.38&&!brace){
   const rig=slot.dribbleRig;
   if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=leg.shuffleSet=leg.cutSet=false;}
@@ -200,7 +204,7 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  // Stance and toe-off in each clip, blended with the same weights as the mixer.
  const land=.083-.038*jog-.014*sprint,roll=.455-.195*jog-.070*sprint;
  const lift=.57-.22*jog-.075*sprint;
- const motion=smooth(.38,.86,slot.runSpeed);
+ const motion=carry*smooth(.38,.86,slot.runSpeed);
  const sin=Math.sin(slot.root.rotation.y),cos=Math.cos(slot.root.rotation.y);
  const jockey=brace?.jockey?.weight>0&&brace.jockey;
  // A checked stride drops the hips without dragging the studs. Solve both
@@ -337,11 +341,14 @@ const wrap=[2.30,-.85,.025,.172,-.047,-.038,.108];
 const outside=[2.38,.64,-.024,.183,-.052,.044,.104];
 const scoop=[2.38,-.05,-.004,.191,-.061,.013,.081];
 
-function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
+function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land,cycle,runner){
  const t=strike.age;
- if(t<=-.112||t>=.218&&!step)return;
  const pass=strike.kind==='pass';
- const blend=smooth(pass?-.092:-.112,-.024,t)*(1-smooth(.024,pass?.094:.116,t));
+ // Start the backswing on the preceding stride, before the kick clip
+ // straightens the knee. Keep the toe clear as the support hip drops.
+ const wind=cycle?smooth(-.266,-.159,t)*(1-smooth(-.127,-.038,t)):0;
+ if(!wind&&(t<=-.112||t>=(cycle?.283:.218)&&!step))return;
+ const blend=smooth(pass?(cycle?-.156:-.092):-.112,-.024,t)*(1-smooth(.024,pass?.094:.116,t));
  leg.foot.updateWorldMatrix(true,false);
  ankle.setFromMatrixPosition(leg.foot.matrixWorld);
  boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
@@ -358,6 +365,13 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
   offset.set(-sign*.015,.1894,.0479).applyQuaternion(target);
   desired.set(rest.x+scale*(sx*forward+sz*side-offset.x),
               scale*(.004+.046*push-offset.y),rest.z+scale*(sz*forward-sx*side-offset.z));
+  // Project the uncorrected trajectory onto the recovery step, not
+  // the pelvis offset that is still unwinding after the shot.
+  if(cycle&&runner&&Number.isFinite(runner.worldX+runner.worldZ+runner.vx+runner.vy)){
+   const dt=land+.026-t;
+   desired.x=runner.worldX+105*runner.vx*dt+scale*(sx*.31-sz*sign*.12-offset.x);
+   desired.z=runner.worldZ+68*runner.vy*dt+scale*(sz*.31+sx*sign*.12-offset.z);
+  }
   desired.lerp(ankle,1-step);
   target.slerp(boot,1-step);
  }else if(blend){
@@ -373,8 +387,8 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
   // shallow arc, with a shorter, earlier toe lift for a chipped finish.
   // A first-time wall pass briefly redirects the rolling ball. It has
   // a lower, shorter follow-through than driving a shot at goal.
-  const travel=t*(pass?(strike.quick?4.1:4.95):strike.chip?5.3:powerful?8.4:strike.placed?6.6:7.5);
-  const rise=travel*travel*.54+t*smooth(-.015,.015,t)*(strike.chip?1.8:.18);
+  const travel=t*(pass?(strike.quick?4.1:cycle&&t<0?6.25:4.95):strike.chip?5.3:powerful?8.4:strike.placed?6.6:7.5);
+  const rise=travel*travel*(cycle&&pass?.33:.54)+t*smooth(-.015,.015,t)*(strike.chip?1.8:.18);
   const lateral=sign*(side+(profile===wrap?-.65:profile===outside?.54:0)*t);
   desired.set((strike.x-.5)*105+scale*(sx*(travel-back)+sz*lateral),
               (strike.halfVolley?strike.height+radius-.035:scale*height)+scale*rise,(strike.y-.5)*68+scale*(sz*(travel-back)-sx*lateral));
@@ -387,13 +401,17 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
  }
  // A hard run-up can lower the support hip while the shin is still
  // straight, particularly on a short knuckle-ball follow-through.
- if(t>.024){
+ if(t>.024||wind){
   const m=frame.makeRotationFromQuaternion(target).elements;
   const low=Math.min(.068*m[5]+.139*m[9],.1894*m[5]+.0479*m[9],.224*m[5]+.0124*m[9],.233*m[5]-.015*m[9]);
-  const lift=smooth(.024,.08,t)*(1-smooth(.143,.218,t))*(1-step);
-  const height=scale*(.003+.052*lift-low);
+  // At jogging pace the next footfall comes later. Keep the toes
+  // clear while the kicking foot still travels past the support leg.
+  const delay=cycle&&pass&&strike.runPass?1-smooth(4.35,6,strike.runPass.speed):0;
+  const lower=cycle&&pass?smooth(.171+.049*delay,.267+.016*delay,t):smooth(.143,.218,t);
+  const lift=smooth(.024,.08,t)*(1-lower)*(1-step);
+  const height=scale*(.003+.052*lift+(pass?.095:.049)*wind-low);
   if(!step&&!blend&&desired.y>=height)return;
-  desired.y+=Math.max(0,height-desired.y)*Math.min(1,(lift+step)*3);
+  desired.y+=Math.max(0,height-desired.y)*Math.min(1,(lift+step+wind)*3+(cycle&&pass&&t>0?1-smooth(.215,.283,t):0));
  }
  solve(leg,scale);
 }
@@ -416,20 +434,23 @@ export function resetStrikePlant(slot){
  slot.root.position.copy(leg.rest);
  leg.active=false;
 }
-export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
+export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale,runner=null){
  resetStrikePlant(slot);
  const t=strike.age;
  // Roll off the forefoot before that foot advances. The knee unwinds
  // with the hip while the planted stud stays at the same pitch point.
  const pass=strike.kind==='pass',short=pass||strike.placed&&!strike.farDrive;
  const run=pass&&strike.runPass,pace=run?smooth(1.45,5.8,run.speed):0;
- const landing=pass?smooth((strike.quick?-.173:-.228)+.033*pace,-.08+.039*pace,t):smooth(short?-.25:-.31,-.117,t);
- const exit=smooth((short?.087:.093)-.047*pace,(short?.225:.255)-.047*pace,t);
- const lift=smooth(.073,short?.14:.16,t)*(1-smooth(short?.14:.16,short?.253:.315,t));
+ const moving=!strike.quick&&!strike.restart&&!strike.direct&&!strike.volley&&!strike.chip&&
+  (run||slot.runSpeed>1);
+ const cycle=moving?plantStep(t,pass,run?.speed??slot.runSpeed):null;
+ const landing=cycle?.landing??(pass?smooth((strike.quick?-.173:-.228)+.033*pace,-.08+.039*pace,t):smooth(short?-.25:-.31,-.117,t));
+ const exit=cycle?.exit??smooth((short?.087:.093)-.047*pace,(short?.225:.255)-.047*pace,t);
+ const lift=cycle?.rise??(smooth(.073,short?.14:.16,t)*(1-smooth(short?.14:.16,short?.253:.315,t)));
  const weight=landing*(1-exit);
  const land=short?.207:.242;
  const step=pass?0:smooth(.116,land,t)*(1-smooth(land+.052,land+.17,t));
- if(!(weight||lift||step)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
+ if(!(weight||lift||step||cycle?.load||cycle?.approach)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
  const sign=leftFoot?-1:1;
  const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V(),
   swing:{savedHip:Q(),savedKnee:Q(),savedFoot:Q()}};
@@ -449,25 +470,28 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  const angle=run?Math.atan2(Math.sin(strike.yaw-approach),Math.cos(strike.yaw-approach)):0;
  const x=run?(strike.x-run.x)*105:0,z=run?(strike.y-run.y)*68:0;
  const reach=x*sx+z*sz,across=x*sz-z*sx;
- const load=1-smooth(-.09,.08,t),roll=smooth(.027,.175,t);
+ const load=1-smooth(-.09,.08,t),roll=cycle?.roll??smooth(.027,.175,t);
  const root=slot.root.position;
  leg.rest.copy(root);
  // Settle over the support hip, then move forward over the forefoot.
  const side=sign*(.022+.024*load),advance=.043*(1-load);
- root.x+=(sz*side+sx*advance)*weight*scale;
- root.z+=(sz*advance-sx*side)*weight*scale;
- root.y-=.031*load*weight*scale;
+ const balance=cycle?.load??weight;
+ root.x+=(sz*side+sx*advance)*balance*scale;
+ root.z+=(sz*advance-sx*side)*balance*scale;
+ root.y-=(cycle?cycle.load*(.040+.011*pace):.031*load*weight)*scale;
  if(run){
   // Take the final half-step along the run, never along the pass.
   // Let the hips catch a long touch before opening the inside ankle.
   const stride=(.145*smooth(.40,.84,reach/scale)+.085*smooth(1.51,2.25,Math.abs(angle)))*scale;
   const lean=T.MathUtils.clamp(.60*across,-.16,.16)-sign*.035*scale;
-  root.x+=(sx*stride+sz*lean)*weight;
-  root.z+=(sz*stride-sx*lean)*weight;
+  root.x+=(sx*stride+sz*lean)*balance;
+  root.z+=(sz*stride-sx*lean)*balance;
  }
  // As the swinging leg lowers, carry the pelvis across to it. Let the
  // knee absorb the impact before straightening into the next stride.
- const compression=smooth(land-.063,land+.045,t)*(1-smooth(land+.045,land+.17,t));
+ // Passes have no landing on the striking foot here. The shot's
+ // compression would otherwise snap off at the end of pass recovery.
+ const compression=pass?0:smooth(land-.063,land+.045,t)*(1-smooth(land+.045,land+.17,t));
  const transfer=sign*.048*step;
  root.x+=(sx*.035*step-sz*transfer)*scale;
  root.z+=(sz*.035*step+sx*transfer)*scale;
@@ -480,7 +504,7 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  // pitch is steeper than the running clip, then the heel leaves first.
  target.multiply(rotation.setFromAxisAngle(xAxis,.06+.26*roll));
  offset.set(sign*.015,.1894,.0479).applyQuaternion(target).multiplyScalar(scale);
- const width=sign*(pass?.235:.274),back=pass?.237:strike.chip?.235:.194;
+ const width=sign*(pass?.235:.274),back=pass?.237:strike.chip?.235:cycle?.275:.194;
  if(run){
   const advance=T.MathUtils.clamp(reach-.28*scale,.018*scale,.178*scale);
   const lateral=sign*.158*scale+T.MathUtils.clamp(across*.47,-.094,.094);
@@ -497,8 +521,10 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
   const dy=Math.min(.082*scale,Math.max(0,(distance-limit)*.45));
   const span=Math.hypot(fold.x,fold.z);
   const reach=Math.sqrt(Math.max(0,limit*limit-(fold.y-dy)**2));
-  const pull=-weight*Math.min((pass?.185:.26)*scale,Math.max(0,span-reach))/Math.max(.001,span);
-  fold.set(fold.x*pull,-weight*dy,fold.z*pull);
+  const ramp=cycle?weight*weight:weight;
+  const room=(pass?.185:.26)*scale,need=Math.max(0,span-reach);
+  const pull=-ramp*(cycle?room*Math.tanh(need/room):Math.min(room,need))/Math.max(.001,span);
+  fold.set(fold.x*pull,-ramp*dy,fold.z*pull);
   root.add(fold);ankle.add(fold);
   leg.hip.updateWorldMatrix(true,false);
  }
@@ -514,10 +540,17 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  // A fast run-up needs room for the returning boot. Keep vertical
  // clearance independent of horizontal pinning, so a planted heel
  // cannot snap down through the grass when the clip takes over.
- const height=(.002-low+weight*.26*(1-landing)+lift*((short?.015:.024)+.061*stride)+.039*compression)*scale;
- if(!weight&&!step&&desired.y>=height)return;
- desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift+step)*4);
- solve(leg,scale);
+ const clearance=cycle?.approach||0;
+ const height=(.002-low+(cycle?.085*clearance:weight*.26*(1-landing))+
+  lift*((cycle?.085:short?.015:.024)+.061*stride)+.039*compression)*scale;
+ if(weight||step||desired.y<height){
+  desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift+step+clearance)*4);
+  solve(leg,scale);
+ }else{
+  // The swinging ankle can still need clearance while the support leg
+  // is in free flight. Keep the snapshot available for the next reset.
+  saveLeg(leg);
+ }
  // Only the striking instep swings through the true outgoing line.
- strikeContact(leg.swing,strike,scale,sign,radius,run?Math.sin(strike.yaw):sx,run?Math.cos(strike.yaw):sz,leg.rest,step,land);
+ strikeContact(leg.swing,strike,scale,sign,radius,run?Math.sin(strike.yaw):sx,run?Math.cos(strike.yaw):sz,leg.rest,step,land,cycle,runner);
 }

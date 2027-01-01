@@ -1,6 +1,7 @@
 // Open-play push pass across a running stride. All samples use the recorded
 // run and release, so replay cuts need no previous animated foot positions.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+import {plantStep} from './plant-step.mjs?v=1';
 
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const pulse=(a,b,c,d,t)=>smooth(a,b,t)*(1-smooth(c,d,t));
@@ -35,18 +36,18 @@ export function resetSidePass(slot){
 
 // Player 03 has Y-aligned leg bones. Solve both segments in a common
 // plane, turning the knee out with the instep rather than twisting the ankle.
-function leg(j,i,scale,weight,kneeYaw,clearance){
+function leg(j,i,scale,weight,kneeYaw,clearance,rise=0){
  const hip=j[i],knee=j[i+1],foot=j[i+2];
  foot.updateWorldMatrix(true,false);
  // Blend the boot path before solving. Blending the bones independently
  // cuts through the grass between two otherwise valid foot positions.
- if(weight<1){
+ if(weight<1||rise){
   step.lerp(position.setFromMatrixPosition(foot.matrixWorld),1-weight);
   boot.slerp(rotation.setFromRotationMatrix(frame.extractRotation(foot.matrixWorld)),1-weight);
   const m=frame.makeRotationFromQuaternion(boot).elements;
   const sole=Math.min(.0685*m[5]+.1393*m[9],.096*m[5]+.132*m[9],.1324*m[5]+.1012*m[9],
    .2017*m[5]+.0359*m[9],.224*m[5]+.0124*m[9],.2336*m[5]-.015*m[9])-.032*Math.abs(m[1]);
-  const lift=(.004-sole)*scale-step.y;
+  const lift=(.004+rise-sole)*scale-step.y;
   if(!weight&&lift<=0)return;
   step.y+=Math.max(0,lift)*clearance;
  }
@@ -97,7 +98,8 @@ export function sidePassPose(slot,release,scale,radius){
  j[sign===1?10:9].rotateZ(-sign*(.19*set+.09*follow));
  const clearance=pulse(-.36,-.285,.295,.375,t);
  if(!clearance)return;
- const plant=pulse(-.211,-.052,.041,.199,t);
+ const cycle=plantStep(t,true,speed);
+ const plant=cycle.landing*(1-cycle.exit);
  const swing=pulse(-.203,-.047,.04,.204,t);
  const x=(release.x-.5)*105,z=(release.y-.5)*68;
  const sx=Math.sin(run),sz=Math.cos(run),dx=Math.sin(yaw),dz=Math.cos(yaw);
@@ -108,15 +110,15 @@ export function sidePassPose(slot,release,scale,radius){
  const side=.026*sign*scale;
  offset.set(x+sx*advance+sz*side-root.x,0,z+sz*advance-sx*side-root.z);
  root.addScaledVector(offset.clampLength(0,.57*scale),set);
- root.y-=.064*scale*plant;
- const roll=smooth(.012,.131,t);
+ root.y-=.064*scale*cycle.load;
+ const roll=cycle.roll;
  const support=run+clamp(turn*.19,-.32,.32);
  boot.setFromAxisAngle(yAxis,support).multiply(rotation.setFromAxisAngle(xAxis,2.30+.25*roll));
  offset.set(.015*sign,.1894,.0479).applyQuaternion(boot);
  const width=sign*.167,back=.326;
  step.set(x+(sz*width-sx*back)*scale,.006*scale,z-(sx*width+sz*back)*scale);
  step.addScaledVector(offset,-scale);
- leg(j,3-k,scale,plant,support,clearance);
+ leg(j,3-k,scale,plant,support,clearance,.082*cycle.approach+.116*cycle.rise);
  // Point the toes across the pass and meet the ball with the inside
  // panel of the boot. Contact is on the sphere, not at its centre.
  const open=yaw-sign*1.405;
@@ -127,5 +129,5 @@ export function sidePassPose(slot,release,scale,radius){
  const stride=time*(time<0?4.15:3.35)*scale;
  step.set(x+dx*push+sx*stride,radius+time*time*8*scale,z+dz*push+sz*stride);
  step.addScaledVector(offset,-scale);
- leg(j,k,scale,swing,open-.11*sign,clearance);
+ leg(j,k,scale,swing,open-.11*sign,clearance,.062*pulse(-.265,-.18,-.14,-.064,t));
 }

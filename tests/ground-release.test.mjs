@@ -48,6 +48,19 @@ test('the trap yields once into a pass and never overrides a direct strike',()=>
   assert.equal(kickTime({kind,quick:true,direct:true,age:0}),0);
  }
 });
+test('a trap fades before its replay cue expires during the next backswing',()=>{
+ for(const interval of [.582,.618]){
+  let prior=1;
+  for(let frame=0;frame<=21;frame++){
+   const age=frame/60;
+   const weight=receiveWeight({age},{kind:'shot',age:age-interval});
+   assert.ok(weight<=prior&&prior-weight<.13);
+   if(age<=.12)assert.equal(weight,1);
+   if(age>=.32)assert.equal(weight,0);
+   prior=weight;
+  }
+ }
+});
 test('a running first-time pass and finish have one boot contact, then clear the ball',()=>{
  const {skinIndex,skinWeight}=skin.geometry.attributes;
  const sprint=gait.clips.Sprint;
@@ -174,4 +187,67 @@ test('the swinging boot makes room for an independent roll without nudging its p
   assert.deepEqual(point(),toe);
  }
  assert.ok(cleared>=2,'the swing leg yields on both sides: '+cleared);
+});
+
+import {gatherStride,touchdown,plantStep} from '../game/plant-step.mjs';
+
+test('the last strides never reverse, skip a step or drift on paused redraw',()=>{
+ for(const pass of [true,false])for(const left of [true,false])for(const hz of [24,30,60,90,120]){
+  const down=touchdown(pass,5.9),dt=1/hz;
+  assert.ok(down>touchdown(pass,2.1));
+  let changed=false;
+  for(let phase=.01;phase<1;phase+=.025){
+   const advance=1.9*dt,previous=(phase-advance+1)%1;
+   const next=gatherStride(previous,phase,dt,-.36,left,down);
+   const change=(next-previous+1)%1;
+   assert.ok(change>=advance*.759&&change<=advance*1.241);
+   if(Math.abs(change-advance)>.0001)changed=true;
+   assert.equal(gatherStride(phase,next,0,-.36,left,down),next);
+   assert.equal(gatherStride(previous,phase,.35,-.36,left,down),phase);
+  }
+  assert.ok(changed);
+  const hit=plantStep(0,pass,5.9);
+  assert.equal(hit.landing,1);assert.equal(hit.exit,0);
+  assert.ok(hit.load>.95);
+ }
+});
+
+test('a running pass takes weight on a fixed stud and lifts the heel before travelling',()=>{
+ mixer.stopAllAction();
+ const run=mixer.clipAction(new T.AnimationClip('Sprint',gait.clips.Sprint.duration,tracks(gait.clips.Sprint)));
+ const scale=1.16,ball=.132;
+ avatar.scale.setScalar(scale);
+ for(const left of [false,true])for(const speed of [2.1,4.6,6.4]){
+  const sign=left?-1:1,foot=joint(left?'footR':'footL'),kick=actions[+left];
+  mixer.stopAllAction();run.play();kick.play();run.paused=kick.paused=true;
+  const cue={kind:'pass',foot:left?'L':'R',yaw:.32*sign,x:.5,y:.5+.68/68,runPass:{speed,yaw:0,x:.5,y:.5}};
+  const probe=t=>{
+   cue.age=t;
+   const step=runningPass(cue,0);
+   root.rotation.y=step.facing;root.position.set(0,.004,speed*t);
+   avatar.rotation.set(.065,-.05*sign,-.085*sign);
+   run.time=(.68+1.67*t)*gait.clips.Sprint.duration;kick.time=.45+kickTime(cue);
+   kick.setEffectiveWeight(step.weight);run.setEffectiveWeight(1-step.weight);mixer.update(0);
+   const base=root.position.clone();
+   strikePlant(slot,cue,scale,left,ball);
+   const at=()=>foot.localToWorld(new T.Vector3(sign*.015,.1894,.0479));
+   const stud=at(),heel=foot.localToWorld(new T.Vector3(0,.1011,.1283)),hip=joint('pelvis').getWorldPosition(new T.Vector3());
+   strikePlant(slot,cue,scale,left,ball);
+   assert.ok(stud.distanceTo(at())<1e-8);
+   resetStrikePlant(slot);assert.deepEqual(root.position,base);
+   return {stud,heel,hip};
+  };
+  const hit=probe(0),pin=hit.stud;
+  let lowTravel=0,prior;
+  for(let i=-6;i<=6;i++){
+   const {stud}=probe(i/60);
+   if(prior&&Math.max(stud.y,prior.y)<=.025)lowTravel+=Math.hypot(prior.x-stud.x,prior.z-stud.z);
+   if(i>=-4&&i<=3)assert.ok(Math.hypot(stud.x-pin.x,stud.z-pin.z)<.005);
+   prior=stud;
+  }
+  assert.ok(lowTravel<.02,'low travel in metres '+lowTravel);
+  assert.ok(probe(.085).heel.y>hit.heel.y+.012);
+  assert.ok(probe(.145).stud.y>.055);
+  assert.ok(Math.abs(probe(.254).hip.y-probe(.252).hip.y)<.018);
+ }
 });
