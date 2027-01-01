@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {THREE as T,GLTFLoader,cloneSkeleton} from '../game/3d-test/vendor/three-runtime.mjs';
-import {buildFor,sculpt} from '../game/player-shape.mjs';
+import {buildFor,sculpt,smoothNeck} from '../game/player-shape.mjs';
 import {buildShadows} from '../game/pitch-details.mjs';
 
 // Keep the production geometry and skeleton. Skip image decoding in Node.
@@ -677,6 +677,36 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
   assert.ok(widths.at(-1)>.047&&widths.at(-1)<.054,'wrist proportions');
  }
  const at=i=>skin.applyBoneTransform(i,new T.Vector3().fromBufferAttribute(xyz,i));
+ // The last neck row and the top shirt row blend in the same ratio,
+ // in opposite joint order so the group camera retains both islands.
+ for(let i=729;i<888;i++){
+  assert.equal(j.getX(i),i<846?4:3);
+  if(i<779)assert.equal(w.getX(i),1,'shared head seam');
+  else{
+   assert.equal(j.getY(i),i<846?3:4);
+   assert.ok(Math.abs((i<846?w.getX(i):w.getY(i))-.28)<1e-6);
+  }
+ }
+ skin.geometry.computeVertexNormals();
+ smoothNeck(skin.geometry);
+ const normal=skin.geometry.attributes.normal;
+ for(let i=729;i<930;i++){
+  point.fromBufferAttribute(normal,i);
+  assert.ok(Math.abs(point.length()-1)<1e-5&&point.y>0,'no downward spikes from the neck cap');
+ }
+ const seams=[];
+ const index=skin.geometry.index.array;
+ for(let k=0;k<index.length;k+=3){
+  for(let d=0;d<3;d++){
+   const a=index[k+d],b=index[k+(d+1)%3];
+   for(const start of [2057,2562]){
+    if(a>=start&&a<start+37&&b>=start+37&&b<start+63){
+     seams.push([a,b,point.fromBufferAttribute(xyz,a).distanceTo(new T.Vector3().fromBufferAttribute(xyz,b))]);
+    }
+   }
+  }
+ }
+ assert.ok(seams.length>=48,'both complete sleeve seams');
  const cap=skin.skeleton.bones[17];
  assert.notEqual(cap,source.skeleton.bones[17]);
  poseShoulders(slot);
@@ -685,13 +715,14 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
  const neutral=hinges.map(b=>b.quaternion.clone());
  assert.deepEqual(hinges.map(b=>b.name),['elbowR','elbowL']);
  assert.notEqual(hinges[0],source.skeleton.bones[19]);
- let min=1,minElbow=1;
+ let min=1,minElbow=1,maxStrain=1;
  for(const style of ['wings','fists','sky','jump','badge','clap','ear','corner','knees','punch']){
   for(let i=1;i<350;i+=2){
    celebratePose(slot,i/100,true,{celebrationStyle:style});
    poseShoulders(slot);
    root.updateMatrixWorld(true);
    if(style==='sky'&&i===121)assert.ok(cap.position.y>rest.y+.03);
+   for(const [a,b,width] of seams)maxStrain=Math.max(maxStrain,at(a).distanceTo(at(b))/width);
    for(const ring of edges)for(const [a,b,width] of ring)min=Math.min(min,at(a).distanceTo(at(b))/width);
    for(const ring of elbows)for(const [a,b,width] of ring)minElbow=Math.min(minElbow,at(a).distanceTo(at(b))/width);
    for(const i of [6,9]){
@@ -701,7 +732,8 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
    }
   }
  }
- assert.ok(min>.55,'collapsed sleeve '+min);
+ assert.ok(min>.85,'collapsed sleeve '+min);
+ assert.ok(maxStrain<1.35,'stretched sleeve seam '+maxStrain);
  assert.ok(minElbow>.80,'collapsed elbow '+minElbow);
  resetCelebration(slot);poseShoulders(slot);
  assert.ok(cap.position.equals(rest),'seek back to neutral');

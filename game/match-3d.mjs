@@ -12,13 +12,13 @@ import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-grou
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-flow18-med55-form60b-assist62-care71-sync28';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-flow18-med55-form60b-assist62-care71-sync28';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1-nedqa17';
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3';
+import {buildFor,sculpt,fitHeadUV,smoothNeck} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3-shoulder1-elbow2-hands3-collar4';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
 import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
@@ -32,8 +32,8 @@ import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.m
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3';
-import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4';
+import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
 // During a turf rebound offset the centre by that difference, otherwise
@@ -873,7 +873,9 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
    const age=now-submitted;
-   nextPoll=late&&(serial||drain)&&age>=100?now+(age>=350?30:12):0;
+   // Keep polling at display cadence during a long stall. A 30 ms
+   // backoff can otherwise miss a completed frame for another refresh.
+   nextPoll=late&&(serial||drain)&&age>=100?now+8:0;
    if(late&&now-submitted<timeout)return drain||!pipeline||!!queued||now-submitted>40;
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
@@ -934,17 +936,19 @@ function assistantFlag(){
 }
 
 // At broadcast distance a 175 px player has a face about 25 px high.
-// The jersey and limbs are separate islands from the rigid head. Reuse
+// The jersey and limbs are separate islands from the head and neck. Reuse
 // the medium body (error < .42 px) without changing any collar vertices,
 // UV seams, skeletal weights, expressions or the fitted player's identity.
 export function huddleLayout(medium){
  const cache=new WeakMap(),body=[];
- const rigid=(geo,i)=>geo.attributes.skinIndex.getX(i)===4&&geo.attributes.skinWeight.getX(i)===1;
+ // The lower neck also follows the chest. Include it with the head
+ // so both sides of its last strip use the same index resolution.
+ const headIsland=(geo,i)=>geo.attributes.skinIndex.getX(i)===4;
  function select(geo,head,out){
   const ids=geo.index.array,end=geo.groups[0]?.count??ids.length;
   for(let i=0;i<end;i+=3){
    const a=ids[i],b=ids[i+1],c=ids[i+2];
-   if(rigid(geo,a)!==head)continue;
+   if(headIsland(geo,a)!==head)continue;
    out.push(a,b,c);
   }
  }
@@ -1603,6 +1607,7 @@ function applyConstants(avatar,constants){
    if(head.subject!==slot||head.revision!==slot.positions.version){
     const start=performance.now();
     head.fit(slot.positions,slot.shape);
+    if(!software)smoothNeck(head.mesh);
     portraitFits++;
     portraitFitMax=Math.max(portraitFitMax,performance.now()-start);
     head.subject=slot;head.revision=slot.positions.version;
@@ -1802,6 +1807,12 @@ function applyConstants(avatar,constants){
   // Restore scene state before yielding, including on a cancelled mount.
   const warmRoots=scene.children.filter(o=>o.visible&&!o.isLight&&!o.isTarget);
   const batchWidth=guarded||software||mobile?3:6;
+  // Approved heads are double-sided and use the skeleton texture even
+  // when the ordinary shirt uses a uniform palette. Keep one program
+  // reference alive so the first goal does not compile it in live play.
+  const headProgram=collect(players[0].standardMaterial.clone());
+  headProgram.side=T.DoubleSide;
+  if(players[0].standardMaterial.onBeforeCompile===bindTwoJoints)headProgram.onBeforeCompile=bindTwoJoints;
   for(let start=0;start<players.length;start+=batchWidth){
    if(stopped()){dispose();return null;}
    const group=players.slice(start,start+batchWidth);
@@ -1819,8 +1830,10 @@ function applyConstants(avatar,constants){
     }
     renderer.render(scene,camera);
     for(const slot of group)slot.skin.geometry=slot.shapes.medium;
+    if(start===0)group[0].skin.material=headProgram;
     renderer.render(scene,camera);
    }finally{
+    if(start===0)group[0].skin.material=group[0].standardMaterial;
     for(const slot of group){
      slot.root.visible=false;
      slot.skin.geometry=lods.low;
@@ -1857,7 +1870,10 @@ function applyConstants(avatar,constants){
    if(field){
     field.low.refit(slot.shapes.low,slot.positions);
     field.medium.refit(slot.shapes.medium,slot.positions);
-   }else slot.shapes.high.computeVertexNormals();
+   }else{
+    slot.shapes.high.computeVertexNormals();
+    smoothNeck(slot.shapes.high);
+   }
   };
   slot.look=pilotLook(profile,getPalette(profile,look=>{
    look=pilotLook(profile,look);
@@ -2275,7 +2291,11 @@ function applyConstants(avatar,constants){
    }
    const claim=model.ball.claim,impact=claim?.event.contact.impact;
    let active=0,visible=0,queued=false;
-   for(let i=0;i<players.length;i++){
+   // Separate the per-frame, per-slot and visible pose work. A single
+   // monolithic draw exceeds V8's optimizing compiler bytecode budget.
+   // Preserve slot order: ball contacts and shadows share frame state.
+   for(let i=0;i<players.length;i++)stagePlayer(i);
+   function stagePlayer(i){
     const slot=players[i],p=currentById[i];
     if(reuse&&p&&i<PLAYERS&&holdBackgroundPose(slot,p,model,now,rendered,i)){
      const dx=p.worldX-b.worldX,dz=p.worldZ-b.worldZ;
@@ -2292,7 +2312,7 @@ function applyConstants(avatar,constants){
       active++;visible++;if(slot.look?.identity)identityPlayers++;
       shadows.add(slot,scale,true);
       turfFX?.step(slot,p,scale,false);
-      continue;
+      return;
      }
     }
     slot.canHold=false;
@@ -2325,7 +2345,7 @@ function applyConstants(avatar,constants){
     resetContact(slot);
     if(slot.duelRig?.active)resetDuel(slot);
     resetThrow(slot);resetCelebration(slot);resetPenaltyPose(slot);
-    if(!p){if(hasFieldBalance(slot))clearFieldBalance(slot);slot.root.visible=false;slot.id=null;continue;}
+    if(!p){if(hasFieldBalance(slot))clearFieldBalance(slot);slot.root.visible=false;slot.id=null;return;}
     const official=i>=PLAYERS,assistant=i>PLAYERS,challenge=model.challenge;
     const preparing=pk?.staging&&pk.takerId===p.id;
     const signal=i===PLAYERS&&p.point>0;
@@ -2353,7 +2373,7 @@ function applyConstants(avatar,constants){
      playerBounds.max.set(p.worldX+pad,4*scale,p.worldZ+pad);
      if(!playerFrustum.intersectsBox(playerBounds)){
       slot.root.visible=false;slot.id=null;slot.balanced=false;slot.nextPose=0;
-      continue;
+      return;
      }
     }
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
@@ -2649,7 +2669,7 @@ function applyConstants(avatar,constants){
     playerBounds.max.set(p.worldX+reach,scale*(keeper||leaping?3.45:2.22),p.worldZ+reach);
     slot.root.visible=playerFrustum.intersectsBox(playerBounds);
     slot.skin.material=slot.standardMaterial;
-    if(!slot.root.visible)continue;
+    if(!slot.root.visible)return;
     slot.standardMap??=slot.skin.material.map;
     slot.skin.material.map=slot.standardMap;
     if(slot.number===null)for(const entry of portraits)if(entry?.owner===slot)entry.dirty=true;
@@ -2909,6 +2929,8 @@ function applyConstants(avatar,constants){
      const distant=(software||guarded||auto&&severe||recoveringGPU)&&!featured&&pixels<(recoveringGPU||severe?52:32);
      slot.nextPose=now+(distant?(recoveringGPU||severe?61:45)+(i%5)*6:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
+    // Enter the procedural pose only for visible, freshly sampled rigs.
+    (function poseVisiblePlayer(){
     // Track the incoming pass with the eyes and shoulders before the hips
     // open. Special action rigs own the upper body during their clips.
     const canScan=!recovering&&!appealing&&!official&&!keeper&&setFeet<=.001&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
@@ -3636,6 +3658,7 @@ function applyConstants(avatar,constants){
     if(!options.medical)shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<(recoveringGPU?48:32));
     if(!official&&!options.medical)turfFX?.step(slot,p,scale,fresh||falling||!!keeper||!!model.restart);
     if(!official)visible++;
+    })();
    }
    shadows.finish();
    if(!options.medical){
@@ -3723,7 +3746,7 @@ function applyConstants(avatar,constants){
      const mat=collect(software?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map}));
      const staffShape=collect(lods.high.clone());
      sculpt(sourceMesh.geometry.attributes.position,staffShape.attributes.position,buildFor({id:'medical'}));
-     if(!software)staffShape.computeVertexNormals();
+     if(!software){staffShape.computeVertexNormals();smoothNeck(staffShape);}
      medics=medicalUnit(scene,gltf.scene,staffShape,clips,a=>applyConstants(a,gaitData.constants),mat,collect,fitHair);
     }
    }

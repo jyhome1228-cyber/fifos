@@ -4854,6 +4854,37 @@ function broadcastCommands(s,disabled=s.finished||!!s.firstKickoffDeadline||!!s.
   '<details class="tl-detail" '+(opened?'open':'')+'><summary>세부 전술 <span>'+esc(t.name+(d.approach==="counter"?" · 역습":""))+'</span></summary>'+
   '<div class="broadcast-quick-tactic" role="group" aria-label="공수 성향">'+Object.entries(match.TACTICS).map(([id,t])=>'<button type="button" data-live-tactic="'+id+'" class="'+(s.tactic===id?"active":"")+'" aria-pressed="'+(s.tactic===id)+'" title="'+esc(t.description)+'" '+(disabled?"disabled":"")+'>'+esc(t.name)+'</button>').join("")+'</div><p class="live-mentality-note">'+esc(t.description)+'</p>'+feedback+'<div id="live-matchup" class="live-matchup">'+liveMatchupMarkup(s)+'</div>'+oppositionOrdersPanel(s.opponent,activeOpposition(s),d,true,disabled)+'<div class="live-command-instructions">'+instructions+'</div></details><div class="broadcast-command-actions">'+button("자동 교체 · "+(s.autoFatigue===false?"끔":"켜짐")+" (체력 55 미만)","live-fatigue","button secondary",disabled)+button("선수 교체 · "+s.subCount+"/"+live.MAX_SUBS,"live-manage","button primary",disabled)+ '</div></section>';
 }
+// A quick order often completes on the worker's message stack. Leave the
+// collapsed instructions and opposition grid mounted until they are opened.
+function patchCollapsedTactics(panel,s,cache){
+ if(s.paused||s.finished||s.halftimeBreak||!panel)return false;
+ const detail=panel.querySelector(".tl-detail");
+ if(!detail||detail.open||panel.querySelector(".halftime-adviser"))return false;
+ const label=detail.querySelector("summary span"),fatigue=panel.querySelector('[data-action="live-fatigue"]'),manage=panel.querySelector('[data-action="live-manage"]');
+ if(!label||!fatigue||!manage)return false;
+ const tactic=match.TACTICS[s.tactic]||match.TACTICS.balanced;
+ setBroadcastText(label,tactic.name+(details.normalize(s.detail).approach==="counter"?" · 역습":""));
+ setBroadcastText(fatigue,"자동 교체 · "+(s.autoFatigue===false?"끔":"켜짐")+" (체력 55 미만)");
+ setBroadcastText(manage,"선수 교체 · "+s.subCount+"/"+live.MAX_SUBS);
+ cache.pendingTactics=true;
+ delete cache["broadcast-command"];
+ return true;
+}
+function refreshTacticOptions(detail,s){
+ const cache=s.spatialHTML,summary=detail.firstElementChild;
+ if(!cache?.pendingTactics||!summary||detail!==el.querySelector("#broadcast-command .tl-detail"))return false;
+ const template=detail.ownerDocument.createElement("template");
+ template.innerHTML=broadcastCommands(s,false);
+ const next=template.content.querySelector(".tl-detail");
+ // Keep the native disclosure and its focused summary in the document.
+ while(summary.nextSibling)summary.nextSibling.remove();
+ next.firstElementChild.remove();
+ detail.append(...Array.from(next.childNodes));
+ cache.pendingTactics=false;
+ cache.matchupMinute=s.minute;
+ delete cache["live-matchup"];
+ return true;
+}
 // Replacing a text child makes :has() selectors on the app and body run
 // again, including the off-screen tactical controls. Keep plain text nodes.
 function setBroadcastText(node,text){
@@ -5271,9 +5302,10 @@ function openSubPanel(s){
 function selectPitchPlayer(id){
  const s=liveSession;if(!s||s.orderPending||s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline||s.halftimeSubs||announcingHalftime(s))return;const idx=s.plan.ids.indexOf(id);if(idx<0)return;
  stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManager="sub";s.uiManagerOpen=true;s.actionError="";if(live.canSub(s)){const red=knownIncidents(s).some(e=>e.playerId===id&&e.type==="red");if(!red){s.selectedOut=idx;s.selectedIn=null;}}openSubPanel(s);
-  // Avoid a synchronous reflow of the entire broadcast on the click stack.
+  // Scroll after layout. "auto" inherits smooth scrolling from the page
+  // and can move a reserve away from a touch while the panel is opening.
   requestAnimationFrame(()=>{
-   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"instant"});
   });
 }
 function scheduleLive(delay){
@@ -5401,7 +5433,45 @@ function refreshEventDock(s){
  setBroadcastText(n.querySelector("small"),detail);
 }
 function spatialRefresh(s,controls=false){
- const v=spatialVisible(s),cache=s.spatialHTML??={},update=(id,html)=>{const n=el.querySelector("#"+id);if(n&&cache[id]!==html){n.innerHTML=html;cache[id]=html;}return n;};
+ const v=spatialVisible(s),cache=s.spatialHTML??={};
+ // Live lists are newest first. Keep matching rows connected so a whistle
+ // does not restart image decoding or animations on the preceding events.
+ function patchList(panel,html,selector){
+  const list=panel.querySelector?.(selector);
+  if(!list||!panel.ownerDocument||list.parentElement!==panel.firstElementChild)return false;
+  const fragment=panel.ownerDocument.createElement("template");
+  fragment.innerHTML=html;
+  const next=fragment.content.querySelector(selector);
+  if(!next||next.parentElement!==fragment.content.firstElementChild)return false;
+  const parent=list.parentElement;
+  // Reconcile the heading and the optional key-event banner separately.
+  let at=parent.firstElementChild;
+  for(const node of Array.from(next.parentElement.children)){
+   if(node===next)break;
+   if(at===list)parent.insertBefore(node,list);
+   else{
+    const old=at;at=at.nextElementSibling;
+    if(!old.isEqualNode(node))old.replaceWith(node);
+   }
+  }
+  while(at&&at!==list){const old=at;at=at.nextElementSibling;old.remove();}
+  let row=list.firstElementChild;
+  for(const entry of Array.from(next.children)){
+   if(row?.isEqualNode(entry)){row=row.nextElementSibling;continue;}
+   list.insertBefore(entry,row);
+  }
+  while(row){const old=row;row=row.nextElementSibling;old.remove();}
+  return true;
+ }
+ function update(id,html){
+  const n=el.querySelector("#"+id);
+  if(n&&cache[id]!==html){
+   const selector=id==="broadcast-feed"?".broadcast-event-list":id==="broadcast-highlights"?".result-highlight-list":null;
+   if(!selector||!patchList(n,html,selector))n.innerHTML=html;
+   cache[id]=html;
+  }
+  return n;
+ }
  shownHighlights=v.events;
  window.ForzaTouchline?.update(el.querySelector("#touchline"),s,v);
  // Future replay packets replace the report, but not the clubs or the
@@ -5480,13 +5550,26 @@ function spatialRefresh(s,controls=false){
   if(feed){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
  }
  if(deferred&&(feed||clips||matchup)){
-  // Paint one list per frame. A later command invalidates queued work.
-  window.requestAnimationFrame(()=>{
-   if(!current())return;
+  // The event card has priority. Give its 3D frame time to leave the GPU
+  // queue before painting the two side panels. Bound the wait even on a
+  // slow driver, and drop a revision superseded by a new minute or order.
+  function schedule(paint){
+   let first;
+   function frame(ts){
+    if(!current())return;
+    first??=ts;
+    if(ts-first<160&&typeof pitchController!=="undefined"&&pitchController?.readyForFrame?.(s)===false){
+     window.requestAnimationFrame(frame);return;
+    }
+    paint();
+   }
+   window.requestAnimationFrame(frame);
+  }
+  schedule(()=>{
    paintFeed();
    if(clips||matchup){
     if(!feed)paintClips();
-    else window.requestAnimationFrame(()=>{if(current())paintClips();});
+    else schedule(paintClips);
    }
   });
  }else{
@@ -5494,7 +5577,11 @@ function spatialRefresh(s,controls=false){
  }
  if(controls){
   update("broadcast-controls",broadcastControls(s));update("broadcast-manager",liveManagerPanel(s));
-  const command=update("broadcast-command",broadcastCommands(s,false));
+  const command=el.querySelector("#broadcast-command");
+  if(command&&!patchCollapsedTactics(command,s,cache)){
+   cache.pendingTactics=false;
+   update("broadcast-command",broadcastCommands(s,false));
+  }
   const locked=!!(s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline||s.halftimeSubs||announcingHalftime(s));
   if(command&&command.disabled!==locked)command.disabled=locked;
   update("broadcast-error",s.saveError?'<p class="error" role="alert">'+esc(s.saveError)+'</p>':"");
@@ -6903,6 +6990,11 @@ async function handleLive(b){
    if(manager)manager.replaceChildren();
    if(s.spatialHTML)s.spatialHTML["broadcast-manager"]="";
    spatialRefresh(s,true);spatialLoop(s);returnToBroadcast(s);
+  }else if(s.applyingSub&&b.dataset.action==="live-toggle"&&s.paused&&s.uiManagerOpen&&
+           !s.halftimeBreak&&!s.finished){
+   // A goal or ruling can start between opening the panel and committing.
+   // Keep a single request to resume once the new replay is safe to use.
+   s.resumeAfterSub=true;
   }
   return;
  }
@@ -6987,7 +7079,22 @@ async function handleLive(b){
    spatialRefresh(s,true);refreshEventDock(s);
   }else renderLive();
   const selected=quickPlan||restore?'#touchline [data-live-plan][aria-pressed=true]':individualOrder?'[data-live-opp="'+CSS.escape(individualOrder)+'"][data-opp-key="'+b.dataset.oppKey+'"]':counter?'[data-action="live-counter"]':key?'[data-live-detail="'+key+'"].active':'.broadcast-quick-tactic .active';
-  el.querySelector(selected)?.focus?.({preventScroll:true});return;
+  const target=el.querySelector(selected);
+  if(target?.focus){
+   const previous=document.activeElement;
+   // focus() can synchronously lay out the entire broadcast. Let the next
+   // pitch frame paint first, and never steal focus back after a new input.
+   const restoreFocus=()=>{
+    if(liveSession===s&&state.page==="live"&&!s.orderPending&&target.isConnected&&
+       document.activeElement===previous&&el.querySelector(selected)===target)
+     target.focus({preventScroll:true});
+   };
+   if(previous!==target){
+    if(wasRunning&&window.requestAnimationFrame)window.requestAnimationFrame(()=>window.setTimeout(restoreFocus,0));
+    else restoreFocus();
+   }
+  }
+  return;
  }
  if(s.paused&&!s.finished){try{
   if(b.dataset.liveOut!==undefined){const idx=Number(b.dataset.liveOut);if(live.canSub(s)&&Number.isInteger(idx)&&s.plan.ids[idx]){s.selectedOut=idx;s.selectedIn=null;}return refreshSubSelection(s,"out");}
@@ -7008,8 +7115,12 @@ async function handleLive(b){
    b.disabled=true;
    const playback=s.applyingSub&&s.minute>0&&s.minute<89&&s.minute!==45&&!s.halftimeBreak?
     beginOrderPlayback(s,s.minute):null;
-   try{await applyReplacement(s,s.selectedOut,s.selectedIn,false,playback);}
-   finally{
+   let resume=false;
+   try{
+    await applyReplacement(s,s.selectedOut,s.selectedIn,false,playback);
+    resume=s.resumeAfterSub;
+   }finally{
+    delete s.resumeAfterSub;
     s.orderPending=false;
     playback?.close();
     delete s.applyingSub;
@@ -7018,6 +7129,7 @@ async function handleLive(b){
    }
    if(liveSession===s){
     if(!s.paused){s.autoRefresh=true;if(document.hidden)suspendMatchRendering();return;}
+    if(resume&&s.uiManagerOpen&&!s.halftimeBreak&&!s.finished)return handleLive({dataset:{action:"live-toggle"}});
     return refreshSubSelection(s,"done");
    }
    return;
@@ -7027,9 +7139,10 @@ async function handleLive(b){
  switch(b.dataset.action){
  case "live-fatigue":s.autoFatigue=s.autoFatigue===false;try{localStorage.setItem("forza.autoFatigue",s.autoFatigue?"on":"off")}catch{}renderLive();break;
  case "live-manage":case "live-details":if(!s.finished){stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManagerOpen=true;s.uiManager="sub";openSubPanel(s);
-  // Avoid a synchronous reflow of the entire broadcast on the click stack.
+  // Scroll after layout. "auto" inherits smooth scrolling from the page
+  // and can move a reserve away from a touch while the panel is opening.
   requestAnimationFrame(()=>{
-   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"instant"});
   });}break;
  case "live-toggle":if(!s.finished){
   if(s.paused&&pendingReplacements.get(s)?.automatic===false)pendingReplacements.delete(s);
@@ -7234,8 +7347,14 @@ document.getElementById("game-logout")?.addEventListener("click",async()=>{
 el.addEventListener("forza-live-panel",()=>{
  if(state.page==="live"&&liveSession?.frames?.length)spatialRefresh(liveSession);
 });
+el.addEventListener("click",e=>{
+ if(state.page!=="live"||!liveSession?.spatialHTML?.pendingTactics)return;
+ const detail=e.target.closest?.("#broadcast-command .tl-detail > summary")?.parentElement;
+ if(detail&&!detail.open)refreshTacticOptions(detail,liveSession);
+},true);
 el.addEventListener("toggle",e=>{
  if(state.page!=="live"||!liveSession?.spatialHTML||!e.target.matches?.("#broadcast-command .tl-detail")||!e.target.open)return;
+ if(refreshTacticOptions(e.target,liveSession))return;
  const node=e.target.querySelector("#live-matchup");if(node){const html=liveMatchupMarkup(liveSession);if(node.innerHTML!==html)node.innerHTML=html;liveSession.spatialHTML.matchupMinute=liveSession.minute;liveSession.spatialHTML["live-matchup"]=html;}
 },true);
 el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});

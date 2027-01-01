@@ -118,7 +118,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-pace3",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-pace4a",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -157,7 +157,12 @@
   // A replay built locally only needs its completed checkpoints copied once.
   // Subsequent orders reference snapshots held by this worker instance.
   const cacheKey=reusable&&prior.workerEpoch===workerEpoch?prior.cacheKey:undefined;
-  const segments=reusable&&prior.segments?new Map([...prior.segments].filter(([,s])=>s.until<=played)):null;
+  const segments=reusable&&prior.segments?new Map():null;
+  if(segments)for(const [start,s] of prior.segments){
+   if(start>=played)continue;
+   const prefix=segmentThrough(s,start,Math.min(s.until,played));
+   if(prefix)segments.set(start,prefix);
+  }
   busy=true;clearTimeout(idle);
   return new Promise((resolve,reject)=>{
    let settled=false;
@@ -292,6 +297,22 @@
  // Key by the live replay, never by a club or score. Only completed
  // segments are reusable. Keep snapshots isolated from added-time mutations.
  const replaySegments=new WeakMap();
+ // A tactical instruction can end a segment before the next AI decision.
+ // Ship only the requested world, never a whole archive of minute states.
+ function segmentThrough(segment,start,end){
+  if(!segment||segment.until<end)return null;
+  const {data,half}=segment;
+  if(data.endMinute<=end)return {until:end,data,half};
+  const world=segment.worlds?.get(end),report=data.report;
+  // Scheduled injuries are visible to the referee during a segment. A new
+  // end before an injury changes that input and needs a fresh simulation.
+  if(!world||report.incidents.some(e=>e.type==="injury"&&e.minute>end))return null;
+  const elapsed=end-start,played=e=>e.minute<=end;
+  return {until:end,data:{...data,endMinute:end,spatialState:world,report:{...report,
+   timeline:report.timeline.filter(played),decisions:report.decisions.filter(played),
+   incidents:report.incidents.filter(played),possessions:report.possessions.slice(0,elapsed),
+   spatialMetrics:report.spatialMetrics.slice(0,elapsed)}}};
+ }
  // Draw once per fixture, independent of the event stream and later substitutions.
  function matchForm(home,away,hPlan,aPlan,seed,fixture){
   const random=root.FIFOSMatch.rng(seed+"|underdog-v1"),roll=random();
@@ -355,6 +376,10 @@
   // appended samples and normalized event timestamps.
   const limit=played<45?44:89;
   const first=Math.min(played+2,limit),second=Math.min(played+6,limit);
+  // The initial replay can receive its first command anywhere. Later
+  // orders keep a rolling window to bound copying on every recalculation.
+  // Beyond it, the ordinary AI checkpoints still cover completed segments.
+  const archiveUntil=playedFrames?Math.min(played+20,89):89;
   const prior=replaySegments.get(playedFrames);
   const reusable=prior&&prior.seed===seed&&prior.career===career&&prior.tactic===tactic&&
    prior.plan===userPlan&&prior.detail===detail&&extendsReplay(prior.actions,actions);
@@ -368,10 +393,14 @@
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
    options={seed,weather,refereePolicy,eliteLeague,scoreOffset:offset,firstLeg,matchContext,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
-   if(progress&&onFrames&&captureFrames&&!reuse&&minute<second){
+   const save=segments.size<12&&replaySegments.has(frames);
+   const worlds=save&&!reuse&&minute<archiveUntil?new Map():null;
+   const stream=progress&&onFrames&&captureFrames&&!reuse&&minute<second;
+   if(worlds||stream){
     options.onOrderMinute=part=>{
      const through=part.minute;
-     if(through!==first&&through!==second)return;
+     if(worlds&&part.world&&through<endMinute&&through<=archiveUntil)worlds.set(through,structuredClone(part.world));
+     if(!stream||through!==first&&through!==second)return;
      const shots=timeline.concat(part.timeline);
      const goals=side=>shots.filter(e=>e.type==="goal"&&e.side===side).length;
      const report={timeline:shots,decisions:decisions.concat(part.decisions),possessions:possessions.concat(part.possessions),
@@ -381,12 +410,10 @@
      onFrames(frames.concat(part.frames),{through,trace:[...trace,partial],result:{homeGoals:goals("home"),awayGoals:goals("away"),report}});
     };
    }
-   const cached=reuse&&reusable&&prior.segments?.get(minute);
-   const hit=cached&&cached.until===endMinute;
-   const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
-   if(endMinute<90&&segments.size<12&&replaySegments.has(frames)){
-    segments.set(minute,hit?cached:{until:endMinute,data:structuredClone({...r,frames:[]})});
-   }
+   const cached=reuse&&reusable&&segmentThrough(prior.segments?.get(minute),minute,endMinute);
+   const r=cached?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
+   const entry=save&&(cached||{until:endMinute,worlds,data:structuredClone({...r,frames:[]})});
+   if(entry)segments.set(minute,entry);
    if(!initial)initial=r.report;final=r.report;
    const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
    if(next<=minute)throw Error("AI 경기 구간 오류");
@@ -399,7 +426,14 @@
    }
    homeRecords=F.merge(homeRecords,hm,elapsed,incidents,minute);awayRecords=F.merge(awayRecords,am,elapsed,incidents,minute);
    base={...base,...F.at(hm,elapsed,incidents,minute),...F.at(am,elapsed,incidents,minute)};minute=next;
-   if(spatial&&(minute===45||minute===90)){
+   if(minute===45&&cached?.half){
+    // Carry the exact normalized stoppage events, fatigue and world across
+    // later instructions. The active simulation must own its mutable copy.
+    const half=structuredClone(cached.half);
+    ({timeline,decisions,incidents,base,homeRecords,awayRecords,spatialState}=half);
+    spatialMetrics[44]=half.metrics;possessions[44]=half.possession;
+    addedTime.first=half.info;trace.at(-1).endBase={...base};
+   }else if(spatial&&(minute===45||minute===90)){
     const info=addedTimeFor(minute,timeline,incidents,decisions,changes),span=1+info.minutes,idx=minute-1;
     addedTime[minute===45?"first":"second"]=info;
     // Keep the public event minute at 45/90 for legacy saves. Each packet
@@ -453,6 +487,12 @@
      for(const player of spatialState.players){if(!Number.isFinite(player.fatigue))continue;base[player.id]=player.fatigue;const record=(player.side==="home"?homeRecords:awayRecords).find(p=>p.id===player.id);if(record)record.end=round(player.fatigue);}
     }
     possessions[idx]=Math.round(posSum/span);trace.at(-1).endBase={...base};
+    // Commands within stoppage can change lineups mid-packet. Re-run these
+    // uncommon packets so the normal command and bench logic stays intact.
+    if(entry&&minute===45&&!actions.some(e=>e.minute===45&&e.step)){
+     entry.half=structuredClone({timeline,decisions,incidents,base,homeRecords,awayRecords,
+      spatialState,metrics:spatialMetrics[idx],possession:possessions[idx],info});
+    }
    }
    // Stoppage time must finish appending samples before transfer.
    if(captureFrames&&!reuse&&onFrames)onFrames(frames);

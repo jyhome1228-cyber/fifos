@@ -57,7 +57,10 @@ export function sculpt(base,positions,shape,look){
  for(let i=0;i<base.count;i++){
   const x=base.getX(i),y=base.getY(i),z=base.getZ(i),ax=Math.abs(x),side=Math.sign(x);
   let u=x,v=y,w=z;
-  if(y>1.50){
+  // Three upper shirt rows are above the old height cut for the
+  // face. Keep the throat taper and facial proportions off the kit.
+  const shirt=base.count===6035&&i>=846&&i<1224;
+  if(y>1.50&&!shirt){
    // Keep the width of the jaw independent from its depth in profile.
    const head=fade(1.53,1.632,y),chin=band(1.553,1.60,1.617,1.655,y);
    const front=fade(.002,.051,z),centre=1-fade(.004,.029,ax);
@@ -242,7 +245,7 @@ export function sculpt(base,positions,shape,look){
    w-=.006*calf*(1-fade(-.054,.01,z));
   }
   // Smooth jaw to nape, retaining the original hairline and eye positions.
-  if(y>1.49){
+  if(y>1.49&&!shirt){
    const throat=band(1.492,1.53,1.57,1.625,y);
    const jaw=band(1.565,1.597,1.621,1.666,y);
    u-=x*(.046*throat+.033*jaw);
@@ -292,9 +295,54 @@ export function sculpt(base,positions,shape,look){
    w+=mass*(.006*quads*fade(.018,.08,z)-.006*calfHead*back);
    u-=side*(ax-.17)*.04*band(.18,.213,.24,.30,y);
   }
+  if(shirt){
+   // Tilt the opening down at the throat and tuck its free edge
+   // into the neck. The second ring flares over the trapezius.
+   const front=fade(-.04,.044,z);
+   if(y>1.54){
+    u=x*.72;
+    v=y-.002-.010*front;
+    w=(z+.010)*.79-.010;
+   }else if(y>1.52){
+    u=x*.89;
+    v=y-.011*front+.003*(1-front);
+    w=z+.006*front;
+   }else{
+    const outer=fade(.111,.19,ax),top=fade(1.405,1.478,y);
+    // Round over the acromion. Preserve the underarm and sleeve
+    // surfaces independently, including the stripe at the shoulder.
+    u+=side*.002*outer*top;
+    v-=.004*outer*top+.006*front*fade(1.434,1.508,y);
+    const pec=band(1.31,1.389,1.44,1.502,y)*band(.002,.062,.102,.168,ax);
+    const ridge=band(1.445,1.476,1.483,1.509,y)*band(.003,.045,.097,.151,ax);
+    w+=fade(.014,.070,z)*(.009*pec+.006*ridge-.003*top*(1-fade(0,.038,ax)));
+   }
+  }else if(base.count===6035&&i>=729&&i<846){
+   // Taper from under the jaw, then flare into the shoulder muscles.
+   // The front tendons sit either side of the hollow above the sternum.
+   const low=1-fade(1.523,1.549,y);
+   u=x*(.797+.208*low+.14*bulk);
+   w+=.006*low*Math.tanh((z+.012)*28)+.003*band(.004,.021,.033,.054,ax)*fade(-.005,.023,z);
+   v-=.008*low*fade(-.04,.031,z);
+  }
   positions.setXYZ(i,u,v,w);
  }
  positions.needsUpdate=true;
+}
+
+// The hidden end of the neck is a triangle fan. Its large downward
+// faces pull every few normals into dark spikes. Shade both overlapping
+// surfaces as a single flared neck, only when the lit mesh is fitted.
+export function smoothNeck(geometry){
+ const {position:p,normal:n}=geometry.attributes;
+ if(!n||p.count<6035)return;
+ for(let i=729;i<930;i++){
+  const x=p.getX(i),z=(p.getZ(i)+.011)*1.4;
+  const y=Math.hypot(x,z)*(.045+.52*(1-fade(1.51,1.546,p.getY(i))));
+  const scale=1/Math.hypot(x,y,z);
+  n.setXYZ(i,x*scale,y*scale,z*scale);
+ }
+ n.needsUpdate=true;
 }
 
 // Repair Player 03's collapsed rear UV row once, before the LODs share it.
@@ -304,8 +352,25 @@ export function fitHeadUV(geometry){
  if(!uv||!p)return;
  for(let i=0;i<p.count;i++){
   const y=p.getY(i);
-  if(y<1.60||y>1.71)continue;
+  if(y<1.52||y>1.71)continue;
   const x=p.getX(i),z=p.getZ(i),u=uv.getX(i)*1312;
+  if(y<1.60){
+   // Keep the two overlapping neck rings inside the skin on both
+   // islands. The original projection sampled the magenta key at the
+   // sides and the back of the shirt halfway up the nape.
+   const back=u>656;
+   if(y<1.525){
+    // The flared base overlaps the chest just above the neckline.
+    uv.setXY(i,(back?983-500*x:327+550*x)/1312,(back?169:191)/1199);
+   }else if(y<1.53){
+    // Meet the front and rear binding on the outer shoulder seam.
+    const side=fade(.055,.096,Math.abs(x));
+    uv.setXY(i,(back?983-520*x:327+520*x)/1312,(191-(back?7:0)*side)/1199);
+   }else if(y<1.55){
+    uv.setXY(i,(back?983-430*x:327+430*x)/1312,(back?167:178)/1199);
+   }
+   continue;
+  }
   if(u>656){
    if(Math.abs(y-1.631)<.002&&z<-.03)uv.setX(i,(983-580*x)/1312);
   }else if(Math.abs(x)>.055){
