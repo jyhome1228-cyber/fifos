@@ -6847,6 +6847,11 @@ async function handleLive(b){
    if(manager)manager.replaceChildren();
    if(s.spatialHTML)s.spatialHTML["broadcast-manager"]="";
    spatialRefresh(s,true);spatialLoop(s);returnToBroadcast(s);
+  }else if(s.applyingSub&&b.dataset.action==="live-toggle"&&s.paused&&s.uiManagerOpen&&
+           !s.halftimeBreak&&!s.finished){
+   // A goal or ruling can start between opening the panel and committing.
+   // Keep a single request to resume once the new replay is safe to use.
+   s.resumeAfterSub=true;
   }
   return;
  }
@@ -6944,8 +6949,12 @@ async function handleLive(b){
    b.disabled=true;
    const playback=s.applyingSub&&s.minute>0&&s.minute<89&&s.minute!==45&&!s.halftimeBreak?
     beginOrderPlayback(s,s.minute):null;
-   try{await applyReplacement(s,s.selectedOut,s.selectedIn,false,playback);}
-   finally{
+   let resume=false;
+   try{
+    await applyReplacement(s,s.selectedOut,s.selectedIn,false,playback);
+    resume=s.resumeAfterSub;
+   }finally{
+    delete s.resumeAfterSub;
     s.orderPending=false;
     playback?.close();
     delete s.applyingSub;
@@ -6954,6 +6963,7 @@ async function handleLive(b){
    }
    if(liveSession===s){
     if(!s.paused){s.autoRefresh=true;if(document.hidden)suspendMatchRendering();return;}
+    if(resume&&s.uiManagerOpen&&!s.halftimeBreak&&!s.finished)return handleLive({dataset:{action:"live-toggle"}});
     return refreshSubSelection(s,"done");
    }
    return;

@@ -47,3 +47,35 @@ test("opening substitutions never starts an inherited smooth scroll through cand
  queue.shift()();
  assert.equal(scrolls.length,1);
 });
+function pendingScene(){
+ let finish,starts=0;
+ const s={minute:60,spatialHTML:{},frames:[[]],uiManagerOpen:true,paused:true,goalScene:{},selectedIn:"in",selectedOut:1};
+ const ctx=vm.createContext({liveSession:s,state:{page:"live"},window:{},el:{querySelector:()=>null},
+   document:{hidden:false},pendingReplacements:new WeakMap(),beginOrderPlayback:()=>({close(){}}),
+   applyReplacement:()=>new Promise(resolve=>{finish=resolve}),spatialLoop:()=>{starts++},
+   spatialRefresh(){},refreshEventDock(){},returnToBroadcast(){},refreshSubSelection(){},renderLive(){}});
+ vm.runInContext(source.slice(source.indexOf("async function handleLive("),source.indexOf("function showPostmatch(")),ctx);
+ return {s,click:action=>ctx.handleLive({dataset:{action}}),finish:()=>finish(),starts:()=>starts,ctx};
+}
+test("a Continue click during a blocked substitution resumes exactly once after commit",async()=>{
+ for(const scene of ["goalScene","ruling","medicalScene","penaltyScene"]){
+  const h=pendingScene();delete h.s.goalScene;h.s[scene]={};
+  const pending=h.click("live-sub");
+  await h.click("live-toggle");await h.click("live-toggle");
+  assert.equal(h.starts(),0);assert.ok(h.s.paused);
+  h.finish();await pending;
+  assert.equal(h.starts(),1,scene);assert.ok(!h.s.paused&&!h.s.uiManagerOpen&&!h.s.orderPending);
+  assert.ok(h.s[scene],"play the outstanding scene rather than skip it");
+ }
+});
+test("never carry a pending resume into a new match, halftime or an unrequested restart",async()=>{
+ for(const mode of ["replace","halftime","stay"]){
+  const h=pendingScene();
+  const pending=h.click("live-sub");
+  if(mode!=="stay")await h.click("live-toggle");
+  if(mode==="replace")h.ctx.liveSession={};
+  if(mode==="halftime")h.s.halftimeBreak=true;
+  h.finish();await pending;
+  assert.equal(h.starts(),0);assert.ok(h.s.paused);assert.ok(!h.s.resumeAfterSub);
+ }
+});
