@@ -5565,9 +5565,12 @@ function shotWindows(s,minute){
   const goal=e.type==="goal"||e.type==="var";
   const save=e.type==="save",parry=save&&e.contact?.parry;
   const tail=goal ? 0 : e.blocked ? .12 : e.woodwork||e.nearMiss ? .20 : save&&!parry ? .22 : .18;
-  const peak=e.blocked?3500:e.woodwork?5450:e.nearMiss?5100:save?4350:4650;
-  const start=at-.12,settle=at+tail,end=settle+(goal?0:.06);
-  if(end>0&&start<span)windows.push({start,at,settle,end,peak});
+  // One envelope per shot, including a lob's apex or a curling approach.
+  // A second, absolute speed limit here used to override fast playback.
+  const lead=e.chip?.43:e.chance==="header"?.26:e.woodwork?.19:e.curl&&!e.blocked&&!e.restart?.17:.12;
+  const reaction=e.blocked?1050:e.woodwork?1460:e.nearMiss?1370:save&&!parry?1300:parry?1160:1210;
+  const start=at-lead,settle=at+tail,end=settle+(goal?0:.06);
+  if(end>0&&start<span)windows.push({start,at,settle,end,reaction});
  }
  for(const e of s.fixture.report.timeline)if(e.type==="goal"||e.type==="save"||e.type==="miss")include(e);
  for(const e of s.fixture.report.decisions||[])if(e.type==="var"&&e.subject==="goal"&&e.result!=="confirmed")include(e);
@@ -5586,7 +5589,7 @@ function deliveryWindows(samples,span){
   if(!active&&!setup&&!cross)continue;
   const now=step*span/steps;
   if(!active){
-   active={start:now,at:span,settle:span,end:span,peak:3600};
+   active={start:now,at:span,settle:span,end:span,delivery:true};
    windows.push(active);
   }
   if(cross)active.at=Math.min(active.at,now);
@@ -5598,11 +5601,25 @@ function deliveryWindows(samples,span){
  }
  return windows;
 }
+function shotEase(t){
+ t=Math.max(0,Math.min(1,t));
+ return t*t*(3-2*t);
+}
+// Keep the whistle and run-up at their choreographed pace. Only the
+// recorded release accelerates the ball, keeper and runners together.
+function penaltyPlayRate(run,clock,base){
+ if(!run)return 3400;
+ if(!Number.isFinite(run.kickClock))return 5400;
+ const flight=2800+.55*base;
+ const pace=5400+(flight-5400)*shotEase((clock-run.kickClock)/.018);
+ if(!run.parried)return pace;
+ return pace+(base-pace)*shotEase((clock-run.resultClock)/.08);
+}
 // Keep the approach, contact and fall moving at a readable rate at every
 // replay speed. In added time at/contactAt are fractions of the entire span.
 function contactStep(progress,span,packet,rate,distance,speed){
- const {decisions,incidents,events}=packet;
- let watching=false;
+ const {decisions,incidents}=packet;
+ let watching=false,shot=false;
  const now=progress*span;
  for(const cue of packet.windows){
   if(now>=cue.end-1e-7)continue;
@@ -5612,30 +5629,21 @@ function contactStep(progress,span,packet,rate,distance,speed){
   // ball is supplied. Overlapping rebounds share time instead of queuing.
   const approach=now<cue.at-1e-7,settling=now>=cue.settle-1e-7;
   const until=approach?cue.at:settling?cue.end:cue.settle;
-  const scale=1/(1+.10*Math.max(0,speed-2));
-  const weight=settling?Math.min(1,(cue.end-now)/.06):1;
-  const target=(approach?3400:cue.peak)*scale;
-  rate=Math.max(rate,rate+(target-rate)*weight);
-  distance=Math.min(distance,until-now);
- }
- for(const shot of events){
-  if(!Number.isFinite(shot.at))continue;
-  const until=(shot.at-progress)*span;
-  // Give a bending shot and the first few frames of a ricochet time to
-  // read, without holding a static frame or changing simulation time.
-  if(shot.woodwork||shot.curl&&!shot.blocked&&!shot.restart){
-   const approach=shot.woodwork?.19:.17,tail=shot.woodwork?.15:0;
-   if(until>approach+1e-7)distance=Math.min(distance,until-approach);
-   else if(until+tail>1e-7){
-    rate=Math.max(rate,shot.woodwork?3700:3350);
-    distance=Math.min(distance,until>1e-7?until:until+tail);
-   }
+  if(cue.delivery){
+   const target=(approach?3400:3600)/(1+.10*Math.max(0,speed-2));
+   const weight=settling?Math.min(1,(cue.end-now)/.06):1;
+   rate=Math.max(rate,rate+(target-rate)*weight);
+  }else{
+   shot=true;
+   // Start each curve at the selected pace, not the previous cue's
+   // rate. A parry and a second attempt must never compound the delay.
+   const base=SPATIAL_MINUTE_MS/speed;
+   const flight=1000+.66*base,reaction=cue.reaction+.60*base;
+   const target=flight+(reaction-flight)*shotEase((now-cue.at)/.035);
+   const weight=shotEase((now-cue.start)/.04)*(settling?shotEase((cue.end-now)/.06):1);
+   rate=Math.max(rate,base+(target-base)*weight);
   }
-  if(shot.chance!=="header"&&!shot.chip||until<=1e-7)continue;
-  // Include the approach and the apex of a lob even in fast playback.
-  const lead=shot.chip ? .43 : .26;
-  if(until>lead+1e-7)distance=Math.min(distance,until-lead);
-  else {rate=Math.max(rate,shot.chip?3500:2600);distance=Math.min(distance,until);}
+  distance=Math.min(distance,until-now);
  }
  for(const e of [decisions,incidents]){
   for(const hit of e){
@@ -5652,7 +5660,7 @@ function contactStep(progress,span,packet,rate,distance,speed){
    }
   }
  }
- return {rate,distance,watching};
+ return {rate,distance,watching,shot};
 }
 function showRuling(s,event,stage){
  window.ForzaStadium?.event(event,stage);
@@ -6013,7 +6021,10 @@ function spatialLoop(s){
      break;
     }
     s.penaltyScene=null;
-    if(cinematic)s.penaltyRun=scene;
+    if(cinematic){
+     s.penaltyRun=scene;
+     if(Number.isFinite(scene.kickAt))scene.kickClock=playedClock(s)+scene.kickAt/5;
+    }
     budget=0;refresh=true;
    }else if(s.goalScene){
     // The first rendered frames still belong to the ball and net. A
@@ -6061,12 +6072,12 @@ function spatialLoop(s){
      rate=step.rate;distance=step.distance;
      // A slow RAF may span an entire save. Show successive moving samples
      // rather than consuming both contact and the restart in that frame.
-     if(step.watching)budget=Math.min(budget,125);
+     if(step.watching)budget=Math.min(budget,125,step.shot?Math.max(55,rate*.036):125);
     }
     // Preserve the run-up across minute boundaries, even at 4x.
     const fromSpot=cinematic&&s.penaltyUntil!=null&&playedClock(s)<s.penaltyUntil;
     if(fromSpot){
-     rate=Math.max(s.penaltyRun?5400:3400,rate);
+     rate=Math.max(penaltyPlayRate(s.penaltyRun,playedClock(s),SPATIAL_MINUTE_MS/s.speed),rate);
      if(s.penaltyRun)budget=Math.min(budget,95);
     }
     const advance=Math.min(remaining,distance,budget/rate);

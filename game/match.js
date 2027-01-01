@@ -161,14 +161,19 @@
   const port=!root.scheduler?.yield&&root.MessageChannel?new root.MessageChannel():null;
   let result;
   try{
-  let deadline=performance.now()+8;
+  // A continuous chain of MessageChannel tasks can starve the timer
+  // queue on hosts without scheduler.yield. Give it a turn periodically.
+  let deadline=performance.now()+8,timerDue=deadline+24;
   while(true){
    if(captureOwn?.cancelled?.()){steps.return();return null;}
    if((result=steps.next()).done)break;
    if(performance.now()<deadline)continue;
    if(root.scheduler?.yield)await root.scheduler.yield();
-   else if(port)await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
-   else await new Promise(resolve=>setTimeout(resolve,0));
+   else if(port&&performance.now()<timerDue)await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
+   else {
+    await new Promise(resolve=>setTimeout(resolve,0));
+    timerDue=performance.now()+32;
+   }
    deadline=performance.now()+8;
   }
   return result.value;

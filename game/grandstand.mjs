@@ -1,4 +1,4 @@
-import {technicalAreas} from './technical-area.mjs?v=1';
+import {technicalAreas} from './technical-area.mjs?v=pace11-1';
 // A pair of seeded crowd atlases gives both ends
 // their own supporters without updating or drawing individual seat meshes.
 function paintTerrace(ctx, team, seed, cheering=false) {

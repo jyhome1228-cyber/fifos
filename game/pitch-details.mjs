@@ -2,7 +2,7 @@ import {netPanel,animateNet} from './goal-net.mjs?v=balance7-net1-live4';
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
-import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19-bench2-live4';
+import {buildGrandstand} from './grandstand.mjs?v=pace11-impact4-stands18-corner19-bench2-live4';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
@@ -210,8 +210,13 @@ export function buildShadows(scene,weather,poles=[]){
  const reach=night?.54:dusk?1.48*(.52+.48*clarity):.60;
  const strength=night?.56:dusk?.39+.48*clarity:.22+.78*clarity;
  const count=25*(14*(night?2:1)+9)+poles.length*(night?2:1),indices=[],geo=new T.BufferGeometry();
- const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
- const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
+ // The position and analytic shadow always change together. Interleave
+ // their seven floats so each visible range takes one GPU update. Keep
+ // the fixed goal/flag prefix out of all subsequent streaming writes.
+ const data=new Float32Array(28*count);
+ const stream=new T.InterleavedBuffer(data,7).setUsage(T.DynamicDrawUsage);
+ const pos=new T.InterleavedBufferAttribute(stream,3,0);
+ const shape=new T.InterleavedBufferAttribute(stream,4,3);
  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);
  geo.setAttribute('position',pos);geo.setAttribute('shape',shape);geo.setIndex(indices);
  const mat=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
@@ -237,10 +242,17 @@ export function buildShadows(scene,weather,poles=[]){
   const x=a.x+ah*sx,z=a.z+ah*sz;
   const dx=b.x+bh*sx-x,dz=b.z+bh*sz-z,len=Math.hypot(dx,dz);
   const ux=len>1e-5?dx/len:1,uz=len>1e-5?dz/len:0;
+  const end=len+r,extent=end/r,span=len/r,tip=alpha+contact;
+  let offset=n*28;
   for(let j=0;j<4;j++){
-   const along=j&1?len+r:-r,across=j&2?r:-r;
-   pos.setXYZ(n*4+j,x+ux*along-uz*across,.012,z+uz*along+ux*across);
-   shape.setXYZW(n*4+j,along/r,across/r,len/r,alpha+(j&1?contact:0));
+   const along=j&1?end:-r,across=j&2?r:-r;
+   data[offset++]=x+ux*along-uz*across;
+   data[offset++]=.012;
+   data[offset++]=z+uz*along+ux*across;
+   data[offset++]=j&1?extent:-1;
+   data[offset++]=j&2?1:-1;
+   data[offset++]=span;
+   data[offset++]=j&1?tip:alpha;
   }
   n++;
  }
@@ -292,9 +304,9 @@ export function buildShadows(scene,weather,poles=[]){
    geo.setDrawRange(0,n*6);
    if(n===fixed)return;
    // Only the visible part of this dynamic buffer is consumed this frame.
-   pos.clearUpdateRanges();shape.clearUpdateRanges();
-   pos.addUpdateRange(fixed*12,(n-fixed)*12);shape.addUpdateRange(fixed*16,(n-fixed)*16);
-   pos.needsUpdate=true;shape.needsUpdate=true;n=fixed;
+   stream.clearUpdateRanges();
+   stream.addUpdateRange(fixed*28,(n-fixed)*28);
+   stream.needsUpdate=true;n=fixed;
   }
  };
 }

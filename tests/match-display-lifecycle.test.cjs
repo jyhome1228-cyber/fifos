@@ -235,6 +235,8 @@ test("recover a running GPU once from the latest sample, then retain the 2D fall
  assert.equal(changes.at(-1),"waiting");assert.equal(mounts[0].view.destroyed,1);
  display.spatial(s,68,.57,true);
  const [[retry,delay]]=timers;timers.clear();assert.equal(delay,1800);retry();await settle();
+ assert.equal(mounts[0].options.retrying,false);
+ assert.equal(mounts[1].options.retrying,true);
  mounts[1].finish();await settle();assert.equal(draws.at(-1),.57);
  mounts[1].options.onError(loss);
  assert.equal(changes.at(-1),"2d");assert.equal(timers.size,0);display.destroy();

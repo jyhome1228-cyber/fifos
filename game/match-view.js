@@ -953,6 +953,31 @@
     if(deflection.bootBlock||a.trail?.shot)trail=beforeHit?a.trail:b.trail;
    }
   }
+  // A high block can be credited to the defender a few milliseconds
+  // before a snapshot. Bring the ball down to the next controlled boot
+  // sample rather than dropping it a metre in the remaining fraction.
+  // The contact and both ends are keyed to replay time, including seeks.
+  if(to.carrierId&&!setup&&!crossing&&!b.restart&&(deflection?.blocked||
+     from.carrierId===to.carrierId&&samples[i-1]?.ball?.carrierId!==to.carrierId)){
+   const block=deflection||s.fixture.report.timeline.find(e=>e.minute===minute&&e.blocked&&
+    e.blockerId===to.carrierId&&e.at*steps<=fromStep+1e-6&&e.at*steps>fromStep-stride+1e-6);
+   if(block?.blocked&&block.type==="miss"&&block.blockerId===to.carrierId&&
+      !block.bootBlock&&!block.slidingBlock&&block.end?.height>=.44*4&&q>block.at){
+    const impact=block.at*steps,first=Math.ceil((impact-1e-6)/stride);
+    const touch=samples[first],hold=samples[first+1];
+    if(touch?.ball.carrierId===block.blockerId&&hold?.ball.carrierId===block.blockerId&&
+       !touch.restart&&!hold.restart&&!touch.ball.height&&!hold.ball.height&&
+       samples[first-1]?.ball?.carrierId!==block.blockerId&&
+       touch.step-impact<1.4&&at<hold.step){
+     const span=(hold.step-impact)*.1,u=(at-impact)*.1/span;
+     ball.x=lerp(block.end.x,hold.ball.x,u);
+     ball.y=lerp(block.end.y,hold.ball.y,u);
+     // The cue is stored at four times the height in metres.
+     ball.height=(1-u)*(block.end.height+Math.min(block.end.height,19.6*span*span)*u);
+     ball.carrierId=null;trail=null;
+    }
+   }
+  }
   // A second touch is a change of possession, not a second save event.
   // Route both views through the actual point where the gloves close.
   const cue=b.scoop?b:a.scoop?a:samples[i+2];
