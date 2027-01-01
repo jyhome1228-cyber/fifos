@@ -190,8 +190,12 @@ try {
     assert.equal(game.wrongView,0);
     assert.equal(game.loss,0);
     assert.ok(game.lateDraws>0&&game.lateMs>0);
+    assert.equal(game.inputs,6);
     assert.equal(game.timings.length,game.inputs);
-    assert.ok(game.orders>0&&game.inputs>=game.orders);
+    assert.equal(game.orders,game.inputs);
+    for(const {adopt,done} of game.timings){
+      assert.ok(Number.isFinite(adopt)&&Number.isFinite(done)&&adopt>=0&&done>=adopt);
+    }
     assert.deepEqual(result.errors,[]);
     assert.ok((await page.evaluate(ledger)).some(a=>JSON.stringify(a)===JSON.stringify(game.fixture)));
     const dismiss='#crown-show[open] [data-end-show]:visible';

@@ -72,6 +72,15 @@ self.onmessage=({data})=>{
   }
   if(progress)self.postMessage({progress});
  }
+ // Only report liveness after a simulation step actually returned.
+ // The clock never advances gameplay and no partial result is published.
+ const watch=data.heartbeat&&typeof performance!=="undefined";
+ let lastSignal=watch?performance.now():0;
+ function signal(){
+  if(!watch)return;
+  const now=performance.now();
+  if(now-lastSignal>=900){lastSignal=now;self.postMessage({computing:true});}
+ }
  // Yield only during speculative work. This lets a real command cancel
  // the wrong future without retiring the worker or losing its checkpoints.
  if(data.previewId){
@@ -83,10 +92,18 @@ self.onmessage=({data})=>{
    do{
     const next=steps.next();
     if(next.done){forecast=null;finish(next.value);return;}
+    signal();
    }while(performance.now()<until);
    task.timer=setTimeout(slice,0);
   }
   slice();
+ }else if(watch){
+  const steps=FIFOSAI.orderSteps(data,emit);
+  for(;;){
+   const next=steps.next();
+   if(next.done){finish(next.value);break;}
+   signal();
+  }
  }else finish(FIFOSAI.simulateOrder(data,emit));
  function finish({run,seed,segments}){
   emit(run.frames);

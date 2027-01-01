@@ -179,7 +179,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=live07-pacing8b-motion6-24-story16-quick16-orders5-contact",source));
+   worker=new Worker(new URL("order-worker.js?v=live07b-pacing8b-motion6-24-story16-quick16-orders5-contact",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -292,7 +292,14 @@
    // A single 90-minute structured clone used to block input while the
    // browser reconstructed thousands of samples at once. Admit only
    // contiguous chunks and keep the previous replay live until commit.
-   let timer=setTimeout(fail,12000),cursor=played;
+   // Measure inactivity, not full-match compute time. An unresponsive
+   // forecast must not occupy the command queue for another 12 seconds.
+   let timer,cursor=played,aborting=false;
+   const activity=()=>{
+    if(aborting)return;
+    clearTimeout(timer);timer=setTimeout(fail,4000);
+   };
+   activity();
    const restored=[];
    let prefixSnapshot;
    const validPrefix=result=>{
@@ -309,11 +316,12 @@
       finishOrderTask();
       reject(Error("Superseded forecast"));return;
      }
+     if(data.computing===true){activity();return;}
      if(data.batch){
       if(data.start!==cursor||!data.batch.length||cursor+data.batch.length>previous.length)return fail();
       for(const minute of data.batch)stageOrderMinute(restored,cursor++,minute);
       // The next checkpoint can still be computing after an early batch.
-      clearTimeout(timer);timer=setTimeout(fail,12000);
+      activity();
       return;
      }
      if(data.progress){
@@ -359,9 +367,14 @@
    try{
     if(preview){
      const owner=worker,id=preview.id=++previewId;
-     preview.abort=()=>{if(!settled&&owner===worker)owner.postMessage({abortPreview:id});};
+     preview.abort=()=>{
+      if(settled||aborting||owner!==worker)return;
+      aborting=true;
+      clearTimeout(timer);timer=setTimeout(fail,1200);
+      try{owner.postMessage({abortPreview:id});}catch{fail();}
+     };
     }
-    worker.postMessage({args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,cacheKey,prefix:prior?.actions.length,previewId:preview?.id,seed:prior?.seed,progress:typeof onProgress==="function"});
+    worker.postMessage({heartbeat:true,args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,cacheKey,prefix:prior?.actions.length,previewId:preview?.id,seed:prior?.seed,progress:typeof onProgress==="function"});
    }catch{fail();}
   });
  }

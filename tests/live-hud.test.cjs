@@ -8,7 +8,7 @@ test("selecting the current tactic leaves cached feedback intact and a pending c
  const ctx=vm.createContext({liveSession:session,state:{page:"live"},window:{requestAnimationFrame(){},performance:{now(){}}},
   el:{querySelector:s=>s===".live-command-feedback"?feedback:null},stopLiveTimer(){},renderLive(){},
   details:{normalize:d=>d},live:{setTactics:()=>session}});
- vm.runInContext(section("async function handleLive(","function showPostmatch("),ctx);
+ vm.runInContext(section("const pendingReplacements=","// A manual change can leave")+section("async function handleLive(","function showPostmatch("),ctx);
  await ctx.handleLive({dataset:{liveTactic:"balanced"}});
  assert.equal(feedback.textContent,"ready");
  assert.equal(session.spatialHTML["broadcast-command"],"cached");
