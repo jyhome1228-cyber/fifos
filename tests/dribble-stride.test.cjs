@@ -157,3 +157,35 @@ for(const dir of [1,-1])test('finishing approach '+dir+' sets up the preferred b
  assert.ok(left<-.1&&right>.1&&Math.abs(left+right)<.01);
  assert.ok(approach('R',75)<right-.04);
 });
+
+test('touch preparation stays inside one uninterrupted possession on seek',()=>{
+ const {w,carrier}=setup(1),report=run(w);
+ const session={frames:report.frames,fixture:{report},ownHome:true};
+ const frames=report.frames[0].map(f=>({...f,players:f.players.map(p=>({...p}))})),id=carrier.id;
+ session.frames=[frames];
+ const read=t=>point(FIFOSPitch.spatialFrame(session,1,t/5,{}),id).carryCue?.beat;
+ // Record the final tap on an intermediate tick, not the following
+ // sample. A newer touch at the start of the chase must not replace it.
+ for(const f of frames.slice(0,6))delete point(f,id).duel;
+ frames[1].mid={...frames[1].ball,tap:-1};
+ frames[2].tap=1;
+ point(frames[2],id).duel={kind:'burst',lean:0,knockDuration:.8,knockAge:0};
+ const before=structuredClone(frames);
+ const cue=read(.05);
+ assert.equal(cue.foot,1);
+ assert.ok(Math.abs(cue.age+.35)<1e-8);
+ assert.ok(Math.abs(read(.32).until-.035)<1e-8);
+ assert.equal(read(.41).foot,1);
+ assert.equal(read(.59),undefined);
+ assert.deepEqual(read(.05),cue);
+ assert.deepEqual(frames,before);
+ frames[1].ball.carrierId='turnover';
+ assert.equal(read(.05),undefined);
+ frames[1].ball.carrierId=id;
+ point(frames[2],id).duel={kind:'feint',shoulder:true,exit:1,age:0,rate:.8,lean:0};
+ const cut=read(.13);
+ assert.equal(cut.foot,-1);
+ assert.ok(Math.abs(cut.until-(.27+.3/.8))<1e-8);
+ frames[2].trail={};
+ assert.equal(read(.05),undefined);
+});

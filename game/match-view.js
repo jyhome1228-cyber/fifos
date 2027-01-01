@@ -715,6 +715,39 @@
  }
  // Recover the nearest real boot impulse, including touches either side
  // of a minute boundary. Never preview a different player's possession.
+ // Give the swing a step to arrive at a recorded push. Only read contiguous
+ // samples for this runner. A restart or new possession ends the preview.
+ function carryBeat(samples,i,at,index,id){
+  for(let j=i;j<=i+4;j++){
+   const f=samples[j];
+   if(!f||f.ball.carrierId!==id||f.restart||f.trail)return;
+   const runner=f.players[index];
+   if(runner?.id!==id)return;
+   const move=runner.duel;
+   if(!move)continue;
+   const elapsed=(at-f.step)*.1;
+   if(move.shoulder&&move.exit&&move.rate>0){
+    // The cut uses a normalised move clock. The inside shoulder
+    // commits before the opposite foot can play the ball out.
+    const age=move.age+elapsed*move.rate;
+    if(age<.55&&age>=-.42)
+     return {cut:true,age,foot:-move.exit,until:(.30-age)/move.rate};
+   }
+   if(!move.knockDuration)continue;
+   const age=move.knockAge+elapsed;
+   if(age<-.68||age>.16)return;
+   // A push can begin between two samples. Read the last controlling
+   // boot once in engine coordinates, then convert to rig convention.
+   const start=Math.round(f.step-10*move.knockAge);
+   for(let k=j;k>=Math.max(0,j-3);k--){
+    const prev=samples[k];
+    if(prev.ball.carrierId!==id||prev.restart||prev.trail||prev.step<start-4)break;
+    const foot=prev.step+1<start&&prev.mid?.tap||prev.step<start&&prev.tap;
+    if(foot)return {age,foot:-foot,until:-age-.045};
+   }
+   return;
+  }
+ }
  function carryTap(s,minute,i,at,id,model){
   const frames=s.frames[minute-1];
   let nearest,skip=0;
@@ -871,6 +904,8 @@
     const more=q?.id===p.id&&after.ball.carrierId===p.id&&!after.restart&&!after.trail;
     const ahead=more?q:p;
     carryCue={vx:105*lerp(p.vx||0,ahead.vx||0,movement),vz:68*lerp(p.vy||0,ahead.vy||0,movement)};
+    const beat=carryBeat(samples,i,at,index,p.id);
+    if(beat)carryCue.beat=beat;
    }
    return {...p,duel,carryCue,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
     x:stridePosition(start.x,end.x,from.vx,p.vx,movement,seconds),

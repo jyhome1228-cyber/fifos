@@ -1218,7 +1218,10 @@
    if(row.active&&receiving)row.receiving=true;
    rows.push(row);
   }
-  if(recentPositions.size>=4)recentPositions.delete(recentPositions.keys().next().value);
+  // A dribble preview can read the current packet and the next four.
+  // Keep that window resident across redraws instead of decoding 22
+  // players again on every call while the ball stays with one runner.
+  if(recentPositions.size>=5)recentPositions.delete(recentPositions.keys().next().value);
   recentPositions.set(packet,rows);
   return rows;
  }

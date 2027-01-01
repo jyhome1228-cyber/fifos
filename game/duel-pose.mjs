@@ -150,8 +150,9 @@ export function recoveryPose(slot,cue,heading){
  const approach=T.MathUtils.clamp(-(cue.vx||0)*(cue.dir||0)/6,0,1);
  const stop=.13+.04*lateral+.025*stagger;
  const plant=smooth(pre?-.16:0,stop,t)*(1-smooth(stop,.39,t));
- const look=smooth(.015,.17,t)*(1-smooth(.29,.54,t));
- const turn=smooth(.09,stop+.17,t)*(1-smooth(.36,.59,t));
+ const wrongFoot=cue.decoy==='bodyFeint';
+ const look=smooth(wrongFoot?-.035:.015,wrongFoot?.118:.17,t)*(1-smooth(.29,.54,t));
+ const turn=smooth(wrongFoot?.125:.09,stop+.17,t)*(1-smooth(.36,.59,t));
  const drive=smooth(stop,.40,t)*(1-smooth(.41,.62,t));
  // Keep the direction continuous as the defender turns side-on.
  const side=-cue.exit*Math.sin(heading);
@@ -174,7 +175,10 @@ export function recoveryPose(slot,cue,heading){
  arm(left,elbowL,1,side,strain,reach);
  arm(right,elbowR,-1,side,strain,reach);
  const load=plant*(.54+.46*strain);
- return {drop:load*(.065+.019*stagger+.013*sold)+.019*drive,
+ // Only a marker who actually took the dummy has to push back from
+ // that lane. Fade the pin when side-on, before the hips turn through.
+ const pin=wrongFoot?smooth(-.115,.058,t)*(1-smooth(.121,.256,t))*smooth(.22,.76,Math.abs(side)):0;
+ return {plantSide:pin?-Math.sign(side):0,plant:pin,drop:load*(.065+.019*stagger+.013*sold)+.019*drive,
   lateral:side*(.037*drive-(.066+.024*sold)*load),step:(.092+.023*sold)*load+.063*drive};
 }
 

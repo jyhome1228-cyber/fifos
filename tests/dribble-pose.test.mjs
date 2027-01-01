@@ -1,4 +1,4 @@
-import {advanceRun,carryTouch,carryPlant} from '../game/match-3d.mjs';
+import {advanceRun,carryTouch,carryPlant,approachBeat,carryContact} from '../game/match-3d.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -363,4 +363,41 @@ test('acceleration loads the front of the stride and braking lowers the hips int
  assert.ok(sample().drop>.05);
  for(let i=0;i<60;i++)sample();
  assert.ok(sample().drop<.001);
+});
+
+test('a quick gather keeps forward cadence at low refresh and leaves the free roll alone',()=>{
+ for(const foot of [-1,1])for(const cut of [false,true]){
+  const beat={foot,cut,until:.45};
+  for(const hz of [15,30,60,120])for(let i=0;i<16;i++){
+   const dt=1/hz,prev=i/16,next=(prev+1.7*dt)%1;
+   assert.equal(approachBeat(next,prev,0,beat),next);
+   assert.equal(approachBeat(next,prev,.5,beat),next);
+   const delta=(1+approachBeat(next,prev,dt,beat)-prev)%1;
+   assert.ok(delta>dt&&delta<2.7*dt);
+  }
+  const contact=age=>{
+   const ball={x:3,y:.13,z:-1,touchWeight:0};
+   carryContact(ball,{age,cut,foot},.9);
+   assert.deepEqual([ball.x,ball.y,ball.z],[3,.13,-1]);
+   return ball;
+  };
+  const hit=contact(cut?.30:-.05);
+  assert.equal(hit.touchFoot,foot);
+  assert.equal(hit.touchWeight,.9);
+  assert.equal(hit.outside,cut?1:0);
+  assert.equal(contact(cut?.49:.12).touchWeight,0);
+ }
+});
+
+test('only a sold body feint pins the marker on the dummy side before turning',()=>{
+ for(const exit of [-1,1]){
+  const cue={kind:'stumble',duration:.62,pre:.16,exit,load:.88,age:.075};
+  const face=-Math.PI/2;
+  assert.ok(!recoveryPose(slot,cue,face).plant);
+  const commit=recoveryPose(slot,{...cue,decoy:'bodyFeint'},face);
+  assert.equal(commit.plant,1);
+  assert.equal(commit.plantSide,-exit);
+  assert.equal(recoveryPose(slot,{...cue,decoy:'bodyFeint',age:.39},face).plant,0);
+  resetDuel(slot);
+ }
 });

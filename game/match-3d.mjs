@@ -1,12 +1,12 @@
 import {applyTechnique,resetTechnique} from './keeper-technique.mjs?v=motion11-motion10-motion9-gk8-gk7';
 import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-skills50r2-1';
-import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=carry9-skills50r2-1';
+import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=rhythm3-carry9-skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {runLoad as sampleRun,runPose,resetRunPose} from './run-balance.mjs?v=2';
 import {gatherStride,touchdown} from './plant-step.mjs?v=1';
 import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=plant1-side1b';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=rhythm3-run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch,runningPass,trapTime,trapWeight,meetInstep} from './receive-pose.mjs?v=setplay5-balltouch2-flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live07-live6-motion10-fit3-approved-head1-shirt5-fe5';
 import {selectFace,loadFace} from './face-library.mjs?v=f50d';
@@ -26,7 +26,7 @@ import {strikePose,resetStrike} from './strike-pose.mjs?v=plant1-carry9-motion7-
 import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v=foul-contact15-carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=live07-pose7-outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
-import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
+import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=rhythm3-duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=live07-carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8-pad9-flex10';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=live07-smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=setplay5-flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
@@ -682,6 +682,38 @@ export function carryFootPhase(phase,previous,dt,tap){
  const gain=dt/(dt-tap.age)*(1-smooth(.16,.38,Math.abs(error)));
  return (phase+clamp(error*gain,-step*.38,Math.min(.45-step,step*.38))+1)%1;
 }
+// Fit the next free swing to the run-up. Keep the distance clock and
+// modify only this frame's increment, including across the phase seam.
+export function approachBeat(phase,previous,dt,beat){
+ if(!beat||!(dt>0&&dt<=.14)||beat.until<0||beat.until>.68)return phase;
+ const step=(phase-previous+1)%1;
+ if(step<1e-6||step>=.45)return phase;
+ const {until,foot,cut}=beat;
+ const rate=step/dt;
+ // The final short steps accelerate into a knock-on, but check
+ // slightly before a side cut. Converge to measured cadence at impact.
+ const forecast=rate+smooth(0,.4,until)*((cut?1.43:1.69)-rate)*.72;
+ const target=(foot>0?.88:.38)-(cut?.061:0)-until*forecast;
+ let error=target-phase-Math.round(target-phase);
+ // If a long check would freeze a leg in mid-air, use a quicker
+ // gathering step instead. Choose while there is still time for it.
+ if(cut&&until>.34&&error<-.34)error+=1;
+ const adjust=error*dt/(Math.max(.075,until)+dt)*1.65;
+ return (phase+clamp(adjust,-step*.33,Math.min(.45-step,step*.55))+1)%1;
+}
+
+// A short tap feeds one continuous sweep into open space. Leave the
+// airborne / coasting ball alone. The cut clock is normalised to the duel.
+export function carryContact(ball,beat,weight){
+ const {age,cut,foot}=beat;
+ const reach=cut?smooth(.156,.285,age)*(1-smooth(.317,.43,age)):
+  smooth(-.23,-.098,age)*(1-smooth(.004,.086,age));
+ if(!reach)return;
+ const lastTap=ball.touchFoot===foot&&age<-.1?ball.touchWeight:0;
+ ball.touchFoot=foot;
+ ball.touchWeight=Math.max(lastTap,weight*reach);
+ ball.outside=cut?reach:0;
+}
 export function carryTouch(p,players,heading,phase,speed,scale=1,radius=.14,tap=null){
  const sin=Math.sin(heading),cos=Math.cos(heading);
  const skill=clamp(((p.profile?.stats?.dribbling??p.profile?.overall??65)-50)/49,0,1);
@@ -796,8 +828,8 @@ export function carryBalance(slot,cue,dt,reset=false){
 // move. A longer knock-on has its own clock and returns to a neutral stride.
 export function carryPlant(duel,weight=1){
  const drop=duel?.kind==="feint"&&duel.shoulder;
- const load=drop?weight*smooth(.015,.155,duel.age)*(1-smooth(.205,.375,duel.age)):0;
- const push=drop?weight*smooth(.19,.39,duel.age)*(1-smooth(.42,.66,duel.age)):0;
+ const load=drop?weight*smooth(.027,.161,duel.age)*(1-smooth(.195,.35,duel.age)):0;
+ const push=drop?weight*smooth(.212,.414,duel.age)*(1-smooth(.45,.70,duel.age)):0;
  // The hips lead a long touch. Unload just before the boot gathers
  // the next one, even when a defender cuts the chase short.
  const duration=duel?.knockDuration;
@@ -806,17 +838,21 @@ export function carryPlant(duel,weight=1){
  if(load+push+chase<.001)return null;
  // Keep the dummy foot loaded until the hips start to reverse. Unpin
  // before the real change of direction so the knee can drive through.
- const plant=drop?weight*smooth(0,.128,duel.age)*(1-smooth(.173,.317,duel.age)):0;
+ const plant=drop?weight*smooth(.036,.128,duel.age)*(1-smooth(.196,.302,duel.age)):0;
  return {load,push,chase,plant,plantSide:plant?Math.sign(duel.exit):0,
-  lateral:(duel.exit||0)*(.075*load-.052*push),
-  drop:.072*load+.027*push+.014*chase,forward:.039*chase+.046*push-.031*load,step:.039*load};
+  lateral:(duel.exit||0)*(.091*load-.061*push),
+  drop:.082*load+.034*push+.014*chase,forward:.039*chase+.055*push-.024*load,step:.035*load};
 }
 
 // Long touches open the stride after the instep releases the ball.
 // Close control keeps quicker steps. Both are measured in pitch metres.
 export function carryStride(speed,duel,turn=0){
  const pace=smooth(3.2,6.25,speed)*(1-clamp(turn,0,1));
- if(!pace||duel?.kind==='shield'||duel?.kind==='feint')return 0;
+ if(!pace||duel?.kind==='shield')return 0;
+ if(duel?.kind==='feint'){
+  if(!duel.shoulder)return 0;
+  return pace*(-.11*(1-smooth(.15,.34,duel.age))+.064*smooth(.29,.50,duel.age)*(1-smooth(.55,.87,duel.age)));
+ }
  if(!duel?.knockDuration)return -.048*pace;
  const t=duel.knockAge,end=duel.knockDuration;
  // One compact step after contact, open up in the chase and gather
@@ -2889,7 +2925,7 @@ function applyConstants(avatar,constants){
    const radius=ballRadius(mode,projectedHeight/(1.79*Math.max(1,ballDepth)));
    displayBall.set(b.worldX,visibleBallY(b.worldY,radius,model.turfBlend),b.worldZ);
    const supplyVisibility=supply.update(model,clock,displayBall,radius);
-   displayBall.touchWeight=displayBall.touchFoot=displayBall.touchPhase=displayBall.push=0;
+   displayBall.touchWeight=displayBall.touchFoot=displayBall.touchPhase=displayBall.push=displayBall.outside=0;
    let onGlove=false;
    // Slot numbers are dense and fixed, including the three officials.
    // Clear empty slots too, so a dismissal cannot leave an old runner.
@@ -3144,8 +3180,14 @@ function applyConstants(avatar,constants){
     const stepOut=keeperChase&&keeperChase.age>keeperChase.plant&&(!keeper||keeper.parry||keeper.seconds<0);
     advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim&&!stepOut,load,p.id===b.carrierId&&!keeper&&!model.restart,guard,p.duel,
      !official&&p.row&&!keeper&&!model.restart&&!scorer&&!leaping&&!tackling&&!falling&&!release&&!options.medical);
-    const tap=p.id===b.carrierId&&!keeper&&!model.restart&&!release&&!p.duel&&model.carryTap;
-    if(tap&&!fresh&&!sameClock)slot.phase=carryFootPhase(slot.phase,beforeStride,physicsDt,tap);
+    const tapping=p.id===b.carrierId&&!keeper&&!model.restart&&!release&&
+     (!p.duel||p.duel.kind==='burst'||p.duel.shoulder);
+    const tap=tapping&&model.carryTap;
+    const beat=tapping&&p.carryCue?.beat;
+    if(!fresh&&!sameClock){
+     if(beat)slot.phase=approachBeat(slot.phase,beforeStride,physicsDt,beat);
+     else if(tap)slot.phase=carryFootPhase(slot.phase,beforeStride,physicsDt,tap);
+    }
     if(keeper?.claim){
      if(keeper.seconds>=-.27)slot.heading=keeper.yaw;
      slot.open=0;
@@ -3330,7 +3372,8 @@ function applyConstants(avatar,constants){
     // Use the same normalised clock as the engine's touch, never wall time.
     const strideLoad=duel?carryPlant(duel,carryWeight):null;
     const loadDrop=strideLoad?.load||0,pushDrop=strideLoad?.push||0;
-    const shoulderStep=loadDrop+pushDrop>.001;
+    const glance=drop?carryWeight*smooth(0,.086,duel.age)*(1-smooth(.106,.212,duel.age)):0;
+    const shoulderStep=loadDrop+pushDrop+glance>.001;
     const burst=duel?.burstAge??-1;
     const runLoad=smooth(1.2,6.5,p.speed);
     const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.65,burst))*carryWeight;
@@ -3345,6 +3388,12 @@ function applyConstants(avatar,constants){
       const lateral=sx*Math.cos(poseHeading)-sz*Math.sin(poseHeading);
       brace-=.095*clamp(lateral,-1,1)*(1-smooth(1.1,1.95,gap));
      }
+    }
+    // Once past the marker the run opens onto the exit. Do not
+    // lean back into the dummy to shield against a defender behind us.
+    if(drop){
+     const clear=smooth(.24,.55,duel.age)*(1-smooth(.75,.98,duel.age));
+     brace+=(.055*duel.exit-brace)*clear;
     }
     slot.lean=(slot.lean||0)+(clamp(brace,-.16,.16)-(slot.lean||0))*easePose;
     slot.id=p.id;slot.x=p.worldX;slot.z=p.worldZ;
@@ -3487,7 +3536,7 @@ function applyConstants(avatar,constants){
     const evade=challenge?.victim===p.id&&!keeper&&!scorer&&!model.restart&&
      !leaping&&!bracing&&!p.knees&&!falling&&!options.medical&&(p.id===b.carrierId||strike)?
      escapeStep(challenge,strike?1-smooth(-.21,-.04,age):1,p.dir):null;
-    let torsoRoll=keeper?.roll??(slot.lean-.081*slot.markYaw-kickSide*(.085*plant+.042*loadLeg)+.09*arc*(duel?.exit||0)+(drop?-.065:.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+kickSide*(.052*swingLeg-.22*highBoot)+regain+.115*wrap);
+    let torsoRoll=keeper?.roll??(slot.lean-.081*slot.markYaw-kickSide*(.085*plant+.042*loadLeg)+.09*arc*(duel?.exit||0)+(drop?-.085:.125-.028*runLoad)*fake-(drop?0:.05+.034*runLoad)*rush*(duel?.exit||0)+kickSide*(.052*swingLeg-.22*highBoot)+regain+.115*wrap);
     if(evade){
      torsoRoll-=evade.lean;
      torsoYaw+=evade.turn;
@@ -3696,10 +3745,10 @@ function applyConstants(avatar,constants){
     // Layer movement before gaze and contact rigs so a head turn cannot
     // disable ground support. Release smoothly into the next kick.
     const running=freeRun&&canScan&&!sliding&&!p.knees&&!p.receiving&&!race&&!exitTurn&&!breaking&&!receiving&&
-     !duel&&!evade&&!trap&&!instepCue&&!options.medical&&jockey<.02;
+     (!duel||drop||duel.kind==='burst'&&duel.knockDuration)&&!evade&&!trap&&!instepCue&&!options.medical&&jockey<.02;
     const incoming=runIn&&driving&&!duel&&!p.receiving&&!bracing&&!instepCue&&!evade&&!trap&&
      !options.medical&&!official&&release.age<-.405;
-    const amount=running?1:incoming?1-smooth(-.59,-.405,release.age):0;
+    const amount=running?1-.66*Math.max(loadDrop,pushDrop,chaseTouch):incoming?1-smooth(-.59,-.405,release.age):0;
     const strideState=amount?sampleRun(slot,sameClock?0:physicsDt,fresh||!slot.ran,yawRate,vx,vz):null;
     slot.ran=amount>0;
     if(strideState&&(strideState.effort>.003||slot.runSpeed>.25||strideState.stop>.005))
@@ -3872,18 +3921,18 @@ function applyConstants(avatar,constants){
       // Pitch +Z is local -X when facing +X. The supporting foot on the
       // fake side takes the load as the opposite boot turns into the gap.
       const lean=sign*(loadDrop-.78*pushDrop);
-      const glance=sign*carryWeight*smooth(0,.09,duel.age)*(1-smooth(.11,.25,duel.age));
-      const lookOut=sign*carryWeight*smooth(.13,.265,duel.age)*(1-smooth(.36,.61,duel.age));
+      // Check the way out while the hips still load the dummy leg.
+      const lookOut=sign*carryWeight*smooth(.134,.264,duel.age)*(1-smooth(.356,.58,duel.age));
       joints[8][0].rotateZ(-.133*lean);
       joints[8][0].rotateX(.084*loadDrop+.044*pushDrop);
       joints[9][0].rotateZ(-.105*lean);
-      joints[9][0].rotateY(.19*lean+.062*glance);
+      joints[9][0].rotateY(.18*lean+.074*sign*glance);
       joints[10][0].rotateZ(.172*lean);
-      joints[10][0].rotateY(.155*glance-.226*lookOut);
+      joints[10][0].rotateY(.29*sign*glance-.34*lookOut);
       joints[3-k][0].rotateZ(-.14*sign*loadDrop);
       joints[3-k][0].rotateX(-.14*loadDrop);
       joints[4-k][0].rotateX(.22*loadDrop);
-      joints[k+2][0].rotateY(-.24*sign*pushDrop);
+      joints[k+2][0].rotateY(-.18*sign*pushDrop);
       // The far arm counters the planted leg; reverse on the exit.
       joints[6][0].rotateZ(-.16*loadDrop-.152*Math.max(0,lean));
       joints[7][0].rotateZ(.16*loadDrop+.152*Math.max(0,-lean));
@@ -3902,7 +3951,7 @@ function applyConstants(avatar,constants){
       joints[7][0].rotateZ(.12*Math.abs(leave));
      }
      const sweep=arc*Math.cos(Math.PI*circle)*(1.13-.23*runLoad);
-     const transfer=carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
+     const transfer=drop?0:carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
      const cross=arc*smooth(.24,.66,circle);
      const driveOff=carryWeight*smooth(0,.115,burst)*(1-smooth(.115,.33,burst))*(.76+.24*runLoad);
      joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
@@ -3921,7 +3970,7 @@ function applyConstants(avatar,constants){
      joints[9][0].rotateY(.083*swing);
      joints[10][0].rotateY(-.064*swing);
      joints[10][0].rotateX(-.065*sprint);
-     const pump=.13*fake+sign*.12*transfer+.24*swing+sign*.22*arc;
+     const pump=.13*fake+sign*.12*transfer+.19*swing+sign*.22*arc;
      joints[6][0].rotateX(pump);
      joints[7][0].rotateX(-pump);
     }
@@ -3959,6 +4008,8 @@ function applyConstants(avatar,constants){
      displayBall.touchFoot=touch.touchFoot;
      displayBall.touchPhase=touch.touchPhase;
      displayBall.touchWeight=touch.touchWeight*receive*approach*(tap?1:1-(b.coast||0));
+     if(drop&&!tap)displayBall.touchWeight=0;
+     if(beat)carryContact(displayBall,beat,receive*approach);
      displayBall.push=touch.push;
      if(driving&&duel?.knockDuration&&duel.knockAge>=0){
       const age=duel.knockAge;

@@ -127,11 +127,11 @@ export function skillDribblePose(slot,cue,p,scale,displayBall){
   case 'bodyFeint':
    // Existing shoulder dip and leg IK handle the plant. Disguise the
    // exit with the eyes and open the opposite forearm for balance.
-   head.rotateY(sign*(.19*pulse(0,.115,.28,t)-.22*leave));
+   if(!p.duel?.shoulder)head.rotateY(sign*(.19*pulse(0,.115,.28,t)-.22*leave));
    (sign>0?elbowR:elbowL).rotateX(.29*plant);
    (sign>0?elbowL:elbowR).rotateX(.21*leave);
-   bank=-.073*(plant-leave);twist=.095*plant-.14*leave;
-   spread=.14*plant+.08*leave;pump=.24*(plant-leave);
+   bank=-.053*(plant-leave);twist=.064*plant-.107*leave;
+   spread=.14*plant+.08*leave;pump=.19*(plant-leave);
    break;
   case 'feint':
    // The live stepover already describes the high sweeping boot.
@@ -155,8 +155,10 @@ export function skillDribblePose(slot,cue,p,scale,displayBall){
    head.rotateY(-sign*.46*weight);
    break;
   case 'sprint':
-   fold=.135*weight;
-   pump=.32*weight*Math.sin(2*Math.PI*(slot.phase||0));
+   // The first drive and arm swing already come from the running pose.
+   // Add effort at the elbows without pitching forward a second time.
+   fold=.068*weight;
+   pump=.18*weight*Math.sin(2*Math.PI*(slot.phase||0));
    elbowR.rotateX(-.16*weight);elbowL.rotateX(-.16*weight);
    break;
   case 'touch':{

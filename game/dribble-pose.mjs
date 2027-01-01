@@ -19,7 +19,7 @@ function bind(slot){
   const foot=slot.avatar.getObjectByName(sign===1?'footL':'footR');
   const knee=foot.parent,hip=knee.parent;
   return {sign,hip,knee,foot,a:knee.position.length(),b:foot.position.length(),
-   savedHip:Q(),savedKnee:Q(),savedFoot:Q(),pin:V(),heading:Q(),active:false,pinned:false,shuffleSet:false};
+   savedHip:Q(),savedKnee:Q(),savedFoot:Q(),pin:V(),heading:Q(),active:false,pinned:false,arrival:V(),landing:false,shuffleSet:false};
  });
  return slot.dribbleRig={legs,scale:0,pelvis:legs[0].hip.parent,savedPelvis:V(),shift:V(),shifted:false};
 }
@@ -169,31 +169,59 @@ export function escapeStep(hit,weight=1,dir){
 // The decoy or evasive step can fall on the opposite half of the gait.
 // Seat the support studs first, then pivot and release them as the
 // runner moves past. The regular swing resumes without crossing the hips.
-function cutPlant(slot,leg,scale,sin,cos,amount,reset){
+function cutPlant(slot,leg,scale,sin,cos,amount,reset,pivot){
  const base=slot.root.position,side=leg.sign;
  const dx=(desired.x-base.x)/scale,dz=(desired.z-base.z)/scale;
- const x=side*T.MathUtils.clamp(side*(cos*dx-sin*dz),.17,.34);
- const z=T.MathUtils.clamp(sin*dx+cos*dz,-.16,.23);
+ const x=side*T.MathUtils.clamp(side*(cos*dx-sin*dz),pivot?.245:.17,.34);
+ const z=T.MathUtils.clamp(sin*dx+cos*dz,-.16,pivot?.285:.23);
  shufflePoint.set(base.x+scale*(cos*x+sin*z),.166*scale,base.z+scale*(cos*z-sin*x));
  if(reset||amount<.25)leg.cutSet=false;
- if(!leg.cutSet&&amount>=.25){
+ if(!leg.cutSet&&amount>=(pivot?.74:.25)){
   (leg.cutPin??=V()).copy(shufflePoint);
   leg.cutSet=true;
  }
+ shuffleHeading.setFromAxisAngle(yAxis,slot.root.rotation.y+side*.12).multiply(flat);
  if(leg.cutSet){
   const px=(leg.cutPin.x-base.x)/scale,pz=(leg.cutPin.z-base.z)/scale;
-  const hold=smooth(.04,.14,side*(cos*px-sin*pz))*(1-smooth(.29,.52,Math.hypot(px,pz)));
+  const reach=pivot?Math.abs(sin*px+cos*pz):Math.hypot(px,pz);
+  const hold=smooth(.04,.14,side*(cos*px-sin*pz))*(1-smooth(pivot?.44:.29,pivot?.75:.52,reach));
   shufflePoint.lerp(leg.cutPin,hold);
+  if(pivot){
+   // Hand the very same stud to the ordinary stance. Otherwise the
+   // plant slides forward to a second pin when the sprint clip lands.
+   leg.pin.set(side*.015,.101,.128).applyQuaternion(shuffleHeading).multiplyScalar(scale).add(leg.cutPin);
+   leg.heading.copy(shuffleHeading);
+   leg.pinned=true;
+  }
  }
- shuffleHeading.setFromAxisAngle(yAxis,slot.root.rotation.y+side*.12).multiply(flat);
  desired.lerp(shufflePoint,amount);
  target.slerp(shuffleHeading,amount);
+}
+
+// Player 03: toe, instep and heel relative to the ankle. Test the final
+// rotated boot, including during a transfer across the front of the ball.
+// Draw it back along the approach so the correction cannot flip sides as
+// the boot crosses the centre. Weight-bearing studs stay in their pin.
+const bootProfile=[[.188,-.009,.054],[.137,.046,.060],[.083,.082,.059]];
+function clearBall(ball,radius,leg,scale,sin,cos,free){
+ let retreat=0;
+ for(const [y,z,r] of bootProfile){
+  offset.set(.007*leg.sign,y,z).applyQuaternion(target).multiplyScalar(scale).add(desired).sub(ball);
+  const side=cos*offset.x-sin*offset.z,along=sin*offset.x+cos*offset.z;
+  const inside=(radius+r*scale)**2-offset.y**2-side**2;
+  if(inside>along*along){
+   const margin=Math.sqrt(inside);
+   retreat=Math.max(retreat,(along+margin)*(1-smooth(0,margin,along)));
+  }
+ }
+ const back=Math.min(.24*scale,retreat)*free;
+ desired.x-=sin*back;desired.z-=cos*back;
 }
 
 export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,carry=1}){
  if(!enabled||slot.runSpeed<.38&&!brace){
   const rig=slot.dribbleRig;
-  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=leg.shuffleSet=leg.cutSet=false;}
+  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.landing=leg.pinned=leg.shuffleSet=leg.cutSet=false;}
   return false;
  }
  const rig=slot.dribbleRig||bind(slot);
@@ -206,6 +234,10 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
  const lift=.57-.22*jog-.075*sprint;
  const motion=carry*smooth(.38,.86,slot.runSpeed);
  const sin=Math.sin(slot.root.rotation.y),cos=Math.cos(slot.root.rotation.y);
+ // A receipt can cross underneath the hips. Do not retract a foot
+ // already beyond the ball to chase a backwards contact.
+ const ahead=ball?(ball.x-slot.root.position.x)*sin+(ball.z-slot.root.position.z)*cos:0;
+ const playable=ball?smooth(.058*scale,.247*scale,ahead):0;
  const jockey=brace?.jockey?.weight>0&&brace.jockey;
  // A checked stride drops the hips without dragging the studs. Solve both
  // ankles against the unshifted gait, even if the runner has just stopped.
@@ -223,11 +255,13 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
   if(!jockey)leg.shuffleSet=false;
   const phase=(slot.phase+(leg.sign===1?0:.5))%1;
   const stance=motion*smooth(0,land,phase)*(1-smooth(roll,lift,phase));
-  const touch=ball?.touchFoot===leg.sign?(ball.touchWeight||0)*motion*smooth(.68,.84,phase)*(1-smooth(.95,1,phase)):0;
+  const touch=ball?.touchFoot===leg.sign?(ball.touchWeight||0)*motion*playable*smooth(.592,.804,phase)*(1-smooth(.954,1,phase)):0;
+  if(reset||!ball||phase>lift&&phase<.64)leg.landing=false;
   if(reset||phase>=lift||phase<land*.45)leg.pinned=false;
   // Preserve the ball's trajectory when a trailing boot brushes it.
   // Only a free swing yields. A bearing stud cannot slide sideways.
-  const avoid=ball&&!stance&&!touch&&ball.y<radius+.018;
+  const avoid=ball&&ball.y<radius+.018&&stance<1&&
+   Math.hypot(ball.x-slot.root.position.x,ball.z-slot.root.position.z)<1.10*scale;
   if(!stance&&!touch&&!avoid&&!rig.shift.lengthSq()&&!brace)continue;
   leg.foot.updateWorldMatrix(true,false);
   const matrix=leg.foot.matrixWorld;
@@ -242,6 +276,12 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
     // would sweep the heel sideways when the body changes heading.
     leg.pin.set(leg.sign*.015,.101,.128).applyMatrix4(matrix);
     if(rig.shifted)leg.pin.sub(bodyShift);
+    // Continue the adjusted swing into the new support point. The
+    // uncorrected sprint clip can land beyond the ball after a cut.
+    if(leg.landing){
+     offset.subVectors(leg.arrival,leg.pin);offset.y=0;
+     leg.pin.add(offset.clampLength(0,.28*scale));
+    }
     if(brace){
      const width=brace.step*motion*leg.sign*scale;
      leg.pin.x+=cos*width;leg.pin.z-=sin*width;
@@ -259,35 +299,26 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
    // Only a turning stance needs the extra reach. Preserve the joint
    // extension limit in solve() even when the stud must leave the ground.
    const pivot=smooth(0,.42,1-turn);
-   desired.clampLength(0,(.185+.132*pivot)*scale).multiplyScalar(weight).add(ankle);
+   const reach=leg.landing||leg.cutSet?.35:.185+.132*pivot;
+   desired.clampLength(0,reach*scale).multiplyScalar(weight).add(ankle);
    desired.y+=(.166*scale-ankle.y)*weight;
   }else if(touch){
    // Swing the instep through the back of the ball. There is no magnetic
    // pull on the recovery steps of a longer push into open space.
-   const gap=radius+.078*scale;
-   target.setFromAxisAngle(yAxis,slot.root.rotation.y+leg.sign*.105)
+   const outside=ball.outside||0;
+   const gap=radius+(.078-.03*outside)*scale;
+   const side=.052*outside*scale*leg.sign;
+   target.setFromAxisAngle(yAxis,slot.root.rotation.y+leg.sign*(.105+.19*outside))
     .multiply(rotation.setFromAxisAngle(xAxis,2.34+.065*(ball.push||0)));
    target.copy(boot.slerp(target,touch));
-   offset.set(0,.19,.035).applyQuaternion(target).multiplyScalar(scale);
-   desired.set(ball.x-sin*gap,ball.y*.67,ball.z-cos*gap).sub(offset);
+   offset.set(.007*leg.sign*outside,.19,.035-.044*outside).applyQuaternion(target).multiplyScalar(scale);
+   desired.set(ball.x-sin*gap-cos*side,ball.y*(.67+.11*outside),ball.z-cos*gap+sin*side).sub(offset);
    desired.y=Math.max(.19*scale,desired.y);
-   desired.sub(ankle).clampLength(0,.16*scale).multiplyScalar(touch).add(ankle);
+   desired.sub(ankle).clampLength(0,.242*scale).multiplyScalar(touch).add(ankle);
   }else{
    leg.pinned=false;
    desired.copy(ankle);target.copy(boot);
-   if(avoid){
-    offset.set(0,.19,.035).applyMatrix4(matrix);
-    const dx=offset.x-ball.x,dz=offset.z-ball.z,h=offset.y-ball.y;
-    const distance=Math.hypot(dx,dz);
-    const space=Math.sqrt(Math.max(0,(radius+.072*scale)**2-h*h));
-    if(distance<space){
-     // Draw the ankle back and a little outwards with a bounded
-     // correction. Do not knock the ball ahead a second time.
-     const x=dx-.028*sin+.014*leg.sign*cos,z=dz-.028*cos-.014*leg.sign*sin;
-     const amount=Math.min(.065*scale,space-distance)*motion/Math.max(.012,Math.hypot(x,z));
-     desired.x+=amount*x;desired.z+=amount*z;
-    }else if(!rig.shift.lengthSq()&&!brace)continue;
-   }else if(!rig.shift.lengthSq()&&!brace)continue;
+   if(!avoid&&!rig.shift.lengthSq()&&!brace)continue;
   }
   if(brace&&!touch&&weight<1){
    // The swing crosses phase zero before the studs bear full weight.
@@ -308,7 +339,7 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
   // A low hurdle, not a two-foot jump. Fold the threatened knee and
   // draw that ankle in while the opposite studs stay in their pin.
   if(plant){
-   cutPlant(slot,leg,scale,sin,cos,plant,reset);
+   cutPlant(slot,leg,scale,sin,cos,plant,reset,brace.load>0);
    load+=(1-load)*plant;
   }else if(brace?.clearance*leg.sign<0){
    const clear=Math.abs(brace.clearance)*(1-.42*touch);
@@ -329,6 +360,25 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
   const up=1-2*(x*x+z*z),back=2*(y*z-x*w),edge=.064*Math.abs(x*y+z*w);
   const sole=Math.min(.096*up+.132*back,.176*up+.061*back,.225*up+.012*back)-edge;
   desired.y=Math.max(desired.y,scale*(.002-sole));
+  // End the reaching motion before touchdown, even when the next
+  // recorded position of the ball is already outside the stride.
+  if(avoid&&phase>.65&&!plant&&playable){
+   const forward=sin*(desired.x-slot.root.position.x)+cos*(desired.z-slot.root.position.z);
+   const close=smooth(.43,.78,Math.hypot(ball.x-slot.root.position.x,ball.z-slot.root.position.z));
+   const limit=scale*(.11+.198*close-.083*smooth(.924,1,phase));
+   const shorten=playable*Math.min(.20*scale,Math.max(0,forward-limit))*smooth(.66,.90,phase)*(1-touch*(1-smooth(.91,.958,phase)));
+   desired.x-=sin*shorten;desired.z-=cos*shorten;
+  }
+  if(leg.landing&&phase<land&&!plant){
+   offset.set(leg.sign*.015,.101,.128).applyQuaternion(target).multiplyScalar(scale);
+   desired.x=leg.arrival.x-offset.x;
+   desired.z=leg.arrival.z-offset.z;
+  }
+  if(avoid&&load<1&&playable)clearBall(ball,radius,leg,scale,sin,cos,motion*playable*(1-load));
+  if(phase>.76&&dt>0){
+   leg.landing=avoid&&!plant&&playable>.5;
+   if(leg.landing)leg.arrival.set(leg.sign*.015,.101,.128).applyQuaternion(target).multiplyScalar(scale).add(desired);
+  }
   if(j===0)leanIntoPlant(rig,leg,load,scale,dt,brace);
   if(rig.shifted)ankle.add(bodyShift);
   solve(leg,scale);
