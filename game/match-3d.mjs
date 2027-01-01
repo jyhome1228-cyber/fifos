@@ -903,7 +903,11 @@ export class PitchRig extends T.Group{
 export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
- let nextPoll=0,lastPoll=null,confirmUntil=0;
+ let nextPoll=0,lastPoll=null,confirmUntil=0,awaitingPresent=false;
+ function submit(withPresent){
+  awaitingPresent=withPresent;
+  if(!withPresent)gl.flush?.();
+ }
  // A lost context or exhausted driver can return a null sync object
  // without throwing. Do not silently turn off backpressure in that case.
  function fail(){
@@ -912,7 +916,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
   queueMicrotask(onFailure);
  }
  function release(){
-  nextPoll=0;lastPoll=null;confirmUntil=0;
+  nextPoll=0;lastPoll=null;confirmUntil=0;awaitingPresent=false;
   if(queued)gl.deleteSync(queued);
   queued=null;
   if(fence)gl.deleteSync(fence);
@@ -931,6 +935,9 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
    const age=now-submitted;
+   // A compositor that has not presented a visible canvas after several
+   // refreshes may need one explicit push. Never spin or wait on the CPU.
+   if(late&&awaitingPresent&&age>=40)submit(false);
    // Keep polling at display cadence during a long stall. A 30 ms
    // backoff can otherwise miss a completed frame for another refresh.
    nextPoll=late&&(serial||drain)&&age>=100?now+8:0;
@@ -961,21 +968,21 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    // Never resize a drawing buffer or upload a replacement kit over it.
    return !!fence&&(drain||now-submitted>40);
   },
-  mark(now){
+  mark(now,withPresent=false){
    if(failed)return;
    // One additional frame can overlap GPU execution. Never grow the queue.
    if(pipeline&&fence){
     if(queued)gl.deleteSync(queued);
     queued=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);queuedAt=now;
     if(!queued)return fail();
-    gl.flush?.();
+    submit(withPresent);
     return;
    }
    release();
    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
    if(!fence)return fail();
    // Submit the fence before a tactical recalculation can delay presentation.
-   gl.flush?.();
+   submit(withPresent);
    submitted=now;
   },
   release
@@ -3921,7 +3928,11 @@ function applyConstants(avatar,constants){
    const after=performance.now();
    // Start the fence timeout at submission, after the CPU has prepared
    // the frame. A slow draw must not count as time spent waiting for it.
-   budget?.mark(after);
+   // During the goal and review sequence the onscreen canvas is submitted
+   // by the browser at presentation. Keep the fence without forcing a
+   // second driver flush on the way out of the close-up. Seeks and paused
+   // draws can run outside the live loop and still need an explicit flush.
+   budget?.mark(after,!!(celebration||options.ruling)&&!paused&&!forceFrame&&!options.orderPending);
    // Distinguish pose/texture preparation, draw submission and GPU
    // fence/flush cost. Maxima are reported with the existing FPS window.
    if(auto&&!forceFrame&&!paused&&!sameClock&&!reviewBreak){

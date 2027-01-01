@@ -126,7 +126,11 @@
  const mentality=t=>mindsets[t]||0;
  const flankPreference=(detail,y,d)=>detail.direction==="left"?clamp((34-y)*d/20,-1,1):detail.direction==="right"?clamp((y-34)*d/20,-1,1):detail.direction==="center"?1-Math.abs(y-34)/17:0;
  const goal=(d)=>({x:d>0?W:0,y:H/2});
- const wing=p=>/^(LW|RW|LM|RM|LWB|RWB)$/.test(p.position),middle=p=>/^(CM|CAM|AM|CF|SS)$/.test(p.position),front=p=>p.row>=2&&p.position!=="CDM"&&p.position!=="DM";
+ // Role codes are fixed strings; check the live position so formation
+ // changes and substitutions take effect without invalidating a cache.
+ function wing({position:k}){return k==="LW"||k==="RW"||k==="LM"||k==="RM"||k==="LWB"||k==="RWB";}
+ function middle({position:k}){return k==="CM"||k==="CAM"||k==="AM"||k==="CF"||k==="SS";}
+ const front=p=>p.row>=2&&p.position!=="CDM"&&p.position!=="DM";
  function clearSpace(p,opps){
   let gap=20;
   for(const q of opps)if(q.row>0&&Math.abs(p.x-q.x)<gap&&Math.abs(p.y-q.y)<gap)
@@ -319,7 +323,7 @@
   }
   if(best){w.runPlan=best;w.lastRunPlan=w.time;}
  }
- const fullback=p=>/^(LB|RB|LWB|RWB)$/.test(p.position);
+ function fullback({position:k}){return k==="LB"||k==="RB"||k==="LWB"||k==="RWB";}
  function planOverlap(w,p,mates,opps){
   const d=p.dir,bd=depth(p,d);
   if(w.overlap){
@@ -969,16 +973,23 @@
   return worldState({official:{x:48,y:42,vx:0,vy:0,burst:6},players,ball:{...point,z:0,vx:0,vy:0,vz:0,owner:null,side,flight:null},
    restart:{kind:"kickoff",side,point,left:.5,takerId:taker.id},lastPass:null,phase:"킥오프 준비",time:0});
  }
+ // Preserve strict boundaries on exact or near-tangent approaches.
+ function inRange(a,b,radius){
+  const dx=a.x-b.x,dy=a.y-b.y,delta=dx*dx+dy*dy-radius*radius;
+  return Math.abs(delta)<1e-9?Math.hypot(dx,dy)<radius:delta<0;
+ }
  function nearest(list,point,exclude=null){
+  // Only the winning identity is used. Compare squared distances in
+  // pitch units, falling back to the original norm for close decisions
+  // so floating-point ties still favour the earlier lineup slot.
   let best=null,bd=Infinity;
   for(const p of list){
    if(p===exclude)continue;
-   const dx=p.x-point.x;
-   if(Math.abs(dx)>=bd)continue;
-   const dy=p.y-point.y;
-   if(Math.abs(dy)>=bd)continue;
-   const d=Math.hypot(dx,dy);
-   if(d<bd){bd=d;best=p;}
+   const dx=p.x-point.x,dy=p.y-point.y,d=dx*dx+dy*dy;
+   if(d<bd*.999999999999||
+    d<=bd*1.000000000001&&Math.hypot(dx,dy)<(best?distance(best,point):Infinity)){
+    bd=d;best=p;
+   }
   }
   return best;
  }
@@ -1002,8 +1013,20 @@
   // Anticipate the nearest crossing run, stepping aside without changing
   // the ball or any player. Fade the sidestep once the lane has cleared.
   let avoidX=0,avoidY=0,nearestGap=2.85;
-  if(!w.restart)for(const q of w.players){
+  // Both assistants need the second-last defender after contact. Their
+  // reading and the referee's path can share a single sweep of the pitch.
+  // Check current activity here: a card can take effect during this step.
+  let leftFirst=0,leftSecond=0,rightFirst=0,rightSecond=0;
+  for(const q of w.players){
    if(!q.active)continue;
+   if(q.dir===1){
+    const v=depth(q,-1);
+    if(v>leftFirst){leftSecond=leftFirst;leftFirst=v;}else if(v>leftSecond)leftSecond=v;
+   }else if(q.dir===-1){
+    const v=depth(q,1);
+    if(v>rightFirst){rightSecond=rightFirst;rightFirst=v;}else if(v>rightSecond)rightSecond=v;
+   }
+   if(w.restart)continue;
    const dx=ref.x-q.x+(ref.vx-q.vx)*.30,dy=ref.y-q.y+(ref.vy-q.vy)*.30;
    if(Math.abs(dx)>nearestGap||Math.abs(dy)>nearestGap)continue;
    const gap=Math.hypot(dx,dy);
@@ -1047,11 +1070,7 @@
   }
   // Assistant motion is visual only. Never use the runner's position to rule offside.
   w.lines=[-1,1].map((dir,i)=>{
-   let first=0,second=0;
-   for(const p of w.players)if(p.active&&p.dir===-dir){
-    const v=depth(p,dir);
-    if(v>first){second=first;first=v;}else if(v>second)second=v;
-   }
+   const second=dir<0?leftSecond:rightSecond;
    // At the near flag leave the angled run-up clear. This only shifts
    // the assistant's feet; the offside line still uses the ball/defenders.
    const atFlag=corner&&dir===d&&(b.y>34)===(dir>0);
@@ -3147,7 +3166,7 @@
 
  function shapeTarget(p,w,owner,press,b,d,own,bd,row,plan){
   const marked=!own&&!w.restart&&w.markTargets?.get(p.id);
-  if(marked&&distance(p,marked)<14){
+  if(marked&&inRange(p,marked,14)){
    return {x:clamp(marked.x-p.dir*1.25+marked.vx*.24,1,W-1),y:clamp(lerp(marked.y+marked.vy*.24,34,.06),1,H-1)};
   }
   const base=depth({x:p.ax},d),ment=mentality(p.tactic),width=p.detail.width==="wide"?1.13:p.detail.width==="narrow"?.82:1;
@@ -3188,7 +3207,7 @@
      const run=-q.vx*d,gap=depth(q,d)-depth(p,d),lateral=Math.abs(q.y-p.y);
      // Track a dangerous striker before the pass arrives. The centre back
      // in their channel shades the receiver, while the other holds shape.
-     if((dangerousCarrier(q)||q.shotCount>=3)&&p.position==="CB"&&bd<48&&gap> -5&&gap<14&&lateral<12&&
+     if(p.position==="CB"&&bd<48&&gap> -5&&gap<14&&lateral<12&&(dangerousCarrier(q)||q.shotCount>=3)&&
         (q.y<34)===(p.ay<34)){
       const v=14-lateral-Math.abs(gap)*.35+clamp((q.shotCount-2)*.45,0,2);
       if(v>markScore){marked=q;markScore=v;}
@@ -3232,7 +3251,7 @@
   }
   if(own){
    // A supporting midfielder steps diagonally out of a marker's shadow.
-   if(owner&&!w.restart&&row===2&&!wing(p)&&bd<76&&distance(p,b)<22){
+   if(owner&&!w.restart&&row===2&&!wing(p)&&bd<76&&inRange(p,b,22)){
     const side=Math.sign(p.ay-34)||d;
     const support=owner.detail.passing==="short"?8:11;
     const behind=p.position==="CDM"||depth(p,d)<bd-2&&tx<bd+4;
@@ -3253,7 +3272,7 @@
     tx=Math.max(tx,Math.min(bd+1,supportLine(w,p,plan)-1.5,85));
     ty=lerp(ty,34+Math.sign(p.ay-34)*27,.55);
    }
-   if(row===1&&/^(LB|RB|LWB|RWB)$/.test(p.position)&&p.detail.fullbacks==="normal"){
+   if(row===1&&fullback(p)&&p.detail.fullbacks==="normal"){
     const near=(b.y-34)*(p.ay-34)>0;
     if(ment>0&&bd>38&&(near||ment===2))tx=lerp(tx,Math.min(86,bd+4),ment*(near?.36:.25));
     if(ment<0)tx=Math.min(tx,Math.max(21,bd-12));
@@ -3308,7 +3327,7 @@
   if(!own&&!w.restart&&row>1&&bd>37&&p.detail.pressing==="high"){
    // In a balanced press, close the return lanes on either side of the
    // receiving player. Keep distant outlets and the back line in shape.
-   if(p.tactic==="balanced"&&distance(p,b)<25){
+   if(p.tactic==="balanced"&&inRange(p,b,25)){
     const arrival=b.flight?.kind==="pass"&&b.flight.point||b;
     const lane=Math.sign(p.ay-34)||1;
     tx=lerp(tx,depth(arrival,d)-2,.87);ty=lerp(ty,arrival.y+lane*3,.83);
@@ -3325,9 +3344,9 @@
    tx=Math.min(tx,bd-7);
   }
   // Open a passing angle before two nearby teammates converge.
-  if(own&&owner&&!w.restart&&distance(p,b)<26){
-   for(const mate of w.players){
-    if(!mate.active||mate.side!==p.side||mate===p||!mate.row)continue;
+  if(own&&owner&&!w.restart&&inRange(p,b,26)){
+   for(const mate of plan.sides.field[p.side]){
+    if(mate===p)continue;
     if(Math.abs(p.x-mate.x)>=6.5||Math.abs(p.y-mate.y)>=6.5)continue;
     const gap=distance(p,mate);
     if(gap<6.5)ty+=Math.sign(p.y-mate.y||p.ay-mate.ay)*(6.5-gap)*.55;
@@ -3567,67 +3586,75 @@
   const grounded=w.parry&&w.time<w.parry.rise?w.parry.id:null;
   const set=w.restart?.kind==="freekick"&&w.restart.direct&&!hit?w.restart:null;
   const wall=set?.wall||(!w.restart&&w.time-w.lastStrike?.time<.5?w.lastStrike.wall:null);
-  for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
-   const a=players[i],b=players[j],dx=b.x-a.x;
-   if(Math.abs(dx)>2.15)continue;
-   const dy=b.y-a.y;
-   if(Math.abs(dy)>2.15)continue;
-   // The set-piece has its own spacing. Ordinary separation would pry
-   // the wall apart and could push the planted foot past the spot.
-   if(set&&(a.id===set.takerId||b.id===set.takerId)||wall&&(wall.includes(a.id)||wall.includes(b.id)))continue;
-   const fixedA=hit&&(a.id===hit.id||a.id===hit.victim),fixedB=hit&&(b.id===hit.id||b.id===hit.victim);
-   const pair=fixedA&&fixedB;
-   const contest=a.row&&b.row||!a.row&&b.id===ball.owner||!b.row&&a.id===ball.owner;
-   const proximity=live&&a.side!==b.side&&contest?Math.max(distance(a,ball),distance(b,ball)):5;
-   const contesting=(!a.row||!b.row)&&(ball.flight?.meet||landing);
-   const shoulder=(!a.row||!b.row)&&a.side!==b.side&&(
-    dropping&&distance(a.row?b:a,ball)<4.8||
-    landing?.contact.impact?.rivalId===(a.row?a:b).id);
-   const duel=proximity<3,gap=shoulder?.78:pair?.82:packed||contesting||crossing&&a.side!==b.side&&a.row&&b.row&&distance(a,ball)<4&&distance(b,ball)<4?1.05:lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
-   if(len>=gap&&!(duel&&len<1.24))continue;
-   // A full-speed pair can cross centres in a single tick. Resolve the
-   // collision on its incoming axis so the players never swap through it.
-   const vx=a.vx-b.vx,vy=a.vy-b.vy;
-   let ux=len>.001?dx/len:1,uy=len>.001?dy/len:0,space=len;
-   if(len<.72&&(duel||pair||shoulder)){
-    const x=dx+vx*DT,y=dy+vy*DT,prev=Math.hypot(x,y);
-    if(prev>.01&&dx*x+dy*y<=.18*prev){
-     ux=x/prev;uy=y/prev;space=dx*ux+dy*uy;
+  // Read the outer position once per row of the contact sweep. A
+  // completed contact moves both players, so refresh it before the next
+  // pair. Never sort the sweep: later contacts depend on earlier shifts.
+  for(let i=0;i<players.length;i++){
+   const a=players[i];
+   let ax=a.x;
+   for(let j=i+1;j<players.length;j++){
+    const b=players[j],dx=b.x-ax;
+    if(Math.abs(dx)>2.15)continue;
+    const dy=b.y-a.y;
+    if(Math.abs(dy)>2.15||dx*dx+dy*dy>2.15*2.15+1e-10)continue;
+    // The set-piece has its own spacing. Ordinary separation would pry
+    // the wall apart and could push the planted foot past the spot.
+    if(set&&(a.id===set.takerId||b.id===set.takerId)||wall&&(wall.includes(a.id)||wall.includes(b.id)))continue;
+    const fixedA=hit&&(a.id===hit.id||a.id===hit.victim),fixedB=hit&&(b.id===hit.id||b.id===hit.victim);
+    const pair=fixedA&&fixedB;
+    const contest=a.row&&b.row||!a.row&&b.id===ball.owner||!b.row&&a.id===ball.owner;
+    const proximity=live&&a.side!==b.side&&contest?Math.max(distance(a,ball),distance(b,ball)):5;
+    const contesting=(!a.row||!b.row)&&(ball.flight?.meet||landing);
+    const shoulder=(!a.row||!b.row)&&a.side!==b.side&&(
+     dropping&&distance(a.row?b:a,ball)<4.8||
+     landing?.contact.impact?.rivalId===(a.row?a:b).id);
+    const duel=proximity<3,gap=shoulder?.78:pair?.82:packed||contesting||crossing&&a.side!==b.side&&a.row&&b.row&&distance(a,ball)<4&&distance(b,ball)<4?1.05:lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
+    if(len>=gap&&!(duel&&len<1.24))continue;
+    // A full-speed pair can cross centres in a single tick. Resolve the
+    // collision on its incoming axis so the players never swap through it.
+    const vx=a.vx-b.vx,vy=a.vy-b.vy;
+    let ux=len>.001?dx/len:1,uy=len>.001?dy/len:0,space=len;
+    if(len<.72&&(duel||pair||shoulder)){
+     const x=dx+vx*DT,y=dy+vy*DT,prev=Math.hypot(x,y);
+     if(prev>.01&&dx*x+dy*y<=.18*prev){
+      ux=x/prev;uy=y/prev;space=dx*ux+dy*uy;
+     }
     }
-   }
-   const brace=(a.duel?.kind==="shield"?a.duel.weight:0)-(b.duel?.kind==="shield"?b.duel.weight:0);
-   const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12,.29,.71):pair?.5:fixedA?0:fixedB?1:.5;
-   const normal=vx*ux+vy*uy;
-   const closing=duel&&space<gap?Math.max(0,normal)*.72:0;
-   // Physical separation removes most of the approach velocity. Save
-   // the impulse for this pair and step only, before applying it.
-   if(closing>0&&a.row&&b.row&&ball.flight?.loft&&ball.vz<0){
-    a.airHit={other:b.id,time:w.time,normal};
-    b.airHit={other:a.id,time:w.time,normal};
-   }
-   if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight,space,closing);
-   if(live&&a.side!==b.side&&a.row&&b.row&&space<1.19&&normal>1.05&&
-      (a.id===ball.owner||b.id===ball.owner)){
-    const p=a.id===ball.owner?a:b,o=p===a?b:a,n=p===a?-1:1;
-    const incoming={victim:p.id,id:o.id,space,len,closing:normal,
-     toward:(o.vx*ux+o.vy*uy)*n,pvx:p.vx,pvy:p.vy,ovx:o.vx,ovy:o.vy};
-    if(!w.foulImpact||incoming.closing>w.foulImpact.closing)w.foulImpact=incoming;
-   }
-   if(space>=gap)continue;
-   // Detect the collision before resolving its momentum. A goalkeeper
-   // merely standing next to the ball is not a foul candidate.
-   if(duel&&normal>1.2&&(!a.row||!b.row)&&len<=1.12){
-    const keeper=a.row?b:a;
-    if(keeper.id!==grounded&&keeper.vx*keeper.dir>-.6)keeperHit=keeper;
-   }
-   // Body clearance is firm. Give tactical spacing several steps to
-   // return after a pass or whistle, keeping grounded players anchored.
-   const shift=pair||shoulder?gap-space:Math.min((gap-space)*.96,Math.max(1.08-space,.26));
-   a.x=clamp(a.x-ux*shift*weight,.65,W-.65);a.y=clamp(a.y-uy*shift*weight,.65,H-.65);
-   b.x=clamp(b.x+ux*shift*(1-weight),.65,W-.65);b.y=clamp(b.y+uy*shift*(1-weight),.65,H-.65);
-   if(duel){
-    a.vx-=ux*closing*weight;a.vy-=uy*closing*weight;
-    b.vx+=ux*closing*(1-weight);b.vy+=uy*closing*(1-weight);
+    const brace=(a.duel?.kind==="shield"?a.duel.weight:0)-(b.duel?.kind==="shield"?b.duel.weight:0);
+    const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12,.29,.71):pair?.5:fixedA?0:fixedB?1:.5;
+    const normal=vx*ux+vy*uy;
+    const closing=duel&&space<gap?Math.max(0,normal)*.72:0;
+    // Physical separation removes most of the approach velocity. Save
+    // the impulse for this pair and step only, before applying it.
+    if(closing>0&&a.row&&b.row&&ball.flight?.loft&&ball.vz<0){
+     a.airHit={other:b.id,time:w.time,normal};
+     b.airHit={other:a.id,time:w.time,normal};
+    }
+    if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight,space,closing);
+    if(live&&a.side!==b.side&&a.row&&b.row&&space<1.19&&normal>1.05&&
+       (a.id===ball.owner||b.id===ball.owner)){
+     const p=a.id===ball.owner?a:b,o=p===a?b:a,n=p===a?-1:1;
+     const incoming={victim:p.id,id:o.id,space,len,closing:normal,
+      toward:(o.vx*ux+o.vy*uy)*n,pvx:p.vx,pvy:p.vy,ovx:o.vx,ovy:o.vy};
+     if(!w.foulImpact||incoming.closing>w.foulImpact.closing)w.foulImpact=incoming;
+    }
+    if(space>=gap)continue;
+    // Detect the collision before resolving its momentum. A goalkeeper
+    // merely standing next to the ball is not a foul candidate.
+    if(duel&&normal>1.2&&(!a.row||!b.row)&&len<=1.12){
+     const keeper=a.row?b:a;
+     if(keeper.id!==grounded&&keeper.vx*keeper.dir>-.6)keeperHit=keeper;
+    }
+    // Body clearance is firm. Give tactical spacing several steps to
+    // return after a pass or whistle, keeping grounded players anchored.
+    const shift=pair||shoulder?gap-space:Math.min((gap-space)*.96,Math.max(1.08-space,.26));
+    a.x=clamp(a.x-ux*shift*weight,.65,W-.65);a.y=clamp(a.y-uy*shift*weight,.65,H-.65);
+    b.x=clamp(b.x+ux*shift*(1-weight),.65,W-.65);b.y=clamp(b.y+uy*shift*(1-weight),.65,H-.65);
+    if(duel){
+     a.vx-=ux*closing*weight;a.vy-=uy*closing*weight;
+     b.vx+=ux*closing*(1-weight);b.vy+=uy*closing*(1-weight);
+    }
+    ax=a.x;
    }
   }
   // In a goalmouth scramble, moving a third player can compress a pair
@@ -4792,7 +4819,7 @@
    const urgent=p===insideCover||p===screen||p===anchor||p===owner||
     p.id===runner||p.id===partner||p.id===overlap||p.id===run||p.id===taker||
     p.side===b.side&&p.followPass?.until>w.time||
-    p.row===1&&p.side!==b.side&&!w.restart&&depth(b,p.dir)<45&&distance(p,b)<17||
+    p.row===1&&p.side!==b.side&&!w.restart&&depth(b,p.dir)<45&&inRange(p,b,17)||
     p.row===0&&(depth(b,p.dir)<27||depth(p,p.dir)>17||scheme?.joiningId===p.id)||
     !w.restart&&(p===press||p===support||w.markTargets?.has(p.id)||p===chasers.support[p.side]||p===chasers[p.side]&&!b.owner);
    if(corner&&p.id===corner.takerId)continue;
@@ -4894,15 +4921,17 @@
   }
   const chasers=w.restart||owner?{support:{}}:pursuit(sides,b);
   const defend=other(b.side);
-  let first,second,closest=Infinity,backup=Infinity;
+  let first,second,closest=Infinity,backup=Infinity,reach2=Infinity;
   for(const p of sides.field[defend]){
    const dx=p.x-b.x;
    if(Math.abs(dx)>=backup)continue;
    const dy=p.y-b.y;
-   if(Math.abs(dy)>=backup)continue;
+   if(Math.abs(dy)>=backup||dx*dx+dy*dy>reach2)continue;
    const gap=Math.hypot(dx,dy);
    if(gap<closest){second=first;backup=closest;first=p;closest=gap;}
    else if(gap<backup){second=p;backup=gap;}
+   else continue;
+   reach2=backup*backup+1e-9;
   }
   // Low pressure holds shape outside the defensive third until the ball comes close.
   const individual=owner&&orderAgainst(owner,sides[defend]);

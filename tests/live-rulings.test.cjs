@@ -18,16 +18,16 @@ const playback=[
 
 function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=13}){
  let step;
- const alerts=[],sounds=[];
+ const alerts=[],sounds=[],panels=[],dock=[];
  const report={timeline,decisions,incidents,home:{offsides:0},away:{offsides:0}};
  const s={fixture:{report},speed,minute,spatialProgress:0,spatialRevealed:0,spatialDecisions:0,spatialIncidents:0,matchView:view,matchViewStatus:view};
  const ctx={stadiumCaption(){},fatigueSub(){},liveSession:s,state:{page:"live"},spatialRAF:null,spatialLast:null,document:{hidden:false},
   live:FIFOSLive,match:FIFOSMatch,discipline:FIFOSDiscipline,el:{querySelector:()=>null},pitchController:{spatial(){}},
-  window:{ForzaStadium:{event(e,stage){sounds.push(stage||e.type);},frame(){}},requestAnimationFrame(callback){step=callback;}},broadcastAlert(e){if(e)alerts.push(e);},refreshEventDock(){},spatialRefresh(){},showPitchGoal(){},beginFulltime(){}};
+  window:{ForzaStadium:{event(e,stage){sounds.push(stage||e.type);},frame(){}},requestAnimationFrame(callback){step=callback;}},broadcastAlert(e){if(e)alerts.push(e);},refreshEventDock(s){dock.push(s.ruling?.stage);},spatialRefresh(s){panels.push(s.ruling?.stage);},showPitchGoal(){},beginFulltime(){}};
  vm.runInNewContext(playback+"\nspatialLoop(liveSession)",ctx);
  let time=0;
  step(0);
- return {s,alerts,sounds,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s)};
+ return {s,alerts,sounds,panels,dock,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s)};
 }
 for(const speed of [1,2,4]){
  const goal={minute:13,side:"home",at:.5,type:"goal",xg:.3};
@@ -49,7 +49,7 @@ for(const speed of [1,1.5,2,4])for(const view of ["2d","3d"])for(const result of
  const call={...common,type:"var",subject:"goal",reason:"offside",result};
  const miss={type:"miss",side:"away",minute:13,at:.05,xg:.03};
  const goal={...common,type:"goal",xg:.45};
- const {s,alerts,sounds,frame,visible}=setup({speed,view,decisions:[call],timeline:approved?[miss,goal]:[miss]});
+ const {s,alerts,sounds,panels,dock,frame,visible}=setup({speed,view,decisions:[call],timeline:approved?[miss,goal]:[miss]});
  frame(3010/speed);
  assert.ok(s.goalScene&&!s.ruling);
  assert.equal(s.goalScene.event.playerId,"ST");
@@ -64,7 +64,11 @@ for(const speed of [1,1.5,2,4])for(const view of ["2d","3d"])for(const result of
  assert.equal(s.spatialProgress,at);
  assert.ok(!s.ruling);
  assert.deepEqual(sounds,["goal"]);
+ const before=panels.length;
  frame(1);
+ // Only the overlay and the clock dock change at this transition.
+ if(view==="3d")assert.equal(panels.length,before);
+ assert.equal(dock.at(-1),"checking");
  assert.equal(s.ruling.stage,"checking");
  assert.equal(s.spatialProgress,at);
  assert.equal(visible().away.shots,1);
@@ -75,6 +79,9 @@ for(const speed of [1,1.5,2,4])for(const view of ["2d","3d"])for(const result of
  assert.equal(visible().home.goals,0);
  frame(1);
  assert.equal(s.ruling.stage,"result");
+ assert.equal(panels.at(-1),"result");
+ assert.equal(dock.at(-1),"result");
+ if(view==="3d")assert.equal(dock.filter(stage=>stage==="checking").length,1);
  assert.equal(visible().home.goals,+approved);
  assert.equal(visible().home.varReviews,1);
  assert.equal(visible().home.offsides,+!approved);

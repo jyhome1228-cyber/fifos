@@ -5235,12 +5235,15 @@ function broadcastAlert(e,visible=null){
  if(pkMiss&&liveSession)showPitchGoal(liveSession,e);
  if(e?.type==="goal"&&liveSession&&!liveSession.frames?.length)showPitchGoal(liveSession,e);
  const ribbon=el.querySelector("#broadcast-ruling");
- if(ribbon)ribbon.innerHTML="";
- if(!e){node.innerHTML="";return;}
+ const ruling=e&&liveSession&&window.ForzaDecisionOverlay&&["red","var","offside"].includes(e.type);
+ // A decision replaces both layers in this task. Avoid destroying a
+ // connected ribbon only to parse and mount its replacement immediately.
+ if(!ruling&&ribbon&&ribbon.hasChildNodes?.()!==false)ribbon.innerHTML="";
+ if(!e){if(node.hasChildNodes?.()!==false)node.innerHTML="";return;}
  // Goal details are already visible on the pitch. Do not decode a second
  // portrait or cover the close-up with another duplicate event card.
  if(e.type==="goal"&&liveSession){node.innerHTML="";return;}
- if(liveSession&&window.ForzaDecisionOverlay&&["red","var","offside"].includes(e.type)){
+ if(ruling){
   const info=eventActor(liveSession.fixture,e);
   const context={actor:info.name,team:info.t?.nameKo,minute:eventMinute(e),portrait:e.type==="red"&&info.p?squadPortrait(info.p).replace('loading="lazy"','loading="eager"'):""};
   if(info.t?.crest)context.crest=logo(info.t,"fe-pitch-crest",true);
@@ -5606,11 +5609,11 @@ const popupSpan=(priority,speed=1)=>{
  const [minutes,readMs,cap]=priority>=4?[1.6,850,2.3]:priority>=3?[1.25,650,1.8]:priority===2?[1,500,1.4]:[.75,380,1.05];
  return Math.min(cap,Math.max(minutes*Math.min(1,playbackRate(speed)),readMs*speed/SPATIAL_MINUTE_MS));
 };
-function clearSpatialPopup(s){
+function clearSpatialPopup(s,replacing=false){
  s.spatialAlertItem=null;
  const node=el.querySelector("#broadcast-pitch-alert");
  if(node){delete node.dataset.duration;node.style.removeProperty("--event-progress");}
- broadcastAlert(null);
+ if(!replacing)broadcastAlert(null);
 }
 function syncSpatialPopup(s){
  const item=s.spatialAlertItem;if(!item)return;
@@ -5726,7 +5729,7 @@ function showRuling(s,event,stage){
  const normal=stage==="checking"?1650:event.type==="red"?2050:1850;
  const durationMs=Math.max(stage==="checking"?1100:1350,Math.round(normal/Math.sqrt(sceneRate(s.speed))));
  s.ruling={event,stage,durationMs,elapsedMs:0};
- clearSpatialPopup(s);
+ clearSpatialPopup(s,true);
  broadcastAlert({...event,stage});
 }
 // Both sides of a close offside call have a real goal-line crossing, but
@@ -6200,10 +6203,15 @@ function spatialLoop(s){
   pitchController?.spatial?.(s,s.minute,s.spatialProgress,false,ready);
   // The clock and scorer/kicker stay fixed inside a cut. A new PK
   // phase explicitly invalidates eventDockAt above.
-  const sameCut=held&&(held===s.goalScene||held===s.penaltyScene);
+  // A review owns a fixed ball, clock and visible event prefix. On
+  // goal -> checking only the pitch labels and decision graphic change.
+  // Never skip the verdict, where the score and stats can first change.
+  const sameCut=held&&(held===s.goalScene||held===s.penaltyScene||held===s.ruling);
+  const enteringCheck=held?.review&&s.ruling?.stage==="checking"&&s.ruling.event===held.review&&
+   priorMinute===s.minute&&s.matchViewStatus==="3d"&&!s.finished;
   syncSpatialPopup(s);
   if(refresh||s.finished||s.eventDockAt==null||!sameCut&&ts-s.eventDockAt>=120){s.eventDockAt=ts;refreshEventDock(s);}
-  if(s.autoRefresh){s.autoRefresh=false;spatialRefresh(s,true)}else if(refresh||s.finished)spatialRefresh(s,s.finished||priorMinute!==s.minute&&(s.minute===45||s.minute===90));
+  if(s.autoRefresh){s.autoRefresh=false;spatialRefresh(s,true)}else if(!enteringCheck&&(refresh||s.finished))spatialRefresh(s,s.finished||priorMinute!==s.minute&&(s.minute===45||s.minute===90));
   if(!s.finished)spatialRAF=window.requestAnimationFrame(step);else {spatialLast=null;beginFulltime(s);}
  };spatialRAF=window.requestAnimationFrame(step);
 }

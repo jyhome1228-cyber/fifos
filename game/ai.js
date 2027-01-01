@@ -160,7 +160,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=pacing8b-motion6-24-story16-quick16-orders5-contact",source));
+   worker=new Worker(new URL("order-worker.js?v=pacing9-motion6-24-story16-quick16-orders5-contact",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -282,7 +282,9 @@
       for(const minute of data.batch)stageOrderMinute(restored,cursor++,minute);
       // The next checkpoint can still be computing after an early batch.
       clearTimeout(timer);timer=setTimeout(fail,12000);
-      return;
+      // The last batch for an early checkpoint carries its report. Keep
+      // accepting separate packets from a previously loaded worker.
+      if(!data.progress)return;
      }
      if(data.progress){
       const {through,result,trace}=data.progress;
@@ -419,9 +421,20 @@
  }
  // The report is mutable during added time, while roles, matchup and
  // metrics in the end-of-segment world will all be rebuilt on resume.
- function checkpointResult(result){
+ function checkpointResult(result,privateWorker=false){
   if(!result.spatialState?.players)return structuredClone({...result,frames:[]});
-  const data=structuredClone({...result,frames:[],spatialState:undefined});
+  const metrics=privateWorker&&result.report.spatialMetrics;
+  // The dedicated worker posts a clone of its final report. Its completed
+  // minute statistics therefore never escape, and only a period's last
+  // row will change when stoppage time is appended. Keep that row private.
+  // A caller running in the tab can mutate its report, so copy all of it.
+  const report=metrics?{...result.report,spatialMetrics:undefined}:result.report;
+  const data=structuredClone({...result,report,frames:[],spatialState:undefined});
+  if(metrics){
+   const rows=data.report.spatialMetrics=metrics.slice();
+   if(rows.length&&(result.endMinute===45||result.endMinute===90))
+    rows[rows.length-1]=structuredClone(rows.at(-1));
+  }
   data.spatialState=orderCheckpoint(result.spatialState,true);
   return data;
  }
@@ -518,7 +531,10 @@
   // Stop short of stoppage time. Only the completed segment has all of its
   // appended samples and normalized event timestamps.
   const limit=played<45?44:89;
-  const first=Math.min(played+2,limit),second=Math.min(played+6,limit);
+  // During the opening segment a cold worker may spend longer compiling
+  // than simulating. Release the first playable minute as soon as valid.
+  const previousFirst=Math.min(played+2,limit),second=Math.min(played+6,limit);
+  let first=played<30?Math.min(played+1,limit):previousFirst;
   // The initial replay can receive its first command anywhere. Later
   // orders keep a rolling window to bound copying on every recalculation.
   // Beyond it, the ordinary AI checkpoints still cover completed segments.
@@ -544,7 +560,15 @@
     options.onOrderMinute=part=>{
      const through=part.minute;
      if(worlds&&part.world&&through<endMinute&&through<=archiveUntil)worlds.set(through,orderCheckpoint(part.world,true));
-     if(!stream||through!==first&&through!==second)return;
+     if(!stream)return;
+     // A live catch can acquire its release plan on the next tick. Do
+     // not clone that shared cue early, or extend it beyond the original
+     // two-minute boundary when a catch starts in the second minute.
+     if(part.world?.claim||part.world?.secure){
+      if(through===first&&first<previousFirst)first=previousFirst;
+      else if(through===previousFirst&&through!==first)onFrames(frames.concat(part.frames));
+     }
+     if(through!==first&&through!==second)return;
      const shots=timeline.concat(part.timeline);
      const goals=side=>shots.filter(e=>e.type==="goal"&&e.side===side).length;
      const report={timeline:shots,decisions:decisions.concat(part.decisions),possessions:possessions.concat(part.possessions),
@@ -557,7 +581,7 @@
    const cached=reuse&&reusable&&segmentThrough(prior.segments?.get(minute),minute,endMinute);
    const r=cached?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
    if(cached)resumeOrderWorld(r.spatialState);
-   const entry=save&&(cached||{until:endMinute,worlds,data:checkpointResult(r)});
+   const entry=save&&(cached||{until:endMinute,worlds,data:checkpointResult(r,root.packedOrderReplay===true)});
    if(entry)segments.set(minute,entry);
    if(!initial)initial=r.report;final=r.report;
    const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));

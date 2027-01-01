@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {frameBudget} from '../game/match-3d.mjs';
+
+function driver(pipeline=false){
+ const state={created:0,ready:0,flushed:0,failures:0,retired:[]};
+ const gate=frameBudget({
+  TIMEOUT_EXPIRED:1,WAIT_FAILED:2,
+  fenceSync:()=>++state.created,
+  deleteSync:id=>state.retired.push(id),
+  clientWaitSync(id,bits,timeout){
+   assert.equal(bits,0);assert.equal(timeout,0);
+   return id>state.ready?1:0;
+  },
+  flush:()=>state.flushed++
+ },250,()=>state.failures++,pipeline,!pipeline);
+ return {gate,state};
+}
+test('presented goal and decision frames keep their fences without a redundant flush',()=>{
+ const {gate,state}=driver();
+ for(let i=0;i<4;i++){
+  gate.mark(i*20,true);
+  state.ready++;
+  assert.equal(gate.busy(i*20+16),false);
+ }
+ assert.deepEqual(state.retired,[1,2,3,4]);assert.equal(state.flushed,0);
+ gate.mark(90);
+ assert.equal(state.flushed,1);
+ gate.release();
+ assert.deepEqual(state.retired,[1,2,3,4,5]);
+});
+test('an unpresented frame gets one explicit push, never an unbounded wait',async()=>{
+ const {gate,state}=driver();
+ gate.mark(0,true);
+ for(const t of [16,32])assert.equal(gate.busy(t),true);
+ assert.equal(state.flushed,0);
+ for(let t=48;t<800;t+=16)assert.equal(gate.busy(t),true);
+ await Promise.resolve();
+ assert.equal(state.flushed,1);assert.equal(state.failures,1);assert.deepEqual(state.retired,[1]);
+});
+test('a second pipelined goal frame remains protected after the first fence retires',()=>{
+ const {gate,state}=driver(true);
+ gate.mark(0,true);
+ assert.equal(gate.busy(16),false);
+ gate.mark(16,true);
+ assert.equal(gate.busy(32),true);
+ state.ready=1;
+ assert.equal(gate.busy(34,true),true);
+ assert.equal(state.flushed,0);
+ assert.equal(gate.busy(60,true),true);
+ assert.equal(state.flushed,1);
+ state.ready=2;
+ assert.equal(gate.busy(72,true),false);
+ assert.deepEqual(state.retired,[1,2]);
+});

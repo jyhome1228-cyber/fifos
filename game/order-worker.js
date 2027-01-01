@@ -48,7 +48,11 @@ self.onmessage=({data})=>{
      if(buffer!==prior){buffers.add(buffer);prior=buffer;}
     }
    }
-   self.postMessage({start,batch},[...buffers]);
+   // The final batch and its progress describe exactly the same prefix.
+   // Keep the data and the permission to play it in one message.
+   const packet={start,batch};
+   if(progress&&cursor===frames.length){packet.progress=progress;progress=null;}
+   self.postMessage(packet,[...buffers]);
    frames.fill(null,start,cursor);
   }
   if(progress)self.postMessage({progress});
