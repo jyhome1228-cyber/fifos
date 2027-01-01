@@ -123,6 +123,23 @@ test('both field hands have a nail bed on each distal segment',()=>{
  }
 });
 
+test('palm coordinates mirror across wrists and stay off the back of the hand',()=>{
+ const {nailCoord:detail,skinIndex:j}=skin.geometry.attributes;
+ assert.ok(detail.array instanceof Uint8Array&&detail.normalized&&detail.itemSize===2);
+ for(let r=0;r<5;r++){
+  for(let k=0;k<=10;k++){
+   const right=5339+20*r+(10+k)%20,left=5687+20*r+(20-k)%20;
+   assert.equal(j.getX(right),7);
+   assert.equal(j.getX(left),10);
+   assert.equal(detail.getX(right),detail.getX(left));
+   assert.equal(detail.getY(right),detail.getY(left));
+   if(r>0)assert.ok(detail.getY(right)>detail.getY(right-20));
+   if(k>0)assert.ok(detail.getX(right)>detail.getX(5339+20*r+9+k));
+  }
+  for(const {start} of hands)for(let k=1;k<10;k++)assert.equal(detail.getY(start+20*r+k),0);
+ }
+});
+
 test('a closed fist seats all four pads against the palm and rests the thumb across the fingers',()=>{
  pose(1);
  for(const {points,palm,digits,joint} of hands){

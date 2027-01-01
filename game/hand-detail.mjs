@@ -99,6 +99,10 @@ function joinPalm(a,ids,out,first,side){
 // perimeter has 14 samples, matching the opposing thumb. The left
 // hand reverses both loops. Sweep the fleshy pad into the first joint.
 const padArc=[0,0,0,.12,.24,.53,.79,.96,1,.79,.42,.16,.04,0];
+// Follow the thenar pad from the web toward the heel of the hand.
+// These samples share the same winding on both mirrored hand scans.
+const thenar=[.53,.24,.05,0,0,0,0,0,0,0,0,1,.97,.78];
+const webTension=[0,0,0,.06,.39,.75,1,.96,.73,.29,0,0,0,0];
 const socket=[20,21,22,42,62,61,60,79,78,77,57,37,38,39];
 function thumbRoot(side,k){
  if(!side)return socket[k];
@@ -122,6 +126,7 @@ function fitThumb(a,palm,tip,side){
   const col=side?(21-k)%14:k;
   const inner=Math.max(0,-Math.cos(col*Math.PI/7));
   const pull=padArc[col];
+  const mound=thenar[col],web=webTension[col];
   const strength=.40-0.771*inner;
   if(col>=6&&col<=9){
    shapePad(p,i,side,pull,-3,0,3.916);
@@ -135,12 +140,22 @@ function fitThumb(a,palm,tip,side){
    }
    const bend=4*t*u*pull;
    shapePad(p,dst,side,bend,8,.431,7.859);
+   // Bow the inner pad around the base of the thumb. Transfer
+   // weight toward the rotating thumb on the steep side of the fold.
+   const fullness=mound*(r===0?1:.61);
+   shapePad(p,dst,side,fullness,1.12,2.40,-2.2);
+   shapePad(p,dst,side,web,r===0?-1.2:-.47,r===0?.67:.29,r===0?-.20:-.19);
    uv.setXY(dst,u*uv.getX(i)+t*uv.getX(y),u*uv.getY(i)+t*uv.getY(y));
-   const flex=t*(.86-0.362*inner);
+   const flex=t*(.86-0.362*inner)+fullness*.092+web*(r===0?.084:.043);
    j.setXYZW(dst,side?30:25,side?10:7,0,0);
    w.setXYZW(dst,flex,1-flex,0,0);
-   const light=.963-.094*inner-.053*t;
+   const light=.953-.076*inner-.048*t+fullness*.059-web*(r===0?.093:.038);
    color.setXYZ(dst,light,light*.994,light*.989);
+  }
+  // Feather the shadow toward the index. The heel keeps its wrist tint.
+  if(col===9||col===10){
+   const light=col===9?.934:.889;
+   color.setXYZ(i,light,light*.994,light*.989);
   }
  }
 }
@@ -178,7 +193,23 @@ function surfaceCoord(attr,dst,k,width,along,left){
 
 // The medium huddle uses the original distal rings. Keep its partial
 // silhouettes consistent with the new sections on the scorer.
-export function fitNails(attr){
+// The skin atlas is shared, so keep the palm parameterisation on the
+// existing two-byte detail channel. U increases toward the thumb, V
+// toward the finger roots, independent of wrist roll or player build.
+// Only the palm rings use the wrist joint as their first influence.
+export function fitPalmAndNails(attr){
+ const u=[.006,.048,.107,.195,.335,.5,.665,.805,.893,.952,.994];
+ const v=[.01,.19,.55,.843,.981];
+ // Offset the varying height of the pads at the finger bases.
+ const rise=[-.012,-.059,-.03,-.021,.026,0,.029,.041,.066,.044,.076];
+ for(const left of [false,true]){
+  const start=left?5687:5339;
+  for(let r=0;r<5;r++)for(let k=0;k<=10;k++){
+   const i=start+20*r+(10+k)%20;
+   const c=left?10-k:k;
+   attr.setXY(i,u[c],v[r]+(r===3?rise[c]:0));
+  }
+ }
  for(const {start,width} of digits){
   for(let k=0;k<width;k++){
    surfaceCoord(attr,start+2*width+k,k,width,.08,start>=5687);

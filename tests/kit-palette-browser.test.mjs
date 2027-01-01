@@ -106,11 +106,41 @@ try{
    }
    mesh.geometry=original;ref.dispose();packed.dispose();
   }
+  // Isolate the palmar shading on each wrist. Keep nail beds, colour,
+  // lighting, pose and projection fixed. Identical blank renders would
+  // otherwise pass the stock-versus-palette checks above.
+  const palmPixels=[];
+  for(const [i,a] of avatars.entries()){
+   for(const b of avatars)b.actor.visible=b===a;
+   // Clear the previous save animation and compare under the same
+   // skin colour, independent of the red/blue kit used for field tests.
+   a.mesh.skeleton.pose();
+   a.fast.map=null;
+   a.fast.color.setHex(0xd19873);
+   a.fast.needsUpdate=true;
+   const hand=a.actor.getObjectByName(i?'handL':'handR');
+   poseHands({skin:a.mesh},'clap',1.28,1,0,true,1);
+   a.actor.updateMatrixWorld(true);
+   const targetAt=hand.localToWorld(new T.Vector3(0,.047,0));
+   const normal=new T.Vector3(i?-.361:.361,0,.932568).transformDirection(hand.matrixWorld);
+   camera.position.copy(targetAt).addScaledVector(normal,.4);
+   camera.up.set(0,1,0).transformDirection(hand.matrixWorld);
+   camera.lookAt(targetAt);camera.near=.32;camera.far=.48;camera.zoom=27;camera.updateProjectionMatrix();
+   const detail=a.mesh.geometry.attributes.nailCoord,start=i?5687:5339;
+   const both=render('fast'),saved=detail.array.slice();
+   detail.array.fill(0,2*start,2*(start+100));detail.needsUpdate=true;
+   const plain=render('fast');
+   detail.array.set(saved);detail.needsUpdate=true;
+   let altered=0;
+   for(let k=0;k<plain.length;k+=4)if(Math.abs(both[k]-plain[k])>2)altered++;
+   palmPixels.push(altered);
+  }
   const error=gl.getError();target.dispose();renderer.dispose();
-  return {diff,lit,changed,uploads,fastUploads,error,fieldDiff,counts,frames};
+  return {palmPixels,diff,lit,changed,uploads,fastUploads,error,fieldDiff,counts,frames};
  },base);
  console.log('KIT_PALETTE',result);
  assert.deepEqual(errors,[]);
+ assert.ok(result.palmPixels.every(n=>n>250),JSON.stringify(result.palmPixels));
  assert.ok(result.lit>3000&&result.changed>1000&&result.uploads>=8);
  assert.equal(result.fieldDiff,0);assert.equal(result.frames,18);
  assert.deepEqual(result.counts,{low:666,medium:1808});

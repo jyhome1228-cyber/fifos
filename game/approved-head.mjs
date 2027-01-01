@@ -1,4 +1,4 @@
-import {handDetailSize,roundHandJoints} from './hand-detail.mjs?v=nails8-pad9';
+import {handDetailSize,roundHandJoints} from './hand-detail.mjs?v=nails8-pad9-flex10';
 // Approved original head, joined in bind space to the game's existing rig.
 // Preserve the body indices, jersey atlas and exact original collar boundary.
 export const PILOT_ID='ENG1-P-20';

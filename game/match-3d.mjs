@@ -5,14 +5,14 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8-pad9';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8-pad9-flex10';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8-pad9';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8-pad9-flex10';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
@@ -24,7 +24,7 @@ import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8-pad9';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8-pad9-flex10';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -32,7 +32,7 @@ import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.m
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9-flex10';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
@@ -805,25 +805,59 @@ export function bindTwoJoints(shader){
  const base=T.ShaderChunk.skinbase_vertex;
  if(!base.includes('skinIndex.z')||!base.includes('skinIndex.w'))return;
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
- // Nail coordinates live only on the ten distal pads. Keep the same
- // jersey texture and the player's complexion under the translucent
- // plate on both the lit kits and the unlit mobile/software path.
+ // Negative V identifies the palm. The other two components carry
+ // coverage and local compression so the fold follows the actual pad.
+ // No extra textures, vertex buffers or per-frame uploads.
  shader.vertexShader=`
 #ifdef USE_COLOR
  attribute vec2 nailCoord;
- varying vec2 feNail;
+ varying vec4 feNail;
 #endif
 `+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
 #ifdef USE_COLOR
- feNail=nailCoord;
+ feNail=vec4(nailCoord,0.,0.);
 #endif`);
  shader.fragmentShader=`
 #ifdef USE_COLOR
- varying vec2 feNail;
+ varying vec4 feNail;
+ // A soft trough and a thinner lit lip, blended out below pixel scale.
+ float feFold(float d,float width){
+  float valley=1.-smoothstep(.0,width,abs(d));
+  float lip=1.-smoothstep(.0,width*.83,abs(d-width*.88));
+  return valley-.38*lip;
+ }
 #endif
 `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 #ifdef USE_COLOR
- if(feNail.y>.04){
+ // Evaluate derivatives before diverging at the palm silhouette.
+ vec2 pixel=fwidth(feNail.xy);
+ if(feNail.z>.75){
+  vec2 p=vec2(feNail.x,-feNail.y);
+  float visible=smoothstep(.76,.998,feNail.z)*(1.-smoothstep(.024,.098,max(pixel.x,pixel.y)));
+  float x=p.x,y=p.y;
+  float w=.0145+min(.021,.42*(pixel.x+pixel.y));
+  // The two transverse flexion folds converge toward the index.
+  // The thenar fold sweeps around the thumb pad, ending at the heel.
+  float upper=y-(.726+.033*x+.39*(x-.236)*(x-.236));
+  float middle=y-(.398+.482*x-.024*smoothstep(.23,.51,x));
+  float radial=x-(.471+.083*y+1.27*(y-.308)*(y-.308));
+  float outer=smoothstep(.047,.222,x);
+  float inner=1.-smoothstep(.60,.778,x);
+  float span=smoothstep(.182,.371,y)*(1.-smoothstep(.633,.763,y));
+  float folds=feFold(upper,w)*outer*(1.-smoothstep(.49,.755,x));
+  folds+=feFold(middle,w*.96)*smoothstep(.121,.352,x)*inner;
+  folds+=feFold(radial,w*1.18)*span;
+  float branch=radial-.026-.24*(.51-y);
+  folds+=.34*feFold(branch,w*.74)*smoothstep(.21,.39,y)*(1.-smoothstep(.41,.58,y));
+  folds+=.42*feFold(upper-.038+.23*(x-.16),w*.70)*outer*(1.-smoothstep(.15,.32,x));
+  float full=1.-smoothstep(.09,.37,abs(radial-.24));
+  float hollow=(1.-smoothstep(.01,.27,abs(x-.413)))*(1.-smoothstep(.02,.25,abs(y-.53)));
+  float pressure=feNail.w;
+  float gain=.137*full*span*inner-.104*hollow-.089*span*(1.-smoothstep(.0,.115,abs(radial)));
+  gain-=(.188+.141*pressure)*folds;
+  float tint=outer*(1.-smoothstep(.56,.85,x))*smoothstep(.122,.32,y)*(1.-smoothstep(.78,.96,y));
+  diffuseColor.rgb*=vec3(1.)+visible*(gain*vec3(.88,1.,1.04)+tint*vec3(.071,.020,.013));
+ }else if(feNail.y>.04){
   float s=feNail.x*1.69;
   float q=s*s;
   float bottom=.31+.081*q;
@@ -845,6 +879,19 @@ export function bindTwoJoints(shader){
  // joint, vertex uploads, per-player uniforms or changing hand IK.
  shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',slim+`
 #ifdef USE_SKINNING
+ #ifdef USE_COLOR
+ if(nailCoord.y>0. && (skinIndex.x==7. || skinIndex.x==10.)){
+  feNail.y=-nailCoord.y;
+  feNail.z=1.;
+  if(skinIndex.y==31. || skinIndex.y==32.){
+   // Ratio cancels the player's uniform scale. The rest-pose palm
+   // normal is parallel to the third column of the bind-space matrix.
+   float rest=dot(boneMatX[2].xyz,boneMatX[2].xyz);
+   float pad=dot(boneMatY[2].xyz,boneMatY[2].xyz);
+   feNail.w=smoothstep(.012,.12,1.-pad/max(.0001,rest));
+  }
+ }
+ #endif
  vec3 feBiceps=vec3(0.0);
  if((skinIndex.x==5.0 && skinIndex.y==19.0) ||
     (skinIndex.x==8.0 && skinIndex.y==20.0)){

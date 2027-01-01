@@ -1,7 +1,7 @@
 // Player 03 has a palm and five separate digit islands, all bound to
 // the same wrist. Keep the original field and huddle indices.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
-import {fitNails} from './hand-detail.mjs?v=nails8-pad9';
+import {fitPalmAndNails} from './hand-detail.mjs?v=nails8-pad9-flex10';
 import {fitHandBack} from './hand-back.mjs?v=nails8';
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const hands=[-1,1].map((side,i)=>({
@@ -35,10 +35,10 @@ export function fitHands(geometry,bones,inverse){
  // the kit, including any later head swap. No per-frame texture work.
  const color=new T.BufferAttribute(new Uint8Array(3*p.count).fill(255),3,true);
  geometry.setAttribute('color',color);
- // Individual nail beds need their own coordinates. The kit atlas reuses
- // one small skin patch for every finger, including the palmar surfaces.
+ // The palm and nails share this detail channel. Keep the original
+ // complexion and kit texture coordinates on both surfaces.
  geometry.setAttribute('nailCoord',new T.BufferAttribute(new Uint8Array(2*p.count),2,true));
- fitNails(geometry.attributes.nailCoord);
+ fitPalmAndNails(geometry.attributes.nailCoord);
  const shade=(i,s)=>color.setXYZ(i,s,.94*s+.06*s*s,.9*s+.1*s*s);
  const v=new T.Vector3();
  for(const {hand,start,suffix,across,normal} of hands){
@@ -63,11 +63,16 @@ export function fitHands(geometry,bones,inverse){
   const seam=hand===7?2536:3041;
   for(let i=seam;i<seam+26;i++){
    const dx=p.getX(i)+(hand===7?.40725:-.40725),dz=p.getZ(i)+.006;
-   v.set(0,.024,0).addScaledVector(across,dx*.80)
-     .addScaledVector(normal,(hand===7?1:-1)*dz*.90).applyMatrix4(bind);
+   v.set(0,.024,0).addScaledVector(across,dx*.758)
+     .addScaledVector(normal,(hand===7?1:-1)*dz*.852).applyMatrix4(bind);
    p.setXYZ(i,v.x,v.y,v.z);
-   j.setXY(i,hand,hand-1);w.setXY(i,.88,.12);
-   j.setXY(i-52,hand-1,hand);w.setXY(i-52,.94,.06);
+   // Spread pronation across the last two forearm sections, the wrist
+   // and the palm heel. Equal weights on each UV pair keep both sides
+   // of the seam together without turning the hand or the glove.
+   j.setXY(i-78,hand-1,hand);w.setXY(i-78,.962,.038);
+   j.setXY(i-52,hand-1,hand);w.setXY(i-52,.795,.205);
+   j.setXY(i-26,hand,hand-1);w.setXY(i-26,.575,.425);
+   j.setXY(i,hand,hand-1);w.setXY(i,.84,.16);
   }
   const sign=suffix==='R'?1:-1;
   const thumbStrip=p.array.slice((start+292)*3,(start+348)*3);
@@ -109,10 +114,10 @@ export function fitHands(geometry,bones,inverse){
     const heel=k>=20;
     const acrossPalm=v.dot(across),depth=v.dot(normal);
     v.set(0,heel?.013:-.021,0)
-     .addScaledVector(across,acrossPalm*(heel?1.09:.97))
-     .addScaledVector(normal,depth*(heel?1.23:1.04)).applyMatrix4(bind);
+     .addScaledVector(across,acrossPalm*(heel?1.09:.843))
+     .addScaledVector(normal,depth*(heel?1.23:.992)).applyMatrix4(bind);
     p.setXYZ(i,v.x,v.y,v.z);
-    const t=heel?.73:.18;
+    const t=heel?.73:.345;
     j.setXY(i,hand,hand-1);w.setXY(i,t,1-t);
     continue;
    }
