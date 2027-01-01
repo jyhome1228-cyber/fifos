@@ -30,8 +30,8 @@ const right=new T.AnimationClip("Kick_R",clip.duration,tracks(clip));
 const actions=[right,mirrorKickClip(right)].map(clip=>mixer.clipAction(clip));
 import {strikePose,resetStrike} from '../game/strike-pose.mjs';
 import {strikePlant,resetStrikePlant} from '../game/dribble-pose.mjs';
-import {kickTime,receiveWeight} from '../game/match-3d.mjs';
-import {runningPass} from '../game/receive-pose.mjs';
+import {kickTime,receiveWeight,carryHandoff} from '../game/match-3d.mjs';
+import {runningPass,meetInstep} from '../game/receive-pose.mjs';
 test('the trap yields once into a pass and never overrides a direct strike',()=>{
  for(const kind of ['pass','shot'])for(const gap of [.1,.22,.38]){
   let last=1;
@@ -249,5 +249,55 @@ test('a running pass takes weight on a fixed stud and lifts the heel before trav
   assert.ok(probe(.085).heel.y>hit.heel.y+.012);
   assert.ok(probe(.145).stud.y>.055);
   assert.ok(Math.abs(probe(.254).hip.y-probe(.252).hip.y)<.018);
+ }
+});
+
+test('a measured ground push takes over smoothly without suppressing a new receipt or a spill',()=>{
+ for(const interval of [.174,.28,.348,.40]){
+  let last=0;
+  for(let ms=-120;ms<=100;ms++){
+   const tap={age:ms/1000,receipt:71},cue={time:71,age:interval+tap.age,ground:true};
+   const weight=carryHandoff(cue.age<.35?cue:null,tap);
+   assert.ok(weight>=last&&weight-last<.02);
+   if(ms>=0)assert.equal(weight,1);
+   assert.equal(carryHandoff({...cue,spill:true},tap),0);
+   assert.equal(carryHandoff({...cue,time:72},tap),0);
+   assert.equal(carryHandoff(cue,{foot:1,age:tap.age}),0);
+   last=weight;
+  }
+ }
+});
+
+test('both short pushes close the boot gap without moving the ball, root or standing foot',()=>{
+ mixer.stopAllAction();
+ const jog=gait.clips.Jog;
+ const action=mixer.clipAction(new T.AnimationClip('Reception jog',jog.duration,tracks(jog)));
+ action.play();action.paused=true;
+ root.position.set(0,0,0);root.rotation.set(0,0,0);
+ avatar.rotation.set(0,0,0);avatar.scale.setScalar(1);
+ const {skinIndex,skinWeight}=skin.geometry.attributes;
+ for(const left of [true,false]){
+  const boot=joint(left?'footL':'footR'),support=joint(left?'footR':'footL');
+  action.time=(left?.87:.37)*jog.duration;mixer.update(0);
+  root.updateMatrixWorld(true);
+  const pin=support.getWorldPosition(new T.Vector3());
+  const toe=boot.localToWorld(new T.Vector3(0,.188,-.009));
+  const radius=.123,pt=new T.Vector3(toe.x+(left?.25:-.25),radius,toe.z);
+  const tap=Object.freeze({x:.5+pt.x/105,y:.5+pt.z/68,age:0});
+  const bone=skin.skeleton.bones.indexOf(boot);
+  const gap=()=>{
+   let nearest=Infinity;
+   root.updateMatrixWorld(true);
+   const v=new T.Vector3();
+   for(let i=0;i<skinIndex.count;i++)if(skinIndex.getX(i)===bone&&skinWeight.getX(i)===1)
+    nearest=Math.min(nearest,skin.getVertexPosition(i,v).applyMatrix4(skin.matrixWorld).distanceTo(pt));
+   return Math.abs(nearest-radius);
+  };
+  const start=gap();
+  meetInstep(boot,root,tap,1,radius,1,left,true);
+  const after=gap();
+  assert.ok(after<.05&&after<start,'boot error '+start+' to '+after);
+  assert.equal(root.position.length(),0);
+  assert.ok(support.getWorldPosition(new T.Vector3()).distanceTo(pin)<1e-6);
  }
 });

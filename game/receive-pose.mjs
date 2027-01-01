@@ -120,7 +120,7 @@ function pointBone(bone,from,to){
 
 // Fit the chosen leg to one recorded world-space impact. Do not follow
 // the moving ball, alter the player's root or move the supporting foot.
-export function meetInstep(foot,root,cue,scale,radius,weight,left){
+export function meetInstep(foot,root,cue,scale,radius,weight,left,push=false){
  if(!(weight>0))return;
  const knee=foot.parent,hip=knee.parent,t=cue.age;
  foot.updateWorldMatrix(true,false);
@@ -157,8 +157,36 @@ export function meetInstep(foot,root,cue,scale,radius,weight,left){
  const across=side*((tx-root.position.x)*sz-(tz-root.position.z)*sx);
  const clear=side*Math.max(0,.061*scale-across);
  target.set(tx+sz*clear-point.x,0,tz-sx*clear-point.z).clampLength(0,.46*scale);
+ // Fit the rounded heel or inside edge when a short pass or a first
+ // push lands across the stride. Limit the reach and keep the sole level.
+ if(push||cue.ground&&!cue.spill){
+  const bx=x+vx*guide,bz=z+vz*guide;
+  // Start from the intended cushion, including the incoming angle.
+  // A push starts at the existing ankle position instead.
+  const startX=push?0:target.x,startZ=push?0:target.z;
+  const dx=bx-ankle.x-startX,dz=bz-ankle.z-startZ;
+  const ax=m[4]*.107-m[8]*.091,az=m[6]*.107-m[10]*.091;
+  const hx=m[4]*.082+m[8]*.082+side*.007*m[0],hz=m[6]*.082+m[10]*.082+side*.007*m[2];
+  const u=Math.min(1,Math.max(0,((dx-hx)*ax+(dz-hz)*az)/Math.max(.00001,ax*ax+az*az)));
+  const px=dx-hx-u*ax,pz=dz-hz-u*az;
+  const d=Math.hypot(px,pz),size=radius+(.058-u*.005)*scale;
+  // At the boot axis the contact normal is ambiguous. Fade the
+  // correction through it so a crossing ball cannot flip the ankle.
+  const pull=1-size/Math.max(.095*scale,d);
+  if(push){
+   const floor=Math.min(.096*m[5]+.132*m[9],.176*m[5]+.061*m[9],.225*m[5]+.012*m[9])-.032*Math.abs(m[1]);
+   target.y=Math.max(.166*scale,.002*scale-floor)-ankle.y;
+  }
+  const fit=push?1:1-smooth(.012,.095,Math.max(0,t));
+  target.x+=(startX+px*pull-target.x)*fit;
+  target.z+=(startZ+pz*pull-target.z)*fit;
+  const width=side*((ankle.x+target.x-root.position.x)*sz-(ankle.z+target.z-root.position.z)*sx);
+  const uncross=side*Math.max(0,.026*scale-width);
+  target.x+=sz*uncross;target.z-=sx*uncross;
+  target.clampLength(0,(push?.39:.46)*scale);
+ }
  target.multiplyScalar(weight).add(ankle);
- // Keep the original sole angle and height. Shorten a stretched reach
+ // Retain the original sole angle. Shorten a stretched reach
  // horizontally so neither the studs nor the knee have to snap straight.
  const a=origin.distanceTo(joint),b=joint.distanceTo(ankle);
  const span=Math.max(origin.distanceTo(ankle),a+b-.004*scale);

@@ -832,8 +832,23 @@
     // outgoing arc independently of which boot the pose follows.
     if(age>=0&&age<.2)skip=bootSkip((j?f.mid:f).skipSpeed,age,false);
     if(age<0&&skip)skip*=smooth(clamp(-age/.055,0,1));
-    if(age>=-.12&&age<.22&&(!nearest||Math.abs(age)<Math.abs(nearest.age)))
+    // When touches are one tick apart, share the 100 ms between
+    // follow-through and the new backswing instead of snapping legs.
+    const pair=nearest?.receipt!=null&&Math.abs(nearest.age-age-.1)<1e-6;
+    if(pair&&age<0)nearest.shortExit=true;
+    if(age>=-.12&&age<.22&&(!nearest||Math.abs(age)<Math.abs(nearest.age))){
      nearest={foot,age};
+     if(pair&&age<0)nearest.shortEntry=true;
+     // Tie the push to its own sample. The receiver cue on the current
+     // frame may have expired, or belong to a different possession.
+     const hit=f.groundTouch;
+     if(hit?.ground&&!hit.spill&&hit.id===id){
+      const elapsed=hit.age+j*.1,point=j?f.mid:f.ball;
+      if(elapsed>=.10&&elapsed<=hit.duration+1e-6&&Number.isFinite(point.x+point.y)){
+       nearest.receipt=hit.time;nearest.x=point.x;nearest.y=point.y;
+      }
+     }
+    }
    }
   }
   if(skip){

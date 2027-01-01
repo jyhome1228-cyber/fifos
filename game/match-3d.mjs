@@ -7,7 +7,7 @@ import {runLoad as sampleRun,runPose,resetRunPose} from './run-balance.mjs?v=2';
 import {gatherStride,touchdown} from './plant-step.mjs?v=1';
 import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=plant1-side1b';
 import {dribblePose,resetDribble,rememberSlideFeet,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=pivot5-control4-rhythm3-run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
-import {readPass,followPass,turnTouch,runningPass,trapTime,trapWeight,meetInstep} from './receive-pose.mjs?v=setplay5-balltouch2-flow18-13';
+import {readPass,followPass,turnTouch,runningPass,trapTime,trapWeight,meetInstep} from './receive-pose.mjs?v=trapcarry1-setplay5-balltouch2-flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live07-live6-motion10-fit3-approved-head1-shirt5-fe5';
 import {selectFace,loadFace} from './face-library.mjs?v=f50d';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
@@ -622,6 +622,12 @@ export function receiveWeight(cue,release){
  // expires at .35 s. Ease out of the trap before the cue disappears.
  const trap=release.kind==='shot'?1-smooth(.12,.32,cue.age):1;
  return trap*(1-smooth(-fade,-Math.min(.074,fade*.38),release.age));
+}
+// Ease out of the ground trap while the first measured push takes
+// over. Preserve the receiving contact and the kick/rebound timelines.
+export function carryHandoff(cue,tap){
+ if(tap?.receipt==null||cue&&(!cue.ground||cue.spill||cue.time!==tap.receipt))return 0;
+ return smooth(-.12,-.012,tap.age)*(cue?smooth(.035,.095,cue.age):1);
 }
 // Player 03's local arm axes are mirrored. Positive rotation on the
 // right moves the elbow away from the ribs. The left turns oppositely.
@@ -1412,7 +1418,7 @@ export class PitchSlot{
  skid;wetSpeed;skidDelay;skidSide;leftPlant;rightPlant;
 
  wasCarrier;lastLoft;receivedAt;receiveSet;cushion;carryBalance;carryPose;carryBones;
- trapPose;trapLegs;trapStamp;trapLeft;strikeSupport;leftScoopBones;volleyBones;
+ trapPose;trapLegs;trapStamp;trapLeft;pushAt;pushLeft;strikeSupport;leftScoopBones;volleyBones;
  groundPose;markBones;wallBones;blockArms;setBones;gatherBones;
  gathered;heldPalms;spillPose;bracedArm;claimRig;spillRig;keeperSkillRig;
  aerialRig;dribbleRig;duelRig;techniqueRig;skillDribble;fieldSkill;
@@ -3481,7 +3487,11 @@ function applyConstants(avatar,constants){
     if(carrier&&b.worldY>radius+.045)slot.lastLoft=clock;
     if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
     const gather=race?.first&&!model.secondBall.clear&&model.secondBall.age>=-.15?model.secondBall:model.groundTouch;
-    const handoff=gather?.id===p.id?receiveWeight(gather,release):0;
+    const receipt=gather?.id===p.id?gather:null;
+    const firstPush=tap?.receipt!=null&&(!receipt||receipt.time===tap.receipt)&&driving&&!race&&!duel&&!model.trail&&!p.knees&&!model.challenge&&
+     !bracing&&!leaping&&!sliding&&!official&&!options.medical&&b.worldY<=radius+.015&&range<1.1;
+    const transfer=firstPush?carryHandoff(receipt,tap):0;
+    const handoff=receipt?receiveWeight(receipt,release)*(1-transfer):0;
     let yielding=null;
     const instepCue=handoff>0&&!bracing&&!tackling&&!official&&!keeper&&!model.restart&&!trap?gather:null;
     // Start the trap from replay time, even when a spill never changes
@@ -3490,10 +3500,17 @@ function applyConstants(avatar,constants){
      if(fresh||slot.trapStamp!==instepCue.time||slot.trapLeft==null){
       slot.trapStamp=instepCue.time;
       const dx=(instepCue.x-.5)*105-p.worldX,dz=(instepCue.y-.5)*68-p.worldZ;
-      slot.trapLeft=instepCue.foot?instepCue.foot==='L':dx*Math.cos(poseHeading)-dz*Math.sin(poseHeading)>0;
+      // Predict the impact side once. During a turn the torso can
+      // still face away from the direction used by the simulation.
+      const lateral=(dx+vx*instepCue.age)*Math.cos(poseHeading)-(dz+vz*instepCue.age)*Math.sin(poseHeading);
+      slot.trapLeft=instepCue.ground&&!instepCue.spill&&Math.abs(lateral)>.21*scale?
+       lateral>0:instepCue.foot?instepCue.foot==='L':lateral>0;
      }
      const elapsed=trapTime(instepCue.age);
-     if(elapsed>=0)slot.action={kind:slot.trapLeft?LEFT_TRAP:1,start:clock-elapsed/5,weight:trapWeight(instepCue)};
+     if(elapsed>=0)slot.action={kind:slot.trapLeft?LEFT_TRAP:1,start:clock-elapsed/5,weight:trapWeight(instepCue)*(1-transfer)};
+    }
+    else if(transfer===1){
+     if(slot.action?.kind===1||slot.action?.kind===LEFT_TRAP)slot.action=null;
     }
     else if(!keeper&&!fresh&&!sameClock&&!prior&&carrier&&!trap&&!release?.direct)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
@@ -4092,7 +4109,7 @@ function applyConstants(avatar,constants){
      const look=slot.bank*4+(p.speed>.45?angleDelta(poseHeading,face)*.55:0);
      shoulderBrace=duelPose(slot,contact,p,snap.players,poseHeading,clamp(look,-1,1),separating&&freeRun);
     }
-    const settling=instepCue||p.receiving||slot.receivedAt!=null&&(clock-slot.receivedAt)*5<slot.trapDuration;
+    const settling=firstPush||instepCue||p.receiving||slot.receivedAt!=null&&(clock-slot.receivedAt)*5<slot.trapDuration;
     if(carrier&&!settling&&!sliding&&!reaching&&(!release||release.age<0&&!release.header)&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // The engine already provides alternating pushes and the free roll.
      // Let a measured impulse bring the swinging boot to that path once.
@@ -4113,7 +4130,7 @@ function applyConstants(avatar,constants){
       // A dropping ball may first advertise a tap at ground contact.
       // Blend the reach in over the first tenth of a second.
       const settled=slot.lastLoft==null?1:smooth(0,.1,(clock-slot.lastLoft)*5);
-      displayBall.touchWeight=settled*receive*approach*smooth(-.12,-.012,tap.age)*(1-smooth(.006,.096,tap.age));
+      displayBall.touchWeight=settled*receive*approach*smooth(tap.shortEntry?-.05:-.12,-.012,tap.age)*(1-smooth(.006,.096,tap.age));
      }
      if(drop&&!tap)displayBall.touchWeight=0;
      if(beat)carryContact(displayBall,beat,receive*approach);
@@ -4365,7 +4382,7 @@ function applyConstants(avatar,constants){
     if(cutStep)correction=exitTurn;
     // Retain the previous plant through the preview, even on a burst.
     // The striking foot takes over after the last push from the turf.
-    const control=((freeRun||gathering)&&!p.receiving||pivotStep&&weightShift)&&driving&&!bracing&&!sliding&&!model.trail&&
+    const control=((freeRun||gathering)&&!p.receiving&&!firstPush||pivotStep&&weightShift)&&driving&&!bracing&&!sliding&&!model.trail&&
      !p.knees&&(!slot.groundPose||slot.groundPose===slot.markBones)&&!options.medical&&!official&&p.row>0;
     // The gaze layer owns only chest, head and arms. Its presence must
     // not suppress ankle IK or the weight transfer during a carry.
@@ -4433,20 +4450,34 @@ function applyConstants(avatar,constants){
     }
     // The receiver cushions the recorded impact. Once the ball leaves,
     // release the boot without applying any offset to the ball itself.
-    if(instepCue&&!sliding&&!falling&&!leaping&&!scorer&&!inWall&&!throwing){
-     const t=instepCue.age,end=instepCue.spill?.095:clamp((instepCue.duration??.32)*.52,.12,.19);
-     const weight=smooth(-.15,-.006,t)*(1-smooth(.012,end,t))*handoff;
+    const push=transfer>0&&tap.age<.105&&(!instepCue||instepCue.age>=.095);
+    if(push||instepCue&&!sliding&&!falling&&!leaping&&!scorer&&!inWall&&!throwing){
+     if(push){
+      // Commit to one leg for the complete swing. Only substitute the
+      // near foot if the target would cross the weight-bearing leg.
+      const stamp=clock-tap.age/5;
+      if(fresh||slot.pushAt==null||Math.abs(stamp-slot.pushAt)>.001){
+       slot.pushAt=stamp;
+       const dx=(tap.x-.5)*105-p.worldX+vx*tap.age,dz=(tap.y-.5)*68-p.worldZ+vz*tap.age;
+       const lateral=dx*Math.cos(poseHeading)-dz*Math.sin(poseHeading);
+       slot.pushLeft=Math.abs(lateral)>.135*scale?lateral>0:tap.foot===-1;
+      }
+     }
+     const cue=push?tap:instepCue,left=push?slot.pushLeft:slot.trapLeft;
+     const t=cue.age,end=cue.spill?.095:clamp((cue.duration??.32)*.52,.12,.19);
+     const weight=push?transfer*(1-smooth(.004,tap.shortExit?.05:.105,t))*(tap.shortEntry?smooth(-.05,0,t):1)*(receipt?smooth(.095,.145,receipt.age):1):
+      smooth(-.15,-.006,t)*(1-smooth(.012,firstPush?Math.min(.095,end):end,t))*handoff;
      if(weight>0){
       const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
-      const toe=feet[slot.trapLeft?0:1],legs=slot.trapLegs??=[];
-      const saved=slot.trapPose=legs[+slot.trapLeft]??=[toe.parent.parent,toe.parent,toe].map(j=>[j,j.quaternion.clone()]);
+      const toe=feet[left?0:1],legs=slot.trapLegs??=[];
+      const saved=slot.trapPose=legs[+left]??=[toe.parent.parent,toe.parent,toe].map(j=>[j,j.quaternion.clone()]);
       for(const [joint,q] of saved)q.copy(joint.quaternion);
-      if(instepCue.height>radius+.025){
+      if(cue.height>radius+.025){
        toe.updateWorldMatrix(true,false);
        ray.set(0,.19,.035).applyMatrix4(toe.matrixWorld);
-       cushionBoot(toe,instepCue.height,ray.y,scale,weight);
+       cushionBoot(toe,cue.height,ray.y,scale,weight);
       }
-      meetInstep(toe,slot.root,instepCue,scale,radius,weight,slot.trapLeft);
+      meetInstep(toe,slot.root,cue,scale,radius,weight,left,push);
      }
     }
     // A successful sliding interception can run into the very first

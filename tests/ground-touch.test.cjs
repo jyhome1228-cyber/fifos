@@ -150,3 +150,45 @@ for(const idx of [6,0])test(idx?"a moving receiver cannot get a second end-of-st
  assert.equal(hit.ball.y,cue.y);
  assert.ok(Math.hypot((hit.ball.x-p.x)*S.W,(hit.ball.y-p.y)*S.H)<1);
 });
+test("the first dribble targets the recorded tap while the pass and the free roll keep their own positions",()=>{
+ const report=S.run(home,away,options),s={frames:report.frames,fixture:{report},ownHome:true};
+ const at=step=>FIFOSPitch.spatialFrame(s,1,step/S.STEPS,{});
+ const gap=(a,b)=>Math.hypot((a.x-b.x)*S.W,(a.y-b.y)*S.H);
+ // Opposite boot on a captured frame, then same boot between frames.
+ for(const [step,foot] of [[46,-1],[21,1]]){
+  const f=s.frames[0].find(sample=>sample.step===step-step%2);
+  const target=step%2?f.mid:f.ball,hit=f.groundTouch;
+  assert.equal(hit.foot,"R");
+  assert.equal(step%2?f.mid.tap:f.tap,foot);
+  const start=f.step-hit.age/S.DT;
+  assert.ok(start<step&&(step-start)*S.DT<hit.duration);
+  assert.equal(at(start-.05).ball.carrierId,null);
+  const received=at(start);
+  assert.equal(received.passTouch,hit.time);
+  assert.ok(gap(received.ball,hit)<1e-7);
+  assert.equal(received.carryTap,undefined);
+  for(const offset of [-.5,0,.5]){
+   const {ball,carryTap}=at(step+offset);
+   assert.equal(ball.carrierId,hit.id);
+   assert.equal(carryTap.foot,foot);
+   assert.equal(carryTap.receipt,hit.time);
+   assert.ok(Math.abs(carryTap.age-offset*S.DT)<1e-7);
+   assert.equal(carryTap.x,target.x);
+   assert.equal(carryTap.y,target.y);
+   assert.ok(offset?gap(ball,target)>.01:gap(ball,target)<1e-7);
+  }
+ }
+});
+
+test("back-to-back pushes share a short transition only after a controlled ground receipt",()=>{
+ const report=S.run(home,away,options),s={frames:report.frames,fixture:{report},ownHome:true};
+ const frame=s.frames[0].find(f=>f.step===46);
+ frame.mid={...frame.mid,tap:1};
+ const tap=step=>FIFOSPitch.spatialFrame(s,1,step/S.STEPS,{}).carryTap;
+ assert.equal(tap(46.4).shortExit,true);
+ assert.equal(tap(46.6).shortEntry,true);
+ assert.equal(tap(47).shortEntry,undefined);
+ frame.groundTouch={...frame.groundTouch,spill:true};
+ assert.equal(tap(46.4).receipt,undefined);
+ assert.equal(tap(46.6).shortEntry,undefined);
+});
