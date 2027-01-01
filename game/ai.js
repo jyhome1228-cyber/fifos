@@ -107,15 +107,23 @@
  // One preloaded, idle-expiring simulator per game tab. Never send the live
  // replay to it: reading 'players' would expand every packed position.
  const source=root.document?.currentScript?.src;
- let worker=null,workerEpoch=0,previewId=0,busy=false,idle,busyTask=null,releasePending=false;
+ let worker=null,workerEpoch=0,previewId=0,busy=false,idle,busyTask=null,releasePending=false,retirePending=false;
  function retire(){
-  clearTimeout(idle);worker?.terminate();worker=null;releasePending=false;
+  clearTimeout(idle);
+  if(worker){
+   worker.onerror=worker.onmessageerror=worker.onmessage=null;
+   worker.terminate();worker=null;
+  }
+  releasePending=retirePending=false;
  }
- function releaseOrderCache(){
-  // Drop the finished fixture's checkpoints, keeping the compiled worker
-  // warm. Never terminate a worker that still owes the caller a reply.
+ function releaseOrderCache(end3D=false){
+  // Keeping an empty worker alive also retains its simulation heap. Free
+  // the entire isolate before the next stadium and season save overlap.
+  // Wait for any outstanding reply, even when a second cleanup is queued.
   if(!worker)return;
+  if(end3D)retirePending=true;
   if(busy){releasePending=true;return;}
+  if(retirePending)return retire();
   releasePending=false;
   try{worker.postMessage({releaseReplays:true});}catch{retire();}
  }

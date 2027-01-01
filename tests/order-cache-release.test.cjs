@@ -57,3 +57,31 @@ test("fulltime during an outstanding forecast drains checkpoints on reply or can
  assert.equal(worker,owner);
  assert.equal(messages.length,5,"no stale release during the next fixture");
 });
+
+test("the 3D full-time path releases the simulation isolate before saving and warms a new worker next match",async()=>{
+ const pool=[],track=[];
+ const ctx=vm.createContext({Worker:class {
+  constructor(){pool.push(this);}
+  postMessage(data){if(data.releaseReplays)assert.fail("an entire retired worker needs no cache message");}
+  terminate(){track.push("terminate");}
+ },document:{currentScript:{src:"https://example.test/ai.js"},scripts:[]},URL,structuredClone,performance,setTimeout(){},clearTimeout(){}});
+ vm.runInContext(read("ai.js"),ctx);
+ const ai=ctx.FIFOSAI;
+ ctx.window=ctx;
+ Object.assign(ctx,{stopLivePitch(){track.push("dispose");},stopLiveTimer(){},closeFulltime(){},
+  liveSession:{finished:true,matchView:"3d",frames:[1],cupBase:true,initialPlan:{ids:[]}},cupCommit(){track.push("save");}});
+ const source=read("game.js");
+ vm.runInContext(source.slice(source.indexOf("function commitLive("),source.indexOf("function patchSubPanel(")),ctx);
+ ai.warmOrders();ctx.commitLive();
+ assert.deepEqual(track,["terminate","dispose","save"]);
+ assert.equal(ctx.liveSession.frames.length,0);
+ ai.warmOrders();assert.equal(pool.length,2);
+ const pending=ai.runAsync({},{},{},{},{},"balanced",{},[{minute:0}],true,[]);
+ ai.releaseOrderCache(true);ai.releaseOrderCache();
+ assert.equal(track.length,3);
+ await pool[1].onmessage({data:{run:{frames:[],result:{}},cacheKey:42,streamed:true}});
+ assert.ok((await pending).result);
+ assert.equal(pool[1].onmessage,null);
+ assert.deepEqual(track,["terminate","dispose","save","terminate"]);
+ ai.warmOrders();assert.equal(pool.length,3);
+});

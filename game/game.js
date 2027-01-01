@@ -6836,6 +6836,7 @@ function beginFulltime(s,afterAlerts=false){
 }
 function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s||!s.finished)return;try{
  // Retain the final report and trace for a save retry, not the replay buffers.
+ if(s.matchView==="3d"&&!s.quick)window.FIFOSAI?.releaseOrderCache?.(true);
  stopLivePitch();s.frames=[];
  if(s.challengerBase)return challengerCommit(s);
  if(s.legendaryBase)return legendaryCommit(s);
@@ -7457,7 +7458,7 @@ document.getElementById("game-logout")?.addEventListener("click",async()=>{
   if(accountMode==="cloud"){try{await accountApi.logout();}catch(e){FIFOSDialogs.notice({title:"로그아웃 안내",kind:"error",copy:e.message});}return;}
   openAccountGate();return;
  }
- if(["live","prematch","match-loading"].includes(state.page)){const session=liveSession;if(!await FIFOSDialogs.ask({title:"경기 종료",kind:"warning",copy:"현재 경기를 종료하고 시작 화면으로 돌아갑니다. 저장된 커리어는 유지되지만 진행 중인 경기 결과는 저장되지 않습니다.",action:"경기 종료"}))return;if(liveSession!==session)return;stopLiveTimer();stopLivePitch();liveSession=null;}
+ if(["live","prematch","match-loading"].includes(state.page)){const session=liveSession;if(!await FIFOSDialogs.ask({title:"경기 종료",kind:"warning",copy:"현재 경기를 종료하고 시작 화면으로 돌아갑니다. 저장된 커리어는 유지되지만 진행 중인 경기 결과는 저장되지 않습니다.",action:"경기 종료"}))return;if(liveSession!==session)return;if(session?.matchView==="3d")window.FIFOSAI?.releaseOrderCache?.(true);stopLiveTimer();stopLivePitch();liveSession=null;}
  if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";render();return;}
  if(state.page==="wizard"&&!await FIFOSDialogs.ask({title:"커리어 설정 종료",copy:"현재 구단 선택을 종료하고 시작 화면으로 돌아갑니다.",action:"종료하기",kind:"warning"}))return;
  postMatch=null;state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);

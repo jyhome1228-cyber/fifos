@@ -43,11 +43,30 @@
  function validSave(s){return s&&s.version===VERSION&&typeof s.id==="string"&&typeof s.manager==="string"&&s.manager.length<=24&&typeof s.leagueId==="string"&&typeof s.clubId==="string"&&Array.isArray(s.fixtures)&&s.fixtures.every(f=>Number.isInteger(f.round)&&typeof f.home==="string"&&typeof f.away==="string"&&f.home!==f.away);}
  // Lossless dictionary encoding of repeated JSON string tokens. Legacy JSON remains readable.
  const PREFIX="FIFOSPACK1\n",TOKEN=/"(?:[^"\\]|\\.)*"/g,MARK="\u0001";
+ // A callback-based global replace builds an entry for every match in
+ // the entire season before joining the result. Keep a bounded batch
+ // live, preserving the original dictionary and exact save format.
+ function transformTokens(source,pattern,replace,start=0){
+  const blocks=[],batch=[];
+  pattern.lastIndex=start;
+  let match;
+  while((match=pattern.exec(source))){
+   const replacement=replace(match[0]);
+   if(replacement===undefined)continue;
+   batch.push(source.slice(start,match.index),replacement);
+   start=pattern.lastIndex;
+   if(batch.length===2048){blocks.push(batch.join(""));batch.length=0;}
+  }
+  batch.push(source.slice(start));
+  blocks.push(batch.join(""));
+  return blocks.join("");
+ }
+ const packTokens=(json,map)=>transformTokens(json,TOKEN,v=>map.get(v));
  function encode(records){const json=JSON.stringify(records);if(json.length<10000)return json;const counts=new Map();for(const m of json.matchAll(TOKEN)){const v=m[0];if(v.length>4)counts.set(v,(counts.get(v)||0)+1);}
   const dictionary=[...counts].map(([v,n])=>({v,score:(v.length-2)*n-v.length-6})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.v.localeCompare(b.v)).slice(0,2048).map(x=>x.v);
-  const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)])),packed=PREFIX+JSON.stringify(dictionary)+"\n"+json.replace(TOKEN,v=>map.get(v)||v);return packed.length<json.length?packed:json;
+  const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)])),packed=PREFIX+JSON.stringify(dictionary)+"\n"+packTokens(json,map);return packed.length<json.length?packed:json;
  }
- function decode(raw){if(!raw.startsWith(PREFIX))return raw;const split=raw.indexOf("\n",PREFIX.length);if(split<0)throw Error("저장 압축 데이터 손상");const dictionary=JSON.parse(raw.slice(PREFIX.length,split));if(!Array.isArray(dictionary)||dictionary.length>2048||dictionary.some(v=>typeof v!=="string"))throw Error("저장 압축 사전 손상");return raw.slice(split+1).replace(/\u0001([\s\S])/g,(_,c)=>{const v=dictionary[c.charCodeAt(0)-256];if(v===undefined)throw Error("저장 압축 토큰 손상");return v;});}
+ function decode(raw){if(!raw.startsWith(PREFIX))return raw;const split=raw.indexOf("\n",PREFIX.length);if(split<0)throw Error("저장 압축 데이터 손상");const dictionary=JSON.parse(raw.slice(PREFIX.length,split));if(!Array.isArray(dictionary)||dictionary.length>2048||dictionary.some(v=>typeof v!=="string"))throw Error("저장 압축 사전 손상");return transformTokens(raw,/\u0001[\s\S]/g,token=>{const v=dictionary[token.charCodeAt(1)-256];if(v===undefined)throw Error("저장 압축 토큰 손상");return v;},split+1);}
  function read(storage){const raw=storage.getItem(SAVE_KEY);if(!raw)return [];const arr=JSON.parse(decode(raw));if(!Array.isArray(arr)||!arr.every(validSave))throw Error("저장 데이터가 손상되었거나 지원하지 않는 버전입니다.");// Freeze win tickets earned under the original pricing on first load.
  for(const c of arr)if(c.legacyWinTickets===undefined)c.legacyWinTickets=c.fixtures.filter(f=>Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&((f.home===c.clubId&&f.homeGoals>f.awayGoals)||(f.away===c.clubId&&f.awayGoals>f.homeGoals))).length;
  for(const c of arr)if(root.ClubDesk&&Object.values(c.contracts||{}).some(x=>x?.expired||x?.years===0))c.discipline=root.ClubDesk.contractDiscipline(c);
@@ -69,7 +88,7 @@
   if(raw.startsWith(PREFIX)){
    const split=raw.indexOf("\n",PREFIX.length),dictionary=JSON.parse(raw.slice(PREFIX.length,split));
    const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)]));
-   const json=JSON.stringify(records),candidate=raw.slice(0,split+1)+json.replace(TOKEN,v=>map.get(v)||v);
+   const json=JSON.stringify(records),candidate=raw.slice(0,split+1)+packTokens(json,map);
    packed=candidate.length<json.length?candidate:json;
   }else packed=encode(records);
   storage.setItem(SAVE_KEY,packed);
