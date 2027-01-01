@@ -962,6 +962,14 @@ export function bindTwoJoints(shader){
  const base=T.ShaderChunk.skinbase_vertex;
  if(!base.includes('skinIndex.z')||!base.includes('skinIndex.w'))return;
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
+ // twoJointRig checked every vertex before installing this hook. Remove
+ // only the zero-weight accumulations: the stock bind-space conversions,
+ // position w, normal/tangent transforms and both live products stay intact.
+ // A software backend cannot always fold a zero matrix times a variable.
+ const active=chunk=>T.ShaderChunk[chunk].replace(/^[ \t]*(?:skinned|skinMatrix) \+= [^;\n]*boneMat[ZW][^;\n]*;/gm,'');
+ shader.vertexShader=shader.vertexShader
+  .replace('#include <skinning_vertex>',active('skinning_vertex'))
+  .replace('#include <skinnormal_vertex>',active('skinnormal_vertex'));
  // Share one varying across disjoint surfaces. Positive coverage is
  // palm skin, negative coverage is the sleeve. A zero value preserves
  // the original nail coordinates. No additional vertex attributes.
@@ -1169,10 +1177,10 @@ export class PitchRig extends T.Group{
   this.sleeping=false;
  }
 }
-export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
+export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false,resumeGrace=0){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
- let nextPoll=0;
+ let nextPoll=0,lastPoll=0,confirmBy=0;
  // A lost context or exhausted driver can return a null sync object
  // without throwing. Do not silently turn off backpressure in that case.
  function fail(){
@@ -1181,7 +1189,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
   queueMicrotask(onFailure);
  }
  function release(){
-  nextPoll=0;
+  nextPoll=lastPoll=confirmBy=0;
   if(queued)gl.deleteSync(queued);
   queued=null;
   if(fence)gl.deleteSync(fence);
@@ -1200,12 +1208,31 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
    const age=now-submitted;
+   // A busy browser can stop scheduling the page for longer than the
+   // entire watchdog interval. A zero-wait poll in the very first task
+   // back can still report the old status. Keep this fence, allow one
+   // bounded confirmation after the browser can present again, and never
+   // stack another frame during that interval. WAIT_FAILED and real
+   // context loss still go directly to recovery.
+   const resumed=resumeGrace>0&&now-lastPoll>=timeout;
+   lastPoll=now;
+   if(late&&(resumed||confirmBy)){
+    if(!confirmBy){
+     if(onFailure&&gl.isContextLost?.()){fail();return true;}
+     confirmBy=Math.max(submitted+3*timeout,now+resumeGrace);
+    }
+    if(now<confirmBy){
+     nextPoll=now+12;
+     return true;
+    }
+    drain=true;
+   }
    nextPoll=late&&(serial||drain)&&age>=100?now+(age>=350?30:12):0;
    if(late&&now-submitted<timeout)return drain||!pipeline||!!queued||now-submitted>40;
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
    if((serial||drain)&&late&&now-submitted<timeout*3)return true;
-   nextPoll=0;
+   nextPoll=confirmBy=0;
    misses=late?(serial||drain?3:misses+1):0;
    gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
    // Do not keep enqueuing frames on a wedged driver. A single long
@@ -1233,7 +1260,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    if(!fence)return fail();
    // Submit the fence before a tactical recalculation can delay presentation.
    gl.flush?.();
-   submitted=now;
+   submitted=lastPoll=now;
   },
   release
  };
@@ -1845,7 +1872,7 @@ function applyConstants(avatar,constants){
   }
   // A virtual GPU can spend several seconds on one frame under CPU
   // contention. Keep at most one frame in flight during that interval.
-  budget=frameBudget(context,software?2400:750,lost,!software&&!severe&&(!guarded||mobile),!!software);
+  budget=frameBudget(context,software?2400:750,lost,!software&&!severe&&(!guarded||mobile),!!software,240);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // A loss during stadium decoding must cancel the pending mount too.
   surface.addEventListener('webglcontextlost',lost);

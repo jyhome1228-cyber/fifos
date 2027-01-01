@@ -107,9 +107,15 @@
  // One preloaded, idle-expiring simulator per game tab. Never send the live
  // replay to it: reading 'players' would expand every packed position.
  const source=root.document?.currentScript?.src;
- let worker=null,busy=false,idle,busyTask=null;
+ let worker=null,busy=false,idle,busyTask=null,releaseWhenIdle=false;
  function retire(){
-  clearTimeout(idle);worker?.terminate();worker=null;
+  clearTimeout(idle);worker?.terminate();worker=null;releaseWhenIdle=false;
+ }
+ // A late order can leave the worker's private simulation heap alive
+ // through the next kickoff. Never interrupt a reply or its last batch.
+ function releaseOrders(){
+  if(busy)releaseWhenIdle=true;
+  else retire();
  }
  function warmOrders(){
   if(worker||!source||!root.Worker||!root.structuredClone)return;
@@ -190,7 +196,10 @@
      }
      replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
      clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
-     settled=true;idle=setTimeout(retire,60000);busy=false;resolve(run);
+     settled=true;busy=false;
+     if(releaseWhenIdle)retire();
+     else idle=setTimeout(retire,60000);
+     resolve(run);
     }catch{fail();}
    };
    try{
@@ -398,6 +407,6 @@
   report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={canPreviewOrder,warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
+ root.FIFOSAI={canPreviewOrder,warmOrders,releaseOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
 })(globalThis);
 

@@ -328,7 +328,9 @@ test("two joint shader keeps both active influences and rejects extra weights",a
  assert.equal(twoJointRig(attr),true);
  assert.equal(twoJointRig({...attr,getZ:i=>i*.00001}),false);
  assert.equal(twoJointRig({...attr,getW:()=>1}),false);
- const shader={vertexShader:"#include <skinbase_vertex>"};
+ const {THREE:T}=await import("../game/3d-test/vendor/three-runtime.mjs");
+ const {vertexShader,fragmentShader}=T.ShaderLib.basic;
+ const shader={vertexShader,fragmentShader};
  bindTwoJoints(shader);
  assert.match(shader.vertexShader,/skinIndex.x/);
  assert.match(shader.vertexShader,/skinIndex.y/);
@@ -369,4 +371,39 @@ test("a fast recovery deadline cannot overlap a slow cancelled warmup",async()=>
  assert.equal(changes.at(-1),"3d");
  assert.equal(timers.size,0);
  display.destroy();
+});
+
+test("a thrown WebGL poll cannot strand the running animation loop",async()=>{
+ const {display,mounts,changes,draws,timers,s}=setup(undefined,{performance});
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ s.paused=false;
+ mounts[0].view.busy=()=>{throw Error("context was reset");};
+ assert.doesNotThrow(()=>display.spatial(s,9,.42));
+ assert.equal(changes.at(-1),"waiting");
+ assert.equal(mounts[0].view.destroyed,1);
+ display.spatial(s,10,.3);
+ const [retry]=timers.keys();timers.clear();retry();await settle();
+ mounts[1].finish();await settle();
+ assert.equal(changes.at(-1),"3d");
+ assert.equal(draws.at(-1),.3);
+ display.destroy();
+});
+
+test("a later GPU incident gets another recovery only after real frames on a stable pitch",async()=>{
+ for(const rendered of [0,640]){
+  let now=100;
+  const {display,mounts,changes,timers,s}=setup(undefined,{performance:{now:()=>now}});
+  display.setMode("3d");await settle();mounts[0].finish();await settle();
+  const loss={code:"PITCH_GPU_LOST",contextLost:true};
+  mounts[0].options.onError(loss);
+  const [retry]=timers.keys();timers.clear();retry();await settle();
+  mounts[1].view.metrics=()=>({rendered});
+  mounts[1].finish();await settle();
+  s.paused=false;display.spatial(s,9,.35);
+  now+=31000;display.spatial(s,9,.55);
+  mounts[1].options.onError(loss);
+  assert.equal(changes.at(-1),rendered?"waiting":"2d");
+  assert.equal(timers.size,rendered?1:0);
+  display.destroy();
+ }
 });

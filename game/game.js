@@ -30,7 +30,9 @@ const byClub=id=>{
 const resolveClub=id=>{
  // A live fixture already has its two registered squads. Resolving each past
  // commentary entry through withTeam would replay the career ledgers again.
- if(state.page==="live"&&liveSession&&!liveSession.finished&&id){
+ // Keep those same squads through the final overlay. The commit path
+ // clears frames before it projects any new career or transfer data.
+ if(state.page==="live"&&liveSession&&(!liveSession.finished||liveSession.frames?.length)&&id){
   if(liveSession.team?.id===id)return liveSession.team;
   if(liveSession.opponent?.id===id)return liveSession.opponent;
  }
@@ -5031,18 +5033,22 @@ let spatialRAF=null,spatialLast=null,halftimeTimer=null,fulltimeTimer=null;
 function stopLiveTimer(){if(liveTimer!==null){clearTimeout(liveTimer);liveTimer=null;}if(spatialRAF!==null){window.cancelAnimationFrame?.(spatialRAF);spatialRAF=null;}spatialLast=null;if(halftimeTimer!==null){clearTimeout(halftimeTimer);halftimeTimer=null;}}
 let broadcastIncidentTimers=[];
 function clearBroadcastIncidents(){broadcastIncidentTimers.forEach(clearTimeout);broadcastIncidentTimers=[];}
-function stopLivePitch(){clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();pitchController?.destroy?.();pitchController=null;}
+function stopLivePitch(){clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();if(pitchController)window.FIFOSAI?.releaseOrders?.();pitchController?.destroy?.();pitchController=null;}
 // Reveal the engine's real events only as the animated shot reaches its outcome.
 function broadcastVisible(s,events,revealed,decisionCount=Infinity,incidentCount=Infinity){
- const full=live.snapshot(s.fixture,s.minute);
- if(revealed>=events.length&&decisionCount===Infinity&&incidentCount===Infinity)return full;
+ if(revealed>=events.length&&decisionCount===Infinity&&incidentCount===Infinity)return live.snapshot(s.fixture,s.minute);
+ // Each added-time tick used to sum and validate all 90 minutes and
+ // immediately discard that snapshot. The last completed minute already
+ // has the prefix. Validate the final totals only at the final whistle.
+ const report=s.fixture.report;
  const v=live.snapshot(s.fixture,Math.max(0,s.minute-1));
  for(const e of events.slice(0,revealed)){const t=v[e.side];t.shots++;t.goals+=e.type==="goal"?1:0;t.onTarget+=e.type==="miss"?0:1;t.xg+=e.xg;v.events.push(e);}
  for(const side of ["home","away"])v[side].xg=Math.round(v.events.filter(e=>e.side===side).reduce((sum,e)=>sum+e.xg,0)*100)/100;
- const incidents=[...full.incidents.filter(e=>e.minute<s.minute),...full.incidents.filter(e=>e.minute===s.minute).slice(0,incidentCount)];
- if(Number.isInteger(full.home.fouls))for(const side of ["home","away"])Object.assign(v[side],discipline.counts(incidents,side));
- const decisions=[...full.decisions.filter(e=>e.minute<s.minute),...full.decisions.filter(e=>e.minute===s.minute).slice(0,decisionCount)];
- if(Array.isArray(s.fixture.report.decisions))for(const side of ["home","away"]){v[side].penalties=v.events.filter(e=>e.side===side&&e.restart==="penalty").length;v[side].varReviews=decisions.filter(e=>e.side===side&&e.type==="var").length;if(Number.isInteger(full[side].offsides))v[side].offsides=match.offsideCount(decisions,side);if(Number.isInteger(full[side].freeKicks))v[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;if(Number.isInteger(full[side].corners))v[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}
+ const {incidents,decisions}=v;
+ if(incidentCount)incidents.push(...(report.incidents||[]).filter(e=>e.minute===s.minute).slice(0,incidentCount));
+ if(Number.isInteger(v.home.fouls))for(const side of ["home","away"])Object.assign(v[side],discipline.counts(incidents,side));
+ if(decisionCount)decisions.push(...(report.decisions||[]).filter(e=>e.minute===s.minute).slice(0,decisionCount));
+ if(Array.isArray(report.decisions))for(const side of ["home","away"]){v[side].penalties=v.events.filter(e=>e.side===side&&e.restart==="penalty").length;v[side].varReviews=decisions.filter(e=>e.side===side&&e.type==="var").length;if(Number.isInteger(v[side].offsides))v[side].offsides=match.offsideCount(decisions,side);if(Number.isInteger(v[side].freeKicks))v[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;if(Number.isInteger(v[side].corners))v[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}
  const metrics=addedInfo(s)?.metricSamples;
  if(metrics)for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])v[side][key]=(v[side][key]||0)+metrics.slice(0,completedPacketMinutes(s)).reduce((sum,m)=>sum+(m[side]?.[key]||0),0);
  return {...v,minute:s.minute,incidents,decisions};
@@ -5424,8 +5430,10 @@ function spatialRefresh(s,controls=false){
  const highlightKey=v.events.length+"|"+s.fixture.report.timeline.length;
  const feed=reset||(!panel||panel==="feed")&&cache.feedKey!==feedKey;
  const clips=reset||(!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey;
- const matchup=(controls||el.querySelector("#broadcast-command .tl-detail")?.open)&&
-  (cache.matchupMinute!==s.minute||reset||controls);
+ // A full controls update already includes the matchup. Writing its
+ // child first forces two parses for the same panel at 45' and 90'.
+ const matchup=!controls&&el.querySelector("#broadcast-command .tl-detail")?.open&&
+  (cache.matchupMinute!==s.minute||reset);
  // Score, clock, alerts and controls are synchronous. The list of recent
  // highlights and the commentary can be painted after the pitch. Only
  // commit a revealed snapshot while its fixture and camera are current.
@@ -5466,7 +5474,10 @@ function spatialRefresh(s,controls=false){
  }
  if(controls){
   update("broadcast-controls",broadcastControls(s));update("broadcast-manager",liveManagerPanel(s));
-  const command=update("broadcast-command",broadcastCommands(s,false));
+  // The final whistle only locks the existing instructions. Preserve
+  // the opposition rows while the full-time overlay is on screen.
+  const command=s.finished?el.querySelector("#broadcast-command"):update("broadcast-command",broadcastCommands(s,false));
+  if(!s.finished){cache.matchupMinute=minute;delete cache["live-matchup"];}
   const locked=!!(s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline||s.halftimeSubs||announcingHalftime(s));
   if(command&&command.disabled!==locked)command.disabled=locked;
   update("broadcast-error",s.saveError?'<p class="error" role="alert">'+esc(s.saveError)+'</p>':"");
@@ -8116,14 +8127,28 @@ async function startupJson(url,timeout){
 async function loadCareerLeagues(){
  // Keep league order stable and share the server's cooldown across workers.
  const result=[],queue={next:0,until:0,failed:false};
+ // A second tab can be parsing rosters while the first is presenting
+ // live frames. Bound the decoded JSON in flight without blocking login
+ // on the lifetime of the other match.
+ const nav=window.navigator;
+ let parallel=(nav?.deviceMemory>0&&nav.deviceMemory<=4||nav?.hardwareConcurrency>0&&nav.hardwareConcurrency<=4||nav?.maxTouchPoints>0)?2:4;
+ try{
+  const locks=await nav?.locks?.query?.();
+  if(locks?.held.some(lock=>lock.name==="forza.pitch.0"))parallel=1;
+ }catch{}
  async function worker(){
   while(!queue.failed&&queue.next<core.FILES.length){
    const i=queue.next++;
-   try{result[i]=await loadCareerLeague(core.FILES[i],queue)}
+   // Enrich on each completed fetch. Keep at most one raw league per
+   // loader, instead of holding the entire raw and expanded world at once.
+   try{
+    const data=await loadCareerLeague(core.FILES[i],queue);
+    if(!queue.failed)result[i]=window.FORZAPlayerProfiles.enrichLeague(data);
+   }
    catch(e){queue.failed=true;throw e}
   }
  }
- await Promise.all(Array.from({length:4},worker));
+ await Promise.all(Array.from({length:parallel},worker));
  return result;
 }
 async function loadCareerLeague(name,queue){
@@ -8145,7 +8170,7 @@ async function loadCareerLeague(name,queue){
   }
  }
 }
-async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-italy-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-germany-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b,c])=>({clips:{...a?.clips,...b?.clips,...c?.clips},offsetY:{...a?.offsetY,...b?.offsetY,...c?.offsetY}}))]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-italy-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-germany-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b,c])=>({clips:{...a?.clips,...b?.clips,...c?.clips},offsetY:{...a?.offsetY,...b?.offsetY,...c?.offsetY}}))]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw);window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
 
