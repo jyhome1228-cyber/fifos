@@ -6,7 +6,7 @@ import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {runLoad as sampleRun,runPose,resetRunPose} from './run-balance.mjs?v=2';
 import {gatherStride,touchdown} from './plant-step.mjs?v=1';
 import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=plant1-side1b';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=rhythm3-run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=control4-rhythm3-run2-plant1-setplay5-touch3-detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch,runningPass,trapTime,trapWeight,meetInstep} from './receive-pose.mjs?v=setplay5-balltouch2-flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=live07-live6-motion10-fit3-approved-head1-shirt5-fe5';
 import {selectFace,loadFace} from './face-library.mjs?v=f50d';
@@ -682,6 +682,27 @@ export function carryFootPhase(phase,previous,dt,tap){
  const gain=dt/(dt-tap.age)*(1-smooth(.16,.38,Math.abs(error)));
  return (phase+clamp(error*gain,-step*.38,Math.min(.45-step,step*.38))+1)%1;
 }
+// A tap may be half a step or a whole stride away. Prefer the recorded
+// instep, but don't freeze the planted leg or skip a stride to reach it.
+export function gatherControl(phase,previous,dt,next){
+ if(!next||!(dt>0&&dt<=.14)||next.until<0||next.until>.42)return phase;
+ const step=(phase-previous+1)%1;
+ if(step<1e-6||step>=.45)return phase;
+ const {foot,until,side=0}=next;
+ // On a wide cut, favour the near boot instead of crossing the legs.
+ // Prefer a small increase in cadence over stalling at toe-off.
+ const distance=until*step/dt;
+ const wide=smooth(.16,.29,Math.abs(side));
+ const right=wide>.5?side<0:foot===1;
+ const aim=(right?.35:.85)-phase-distance;
+ let error=aim-Math.round(aim);
+ const alternate=error-Math.sign(error)*.5;
+ const bias=Math.min(.065,until*.2)+wide*smooth(.18,.36,until)*.105;
+ const lead=Math.min(.028,.05*distance);
+ if(Math.abs(error-lead)>Math.abs(alternate-lead)+bias)error=alternate;
+ const adjust=error*dt/Math.max(.065,until+dt)*1.28;
+ return (phase+clamp(adjust,-step*.255,Math.min(.45-step,step*.33))+1)%1;
+}
 // Fit the next free swing to the run-up. Keep the distance clock and
 // modify only this frame's increment, including across the phase seam.
 export function approachBeat(phase,previous,dt,beat){
@@ -808,7 +829,12 @@ export function carryBalance(slot,cue,dt,reset=false){
   const across=cue?cue.vx*Math.cos(slot.heading)-cue.vz*Math.sin(slot.heading):0;
   const stop=Math.max(-drive,smooth(.32,2.25,pace-along))*smooth(.12,1.45,pace);
   const push=Math.max(drive,smooth(.4,2.2,along-pace))*(1-stop);
-  const turn=clamp(across*.37+(slot.bank||0)*4,-1,1)*smooth(.3,1.9,pace);
+  // Lower the outside hip on the approach, then unload through the
+  // existing turn filter. Small straight-line taps keep neutral balance.
+  const next=cue?.next,side=next?.side||0;
+  const reach=side?clamp(side*1.15,-.38,.38)*smooth(.12,.32,Math.abs(side))*
+   (1-smooth(.04,.32,next.until)):0;
+  const turn=clamp(across*.37+(slot.bank||0)*4+reach,-1,1)*smooth(.3,1.9,pace);
   // The hips remain low for a beat after coming to rest. Never rotate
   // away from the planted leg in response to tiny velocity corrections.
   state.brake+=(stop-state.brake)*(1-Math.exp(-dt*(stop>state.brake?16:6.5)));
@@ -1363,7 +1389,7 @@ export class PitchSlot{
  anchor;stepX;stepY;stepZ;supportFeet;stancePose;stanceBones;landingPoint;
  skid;wetSpeed;skidDelay;skidSide;leftPlant;rightPlant;
 
- wasCarrier;receivedAt;receiveSet;cushion;carryBalance;carryPose;carryBones;
+ wasCarrier;lastLoft;receivedAt;receiveSet;cushion;carryBalance;carryPose;carryBones;
  trapPose;trapLegs;trapStamp;trapLeft;strikeSupport;leftScoopBones;volleyBones;
  groundPose;markBones;wallBones;blockArms;setBones;gatherBones;
  gathered;heldPalms;spillPose;bracedArm;claimRig;spillRig;keeperSkillRig;
@@ -2937,6 +2963,7 @@ function applyConstants(avatar,constants){
    const radius=ballRadius(mode,projectedHeight/(1.79*Math.max(1,ballDepth)));
    displayBall.set(b.worldX,visibleBallY(b.worldY,radius,model.turfBlend),b.worldZ);
    const supplyVisibility=supply.update(model,clock,displayBall,radius);
+   displayBall.control=false;
    displayBall.touchWeight=displayBall.touchFoot=displayBall.touchPhase=displayBall.push=displayBall.outside=0;
    let onGlove=false;
    // Slot numbers are dense and fixed, including the three officials.
@@ -3198,6 +3225,7 @@ function applyConstants(avatar,constants){
     const beat=tapping&&p.carryCue?.beat;
     if(!fresh&&!sameClock){
      if(beat)slot.phase=approachBeat(slot.phase,beforeStride,physicsDt,beat);
+     else if(tapping&&p.carryCue?.next)slot.phase=gatherControl(slot.phase,beforeStride,physicsDt,p.carryCue.next);
      else if(tap)slot.phase=carryFootPhase(slot.phase,beforeStride,physicsDt,tap);
     }
     if(keeper?.claim){
@@ -3411,6 +3439,8 @@ function applyConstants(avatar,constants){
     slot.id=p.id;slot.x=p.worldX;slot.z=p.worldZ;
     if(fresh||keeper||pk?.staging)slot.action=null;
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
+    if(fresh||!carrier)slot.lastLoft=null;
+    if(carrier&&b.worldY>radius+.045)slot.lastLoft=clock;
     if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
     const gather=race?.first&&!model.secondBall.clear&&model.secondBall.age>=-.15?model.secondBall:model.groundTouch;
     const handoff=gather?.id===p.id?receiveWeight(gather,release):0;
@@ -4020,6 +4050,17 @@ function applyConstants(avatar,constants){
      displayBall.touchFoot=touch.touchFoot;
      displayBall.touchPhase=touch.touchPhase;
      displayBall.touchWeight=touch.touchWeight*receive*approach*(tap?1:1-(b.coast||0));
+     if(tap&&!beat&&!duel){
+      displayBall.control=true;
+      // Follow the free leg through the tap, including the recovery
+      // across phase zero. Never ask the pinned boot to reach out.
+      const swing=(slot.phase+(tap.foot===1?.5:0))%1;
+      if(swing<.5)displayBall.touchFoot=tap.foot;
+      // A dropping ball may first advertise a tap at ground contact.
+      // Blend the reach in over the first tenth of a second.
+      const settled=slot.lastLoft==null?1:smooth(0,.1,(clock-slot.lastLoft)*5);
+      displayBall.touchWeight=settled*receive*approach*smooth(-.12,-.012,tap.age)*(1-smooth(.006,.096,tap.age));
+     }
      if(drop&&!tap)displayBall.touchWeight=0;
      if(beat)carryContact(displayBall,beat,receive*approach);
      displayBall.push=touch.push;

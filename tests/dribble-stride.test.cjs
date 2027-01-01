@@ -158,12 +158,71 @@ for(const dir of [1,-1])test('finishing approach '+dir+' sets up the preferred b
  assert.ok(approach('R',75)<right-.04);
 });
 
+test('short steps anticipate the recorded boot on both full and intermediate ticks',()=>{
+ const report=S.run(home,away,{...opts,captureFrames:true,endMinute:15});
+ const session={frames:report.frames,fixture:{report},ownHome:true};
+ const seen=new Set();
+ for(const [minute,packet] of report.frames.entries()){
+  for(let j=1;j<packet.length-1;j++){
+   const f=packet[j],id=f.ball.carrierId;
+   if(!id||[packet[j-1],f,packet[j+1]].some(q=>q.ball.carrierId!==id||q.restart||q.trail))continue;
+   for(const [half,foot] of [[0,f.tap],[1,f.mid?.tap]]){
+    if(!foot)continue;
+    // Seek halfway through the preceding physics tick, then to contact.
+    for(const lead of [.5,0]){
+     const at=(f.step+half-lead)/packet.at(-1).step;
+     const view=FIFOSPitch.spatialFrame(session,minute+1,at,{});
+     const runner=point(view,id),cue=runner.carryCue;
+     if(runner.duel||cue?.beat){
+      assert.equal(cue?.next,undefined);
+      continue;
+     }
+     assert.equal(cue?.next?.foot,foot);
+     assert.ok(Math.abs(cue.next.until-lead*S.DT)<1e-8);
+     if(!lead)assert.equal(view.carryTap?.foot,foot);
+     seen.add(half+'-'+lead);
+    }
+   }
+  }
+ }
+ assert.equal(seen.size,4,'both recorded tick types need a preview and a contact');
+});
+
+test('short-step lookahead stops at a change of owner, restart or ball flight',()=>{
+ const {w,carrier}=setup(1),report=run(w),id=carrier.id;
+ const packet=report.frames[0].map(f=>({...f,players:f.players.map(p=>({...p}))}));
+ const session={frames:[packet],fixture:{report},ownHome:true};
+ const view=t=>FIFOSPitch.spatialFrame(session,1,t/5,{});
+ const read=t=>point(view(t),id).carryCue?.next;
+ // Keep both interpolation endpoints intact. Interrupt only the packet
+ // between them and the future touch, then resume with the same owner.
+ for(const f of packet.slice(0,6)){
+  delete point(f,id).duel;
+  delete f.tap;
+  if(f.mid)f.mid={...f.mid,tap:undefined};
+ }
+ packet[0].mid={...packet[0].mid,tap:1};
+ packet[3].tap=-1;
+ const between=packet[2],cue=read(.19);
+ assert.equal(view(.19).carryTap.foot,1,'the previous boot still owns follow-through');
+ assert.equal(cue.foot,-1);
+ assert.ok(Math.abs(cue.until-.41)<1e-8);
+ assert.equal(read(.17),undefined);
+ for(const stop of [{ball:{...between.ball,carrierId:'turnover'}},{restart:{}},{trail:{}}]){
+  packet[2]={...between,...stop};
+  assert.equal(read(.19),undefined);
+ }
+ packet[2]=between;
+ assert.deepEqual(read(.19),cue);
+});
+
 test('touch preparation stays inside one uninterrupted possession on seek',()=>{
  const {w,carrier}=setup(1),report=run(w);
  const session={frames:report.frames,fixture:{report},ownHome:true};
  const frames=report.frames[0].map(f=>({...f,players:f.players.map(p=>({...p}))})),id=carrier.id;
  session.frames=[frames];
- const read=t=>point(FIFOSPitch.spatialFrame(session,1,t/5,{}),id).carryCue?.beat;
+ const control=t=>point(FIFOSPitch.spatialFrame(session,1,t/5,{}),id).carryCue;
+ const read=t=>control(t)?.beat;
  // Record the final tap on an intermediate tick, not the following
  // sample. A newer touch at the start of the chase must not replace it.
  for(const f of frames.slice(0,6))delete point(f,id).duel;
@@ -173,6 +232,7 @@ test('touch preparation stays inside one uninterrupted possession on seek',()=>{
  const before=structuredClone(frames);
  const cue=read(.05);
  assert.equal(cue.foot,1);
+ assert.equal(control(.05).next,undefined);
  assert.ok(Math.abs(cue.age+.35)<1e-8);
  assert.ok(Math.abs(read(.32).until-.035)<1e-8);
  assert.equal(read(.41).foot,1);
@@ -185,6 +245,7 @@ test('touch preparation stays inside one uninterrupted possession on seek',()=>{
  point(frames[2],id).duel={kind:'feint',shoulder:true,exit:1,age:0,rate:.8,lean:0};
  const cut=read(.13);
  assert.equal(cut.foot,-1);
+ assert.equal(control(.13).next,undefined);
  assert.ok(Math.abs(cut.until-(.27+.3/.8))<1e-8);
  frames[2].trail={};
  assert.equal(read(.05),undefined);

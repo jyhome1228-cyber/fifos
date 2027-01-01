@@ -748,6 +748,30 @@
    return;
   }
  }
+ // Read the next short step separately from carryTap. During follow-through
+ // the last impulse still owns the ball, but the other leg can gather.
+ function nextControl(samples,i,at,index,id){
+  for(let j=i;j<=i+3;j++){
+   const f=samples[j];
+   if(!f||f.step-at>4.2||f.restart||f.trail||f.ball.carrierId!==id)return;
+   for(let half=0;half<2;half++){
+    const foot=half?f.mid?.tap:f.tap;
+    const until=(f.step+half-at)*.1;
+    if(!foot||!(until>=-1e-6&&until<=.42))continue;
+    // Predict which side is open from the recorded path. A mid-step
+    // ball has an exact position, while its runner is between samples.
+    const p=f.players[index],end=half?samples[j+1]:f;
+    if(p?.id!==id)return;
+    const next={foot,until:Math.max(0,until)};
+    if(end?.ball.carrierId===id&&!end.restart&&!end.trail&&end.players[index]?.id===id){
+     const q=end.players[index],b=half?f.mid:f.ball;
+     const vx=(p.vx+q.vx)*105,vz=(p.vy+q.vy)*68,speed=Math.hypot(vx,vz);
+     if(speed>1&&Number.isFinite(b.x)&&Number.isFinite(b.y))next.side=((b.x-(p.x+q.x)*.5)*105*vz-(b.y-(p.y+q.y)*.5)*68*vx)/speed;
+    }
+    return next;
+   }
+  }
+ }
  function carryTap(s,minute,i,at,id,model){
   const frames=s.frames[minute-1];
   let nearest,skip=0;
@@ -910,6 +934,10 @@
     carryCue={vx:105*lerp(p.vx||0,ahead.vx||0,movement),vz:68*lerp(p.vy||0,ahead.vy||0,movement)};
     const beat=carryBeat(samples,i,at,index,p.id);
     if(beat)carryCue.beat=beat;
+    else if(!duel&&!a.restart&&!b.restart){
+     const next=nextControl(samples,i,at,index,p.id);
+     if(next)carryCue.next=next;
+    }
    }
    return {...p,duel,carryCue,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
     x:stridePosition(start.x,end.x,from.vx,p.vx,movement,seconds),

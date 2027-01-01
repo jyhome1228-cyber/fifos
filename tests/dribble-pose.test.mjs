@@ -1,4 +1,4 @@
-import {advanceRun,carryTouch,carryPlant,approachBeat,carryContact} from '../game/match-3d.mjs';
+import {advanceRun,carryTouch,carryPlant,approachBeat,carryContact,gatherControl} from '../game/match-3d.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -201,6 +201,49 @@ test('instep meets the back of the ball with either foot, and the original gait 
   assert.equal(dribblePose(slot,{...args,enabled:false}),false);
   assert.deepEqual(snapshot(),current);
   assert.ok(slot.dribbleRig.legs.every(l=>!l.pinned),'no inherited foot plant after a turnover');
+ }
+});
+
+test('a short tap gathers a free instep without reversing, sliding in place or advancing on pause',()=>{
+ for(const hz of [24,30,60,120])for(const foot of [-1,1])for(const alternate of [false,true]){
+  const dt=1/hz,n=Math.floor(.4*hz),step=1.78*dt;
+  const offset=(foot===1)!==alternate?.5:0;
+  let phase=.22+offset;
+  for(let i=1;i<=n;i++){
+   const next={foot,until:(n-i)*dt};
+   const previous=phase;
+   phase=gatherControl((phase+step)%1,phase,dt,next);
+   const gain=(phase-previous+1)%1/step;
+   assert.ok(gain>.65&&gain<1.4);
+   assert.equal(gatherControl(phase,previous,0,next),phase);
+   assert.equal(gatherControl(phase,phase,dt,next),phase);
+   assert.equal(gatherControl(phase,previous,.2,next),phase);
+  }
+  assert.ok(Math.abs(phase-(.85-offset))<.025,'contact at '+hz+' Hz');
+ }
+});
+
+test('short inside and outside touches keep the free ankle on its side, with a stable ball and root',()=>{
+ for(const sign of [-1,1])for(const side of [-.09,.17])for(const scale of [1.06,1.25]){
+  const radius=.123,phase=sign>0?.85:.35,speed=5.6;
+  root.position.set(-16,.004,7);root.rotation.y=1.2*sign;
+  avatar.scale.setScalar(scale);
+  Object.assign(slot,{phase,runSpeed:speed});stride(phase,speed);
+  const ball=new T.Vector3(side*scale*sign,radius,.505*scale).applyQuaternion(root.quaternion).add(root.position);
+  Object.assign(ball,{control:true,touchFoot:sign,touchWeight:1,push:.75});
+  const before=snapshot(),base=root.position.clone();
+  const args={enabled:true,dt:1/60,scale,radius,ball:Object.freeze(ball)};
+  dribblePose(slot,{...args,fresh:true});root.updateMatrixWorld(true);
+  const foot=feet[sign===1?0:1],ankle=foot.getWorldPosition(new T.Vector3());
+  assert.ok(root.worldToLocal(ankle).x*sign>0);
+  const tip=new T.Vector3(.007*sign,.188,-.009).applyMatrix4(foot.matrixWorld);
+  const gap=tip.distanceTo(ball)-radius-.054*scale;
+  assert.ok(gap>-.01&&gap<.045,'rounded toe gap '+gap);
+  const pose=snapshot();
+  resetDribble(slot);assert.deepEqual(snapshot(),before);
+  dribblePose(slot,{...args,dt:0});assert.deepEqual(snapshot(),pose);
+  assert.deepEqual(root.position,base);
+  resetDribble(slot);dribblePose(slot,{enabled:false});
  }
 });
 

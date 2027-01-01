@@ -302,6 +302,27 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
    const reach=leg.landing||leg.cutSet?.35:.185+.132*pivot;
    desired.clampLength(0,reach*scale).multiplyScalar(weight).add(ankle);
    desired.y+=(.166*scale-ankle.y)*weight;
+  }else if(touch&&ball.control){
+   // Present the inside or outside edge to a ball coming across the body.
+   // Use the same rounded toe as clearBall. Let the knee lead and keep
+   // the ankle on its own side even when the ball runs across the hips.
+   const across=((ball.x-slot.root.position.x)*cos-(ball.z-slot.root.position.z)*sin)/scale;
+   const angle=T.MathUtils.clamp((across-leg.sign*.095)*1.64,-.61,.61);
+   const yaw=slot.root.rotation.y+angle;
+   target.setFromAxisAngle(yAxis,yaw).multiply(rotation.setFromAxisAngle(xAxis,2.36+.04*(ball.push||0)));
+   target.copy(boot.slerp(target,touch));
+   offset.set(.007*leg.sign,.188,-.009).applyQuaternion(target).multiplyScalar(scale);
+   const gap=radius+.047*scale;
+   // The inside edge can cushion a crossing ball at an angle beyond
+   // the comfortable range of ankle rotation.
+   const edge=angle-leg.sign*.62*smooth(.035,.27,-across*leg.sign);
+   const strike=slot.root.rotation.y+edge;
+   desired.set(ball.x-Math.sin(strike)*gap,ball.y*.85,ball.z-Math.cos(strike)*gap).sub(offset);
+   const width=(desired.x-slot.root.position.x)*cos-(desired.z-slot.root.position.z)*sin;
+   const uncross=leg.sign*Math.max(0,.012*scale-leg.sign*width);
+   desired.x+=cos*uncross;desired.z-=sin*uncross;
+   desired.y=Math.max(.19*scale,desired.y);
+   desired.sub(ankle).clampLength(0,.31*scale).multiplyScalar(touch).add(ankle);
   }else if(touch){
    // Swing the instep through the back of the ball. There is no magnetic
    // pull on the recovery steps of a longer push into open space.
@@ -375,7 +396,7 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace,c
    desired.z=leg.arrival.z-offset.z;
   }
   if(avoid&&load<1&&playable)clearBall(ball,radius,leg,scale,sin,cos,motion*playable*(1-load));
-  if(phase>.76&&dt>0){
+  if(phase>.76&&(dt>0||reset&&ball)){
    leg.landing=avoid&&!plant&&playable>.5;
    if(leg.landing)leg.arrival.set(leg.sign*.015,.101,.128).applyQuaternion(target).multiplyScalar(scale).add(desired);
   }
