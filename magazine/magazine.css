@@ -185,3 +185,11 @@
 .mag-article-body .mag-inline-photo{width:100%;min-width:0;margin:0}
 .mag-article .mag-article-captioned img,.mag-article .mag-inline-photo img{display:block;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:auto;object-fit:contain;background:transparent}
 .mag-article-captioned figcaption,.mag-inline-photo figcaption{width:100%;overflow-wrap:anywhere}
+
+/* Editorial aside follows the article's text and image width. */
+.mag-article-body .mag-practice{margin:4px 0;padding:clamp(18px,3vw,30px);background:#f1f5f9;border:1px solid #d2dde6;color:#13243a;word-break:keep-all;overflow-wrap:anywhere}
+.mag-article-body .mag-practice>span{display:block;color:#30597c;font-size:13px;font-weight:700}
+.mag-article-body .mag-practice h2{margin:8px 0 12px;font-size:clamp(18px,2vw,21px);letter-spacing:-.03em;line-height:1.5}
+.mag-article-body .mag-practice p{margin:0;font-size:16px;line-height:1.8}
+.mag-article-body .mag-practice a{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;margin-top:18px;background:white;color:#173854;border:1px solid #afc1d1;border-radius:4px;min-height:44px;font-size:14px;font-weight:650;text-decoration:none}
+.mag-article-body .mag-practice a:hover{background:#e6eef6;border-color:#6e879f}
