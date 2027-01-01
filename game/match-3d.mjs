@@ -870,7 +870,9 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
    const age=now-submitted;
-   nextPoll=late&&(serial||drain)&&age>=100?now+(age>=350?30:12):0;
+   // Keep polling at display cadence during a long stall. A 30 ms
+   // backoff can otherwise miss a completed frame for another refresh.
+   nextPoll=late&&(serial||drain)&&age>=100?now+8:0;
    if(late&&now-submitted<timeout)return drain||!pipeline||!!queued||now-submitted>40;
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
@@ -1797,6 +1799,12 @@ function applyConstants(avatar,constants){
   // Restore scene state before yielding, including on a cancelled mount.
   const warmRoots=scene.children.filter(o=>o.visible&&!o.isLight&&!o.isTarget);
   const batchWidth=guarded||software||mobile?3:6;
+  // Approved heads are double-sided and use the skeleton texture even
+  // when the ordinary shirt uses a uniform palette. Keep one program
+  // reference alive so the first goal does not compile it in live play.
+  const headProgram=collect(players[0].standardMaterial.clone());
+  headProgram.side=T.DoubleSide;
+  if(players[0].standardMaterial.onBeforeCompile===bindTwoJoints)headProgram.onBeforeCompile=bindTwoJoints;
   for(let start=0;start<players.length;start+=batchWidth){
    if(stopped()){dispose();return null;}
    const group=players.slice(start,start+batchWidth);
@@ -1814,8 +1822,10 @@ function applyConstants(avatar,constants){
     }
     renderer.render(scene,camera);
     for(const slot of group)slot.skin.geometry=slot.shapes.medium;
+    if(start===0)group[0].skin.material=headProgram;
     renderer.render(scene,camera);
    }finally{
+    if(start===0)group[0].skin.material=group[0].standardMaterial;
     for(const slot of group){
      slot.root.visible=false;
      slot.skin.geometry=lods.low;

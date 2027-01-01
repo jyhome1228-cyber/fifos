@@ -5252,9 +5252,10 @@ function openSubPanel(s){
 function selectPitchPlayer(id){
  const s=liveSession;if(!s||s.orderPending||s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline||s.halftimeSubs||announcingHalftime(s))return;const idx=s.plan.ids.indexOf(id);if(idx<0)return;
  stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManager="sub";s.uiManagerOpen=true;s.actionError="";if(live.canSub(s)){const red=knownIncidents(s).some(e=>e.playerId===id&&e.type==="red");if(!red){s.selectedOut=idx;s.selectedIn=null;}}openSubPanel(s);
-  // Avoid a synchronous reflow of the entire broadcast on the click stack.
+  // Scroll after layout. "auto" inherits smooth scrolling from the page
+  // and can move a reserve away from a touch while the panel is opening.
   requestAnimationFrame(()=>{
-   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"instant"});
   });
 }
 function scheduleLive(delay){
@@ -5382,7 +5383,45 @@ function refreshEventDock(s){
  setBroadcastText(n.querySelector("small"),detail);
 }
 function spatialRefresh(s,controls=false){
- const v=spatialVisible(s),cache=s.spatialHTML??={},update=(id,html)=>{const n=el.querySelector("#"+id);if(n&&cache[id]!==html){n.innerHTML=html;cache[id]=html;}return n;};
+ const v=spatialVisible(s),cache=s.spatialHTML??={};
+ // Live lists are newest first. Keep matching rows connected so a whistle
+ // does not restart image decoding or animations on the preceding events.
+ function patchList(panel,html,selector){
+  const list=panel.querySelector?.(selector);
+  if(!list||!panel.ownerDocument||list.parentElement!==panel.firstElementChild)return false;
+  const fragment=panel.ownerDocument.createElement("template");
+  fragment.innerHTML=html;
+  const next=fragment.content.querySelector(selector);
+  if(!next||next.parentElement!==fragment.content.firstElementChild)return false;
+  const parent=list.parentElement;
+  // Reconcile the heading and the optional key-event banner separately.
+  let at=parent.firstElementChild;
+  for(const node of Array.from(next.parentElement.children)){
+   if(node===next)break;
+   if(at===list)parent.insertBefore(node,list);
+   else{
+    const old=at;at=at.nextElementSibling;
+    if(!old.isEqualNode(node))old.replaceWith(node);
+   }
+  }
+  while(at&&at!==list){const old=at;at=at.nextElementSibling;old.remove();}
+  let row=list.firstElementChild;
+  for(const entry of Array.from(next.children)){
+   if(row?.isEqualNode(entry)){row=row.nextElementSibling;continue;}
+   list.insertBefore(entry,row);
+  }
+  while(row){const old=row;row=row.nextElementSibling;old.remove();}
+  return true;
+ }
+ function update(id,html){
+  const n=el.querySelector("#"+id);
+  if(n&&cache[id]!==html){
+   const selector=id==="broadcast-feed"?".broadcast-event-list":id==="broadcast-highlights"?".result-highlight-list":null;
+   if(!selector||!patchList(n,html,selector))n.innerHTML=html;
+   cache[id]=html;
+  }
+  return n;
+ }
  shownHighlights=v.events;
  window.ForzaTouchline?.update(el.querySelector("#touchline"),s,v);
  // Future replay packets replace the report, but not the clubs or the
@@ -5461,13 +5500,26 @@ function spatialRefresh(s,controls=false){
   if(feed){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
  }
  if(deferred&&(feed||clips||matchup)){
-  // Paint one list per frame. A later command invalidates queued work.
-  window.requestAnimationFrame(()=>{
-   if(!current())return;
+  // The event card has priority. Give its 3D frame time to leave the GPU
+  // queue before painting the two side panels. Bound the wait even on a
+  // slow driver, and drop a revision superseded by a new minute or order.
+  function schedule(paint){
+   let first;
+   function frame(ts){
+    if(!current())return;
+    first??=ts;
+    if(ts-first<160&&typeof pitchController!=="undefined"&&pitchController?.readyForFrame?.(s)===false){
+     window.requestAnimationFrame(frame);return;
+    }
+    paint();
+   }
+   window.requestAnimationFrame(frame);
+  }
+  schedule(()=>{
    paintFeed();
    if(clips||matchup){
     if(!feed)paintClips();
-    else window.requestAnimationFrame(()=>{if(current())paintClips();});
+    else schedule(paintClips);
    }
   });
  }else{
@@ -6911,9 +6963,10 @@ async function handleLive(b){
  switch(b.dataset.action){
  case "live-fatigue":s.autoFatigue=s.autoFatigue===false;try{localStorage.setItem("forza.autoFatigue",s.autoFatigue?"on":"off")}catch{}renderLive();break;
  case "live-manage":case "live-details":if(!s.finished){stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManagerOpen=true;s.uiManager="sub";openSubPanel(s);
-  // Avoid a synchronous reflow of the entire broadcast on the click stack.
+  // Scroll after layout. "auto" inherits smooth scrolling from the page
+  // and can move a reserve away from a touch while the panel is opening.
   requestAnimationFrame(()=>{
-   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"instant"});
   });}break;
  case "live-toggle":if(!s.finished){
   if(s.paused&&pendingReplacements.get(s)?.automatic===false)pendingReplacements.delete(s);
