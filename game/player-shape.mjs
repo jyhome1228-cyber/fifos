@@ -39,17 +39,32 @@ export function buildFor(p,identity=null){
  return {...features(h,identity),tip:trait(18),scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
   bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
-// Player 03 has horizontal cross sections even though its forearms
-// point diagonally down. Measurements in mm: bind height -> original
-// centre, lateral and depth radii, then the two fitted radii. The last
-// ring blends into the separate palm mesh. No change to limb lengths.
-const armSections=new Map([
- [1242,[247,51.7,44,47,44]], [1219,[265,49,41,43,41]],
- [1188,[285.2,49.75,39,38,37.5]], [1149,[300.8,52.85,35,38.5,37]],
- [1110,[320.2,48.95,31,39,37]], [1079,[336.1,43.1,28,36,34]],
- [1048,[356,34.95,24,33,30]], [1017,[373.1,28.75,20,29.5,26]],
- [985,[391.7,24.1,18,27,23]], [954,[401.8,23.3,19,25,20]]
-]);
+// Shared radii in mm, from the biceps down to the heel of the hand.
+// The two arms have different scan widths. Fit symmetric rings so a
+// change in camera angle cannot reveal an offset on just one side.
+const armRadii=[[46,43],[42.4,40.5],[38,37.5],[38.5,37],[39,37],
+ [36.6,34],[33,30],[29.5,26],[27,23],[24.7,19.5]];
+// Seven rings in the scanned sleeve, from the deltoid to the cuff.
+// Millimetres: centre, height, lateral and depth radii, tilt (rad),
+// lateral shift with build. The cuff is normal to the upper arm, so
+// the inner and outer edges meet the skin at the same distance.
+const sleeveRows=[
+ [146,1444,52,52,.28,60],
+ [166,1423,59,61,.31,71],
+ [185,1391,62,65,.34,62],
+ [202,1351,61,60,.37,38],
+ [218,1312,56,54,.39,14],
+ [232,1281,52,49,.41, 3],
+ [239.5,1265,49,46,.41,0]
+];
+// UV cuts duplicate the first point of each 13-vertex half circle.
+// Bake a single table for both sides and reuse it for every build.
+const circle=Array.from({length:26},(_,j)=>{
+ const a=(j===0?0:j<=13?j-1:j-2)*Math.PI/12;
+ return [Math.cos(a),-Math.sin(a)];
+});
+const sleeveForm=sleeveRows.flatMap(([x,y,r,d,tilt,shift])=>
+ circle.map(([u,v])=>[x,y,shift,r*u*Math.cos(tilt),r*u*Math.sin(tilt),d*v]));
 export function sculpt(base,positions,shape,look){
  const {width,face,jaw,tilt}=shape,cut=look?.cut>=7?1:look?.cut??shape.cut;
  const [temples,cheeks,angle,chinPad,extension]=outlines[shape.outline??0];
@@ -219,23 +234,28 @@ export function sculpt(base,positions,shape,look){
    u+=side*ear*(-.002*rim-.006*fade(-.004,.021,z));
    v-=.0015*ear*rim;
   }
-  // Re-centre each section on the bones and turn it perpendicular
-  // to their axis. Feather the tilt into the sleeve and wrist seam.
-  if(y>.95&&y<1.25&&ax>.19){
-   const ring=armSections.get(Math.round(y*1000));
-   if(ring){
-    const [origin,rx,rz,lateral,depth]=ring;
-    const elbow=1.16425,axis=.28523+(elbow-y)*(y>elbow?.45:.563);
-    const muscle=1+bulk*.48*fade(.95,1.12,y);
-    const d=(ax-origin*.001)*lateral/rx*muscle;
-    const angle=(.43+.082*(1-fade(1.13,1.19,y)))*fade(.911,.99,y)*(1-fade(1.18,1.268,y));
-    const mix=1-fade(1.219,1.265,y);
-    u+=(side*(axis+d*Math.cos(angle))-u)*mix;
-    v+=d*Math.sin(angle)*mix;
-    w+=((z+.006)*depth/rz*muscle-.006-w)*mix;
-   }
+  // A torso width mask stretches only the inner half of an arm.
+  // Fit the complete sleeve as one volume around the upper-arm axis.
+  if(base.count===6035&&((i>=2094&&i<2276)||(i>=2599&&i<2781))){
+   const [cx,cy,shift,dx,dy,dz]=sleeveForm[i-(side<0?2094:2599)];
+   const size=1+.48*bulk;
+   positions.setXYZ(i,(side*(cx+shift*bulk)+dx*size)*.001,(cy+side*dy*size)*.001,(dz*size-6)*.001);
+   continue;
   }
-  if(y>.82&&y<.964&&ax>.25){
+  if(base.count===6035&&((i>=2276&&i<2536)||(i>=2781&&i<3041))){
+   const row=i-(side<0?2276:2781);
+   const [lateral,depth]=armRadii[Math.floor(row/26)],[dx,dz]=circle[row%26];
+   const elbow=1.16425,axis=.28523+(elbow-y)*(y>elbow?.45:.563);
+   const muscle=.001*(1+bulk*.48*fade(.95,1.12,y));
+   const tilt=.416+.095*(1-fade(1.13,1.19,y))-.091*(1-fade(.954,1.009,y));
+   // Turn the rings perpendicular to the limb. Taper the extensor
+   // ridge into the wrist and keep the two halves of each UV cut equal.
+   const ridge=band(1.012,1.062,1.098,1.153,y)*fade(.12,.78,side*dx);
+   u=side*(axis+.0019*ridge)+dx*lateral*muscle*Math.cos(tilt);
+   v=y+side*dx*lateral*muscle*Math.sin(tilt);
+   w=dz*depth*muscle*(1+.048*ridge)-.006;
+  }
+  if(y>.82&&y<.964&&ax>.25&&i>=5339&&(i-5339)%348>=40){
    const palm=band(.83,.88,.905,.964,y);
    u-=side*(ax-.424)*.042*palm;
    w+=(z+.006)*.12*palm;
@@ -357,7 +377,7 @@ export function sculpt(base,positions,shape,look){
 // The scan splits the front and back UVs along each side and both
 // edges of each sleeve. Join lighting across coincident pairs only,
 // keeping their original texture coordinates and triangle indices.
-export function smoothKitSeams({attributes:{normal:n}}){
+export function smoothKitSeams({attributes:{normal:n,position:p}}){
  if(!n||n.count<6035)return;
  const join=i=>{
   const x=n.getX(i)+n.getX(i+1),y=n.getY(i)+n.getY(i+1),z=n.getZ(i)+n.getZ(i+1);
@@ -368,7 +388,24 @@ export function smoothKitSeams({attributes:{normal:n}}){
  };
  for(let i=930;i<1728;i+=42){join(i);join(i+21);}
  for(const start of [2094,2599]){
-  for(let i=start;i<start+26*7;i+=26){join(i);join(i+13);}
+  for(let i=start;i<start+26*18;i+=26){join(i);join(i+13);}
+ }
+ // The palm and wrist overlap rather than sharing a vertex row.
+ // Match their elliptical normals in the same hand frame to avoid
+ // lighting the end of the forearm as a separate bevel.
+ for(const side of [-1,1]){
+  const wrist=side<0?2510:3015,palm=side<0?5339:5687;
+  for(let k=0;k<92;k++){
+   const i=k<52?wrist+k:palm+k-52;
+   const x=p.getX(i)-side*.4034,y=p.getY(i)-.9544;
+   const along=side*.361*x-.932568*y;
+   const lateral=(.932568*x+side*.361*y)/.0247;
+   const deep=(p.getZ(i)+.006)/.0195;
+   const slope=.125-.28*fade(-.019,.024,along);
+   const den=Math.hypot(lateral,deep,slope)||1;
+   n.setXYZ(i,(.932568*lateral+side*.361*slope)/den,
+    (side*.361*lateral-.932568*slope)/den,deep/den);
+  }
  }
  n.needsUpdate=true;
 }

@@ -35,15 +35,17 @@ export function fitHands(geometry,bones,inverse){
   const pad=suffix==='R'?.023:-.023;
   const thumb=mount('thumb',hand,across.x*pad,.031,across.z*pad);
   const bind=inverse[hand].clone().invert();
-  // The last forearm ring sat outside the heel of the hand when
-  // pronated. Tuck the open rim just inside the palm's first section.
+  // The wrist has two separate overlapping shells. Rotate the last
+  // forearm row into the hand plane and bury it below the metacarpals.
+  // The thumb side and the little-finger side now end at the same depth.
   const seam=hand===7?2536:3041;
   for(let i=seam;i<seam+26;i++){
-   v.fromBufferAttribute(p,i).applyMatrix4(inverse[hand]);
-   v.addScaledVector(across,-pad*.20);
-   v.x*=.85;v.z*=.81;
-   v.applyMatrix4(bind);
+   const dx=p.getX(i)+(hand===7?.40725:-.40725),dz=p.getZ(i)+.006;
+   v.set(0,.024,0).addScaledVector(across,dx*.80)
+     .addScaledVector(normal,(hand===7?1:-1)*dz*.90).applyMatrix4(bind);
    p.setXYZ(i,v.x,v.y,v.z);
+   j.setXY(i,hand,hand-1);w.setXY(i,.88,.12);
+   j.setXY(i-52,hand-1,hand);w.setXY(i-52,.94,.06);
   }
   // The curled pads in the scan face the back of each hand. Reflect
   // just the digit strips through the palm, reversing each ring to
@@ -65,6 +67,20 @@ export function fitHands(geometry,bones,inverse){
      v.addScaledVector(normal,-sign*.0035);
      v.y+=.003;
     }
+   }
+   // Carry a little forearm roll through the broad heel of the palm.
+   // The tucked first row follows the radius; the next row bridges the
+   // wrist and knuckles. Leave the digit pivots and thumb pad untouched.
+   if(k<40){
+    const heel=k>=20;
+    const acrossPalm=v.dot(across),depth=v.dot(normal);
+    v.set(0,heel?.013:-.021,0)
+     .addScaledVector(across,acrossPalm*(heel?1.09:.97))
+     .addScaledVector(normal,depth*(heel?1.23:1.04)).applyMatrix4(bind);
+    p.setXYZ(i,v.x,v.y,v.z);
+    const t=heel?.73:.18;
+    j.setXY(i,hand,hand-1);w.setXY(i,t,1-t);
+    continue;
    }
    const f=smooth(.004,.050,v.y);
    if(f>0){
