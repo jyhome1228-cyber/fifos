@@ -31,7 +31,7 @@ try{
    const slim=twoJointRig(mesh.geometry.attributes.skinWeight),rig=mesh.skeleton;
    if(!slim||rig.bones.length!==31)throw Error('unexpected shoulder rig');
    const Kit=side===1?T.MeshBasicMaterial:T.MeshLambertMaterial;
-   const stock=new Kit({color:side===1?0x44aaff:0xff5522});
+   const stock=new Kit({vertexColors:true,color:side===1?0x44aaff:0xff5522});
    if(slim)stock.onBeforeCompile=bindTwoJoints;
    const fast=stock.clone();
    if(kitPalette(fast,rig,32,slim))throw Error('low uniform limit must fall back');

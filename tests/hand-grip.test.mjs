@@ -40,8 +40,8 @@ const hands=[[5339,7],[5687,10]].map(([start,joint])=>{
  };
  return {points,start,joint,palm:surface(0,100),digits:fingers.map(i=>surface(i,i+48)),thumb:surface(thumb,348)};
 });
-function pose(t){
- celebratePose(slot,t,true,{celebrationStyle:'fists'});
+function pose(t,celebrationStyle='fists'){
+ celebratePose(slot,t,true,{celebrationStyle});
  poseShoulders(slot);
  root.updateMatrixWorld(true);
  for(const {points,start,joint} of hands){
@@ -70,15 +70,60 @@ function clearance(points,faces){
  return min;
 }
 
+// Signed vertex distances alone miss a crossing between two long
+// triangle edges. Check both directions along the complete thumb.
+function crosses(a,b){
+ const ray=new T.Ray(),hit=new T.Vector3(),box=new T.Box3();
+ const bounds=b.map(f=>new T.Box3().setFromPoints([f.a,f.b,f.c]));
+ const overall=new T.Box3();
+ for(const extent of bounds)overall.union(extent);
+ for(const f of a)for(const [p,q] of [[f.a,f.b],[f.b,f.c],[f.c,f.a]]){
+  box.setFromPoints([p,q]);
+  if(!overall.intersectsBox(box))continue;
+  ray.origin.copy(p);
+  ray.direction.subVectors(q,p);
+  const length=ray.direction.length();
+  ray.direction.normalize();
+  for(let i=0;i<b.length;i++){
+   if(!bounds[i].intersectsBox(box))continue;
+   const other=b[i];
+   if(ray.intersectTriangle(other.a,other.b,other.c,false,hit)&&p.distanceTo(hit)<length)return true;
+  }
+ }
+ return false;
+}
+
+// The shader interpolates across the nail plate. Check both sides of
+// each ring, including the thumbnail that wraps through angle zero.
+function checkNail(coord,start,width){
+ let center=false,under=false;
+ for(let i=start;i<start+width;i++){
+  if(coord.getX(i)<.2)center=true;
+  if(coord.getX(i)>.9)under=true;
+ }
+ assert.ok(center&&under,'missing nail center or pad on ring '+start);
+}
+
+test('both field hands have a nail bed on each distal segment',()=>{
+ const {nailCoord}=skin.geometry.attributes;
+ for(const {start} of hands)for(const offset of [...fingers,thumb]){
+  const width=offset===thumb?14:12,tip=start+offset+3*width;
+  checkNail(nailCoord,tip,width);
+  for(let i=tip;i<tip+width;i++){
+   assert.ok(nailCoord.getY(i-width)<.3&&nailCoord.getY(i)>.9,'incomplete nail span');
+  }
+ }
+});
+
 test('a closed fist seats all four pads against the palm and rests the thumb across the fingers',()=>{
  pose(1);
  for(const {points,palm,digits,joint} of hands){
   for(const start of fingers){
    const gap=clearance(points.slice(start+36,start+48),palm);
-   assert.ok(gap>-1.5&&gap<2,`hand ${joint}, finger ${start}, palm gap ${gap} mm`);
+   assert.ok(gap>=0&&gap<2,`hand ${joint}, finger ${start}, palm gap ${gap} mm`);
   }
   const gap=Math.min(...digits.map(faces=>clearance(points.slice(thumb+42),faces)));
-  assert.ok(gap>-1.5&&gap<3,`hand ${joint}, thumb gap ${gap} mm`);
+  assert.ok(gap>=0&&gap<3,`hand ${joint}, thumb gap ${gap} mm`);
  }
  for(const start of [...fingers,thumb]){
   const n=start===thumb?14:12;
@@ -97,7 +142,10 @@ test('both thumbs clear the moving fingers while closing and releasing',()=>{
   for(const {points,digits,thumb:surface,joint} of hands){
    const pad=points.slice(thumb+14);
    const gap=Math.min(clearance(points.slice(100,thumb),surface),...digits.map(faces=>clearance(pad,faces)));
-   assert.ok(gap>-1.5,`hand ${joint} at ${t}s, thumb clearance ${gap} mm`);
+   assert.ok(gap>=0,`hand ${joint} at ${t}s, thumb clearance ${gap} mm`);
+   for(const finger of digits){
+    assert.ok(!crosses(surface,finger)&&!crosses(finger,surface),`hand ${joint} at ${t}s, crossing thumb`);
+   }
   }
  }
 });
@@ -108,42 +156,35 @@ test('leaving a celebration restores both thumb pivots',()=>{
  thumbBones.forEach((bone,i)=>assert.ok(bone.position.distanceTo(neutral[i])<1e-7,bone.name));
 });
 
-test('portrait fingers form closed, weighted surfaces and meet the thumb in a fist',t=>{
+test('portrait nails sit on closed, weighted fingertips that clear the moving thumb',t=>{
  const base=skin.geometry,source=base.clone().setAttribute('position',raw);
  base.computeVertexNormals();
  const g=buildApprovedGeometry(T,base,source,unpackApprovedHead(approvedHeadData));
  skin.geometry=g;
  t.after(()=>{skin.geometry=base;g.dispose();source.dispose();});
- const {position,skinWeight:w,skinIndex:j}=g.attributes,ids=g.index.array;
+ const {position,normal,nailCoord,skinWeight:w,skinIndex:j}=g.attributes,ids=g.index.array;
  const first=fit.count+g.userData.approvedHead.vertices;
- // Four new rings for each of four fingers (12 vertices) and the thumb (14).
- const count=4*(4*12+14);
+ // Four 12-wide fingers and a 14-wide thumb, each with eight
+ // additional sections and a single pole beyond the terminal ring.
+ const widths=[12,12,12,12,14],count=widths.reduce((n,width)=>n+8*width+1,0);
  assert.equal(position.count,first+2*count);
- pose(1);
- for(const {start,joint} of hands){
+ const portraits=hands.map(({start,joint,palm})=>{
   const extra=first+(joint===7?0:count);
-  const points=new Map(),edges=new Map(),surfaces=[[],[],[],[],[]];
+  const points=new Map(),edges=new Map(),surfaces=widths.map(()=>[]),pads=widths.map(()=>[]);
+  const digit=i=>{
+   if(i>=start+100&&i<start+348)return Math.min(4,Math.floor((i-start-100)/48));
+   if(i>=extra&&i<extra+count)return Math.min(4,Math.floor((i-extra)/(8*12+1)));
+   return -1;
+  };
   const at=i=>{
-   if(!points.has(i)){
-    const point=new T.Vector3().fromBufferAttribute(position,i);
-    points.set(i,skin.applyBoneTransform(i,point).multiplyScalar(1000));
-   }
+   if(!points.has(i))points.set(i,new T.Vector3());
    return points.get(i);
   };
-  // The original web and tip caps remain in the body. The new rows
-  // follow the approved head in the same order as the old digit strips.
-  const finger=i=>{
-   const offset=i>=extra&&i<extra+count?i-extra:i-start-100;
-   return offset>=0&&offset<count?Math.min(4,Math.floor(offset/48)):-1;
-  };
   for(let k=0;k<g.groups[0].count;k+=3){
-   const a=ids[k],b=ids[k+1],c=ids[k+2];
-   const d=finger(a);
+   const a=ids[k],b=ids[k+1],c=ids[k+2],d=digit(a);
    if(d<0)continue;
-   assert.equal(d,finger(b));assert.equal(d,finger(c));
-   const face=new T.Triangle(at(a),at(b),at(c));
-   assert.ok(face.getArea()>.1,'collapsed portrait finger');
-   surfaces[d].push(face);
+   assert.equal(d,digit(b));assert.equal(d,digit(c));
+   surfaces[d].push(new T.Triangle(at(a),at(b),at(c)));
    for(const [x,y] of [[a,b],[b,c],[c,a]]){
     const edge=x+','+y;
     assert.ok(!edges.has(edge),'duplicate directed edge');
@@ -157,9 +198,46 @@ test('portrait fingers form closed, weighted surfaces and meet the thumb in a fi
    assert.ok(w.getX(i)>=0&&w.getY(i)>=0&&Math.abs(w.getX(i)+w.getY(i)-1)<1e-6);
    assert.ok(w.getZ(i)===0&&w.getW(i)===0,'two influences per vertex');
    for(const id of [j.getX(i),j.getY(i)])assert.ok(id===joint||id>=firstJoint&&id<firstJoint+5);
+   assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal,i).length()-1)<1e-5);
   }
-  const pad=Array.from({length:14},(_,k)=>at(start+thumb+42+k));
-  const gap=Math.min(...surfaces.slice(0,4).map(faces=>clearance(pad,faces)));
-  assert.ok(gap>-1.5&&gap<3,`portrait hand ${joint}, thumb gap ${gap} mm`);
+  let cursor=extra;
+  for(const [d,width] of widths.entries()){
+   const tip=start+(d===4?thumb:fingers[d])+3*width;
+   for(const row of [6,7]){
+    const ring=cursor+row*width;
+    checkNail(nailCoord,ring,width);
+    assert.ok(nailCoord.getY(ring)>.4&&nailCoord.getY(ring)<.8);
+   }
+   for(let i=cursor+5*width;i<cursor+8*width;i++)pads[d].push(at(i));
+   for(let i=tip;i<tip+width;i++)pads[d].push(at(i));
+   pads[d].push(at(cursor+8*width));
+   cursor+=8*width+1;
+  }
+  return {joint,palm,points,surfaces,pads};
+ });
+ // Include the short window just before opposition ends and its
+ // left-handed offset, where the corner of the thumbnail passes the middle finger.
+ for(const time of [.5,.58,.6,.625,.649,.694,1,1.98,2.12,'clap']){
+  if(time==='clap')pose(1+Math.PI/11.1,'clap');
+  else pose(time);
+  for(const {joint,palm,points,surfaces,pads} of portraits){
+   const inv=skin.skeleton.bones[joint].matrixWorld.clone().invert().multiply(skin.matrixWorld);
+   for(const [i,p] of points){
+    skin.applyBoneTransform(i,p.fromBufferAttribute(position,i)).applyMatrix4(inv).multiplyScalar(1000);
+    if(joint===10)p.x=-p.x;
+   }
+   for(const faces of surfaces)for(const face of faces)assert.ok(face.getArea()>.1,'collapsed portrait finger');
+   let nearest=Infinity;
+   for(let d=0;d<4;d++){
+    assert.ok(!crosses(surfaces[d],surfaces[4])&&!crosses(surfaces[4],surfaces[d]),
+     `portrait hand ${joint}, digit ${d}, thumb crossing at ${time}`);
+    nearest=Math.min(nearest,clearance(pads[4],surfaces[d]));
+    if(time===1){
+     const gap=clearance(pads[d],palm);
+     assert.ok(gap>=0&&gap<2,`portrait hand ${joint}, digit ${d}, palm gap ${gap} mm`);
+    }
+   }
+   assert.ok(nearest>=0&&(time!==1||nearest<3),`portrait hand ${joint}, thumb gap ${nearest} mm`);
+  }
  }
 });

@@ -1,6 +1,8 @@
 // Player 03 has a palm and five separate digit islands, all bound to
 // the same wrist. Keep the original field and huddle indices.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+import {fitNails} from './hand-detail.mjs?v=nails8';
+import {fitHandBack} from './hand-back.mjs?v=nails8';
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const hands=[-1,1].map((side,i)=>({
  hand:i?10:7, start:i?5687:5339, suffix:i?'L':'R',
@@ -14,10 +16,10 @@ const hands=[-1,1].map((side,i)=>({
 // Each entry is little, ring, middle, index. Distances in mm in the
 // palm plane, with increasing depth toward the inside of the hand.
 const fingers=[
- {u:[-20,-22.9,-22.8,-22],y:[71,90,109,117.5],z:[-1,3,16,28],width:.91},
- {u:[-7,-7.8,-7.7,-7.3],y:[74,94,115,125],z:[-2,3,17,29],width:1},
- {u:[7.2,8.3,8,7.5],y:[75,96,118,127],z:[-2,3,18,31.2],width:1.04},
- {u:[20,24,23.8,22.7],y:[73,93,113,120.5],z:[-1,3,18,33],width:.99}
+ {u:[-21.9,-23.2,-22.9,-22.15],y:[71,90,109,118.6],z:[-1,3,16,27.7],width:.91},
+ {u:[-7.3,-7.8,-7.6,-7.3],y:[74,94,115.3,126.45],z:[-2,3,17,29],width:1},
+ {u:[7.6,8.15,8,7.5],y:[75,96,118.2,127.89],z:[-2,3,18,31.2],width:1.04},
+ {u:[22.5,24.1,23.8,23.1],y:[73,93,113,121.8],z:[-1,3,18,32.3],width:.99}
 ];
 
 // The stock palette accepts up to 32 joints. Each hand needs five:
@@ -33,6 +35,10 @@ export function fitHands(geometry,bones,inverse){
  // the kit, including any later head swap. No per-frame texture work.
  const color=new T.BufferAttribute(new Uint8Array(3*p.count).fill(255),3,true);
  geometry.setAttribute('color',color);
+ // Individual nail beds need their own coordinates. The kit atlas reuses
+ // one small skin patch for every finger, including the palmar surfaces.
+ geometry.setAttribute('nailCoord',new T.BufferAttribute(new Uint8Array(2*p.count),2,true));
+ fitNails(geometry.attributes.nailCoord);
  const shade=(i,s)=>color.setXYZ(i,s,.94*s+.06*s*s,.9*s+.1*s*s);
  const v=new T.Vector3();
  for(const {hand,start,suffix,across,normal} of hands){
@@ -72,16 +78,18 @@ export function fitHands(geometry,bones,inverse){
     const a=2*Math.PI*((k-100)%12)/12,edge=sign*Math.cos(a),back=Math.sin(a);
     // Round off the nail and the pad, with a thicker section over the
     // middle joint. Lean each section with the flexor side of the finger.
+    // Tuck the first ring inside the palm so the edge of the closed
+    // base stays below the skin as the knuckle turns.
     const angle=[.14,.48,.94,1.29][row];
-    const radius=[10.8,8.75,7.2,4.2][row]*d.width;
-    const u=d.u[row]+edge*[8.5,7.71,7.38,4.30][row]*d.width;
-    const y=d.y[row]+radius*back*Math.sin(angle);
+    const radius=[8.65,8.97,7.08,3.84][row]*d.width;
+    const u=d.u[row]*(row===0?.897:1)+edge*[5.7,7.39,7.01,3.94][row]*d.width;
+    const y=d.y[row]-(row===0?2:0)+radius*back*Math.sin(angle);
     const z=d.z[row]-radius*back*Math.cos(angle);
     v.set(0,y*.001,0).addScaledVector(across,sign*u*.001)
       .addScaledVector(normal,-sign*z*.001).applyMatrix4(bind);
     p.setXYZ(i,v.x,v.y,v.z);
     const joint=k>=244?index:root;
-    const t=[.43,.14,.92,1][row];
+    const t=[.32,.14,.825,1][row];
     j.setXY(i,row===0?joint:joint+1,row===0?hand:joint);
     w.setXY(i,t,1-t);
     shade(i,[.86,.99,.90,.96][row]*(1-.35*edge*edge-.13*Math.max(0,-back)));
@@ -113,24 +121,15 @@ export function fitHands(geometry,bones,inverse){
     v.x*=1+.115*f;v.z*=1+.115*f;v.y*=1+.16*f;
    }
    if(k<100){
-    // Raise the metacarpal heads on the back and slope the outside
-    // edge toward the shorter little finger.
-    const u=sign*v.dot(across)*1000;
-    const back=Math.max(0,sign*v.dot(normal)*60);
-    const bulge=Math.cos((Math.abs(u)-7.6)*Math.PI/7.6);
-    const rise=smooth(.04,.078,v.y);
-    v.addScaledVector(across,sign*.0035*smooth(15,30,u)*(1-.65*rise));
-    v.y+=rise*(.0018*bulge-.006*smooth(9,28,-u));
-    v.addScaledVector(normal,sign*rise*back*(.001+.0016*bulge));
-    shade(i,1-rise*(.12+.09*back*(1-bulge)));
+    fitHandBack(v,across,normal,sign,k,shade,i,j,w,hand,root,index);
    }else{
     const row=Math.floor((k-292)/14),edge=Math.cos((k-292)*Math.PI/7);
     const u=sign*v.dot(across);
-    if(row===3)v.addScaledVector(across,-sign*(u-.0366)*.19);
+    if(row===3)v.addScaledVector(across,-sign*(u-.0366)*.23);
     if(row===1)v.addScaledVector(across,sign*(u-.0386)*.2);
-    v.addScaledVector(across,sign*[0,-.002,.004,-.002][row]);
+    v.addScaledVector(across,sign*[0,.0014,.0055,-.0009][row]);
     v.y-=[0,.001,.006,.003][row];
-    v.addScaledVector(normal,sign*[0,-.005,-.002,.0084][row]);
+    v.addScaledVector(normal,sign*[0,-.005,-.002,.0070][row]);
     const t=[.24,.65,1,1][row];
     j.setXY(i,thumb,hand);w.setXY(i,t,1-t);
     shade(i,[.85,.94,.99,.95][row]*(1-.26*edge*edge));
@@ -146,7 +145,7 @@ export function fitHands(geometry,bones,inverse){
 const roll=new T.Quaternion(),along=new T.Vector3(0,1,0);
 function thumbBase(bone,i,reach){
  const {across}=hands[i];
- bone.position.copy(across).multiplyScalar((i?-1:1)*(.023+.0116*reach));
+ bone.position.copy(across).multiplyScalar((i?-1:1)*(.023+.0131*reach));
  bone.position.y=.031-.0095*reach;
 }
 function curl(bones,j,axis,g){
@@ -186,13 +185,15 @@ export function poseHands(slot,style,t,weight,variant,primary){
   // Flatten the thumb against its own palm plane at clap contact.
   // The back of the thumb must clear both the index and the other hand.
   const flat=style==='clap'||(!primary&&variant===1);
-  const close=g>0?smooth(.04,1,g):g*(flat?.37:.21);
+  const close=g>0?smooth(.04,1,g):g*(flat?.38:.22);
   // Open the thumb web while the fingers pass, then lay the thumb
   // across the outside of the fist. Reverse that order on release.
-  const lay=smooth(.81,1,g);
+  const lay=smooth(.78,1,g);
   thumbBase(b[j+4],i,smooth(.12,.95,close));
-  b[j+4].quaternion.setFromAxisAngle(across,.36*close+.31*lay*(1-lay))
-    .multiply(roll.setFromAxisAngle(normal,.052*(flat?Math.max(close,0):close)-.470*lay))
+  // Clear the index pad on the way in, then settle on the curled fingers.
+  const lift=.022*smooth(.84,.94,g)*(1-smooth(.97,.999,g));
+  b[j+4].quaternion.setFromAxisAngle(across,.385*close+.446*lay*(1-lay)+lift)
+    .multiply(roll.setFromAxisAngle(normal,.052*(flat?Math.max(close,0):close)-.504*lay))
     .multiply(roll.setFromAxisAngle(along,(i?1:-1)*.397*lay));
  }
 }

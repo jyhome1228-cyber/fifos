@@ -1,6 +1,6 @@
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 
-import {poseHands,relaxHands} from './hand-rig.mjs?v=hands3-arms6-grip7b';
+import {poseHands,relaxHands} from './hand-rig.mjs?v=hands3-arms6-grip7b-nails8';
 const rigs=new WeakMap(), smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();

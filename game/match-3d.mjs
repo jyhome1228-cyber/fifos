@@ -5,14 +5,14 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
@@ -24,7 +24,7 @@ import {contactPose,resetContact,uprightFoulReaction} from './contact-pose.mjs?v
 import {resetThrow,throwPose,keeperOutletPose} from './throw-in.mjs?v=outlet17-gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel11-carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b-shoulder1-elbow2-hands3-release1-arms6-grip7b-nails8';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -32,7 +32,7 @@ import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.m
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
@@ -805,6 +805,41 @@ export function bindTwoJoints(shader){
  const base=T.ShaderChunk.skinbase_vertex;
  if(!base.includes('skinIndex.z')||!base.includes('skinIndex.w'))return;
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
+ // Nail coordinates live only on the ten distal pads. Keep the same
+ // jersey texture and the player's complexion under the translucent
+ // plate on both the lit kits and the unlit mobile/software path.
+ shader.vertexShader=`
+#ifdef USE_COLOR
+ attribute vec2 nailCoord;
+ varying vec2 feNail;
+#endif
+`+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+#ifdef USE_COLOR
+ feNail=nailCoord;
+#endif`);
+ shader.fragmentShader=`
+#ifdef USE_COLOR
+ varying vec2 feNail;
+#endif
+`+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+#ifdef USE_COLOR
+ if(feNail.y>.04){
+  float s=feNail.x*1.69;
+  float q=s*s;
+  float bottom=.31+.081*q;
+  float top=.905-.064*q;
+  float y=feNail.y-.58;
+  float edge=min(min(feNail.y-bottom,top-feNail.y),.29*(1.-q)-.30*y*y);
+  float bed=smoothstep(-.025,.036,edge);
+  float arc=1.-smoothstep(.021,.10,top-feNail.y);
+  float groove=1.-smoothstep(.00,.064,abs(edge+.012));
+  vec3 skin=diffuseColor.rgb;
+  vec3 plate=skin*vec3(1.02,.90,.90)+vec3(.064,.042,.041);
+  plate+=vec3(.070,.065,.059)*arc;
+  plate+=.026*(1.-smoothstep(.0,.58,s));
+  diffuseColor.rgb=mix(skin,plate,bed)-skin*(.14*groove);
+ }
+#endif`);
  // Measure flexion in the upper arm's frame. The elbow helper takes
  // half the bend, so the biceps and hem can deform without a third
  // joint, vertex uploads, per-player uniforms or changing hand IK.
@@ -2909,12 +2944,12 @@ function applyConstants(avatar,constants){
     const fullGeo=customHead|| (pendingHead&&(mate||portraitShot)?slot.shapes.high:mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):mateDeferred?slot.shapes.medium:close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
     const groupSubject=groupLayout&&scorer&&p.cheer&&!options.medical&&(customHead||mate||portraitShot);
     const defer=!paused&&!forceFrame&&(strained||promotedMate);
-    // Keep the scorer's high-detail face. On a constrained renderer the
+    // Keep the scorer's fitted head and fingers. On a constrained renderer the
     // secondary player's medium-body layout is indistinguishable at
     // this backing-buffer size, and avoids several thousand triangles
     // being promoted during the same pan.
     const groupPixels=groupShot&&auto&&(software||strained)&&!mainFace?pixels*.82:pixels;
-    const groupLOD=groupSubject&&keepHuddleLOD(groupPixels,slot.groupLOD,defer);
+    const groupLOD=groupSubject&&!(mainFace&&customHead)&&keepHuddleLOD(groupPixels,slot.groupLOD,defer);
     if(groupSubject&&slot.groupLOD&&!groupLOD)promotedMate=true;
     slot.groupLOD=!!groupLOD;
     const geo=groupLOD?groupLayout(fullGeo):fullGeo;
