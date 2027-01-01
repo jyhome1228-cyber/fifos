@@ -754,6 +754,23 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
    assert.ok(near<.005,'palm reaches the clap plane');
   }
  }
+ // The overhead clap is interrupted well before the final beat when
+ // teammates arrive. Check both actors *during* this blend, including
+ // partial crowd weights, with the actual hands in moving chest space.
+ for(const primary of [true,false])for(const join of [0,.05,.24,.52,.83,1]){
+  for(let f=70;f<=151;f++){
+   const t=f/60;
+   celebratePose(slot,t,primary,{celebrationStyle:'clap',cheerVariant:1,
+     huddle:[],join:join*T.MathUtils.smoothstep(t,1.53,2.06),crowd:join*.92});
+   poseShoulders(slot);root.updateMatrixWorld(true);
+   palmFrame.copy(skin.skeleton.bones[3].matrixWorld).invert();
+   for(const [start,side] of [[5339,-1],[5687,1]]){
+    for(let k=40;k<348;k+=3){
+     assert.ok(side*at(start+k).applyMatrix4(palmFrame).x>-.001,'crossed clap on release');
+    }
+   }
+  }
+ }
  resetCelebration(slot);
  assert.ok(digits.every(b=>b.quaternion.equals(new T.Quaternion())),'no residual curl on resume');
  assert.ok(source.skeleton.bones.slice(21).every(b=>b.quaternion.w===1),'independent hand rig per avatar');

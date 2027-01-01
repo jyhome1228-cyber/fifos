@@ -4762,7 +4762,7 @@ function prepareReplacement(s,index,id,minute,automatic=false){
  if(automatic)draft.previewControl=ticket.control={};
  pendingReplacements.set(s,ticket);
  // Store early motion on the ticket until this exact selection is confirmed.
- const progress=!automatic&&!s.halftimeBreak&&minute!==45&&minute<89?
+ const progress=(!automatic||minute%5===0)&&!s.halftimeBreak&&minute!==45&&minute<89?
   part=>{if(ticket.playback)ticket.playback.receive(part);else ticket.latest=part;}:undefined;
  ticket.result=Promise.resolve().then(()=>live.substitute(draft,index,id,true,progress))
   .then(()=>draft,()=>null).finally(()=>{ticket.ready=true;});
@@ -4794,12 +4794,24 @@ function applyReplacement(s,index,id,automatic=false,playback=null){
  });
 }
 // Hold the committed boundary while the replacement is computed.
-function queueReplacement(s,index,id){
- const result=applyReplacement(s,index,id,true);
- if(!result?.then){s.autoRefresh=true;return;}
+function queueReplacement(s,index,id,fatigue=false){
+ // At a scheduled check the bench and eligibility have just been verified.
+ // Use only the confirmed player's motion, and never stream past the next
+ // mandatory check. Medical exits and the halftime screen stay atomic.
+ const stream=fatigue&&s.spatialHTML&&s.frames?.length&&!s.halftimeBreak&&
+  s.minute>0&&s.minute!==45&&s.minute<89&&s.spatialProgress===1;
+ const playback=stream?beginOrderPlayback(s,s.minute,null,()=>true):null;
+ let result;
+ try{result=applyReplacement(s,index,id,true,playback);}
+ catch(error){playback?.close();throw error;}
+ if(!result?.then){playback?.close();s.autoRefresh=true;return;}
  s.orderPending=true;
  return result.catch(error=>{s.actionError=error.message||"교체 실패";}).finally(()=>{
-  s.orderPending=false;s.autoRefresh=true;
+  s.orderPending=false;playback?.close();s.autoRefresh=true;
+  if(playback&&liveSession===s&&!s.actionError){
+   const next=forecastAfterOrder(s);
+   if(next)pendingReplacements.set(s,next);
+  }
  });
 }
 function fatigueCandidate(s){
@@ -4827,7 +4839,7 @@ function fatigueSub(s,cooperative=false,preview=null){
   const {index,id}=next;
   if(preview)return prepareReplacement(preview,index,id,s.minute,true);
   if(s.quick)return live.substitute(s,index,id,true);
-  if(cooperative)return queueReplacement(s,index,id);
+  if(cooperative)return queueReplacement(s,index,id,true);
   live.substitute(s,index,id);
   s.autoRefresh=true;
  }catch(err){s.actionError=err.message||"자동 교체 실패";s.autoRefresh=true}
@@ -6793,6 +6805,10 @@ async function runOrderWithSub(s,tactic,detail,ticket){
   playback.verify(combined);
   for(const k of ["plan","tactic","detail","fixture","next","actions","changes","trace","frames","subCount","windows"])s[k]=combined[k];
   s.autoChecked=minute;s.autoRefresh=true;s.selectedOut=s.selectedIn=null;
+  // A streamed 50' order can cross 53' before final validation. The
+  // normal 55' forecast was suppressed then. Use the committed XI now.
+  const next=forecastAfterOrder(s);
+  if(next)pendingReplacements.set(s,next);
   return;
  }
  // No obsolete partial motion or early window debit if eligibility changed.

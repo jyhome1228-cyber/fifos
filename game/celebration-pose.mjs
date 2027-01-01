@@ -374,7 +374,7 @@ function victoryJump(slot,bones,t){
 
 // Hand targets are in metres from the shoulder, in the local chest frame.
 // Keep the same elbow and wrist constraints as a teammate's shoulder pat.
-function victoryArms(bones,i,side,weight,style,t){
+function victoryArms(bones,i,side,weight,style,t,release){
  const lift=smooth(.32,.95,t),right=side<0;
  const pulse=(1+Math.cos((t-1.18)*11.6))*.5;
  const wave=Math.sin(5*t+side*.18);
@@ -402,7 +402,7 @@ function victoryArms(bones,i,side,weight,style,t){
    break;
   }
   case "clap":{
-   const spread=.5+.5*Math.cos((t-1)*11.1),gap=.010+.155*spread;
+   const spread=.5+.5*Math.cos((t-1)*11.1),gap=T.MathUtils.lerp(.010+.155*spread,.206,release);
    const shoulder=Math.abs(bones[i]?.position.x??.16);
    arm(bones,i,side,weight,.16+(gap-shoulder-.16)*lift,-.18+.59*lift,.39-.12*lift,spread,0,0,1);
    break;
@@ -480,6 +480,13 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  bones[6]?.rotateX(w*(-.14*lift+.09*pump-.08*plant));
  bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*(.13+.13*smooth(.12,.50,t))+.11*Math.sin((t-.055)*6.3)));
  const style=primary&&p.celebrationStyle;
+ // As the group closes, move the clap targets apart *before*
+ // lowering the elbows. Interpolating directly from a closed clap to
+ // the resting arm rotations takes both wrists through the centreline.
+ const wide=!style||style==="wings"||style==="knees";
+ const clearance=wide?1:smooth(1.67,2.01,t);
+ const settle=p.huddle?w*clamp(Math.max(p.join||0,(p.crowd||0)*clearance),0,1):0;
+ const release=1-Math.max(0,1-settle/.42)**2;
  const solo=w*(1-smooth(1.95,2.51,t));
  if(style==="jump")victoryJump(slot,bones,t);
  if(style==="sky"||style==="knees")bones[6]?.rotateX(-.30*solo);
@@ -506,7 +513,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
    if(style){
     // Drop into a relaxed stance before reaching for the other players.
     arm(bones,i,side,free,.09,-.48,.14,.45);
-    victoryArms(bones,i,side,solo*(1-join),style,t);
+    victoryArms(bones,i,side,solo*(1-join),style,t,release);
     continue;
    }
    // Open from the elbows into a wing run, then lift toward the stands.
@@ -528,7 +535,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
    }else if(variant!==2)arm(bones,i,side,.52*w,.08+.08*lift,-.31+.08*lift-.05*wave,.24+.10*wave,.75);
   }else if(variant===1){
    // Repeated claps forward of the chest, not crossed forearms.
-   const spread=1-smooth(.16,.52,t)*(.5-.5*Math.cos(10.8*t)),gap=.009+.148*spread;
+   const spread=1-smooth(.16,.52,t)*(.5-.5*Math.cos(10.8*t)),gap=T.MathUtils.lerp(.009+.148*spread,.164,release);
    arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.01,.44,spread,0,0,2);
   }else if(side===turn||variant===2){
    const rise=lift*(.90+.08*Math.sin(t*8+side));
@@ -538,13 +545,6 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
  if(!primary&&p.join)bones[7]?.rotateX(.045*p.join);
  if(p.huddle){
-  // Settle both hands before applying the actual pat. A free wing-run
-  // arm must not swing through the teammate on the opposite shoulder.
-  // An upright fist or clap remains inside the shoulders. Do not
-  // pull it down in mid-air just because a teammate has arrived.
-  const wide=!style||style==="wings"||style==="knees";
-  const clearance=wide?1:smooth(1.67,2.01,t);
-  const settle=w*clamp(Math.max(p.join||0,(p.crowd||0)*clearance),0,1);
   if(settle)for(let i=0;i<=3;i+=3){
    const side=i===0?-1:1;
    const sway=Math.sin(4*t+variant*.93)*side;

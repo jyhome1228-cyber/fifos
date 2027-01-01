@@ -152,3 +152,43 @@ test("a hidden tab never waits on RAF to confirm a future fatigue substitution",
  assert.equal(s.minute,49);assert.equal(s.tactic,"defensive");assert.equal(s.subCount,0);
  assert.deepEqual(s.windows,[]);assert.equal(s.plan.ids[0],"cm");
 });
+
+test("joint order finishing in minutes 51–55 preserves exactly one preview for the next fatigue check",async()=>{
+ for(const finishAt of [51,52,53,54,55]){
+  const {s,ctx,records}=paired(50);
+  runInNewContext(section("function spatialNextMinute(","function rulingDistance("),ctx);
+  ctx.live.tick=state=>{state.minute++;};
+  ctx.live.snapshot=()=>({home:0,away:0});
+  ctx.live.fitnessAt=state=>({cm:54,bench:state.minute>=55?54:80,other:80,spare:80});
+  s.team.players.push({id:"spare",position:"CM",overall:50});
+  s.frames=Array.from({length:90},()=>[{}]);s.autoChecked=45;
+  let finish;
+  ctx.live.planTacticalSub=(state,at,tactic,detail,index,id,progress)=>{
+   const fixture={id:3,report:{incidents:[]}},frames=s.frames.slice(),trace=[{}];
+   progress({through:56,result:fixture,frames,trace});
+   return new Promise(resolve=>{finish=()=>resolve({...state,fixture,frames,trace,tactic,detail,
+    plan:{...s.plan,ids:[id],bench:["other","spare"]},actions:["tactics","sub"],windows:[at],subCount:1});});
+  };
+  const command=ctx.runningOrder(s,"defensive",{});s.paused=false;
+  s.spatialProgress=1;s.orderPlayback.extend();
+  for(let m=51;m<=55;m++){
+   s.spatialProgress=1;ctx.spatialNextMinute(s);assert.equal(s.minute,m);
+   if(m===finishAt){
+    assert.deepEqual(s.windows,[]);assert.equal(s.subCount,0);
+    finish();await command;s.orderPlayback.close();s.orderPending=false;
+   }
+  }
+  await flush();
+  const previews=()=>records.filter(row=>row[1]===55);
+  assert.deepEqual(previews(),[[3,55,0,"other","defensive"]],"finish at "+finishAt);
+  assert.equal(s.autoChecked,50);assert.equal(s.plan.ids[0],"bench");
+  assert.deepEqual(s.windows,[50]);assert.equal(s.subCount,1);
+  // A late injury invalidates the forecast; otherwise use its result exactly once.
+  const injured=finishAt===54;
+  if(injured)s.fixture.report.incidents.push({minute:55,playerId:"other",type:"injury"});
+  s.spatialProgress=1;await ctx.fatigueSub(s,true);
+  assert.equal(ctx.fatigueSub(s,true),undefined);
+  assert.equal(s.plan.ids[0],injured?"spare":"other");assert.equal(previews().length,injured?2:1);
+  assert.deepEqual(s.windows,[50,55]);assert.equal(s.subCount,2);assert.equal(s.autoChecked,55);
+ }
+});
