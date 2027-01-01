@@ -28,7 +28,7 @@ function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=1
  let time=0;
  step(0);
  return {s,alerts,sounds,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s),
-  clock:()=>ctx.playedClock(s),resume(){s.paused=false;ctx.spatialLast=null;ctx.spatialLoop(s);step(time);}};
+  clock:()=>ctx.playedClock(s),penaltyRate:ctx.penaltyPlayRate,resume(){s.paused=false;ctx.spatialLast=null;ctx.spatialLoop(s);step(time);}};
 }
 const {test}=require("node:test");
 const frames=Array.from({length:90},()=>[{},{}]);
@@ -47,15 +47,17 @@ function advanceUntil(h,until){
  assert.fail("playback stalled");
 }
 test("wide shots, saves, blocks and woodwork play through a minute change without a cut or duplicate event",()=>{
- for(const view of ["2d","3d"])for(const speed of [1.5,2,4])for(const [attrs,tail,ms] of [
-  [{},.18,837],[{nearMiss:true},.20,1020],[{woodwork:"bar"},.20,1090],
-  [{type:"save"},.22,957],[{type:"save",contact:{parry:true}},.18,783],[{blocked:true},.12,420]
+ // Milliseconds from impact to the end of the moving reaction at each
+ // selectable speed. Allow a couple of frames for the two eased edges.
+ for(const view of ["2d","3d"])for(const [index,speed] of [1.5,2,4].entries())for(const [attrs,tail,ms] of [
+  [{},.18,[430,380,300]],[{nearMiss:true},.20,[510,450,360]],[{woodwork:"bar"},.20,[530,460,380]],
+  [{type:"save"},.22,[550,480,380]],[{type:"save",contact:{parry:true}},.18,[420,370,290]],[{blocked:true},.12,[270,240,180]]
  ]){
   const e=Object.freeze({...shot,...attrs});
   const h=setup({timeline:[e],frames,view,speed});
   advanceUntil(h,()=>h.s.spatialRevealed===1);
   const duration=advanceUntil(h,()=>h.clock()>=12+e.at+tail-1e-8);
-  assert.ok(Math.abs(duration-ms/(1+.1*Math.max(0,speed-2)))<12,JSON.stringify({duration,attrs,speed}));
+  assert.ok(Math.abs(duration-ms[index])<=25,JSON.stringify({duration,attrs,speed}));
   assert.equal(h.s.minute,14);
   advanceUntil(h,()=>h.clock()>=13.25);
   const then=h.clock();play(h,60);
@@ -63,6 +65,50 @@ test("wide shots, saves, blocks and woodwork play through a minute change withou
   assert.deepEqual(h.sounds,[e.type]);
   assert.equal(h.visible().home.shots,1);
   assert.equal(h.visible().home.goals,0);
+ }
+});
+test("shot approaches follow the selected speed without a fixed slow-motion floor or a surge before goals",()=>{
+ for(const [index,speed] of [1.5,2,4].entries())for(const [attrs,lead,ms] of [
+  [{},.12,[270,225,165]],[{chip:true},.43,[990,840,625]],[{chance:"header"},.26,[595,510,375]],
+  [{curl:2.8},.17,[385,330,240]],[{woodwork:"post"},.19,[435,370,265]]
+ ]){
+  const e={...shot,...attrs};
+  const h=setup({speed,frames,timeline:[e]});
+  const elapsed=advanceUntil(h,()=>h.s.spatialRevealed===1);
+  const flight=elapsed-(e.at-lead)*3000/speed;
+  assert.ok(Math.abs(flight-ms[index])<=20,JSON.stringify({speed,attrs,flight}));
+  if(!attrs.woodwork){
+   const goal=setup({speed,frames,timeline:[{...e,type:"goal",playerId:"ST"}]});
+   assert.equal(advanceUntil(goal,()=>goal.s.goalScene),elapsed);
+   assert.equal(goal.s.spatialProgress,e.at);
+  }
+ }
+});
+test("a chip spanning two minutes eases in before the boundary and only once",()=>{
+ for(const speed of [1.5,2,4]){
+  function time(at){
+   const h=setup({speed,frames,timeline:[{...shot,at,chip:true}]});
+   return advanceUntil(h,()=>h.s.spatialRevealed===1)-at*3000/speed;
+  }
+  const next=setup({speed,frames,timeline:[{...shot,minute:14,at:.16,chip:true}]});
+  const spent=advanceUntil(next,()=>next.s.minute===14&&next.s.spatialRevealed===1);
+  assert.ok(Math.abs(spent-1.16*3000/speed-time(.76))<=15);
+  assert.deepEqual(next.sounds,["miss"]);
+ }
+});
+test("a penalty keeps its run-up, accelerates only after the recorded strike and releases a parry",()=>{
+ const {penaltyRate}=setup({frames});
+ for(const speed of [1.5,2,4]){
+  const base=3000/speed,kickClock=13.02,run={kickClock};
+  assert.equal(penaltyRate(null,13,base),3400);
+  assert.equal(penaltyRate({},13,base),5400);
+  assert.equal(penaltyRate(run,12.99,base),5400);
+  assert.equal(penaltyRate(run,kickClock,base),5400);
+  const flight=penaltyRate(run,13.05,base);
+  assert.ok(flight>=3100&&flight<=4000&&penaltyRate(run,13.03,base)>flight);
+  Object.assign(run,{parried:true,resultClock:13.1});
+  assert.equal(penaltyRate(run,13.1,base),flight);
+  assert.equal(penaltyRate(run,13.19,base),base);
  }
 });
 test("additional time, slow frames and a pause do not discard the moving shot or leak into the second half",()=>{
@@ -91,7 +137,7 @@ test("a follow-up shot can score during a parry and a hitch cannot skip the net 
   const h=setup({speed:4,timeline:approved?[save,goal]:[save],decisions:[call],frames});
   advanceUntil(h,()=>h.s.spatialRevealed===1);
   const continued=advanceUntil(h,()=>h.s.goalScene);
-  assert.ok(continued>275&&continued<305);
+  assert.ok(continued>=105&&continued<=145);
   assert.ok(Math.abs(h.s.spatialProgress-.48)<1e-8);
   assert.equal(h.visible().home.goals,0);
   h.frame(1200);assert.equal(h.s.goalScene.elapsedMs,125);

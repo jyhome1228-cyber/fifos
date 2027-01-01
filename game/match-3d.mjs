@@ -31,7 +31,7 @@ import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePo
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=live07-smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=setplay5-flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=live07-pose7-pk22-pk57';
-import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=stream6-balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65-live4';
+import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=pace11-stream6-balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65-live4';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=live6-drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -175,14 +175,8 @@ async function prepareAtlas(original){
   return atlas;
 }
 let assetsPromise=null;
-let previousSlow=false,severe=false,softwareRelief=false;
-export function softwareReliefRatio(width,ratio){
- const floor=Math.min(ratio,Math.max(252/Math.max(1,width),.30));
- return Math.max(floor,ratio*.85);
-}
-export function sustainedBudget(width,limited){
- return limited?Math.min(1,460/Math.max(width,1)):Infinity;
-}
+// Keep transient load and the current scale local to one pitch. Only a
+// real WebGL fault warrants a conservative cap in the next match.
 // Only the broadcast and follow cameras actually move in for a huddle.
 // Other lenses can still see a detailed face if the player is close.
 export function huddleZoom(mode,reduced){
@@ -207,7 +201,7 @@ export function nextHuddleFace(players,snap){
  return best;
 }
 export function constrainedStart(device,discarded=false){
- return discarded||graphicsFault||previousSlow||
+ return discarded||graphicsFault||
   (device?.deviceMemory>0&&device.deviceMemory<=4)||
   (device?.hardwareConcurrency>0&&device.hardwareConcurrency<=4);
 }
@@ -958,21 +952,54 @@ export function kickoffQuality(width,device,quality='auto'){
  const compact=quality==='auto'&&(limited(device?.hardwareConcurrency)||limited(device?.deviceMemory));
  return {antialias:!compact,pixelRatio:compact?clamp(690/Math.max(1,width),.63,1.25):1.25};
 }
-// A resize can block while previous uploads finish. Require sustained
-// pressure and avoid repeated changes on narrow screens.
-export function adaptiveRatio(width,ratio,slow,stable,compact,dpr){
- const floor=Math.min(dpr,Math.max(.5,Math.min(1,620/width)));
- // A narrow compact canvas can still be GPU-bound. Reduce incrementally,
- // with a .55 floor (the desktop path preserves the old target).
- if(slow>=2)return compact?Math.min(ratio,Math.max(.55,Math.min(floor,ratio*.85))):Math.min(ratio,floor);
- if(stable>=4)return Math.min(dpr,compact?1.25:1.5,ratio+.125);
- return ratio;
+// All ratios are backing pixels per CSS pixel. Apply the same bounds on
+// mount, fullscreen changes, orientation changes and subsequent samples.
+export function pitchResolution(w,h,dpr,{mobile=false,full=false,guarded=false,software=false,recovery=false}={}){
+ w=Math.max(1,w);h=Math.max(1,h);
+ const cap=(density,maxWidth,area)=>Math.min(dpr||1,density,maxWidth/w,Math.sqrt(area/(w*h)));
+ if(recovery){
+  const safe=Math.min(renderBudget(w,true),cap(1,460,mobile?420000:600000));
+  return {start:safe,floor:safe,top:safe};
+ }
+ if(software){
+  // Readbacks on a software context serialize the entire command queue.
+  // Use a stable baseline and only grow it after sustained spare capacity.
+  const top=cap(1.25,620,270000),start=Math.min(top,1,500/w);
+  return {start,floor:start,top};
+ }
+ const top=mobile?cap(guarded?1.35:1.6,1152,420000):
+  guarded?cap(1.25,1280,1100000):full?cap(1.5,1920,2200000):cap(1.35,1600,1650000);
+ const start=guarded?Math.min(top,mobile?1.1:1,1024/w):top;
+ // A standard inset pitch already fits the draw budget. Reallocating a
+ // small buffer costs a frame and blurs pitch markings for little gain.
+ // Larger displays keep adaptive headroom above native CSS density.
+ const inset=!guarded&&start*start*w*h<=(mobile?300000:1050000);
+ const floor=inset?start:Math.min(start,Math.max(1,start*(guarded?.78:.84)));
+ return {start,floor,top};
 }
-
-// Pauses at a decision are not evidence of GPU pressure. Keep the ball
-// legible through the restart without switching to a full retina buffer.
-export function restartRatio(width,dpr,limited){
- return Math.min(dpr,1.4,(limited?864:1152)/Math.max(1,width));
+// Render timing and quality are deliberately separate. Only repeated GPU
+// waits or expensive draw submissions can justify a smaller framebuffer.
+export function resolutionSample(sample,{fps,p95,frames,busy,protectedView}){
+ if(protectedView||frames<3){
+  sample.stable=sample.strained=0;
+  return 0;
+ }
+ const stressed=(fps<24||p95>78)&&busy>=2&&busy*3>=frames;
+ sample.strained=stressed?sample.strained+1:0;
+ sample.stable=fps>=28&&p95<55&&!stressed?sample.stable+1:0;
+ if(sample.strained>=3){sample.strained=0;return -1;}
+ if(sample.stable>=4){sample.stable=0;return 1;}
+ return 0;
+}
+export function resolutionStep(ratio,direction,bounds){
+ if(!direction)return ratio;
+ const next=direction<0?Math.max(bounds.floor,ratio*.94):Math.min(bounds.top,ratio*1.06);
+ return Math.abs(next-ratio)>1e-6?next:ratio;
+}
+export function holdResolution(model,options,closeView){
+ return !!(options.paused||options.forceFrame||options.orderPending||options.medical||
+  options.celebration||options.ruling||options.save||closeView||model.trail?.shot||
+  model.release?.kind==="shot"||model.penalty);
 }
 
 // Far-away players share a 25 or 42 ms mixer deadline. After a camera
@@ -1263,6 +1290,17 @@ export class PitchRig extends T.Group{
   this.sleeping=false;
  }
 }
+// Compare display timestamps, not the time spent preparing each pose.
+// Admit 60/75/90 Hz one-for-one, 120/144 Hz every other refresh.
+// Irregular callbacks still have to pass the GPU fence below.
+export function displayDue(stamp,last){
+ return stamp<last||stamp-last>=9.5;
+}
+// Only rely on automatic presentation while the renderer is keeping up.
+// Push the fence before a late frame yields control to a busy browser.
+export function presentationReady(gap,work,recovering,software){
+ return !software&&!recovering&&gap+work<33;
+}
 // Keep one property layout for starters, substitutes and officials. Adding
 // dozens of pose fields as different players first kick, slide or celebrate
 // makes hot reads in stagePlayer switch to dictionary lookups. These fields
@@ -1294,6 +1332,13 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
  let nextPoll=0,lastPoll=null,confirmUntil=0,resuming=false;
+ let presentPending=false,overlapUntil=0;
+ function submit(present){
+  // Visible RAF draws are flushed with presentation. Upload-only work,
+  // pauses and forced redraws can run outside a presentation callback.
+  presentPending=present;
+  if(!present)gl.flush?.();
+ }
  // A lost context or exhausted driver can return a null sync object
  // without throwing. Do not silently turn off backpressure in that case.
  function fail(){
@@ -1303,13 +1348,14 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
  }
  function release(){
   nextPoll=0;lastPoll=null;confirmUntil=0;resuming=false;
+  overlapUntil=0;presentPending=false;
   if(queued)gl.deleteSync(queued);
   queued=null;
   if(fence)gl.deleteSync(fence);
   fence=null;
  }
  return {
-  busy:function poll(now,drain=false){
+  busy:function poll(now,drain=false,warming=false){
    if(failed)return true;
    if(!fence)return false;
    // A delayed callback does not mean the previous GPU frame finished.
@@ -1318,9 +1364,16 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    // driver calls from draw, resize and the clock on every tick. A new
    // fence always gets its own poll, with no delay on normal frames.
    if(now<nextPoll)return true;
+   // match-display probes before interpolation and draw() probes again.
+   // Reuse only a recent timeout, never a positive completion. Re-evaluate
+   // drain and queue state even within the very same display callback.
+   if(!drain&&now<overlapUntil)return !!queued||now-submitted>40;
+   overlapUntil=0;
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
    const age=now-submitted;
+   if(late&&presentPending&&(age>=40||drain))submit(false);
+   if(late&&pipeline&&!drain&&!queued&&age<Math.min(40,timeout)-1)overlapUntil=now+1;
    // Check at most once per display refresh on a stalled serial frame.
    // A long backoff could miss a resolved fence for another full frame.
    nextPoll=late&&(serial||drain)&&age>=100?now+8:0;
@@ -1343,7 +1396,10 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    }
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
-   if((serial||drain)&&late&&now-submitted<timeout*3)return true;
+   // A cold pipeline may still be compiling shaders before kickoff.
+   // Give uploads the software warmup allowance without extending the
+   // live timeout or masking a context loss or WAIT_FAILED.
+   if((serial||drain)&&late&&age<(warming&&drain?Math.max(2400,timeout):timeout)*3)return true;
    nextPoll=0;lastPoll=null;confirmUntil=0;resuming=false;
    misses=late?(serial||drain?3:misses+1):0;
    gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
@@ -1359,21 +1415,20 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    if(!fence||!drain&&now-submitted<=40)return false;
    return late||status===gl.WAIT_FAILED||poll(now,drain);
   },
-  mark(now){
+  mark(now,present=false){
    if(failed)return;
    // One additional frame can overlap GPU execution. Never grow the queue.
    if(pipeline&&fence){
     if(queued)gl.deleteSync(queued);
     queued=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);queuedAt=now;
     if(!queued)return fail();
-    gl.flush?.();
+    submit(present);overlapUntil=0;
     return;
    }
    release();
    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
    if(!fence)return fail();
-   // Submit the fence before a tactical recalculation can delay presentation.
-   gl.flush?.();
+   submit(present);
    submitted=lastPoll=now;
   },
   release
@@ -1599,7 +1654,7 @@ export function fieldKitSources(metrics){
  return {attach,remember,source,dispose(){if(scratch)scratch.width=0;scratch=sources=null;}};
 }
 
-export async function mount(host,{onSelect,onError,colors,model:opening,quality='auto',cancelled=()=>false}={}){
+export async function mount(host,{onSelect,onError,colors,model:opening,quality='auto',retrying=false,cancelled=()=>false}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
@@ -1615,30 +1670,28 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const resources=new Set(),players=[],liveRows=[],currentById=new Array(PLAYERS+3);
  // A manual detail preference cannot increase the mobile allocation
  // limit or bypass recovery after a discarded tab or a GPU reset.
- const guarded=constrainedStart(window.navigator,document.wasDiscarded);
+ const guarded=retrying||constrainedStart(window.navigator,document.wasDiscarded);
  const mobile=touchScreen();
  let auto=quality==='auto'||guarded||mobile;
- const mobileCap=(w,h)=>mobile?Math.min(1.15,Math.sqrt(420000/Math.max(1,w*h))):Infinity;
  let compact=auto&&(mobile||guarded||host.clientWidth<640||!initial.antialias);
- let stableWindows=0,slowWindows=0,pressure=0,recoverUntil=0,overruns=0;
- // Respond to repeated stalls before the next statistical window. Keep
- // reporting the raw timings, including every slow frame that triggered it.
+ let stableWindows=0,slowWindows=0,recoverUntil=0,overruns=0,severe=false;
+ const samples={stable:0,strained:0};
+ let gpuFrames=0,waitedGPU=false,heldWindow=false;
+ let bounds;
+ const measure=(w,h)=>pitchResolution(w,h,window.devicePixelRatio,{
+  mobile,guarded,full:!!host.closest?.(".fe-focus"),software:fallbackGPU,
+  recovery:graphicsFault||document.wasDiscarded
+ });
+ // A delayed animation callback can be caused by JS, layout or the OS.
+ // Spread nonessential work now, without clearing the drawing buffer.
  function backOff(now){
   if(!auto)return;
-  recoverUntil=now+2200;highQuality=false;
-  // Apply the reduction only after the previous GPU fence has cleared.
-  // Keep a pending software reduction until the completed fence makes
-  // it safe to resize. Never compound it during the same stall.
-  if(!fallbackGPU)pendingRatio=0;
-  if(!ordinaryRatio&&!fallbackGPU){
-   const lower=Math.min(pixelRatio*.81,renderBudget(width,true));
-   const next=Math.max(Math.min(pixelRatio,420/width),lower);
-   if(next<pixelRatio-.025)pendingRatio=next;
-  }
+  recoverUntil=now+2200;
+  if(pendingRatio>pixelRatio)pendingRatio=0;
  }
  let lastStaging=null,lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let fallbackGPU=false,benchSeconds=0;
- let ordinaryRatio=0,clearUntil=-1;
+ let clearUntil=-1;
  let peakPrep=0,peakSubmit=0,peakFence=0,peakResize=0,lastSubmit=0,windowGap=0,windowPrep=0,windowSubmit=0,windowFence=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0,releasedSourcePixels:0};
  let width=0,height=0,resizeFrame=0,layoutFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
@@ -1975,12 +2028,14 @@ function applyConstants(avatar,constants){
   if(!w||!h)return;
   const canvas=renderer.domElement;
   if(w!==width||h!==height){
-   const limited=fallbackGPU||graphicsFault||slowWindows>=2||guarded&&!highQuality;
-   const full=host.closest?.(".fe-focus");
-   const cap=full&&!limited?Math.min(1.5,1920/w,Math.sqrt(2200000/(w*h))):renderBudget(w,limited);
-   pixelRatio=auto?Math.min(window.devicePixelRatio||1,mobileCap(w,h),cap,sustainedBudget(w,severe||fallbackGPU)):manualRatio(w,h,window.devicePixelRatio);
-   if(fallbackGPU&&softwareRelief)pixelRatio=softwareReliefRatio(w,pixelRatio);
-   ordinaryRatio=pendingRatio=0;
+   const prev=bounds;
+   bounds=measure(w,h);
+   // Preserve the learned fraction of the budget across an actual layout
+   // change. A sidebar opening after a hitch must not install a low preset.
+   const learned=prev?pixelRatio/prev.top:1;
+   pixelRatio=auto?clamp(learned*bounds.top,bounds.floor,bounds.top):manualRatio(w,h,window.devicePixelRatio);
+   pendingRatio=gpuFrames=samples.strained=samples.stable=0;
+   heldWindow=true;
   }
   const resize=canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio);
   if(!resize&&w===width&&h===height)return;
@@ -1991,7 +2046,7 @@ function applyConstants(avatar,constants){
   return true;
  }
  function resolution(r){
-  const value=Math.min(window.devicePixelRatio||1,mobileCap(width,height),r);
+  const value=clamp(r,bounds.floor,bounds.top);
   if(value===pixelRatio)return;
   const start=performance.now();pixelRatio=value;refreshSize();
   peakResize=Math.max(peakResize,performance.now()-start);
@@ -2012,10 +2067,13 @@ function applyConstants(avatar,constants){
  function lost(e){
   e?.preventDefault();
   if(disposed||failed)return;
-  failed=graphicsFault=true;
+  failed=true;
   // A fence can fail just before webglcontextlost is dispatched.
   // Check before disposal, which also invalidates a healthy context.
   const contextLost=!!e||renderer?.getContext().isContextLost()===true;
+  // An overdue fence on a live context only guards this pitch's retry.
+  // Reserve the persistent small recovery buffer for an actual loss.
+  if(contextLost)graphicsFault=true;
   onError?.(Object.assign(Error(contextLost?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'),{code:'PITCH_GPU_LOST',contextLost}));
  }
  let medics;
@@ -2081,8 +2139,9 @@ function applyConstants(avatar,constants){
   // Allocate the backing store before requesting WebGL. Resizing a live
   // context here can wait on every previously queued upload and paint.
   const surface=document.createElement('canvas');
-  pixelRatio=Math.min(window.devicePixelRatio||1,mobileCap(host.clientWidth,host.clientHeight),auto?Math.min(initial.pixelRatio,renderBudget(host.clientWidth,guarded),sustainedBudget(host.clientWidth,severe)):manualRatio(host.clientWidth,host.clientHeight,window.devicePixelRatio));
   width=host.clientWidth||1;height=host.clientHeight||1;
+  bounds=measure(width,height);
+  pixelRatio=auto?bounds.start:manualRatio(width,height,window.devicePixelRatio);
   surface.width=Math.max(1,Math.floor(width*pixelRatio));
   surface.height=Math.max(1,Math.floor(height*pixelRatio));
   // Request a hardware context first. A denied request has allocated
@@ -2097,11 +2156,9 @@ function applyConstants(avatar,constants){
   const info=context.getExtension('WEBGL_debug_renderer_info');
   const software=fallbackGPU=info&&/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
   if(software){
-   compact=auto=true;previousSlow=true;
-   // Software contexts serialize canvas resizes behind the last draw.
-   // Start at the sustained cap and resize only on a real layout change.
-   pixelRatio=Math.min(pixelRatio,renderBudget(width,true),sustainedBudget(width,true));
-   if(softwareRelief)pixelRatio=softwareReliefRatio(width,pixelRatio);
+   compact=auto=true;
+   bounds=measure(width,height);
+   pixelRatio=bounds.start;
    const w=Math.max(1,Math.floor(width*pixelRatio)),h=Math.max(1,Math.floor(height*pixelRatio));
    if(surface.width!==w)surface.width=w;
    if(surface.height!==h)surface.height=h;
@@ -2438,11 +2495,11 @@ function applyConstants(avatar,constants){
     for(const obj of warmRoots)obj.visible=true;
     renderer.setScissorTest(false);
    }
-   // Put a ceiling on queued skinning uploads before the first live
-   // draw too. Use the same fence as playback, yielding between polls.
+   // These are uploads, not presented frames. Drain before the next
+   // batch even on phones that allow two frames during live playback.
    if(budget&&(software||guarded||mobile)){
     budget.mark(performance.now());
-    while(!stopped()&&budget.busy(performance.now()))await loadingFrame();
+    while(!stopped()&&budget.busy(performance.now(),true,true))await loadingFrame();
    }
    await yieldTask();
   }
@@ -2653,16 +2710,18 @@ function applyConstants(avatar,constants){
    portraitEye.copy(camera.position);portraitAdjusted=true;
    camera.translateZ(headRoom);camera.translateX(panX);camera.translateY(panY);camera.updateMatrixWorld();
   }
-  let blockedAt=null;
-  function waitingGPU(now,upgrade=false){
+  let blockedAt=null,lastDisplay=-Infinity;
+  const displayTime=now=>document.timeline?.currentTime??now;
+  function waitingGPU(now){
    if(layoutFrame&&now>=resizeAfter)return true;
    // Once a frame has missed several refreshes, wait for all earlier
    // draws to complete even on hardware that normally pipelines two.
-   const drain=blockedAt!==null&&now-blockedAt>=72||upgrade||now<recoverUntil||!!pendingRatio||!!ordinaryRatio||pendingLooks.size>0;
+   const drain=blockedAt!==null&&now-blockedAt>=72||now<recoverUntil||!!pendingRatio||pendingLooks.size>0;
    if(!budget?.busy(now,drain)){
     if(blockedAt!==null){
      const waited=now-blockedAt;
      metrics.maxBlockedMs=Math.max(metrics.maxBlockedMs||0,Math.round(waited));
+     if(waited>=20)waitedGPU=true;
      if(waited>72&&now>=recoverUntil)backOff(now);
     }
     blockedAt=null;
@@ -2689,14 +2748,18 @@ function applyConstants(avatar,constants){
    const motion=mode==='broadcast'&&!cameraReduced;
    const lens=motion&&phase>0?1-.012*Math.sin(Math.PI*phase)**2:1;
    const lensChanged=camera.zoom!==lens;
-   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
+   const stamp=displayTime(now);
+   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||!displayDue(stamp,lastDisplay)))return;
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
    const groupShot=celebration&&huddleZoom(mode,cameraReduced);
    const closeView=!groupShot&&(deadBall||clock<=clearUntil);
-   if(groupShot&&pendingRatio>pixelRatio)pendingRatio=0;
-   const upgrade=auto&&!software&&!ordinaryRatio&&closeView&&!severe&&!graphicsFault;
-   if(!force&&!forceFrame&&!paused&&waitingGPU(now,upgrade))return;
+   const protect=holdResolution(model,options,closeView)||!!lastInput?.options.ruling;
+   if(protect){
+    pendingRatio=0;
+    heldWindow=true;
+   }
+   if(!force&&!forceFrame&&!paused&&waitingGPU(now))return;
    // When returning from a user pause the last draw belongs to the
    // previous interval. Keep full wall-clock gaps during active play.
    if(lastInput?.options.paused&&!paused)metricAt=0;
@@ -2722,25 +2785,11 @@ function applyConstants(avatar,constants){
    }
    const reviewBreak=options.ruling||lastInput?.options.ruling;
    if(deadBall)clearUntil=clock+.18;
-   // Enter the existing close-up resolution before its first texture
-   // or mesh upgrade, rather than combining both GPU costs at 450 ms.
-   if(auto&&!graphicsFault&&!recoveringGPU&&closeView&&!software&&!severe&&
-      (ordinaryRatio||!pendingRatio&&!pressure&&!slowWindows&&(!compact||stableWindows>=2))){
-    // Change once on entry. No successive scale changes during the wall,
-    // the run-up, or the held VAR/result pictures.
-    const target=Math.min(mobileCap(width,height),Math.max(pixelRatio,restartRatio(width,window.devicePixelRatio||1,guarded||mobile)));
-    if(target>pixelRatio+.025&&!ordinaryRatio){
-     ordinaryRatio=pixelRatio;
-     resolution(target);
-    }
-
-    pendingRatio=0;
-   }else if(!options.orderPending&&(ordinaryRatio||pendingRatio)){
-    // Never allocate a larger framebuffer on the first goal shot.
-    // Keep a pending reduction, but postpone an automatic increase
-    // until live play returns. The mesh and texture quality stay intact.
-    const next=ordinaryRatio||pendingRatio;
-    if(!groupShot||next<pixelRatio-.025){resolution(next);ordinaryRatio=pendingRatio=0;}
+   // The fence has drained here. Never resize on a cut, a shot, a forced
+   // presentation or the first frame returning from a decision.
+   if(!protect&&pendingRatio){
+    const next=pendingRatio;pendingRatio=0;
+    if(next<pixelRatio||!recoveringGPU)resolution(next);
    }
    lastInput={model,options};
    const chip=model.release?.chip?model.release:model.trail?.chip?model.trail:null;
@@ -3475,7 +3524,9 @@ function applyConstants(avatar,constants){
     if(!official)turfFX?.pose(slot,p,physicsDt,yawRate,freeRun&&!carrier&&!duel&&!options.medical,fresh);
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
-    const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
+    // Hardware close-ups keep the same face, kit and hair thresholds
+    // even when the backing store has eased down a few percent.
+    const pixels=projectedHeight*scale*(software||graphicsFault||document.wasDiscarded?Math.min(1,pixelRatio):1)/depth;
     // The reduced-motion, wide and behind-goal views hold their lens.
     // Don't decode and fit multiple heads for distant players there.
     const portraitView=groupShot||pixels>=(slot.fullKit?82:94);
@@ -4412,7 +4463,8 @@ function applyConstants(avatar,constants){
    const after=performance.now();
    // Start the fence timeout at submission, after the CPU has prepared
    // the frame. A slow draw must not count as time spent waiting for it.
-   budget?.mark(after);
+   budget?.mark(after,!!(rendered&&!forceFrame&&!paused&&!options.orderPending&&!document.hidden&&
+    presentationReady(gapBefore,after-drawStarted,recoveringGPU,software)));
    // Distinguish pose/texture preparation, draw submission and GPU
    // fence/flush cost. Maxima are reported with the existing FPS window.
    if(auto&&!forceFrame&&!paused&&!sameClock&&!reviewBreak){
@@ -4473,37 +4525,33 @@ function applyConstants(avatar,constants){
    if(!rendered||metrics.triangles!==triangles)host.dataset.triangles=String(triangles);
    if(!rendered||metrics.clock!==clock)host.dataset.clock=clock.toFixed(4);
    rendered++;metrics.players=active;metrics.visible=visible;metrics.rendered=rendered;metrics.draws=calls;metrics.triangles=triangles;metrics.clock=clock;
-   if(paused||!metricAt||forceFrame||sameClock||reviewBreak){metricAt=now;frameTimes.length=0;}
-   else if(lastDraw>-Infinity&&now>lastDraw)frameTimes.push(now-lastDraw);
-   lastDraw=now;force=false;
+   if(paused||!metricAt||forceFrame||sameClock||reviewBreak){
+    metricAt=now;frameTimes.length=0;gpuFrames=0;
+    heldWindow=protect;samples.strained=samples.stable=0;
+   }else if(lastDraw>-Infinity&&now>lastDraw){
+    frameTimes.push(now-lastDraw);
+    if(waitedGPU||after-submitStarted>=28)gpuFrames++;
+   }
+   waitedGPU=false;
+   lastDisplay=stamp;lastDraw=now;force=false;
    if(now-metricAt>=1200||auto&&frameTimes.length>=4&&now-metricAt>420){
     if(frameTimes.length){
      const times=frameTimes.slice().sort((a,b)=>a-b);
      metrics.fps=1000/(times.reduce((a,b)=>a+b,0)/times.length);metrics.p95=times[Math.ceil(times.length*.95)-1];
      if(auto){
-      const healthy=metrics.fps>35&&metrics.p95<40;
-      const strained=metrics.fps<24||metrics.p95>78;
+      const healthy=metrics.fps>=28&&metrics.p95<55;
       stableWindows=healthy?stableWindows+1:0;
-      pressure=strained?pressure+1:0;
       slowWindows=metrics.fps<20?slowWindows+1:0;
-      if(slowWindows>=2)previousSlow=true;
-      if(stableWindows>=3&&!software)previousSlow=false;
-      if(strained)highQuality=false;
+      if(slowWindows>=3)highQuality=false;
       else if(stableWindows>=3&&!software&&!graphicsFault)highQuality=true;
-      if(slowWindows>=2&&metrics.fps<14)severe=true;
-      if(stableWindows>=4)severe=false;
-      // Only software rasterization gets a one-time ~15% buffer relief
-      // after sustained pressure. Hardware retains its existing LOD/face
-      // quality. Defer it until no scene close-up or pending work.
-      if(software&&!softwareRelief&&!groupShot&&!closeView&&slowWindows>=2&&metrics.p95>95){
-       const lower=softwareReliefRatio(width,pixelRatio);
-       if(lower<pixelRatio-.025){pendingRatio=lower;softwareRelief=true;}
+      if(slowWindows>=3&&metrics.fps<14)severe=true;
+      if(stableWindows>=3)severe=false;
+      const direction=resolutionSample(samples,{fps:metrics.fps,p95:metrics.p95,
+       frames:times.length,busy:gpuFrames,protectedView:heldWindow||protect});
+      if(direction&&!pendingRatio&&(direction<0||!recoveringGPU)){
+       const next=resolutionStep(pixelRatio,direction,bounds);
+       if(next!==pixelRatio)pendingRatio=next;
       }
-      const fullHD=host.closest?.(".fe-focus")&&!software&&!graphicsFault&&slowWindows<2&&(!guarded||highQuality);
-      const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
-      const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
-       adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
-      if(!software&&!ordinaryRatio&&!pendingRatio&&!recoveringGPU&&(!groupShot||next<pixelRatio)&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      // Match the four timings to this FPS sample. Preserve the
      // cumulative peaks separately for existing diagnostics.
@@ -4513,7 +4561,7 @@ function applyConstants(avatar,constants){
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
      host.dataset.prepMaxMs=peakPrep.toFixed(1);host.dataset.submitMaxMs=peakSubmit.toFixed(1);host.dataset.fenceMaxMs=peakFence.toFixed(1);host.dataset.resizeMaxMs=peakResize.toFixed(1);
     }
-    frameTimes.length=0;metricAt=now;
+    frameTimes.length=0;metricAt=now;gpuFrames=0;heldWindow=false;
    }
    const renderTime=(after-before).toFixed(1);
    if(host.dataset.renderMs!==renderTime)host.dataset.renderMs=renderTime;
@@ -4521,7 +4569,7 @@ function applyConstants(avatar,constants){
   return {draw,destroy:dispose,
    // Reject a high-refresh tick before building a 22-player sample that
    // draw() would immediately discard. Forced transitions bypass this.
-   busy:()=>{const now=performance.now();return !disposed&&((!force&&now-lastDraw<15)||waitingGPU(now));},
+   busy:()=>{const now=performance.now();return !disposed&&((!force&&!displayDue(displayTime(now),lastDisplay))||waitingGPU(now));},
    setCamera(value){if(['wide','broadcast','follow','goal'].includes(value)){mode=value;force=true;}},
    setZoom(value){zoom=clamp(value,.85,1.30);force=true;},
    metrics:()=>({...metrics}),canvas:renderer.domElement};

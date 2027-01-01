@@ -253,7 +253,7 @@ function geometry(T,actors,shapes,close){
   const style=close?(a.role==='manager'?(a.side<0?1:3):(a.index+(a.side>0?2:0))%4):0;
   const kind=a.role==='staff'?'coach':a.role;
   const model=shapes[kind+style]??=shape(kind,close,style);
-  spans.push({model,start:vertices});
+  spans.push({model,start:vertices,element:elements});
   vertices+=model.pos.length;elements+=model.index.length;
  }
  const c=new Float32Array(vertices),indices=new Uint16Array(elements);
@@ -304,7 +304,15 @@ function contactShadows(T,count){
 export function technicalAreas(T,group,home,away,compact){
  const material=new T.MeshBasicMaterial({toneMapped:false,vertexColors:true});
  const batches=[],nearModels={},farModels={},sample=pose(T),nearest=new T.Vector3();
- const stamp=new T.Matrix4();
+ const stamp=new T.Matrix4(),actorBox=new T.Box3();
+ let view=null;
+ function inView(a){
+  // From the hip the longest chain (shoulder to fingertip included)
+  // reaches <1.3 m in any pose. This also encloses the offset seated shadow.
+  actorBox.min.set(a.x-1.3,-.9,a.z-1.3);
+  actorBox.max.set(a.x+1.3,2.4,a.z+1.3);
+  return view.intersectsBox(actorBox);
+ }
  let people=0;
  for(const side of sides)for(const lane of [false,true]){
   const actors=[];
@@ -343,6 +351,7 @@ export function technicalAreas(T,group,home,away,compact){
   // Remaining geometry and materials are owned by the scene traversal.
  };
  group.userData.cullBenches=(frustum,focalPx)=>{
+  view=frustum;
   const plane=frustum?.planes?.[5];
   for(const b of batches){
    const {box,mesh,near,far}=b;
@@ -358,7 +367,6 @@ export function technicalAreas(T,group,home,away,compact){
    }
    if(g!==mesh.geometry){mesh.geometry=g;b.last=-Infinity;}
   }
-  shadows.visible=batches.some(b=>b.mesh.visible);
  };
  group.userData.updateBenches=(seconds,ball,reduce,celebration)=>{
   let count=0,changed=false;
@@ -368,14 +376,25 @@ export function technicalAreas(T,group,home,away,compact){
    const g=b.mesh.geometry,attr=g.attributes.position,spans=g.userData.spans;
    const interval=g===b.far?(compact?1/20:1/27):1/60;
    const tick=t<b.last||t-b.last>=interval-.0001||reduce!==b.reduce;
-   const redraw=tick||b.offset!==count;
+   if(tick){
+    for(const a of b.actors)direction(a,t,reduce?null:ball,reduce?null:celebration);
+    b.last=t;b.reduce=reduce;
+   }
+   // Trim only the ends, preserving a single indexed draw for the batch.
+   // Camera changes can expose a new span even on a held animation sample.
+   let first=0,end=spans.length;
+   if(view){
+    while(first<end&&!inView(b.actors[first]))first++;
+    while(end>first&&!inView(b.actors[end-1]))end--;
+   }
+   if(first===end){g.setDrawRange(0,0);continue;}
+   const start=spans[first].element,length=(spans[end]?.element??g.index.count)-start;
+   const refresh=tick||g.drawRange.start!==start||g.drawRange.count!==length;
+   const redraw=refresh||b.offset!==count;
    b.offset=count;
-   for(let i=0;i<b.actors.length;i++){
+   for(let i=first;i<end;i++){
     const a=b.actors[i];
-    if(tick){
-     direction(a,t,reduce?null:ball,reduce?null:celebration);
-     transform(attr.array,spans[i],sample(a,t));
-    }
+    if(refresh)transform(attr.array,spans[i],sample(a,b.last));
     if(redraw){
      stamp.makeScale(.47,1,.33);
      stamp.setPosition(a.x,a.run?.039:a.z<-37.55?.051:.018,a.z+.42*a.seat);
@@ -383,10 +402,18 @@ export function technicalAreas(T,group,home,away,compact){
     }
     count++;
    }
-   if(tick){b.last=t;b.reduce=reduce;attr.needsUpdate=true;}
+   if(refresh){
+    g.setDrawRange(start,length);
+    attr.clearUpdateRanges();
+    if(first||end<spans.length){
+     const offset=spans[first].start;
+     attr.addUpdateRange(offset,(spans[end]?.start??attr.array.length)-offset);
+    }
+    attr.needsUpdate=true;
+   }
    changed=changed||redraw;
   }
-  shadows.count=count;
+  shadows.visible=count>0;shadows.count=count;
   if(changed)shadows.instanceMatrix.needsUpdate=true;
  };
  group.userData.updateBenches(0,null,false,null);

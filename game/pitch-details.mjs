@@ -2,7 +2,7 @@ import {netPanel,animateNet} from './goal-net.mjs?v=balance7-net1-live4';
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
-import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19-bench2-live4';
+import {buildGrandstand} from './grandstand.mjs?v=pace11-impact4-stands18-corner19-bench2-live4';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
