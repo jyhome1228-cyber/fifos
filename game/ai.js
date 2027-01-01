@@ -107,14 +107,19 @@
  // One preloaded, idle-expiring simulator per game tab. Never send the live
  // replay to it: reading 'players' would expand every packed position.
  const source=root.document?.currentScript?.src;
- let worker=null,busy=false,idle,busyTask=null;
+ let worker=null,workerEpoch=0,busy=false,idle,busyTask=null;
  function retire(){
   clearTimeout(idle);worker?.terminate();worker=null;
  }
  function warmOrders(){
-  if(worker||!source||!root.Worker||!root.structuredClone)return;
+  if(worker){
+   if(!busy){clearTimeout(idle);idle=setTimeout(retire,60000);}
+   return;
+  }
+  if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-orders3",source));
+   workerEpoch++;
    worker.onerror=retire;
    const versions={};
    for(const script of root.document.scripts)if(script.src){
@@ -131,7 +136,7 @@
   return !!worker;
  }
  function background(args){
-  const [home,away,career,fixture,plan,tactic,detail,actions,,previous]=args;
+  const [home,away,career,fixture,plan,tactic,detail,actions,,previous,onProgress]=args;
   // Keep historical seasons, transfer records and scouting data off the
   // input thread. Only the match, morale and tactical models read this state.
   const orderCareer={};
@@ -139,8 +144,12 @@
   if(career.careerDevelopment)orderCareer.careerDevelopment={leaders:career.careerDevelopment.leaders};
   const prior=replaySegments.get(previous);
   const last=actions.at(-1),played=last.minute-(last.step?1:0);
-  const segments=prior?.career===career&&prior.plan===plan&&prior.tactic===tactic&&prior.detail===detail&&
-   prior.actions.length===actions.length-1&&prior.actions.every((a,i)=>a===actions[i])?prior.segments:null;
+  const reusable=prior?.career===career&&prior.plan===plan&&prior.tactic===tactic&&prior.detail===detail&&
+   prior.actions.length===actions.length-1&&prior.actions.every((a,i)=>a===actions[i]);
+  // A replay built locally only needs its completed checkpoints copied once.
+  // Subsequent orders reference snapshots held by this worker instance.
+  const cacheKey=reusable&&prior.workerEpoch===workerEpoch?prior.cacheKey:undefined;
+  const segments=reusable&&prior.segments?new Map([...prior.segments].filter(([,s])=>s.until<=played)):null;
   busy=true;clearTimeout(idle);
   return new Promise((resolve,reject)=>{
    let settled=false;
@@ -150,8 +159,14 @@
    // contiguous chunks and keep the previous replay live until commit.
    let timer=setTimeout(fail,12000),cursor=played;
    const restored=[];
+   const validPrefix=result=>{
+    const snapshot=root.FIFOSLive?.snapshot;
+    return played===0||!snapshot||!fixture.report||
+     JSON.stringify(snapshot(fixture,played))===JSON.stringify(snapshot(result,played));
+   };
    worker.onerror=worker.onmessageerror=fail;
    worker.onmessage=async({data})=>{
+    if(settled)return;
     try{
      if(data.batch){
       if(data.start!==cursor||!data.batch.length||cursor+data.batch.length>previous.length)return fail();
@@ -159,7 +174,17 @@
        for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
        restored[cursor++]=minute;
       }
-      clearTimeout(timer);timer=setTimeout(fail,4500);
+      // The next checkpoint can still be computing after an early batch.
+      clearTimeout(timer);timer=setTimeout(fail,12000);
+      return;
+     }
+     if(data.progress){
+      const {through,result,trace}=data.progress;
+      if(!onProgress||through!==cursor||through<=played||through>=previous.length)return fail();
+      // Keep the report's optional stat flags and all already-played frames.
+      result.report={...fixture.report,...result.report};
+      if(!validPrefix(result))return fail();
+      onProgress({through,result,trace,frames:previous.slice(0,played).concat(restored.slice(played,through))});
       return;
      }
      if(!data.run)return fail();
@@ -170,10 +195,7 @@
      }
      // A worker with stale scripts must never rewrite an already played event.
      // Reject it and recompute cooperatively before the live commit guard.
-     if(played>0&&root.FIFOSLive?.snapshot&&fixture.report){
-      const snapshot=root.FIFOSLive.snapshot;
-      if(JSON.stringify(snapshot(fixture,played))!==JSON.stringify(snapshot(run.result,played)))return fail();
-     }
+     if(!validPrefix(run.result))return fail();
      for(let i=0;i<played;i++)run.frames[i]=previous[i];
      // Stop the worker deadline once a valid reply arrives. Rebuild the
      // packed samples in short slices before publishing the new replay.
@@ -188,20 +210,20 @@
        deadline=performance.now()+3;
       }
      }
-     replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
+     replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments,cacheKey:data.cacheKey,workerEpoch});
      clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
      settled=true;idle=setTimeout(retire,60000);busy=false;resolve(run);
     }catch{fail();}
    };
    try{
-    worker.postMessage({args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
+    worker.postMessage({args:[home,away,orderCareer,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,cacheKey,seed:prior?.seed,progress:typeof onProgress==="function"});
    }catch{fail();}
   });
  }
- function simulateOrder({args,segments,seed}){
+ function simulateOrder({args,segments,seed,progress},onFrames){
   const [,,career,,plan,tactic,detail,actions,,placeholder]=args;
   if(segments)replaySegments.set(placeholder,{seed,career,plan,tactic,detail,actions:actions.slice(0,-1),segments});
-  const result=run(...args),cache=replaySegments.get(result.frames);
+  const result=run(...args,onFrames,progress),cache=replaySegments.get(result.frames);
   return {run:result,seed:cache.seed,segments:cache.segments};
  }
  async function runAsync(...args){
@@ -218,7 +240,8 @@
     }
    }
   }
-  const iter=runSteps(...args);
+  // The optional UI callback is only for validated worker messages.
+  const iter=runSteps(...args.slice(0,10));
   // Let the button feedback paint before starting the first live segment.
   if(args[9]&&root.scheduler?.yield)await root.scheduler.yield();
   // Keep computation independent of vsync. Message tasks also avoid
@@ -274,7 +297,7 @@
   })});
   return gap<0?[improve(home),away,context]:[home,improve(away),context];
  }
- function* runSteps(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
+ function* runSteps(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null,onFrames=null,progress=false){
   if(root.FIFOSMindset){
    home=root.FIFOSMindset.matchTeam(career,home);
    away=root.FIFOSMindset.matchTeam(career,away);
@@ -300,6 +323,10 @@
   // stoppage time must rebuild its whole 45/90 packet, including added time.
   const last=actions.at(-1);
   const played=captureFrames&&playedFrames&&last?Math.min(playedFrames.length,last.minute-(last.step?1:0)):0;
+  // Stop short of stoppage time. Only the completed segment has all of its
+  // appended samples and normalized event timestamps.
+  const limit=played<45?44:89;
+  const first=Math.min(played+2,limit),second=Math.min(played+6,limit);
   const prior=replaySegments.get(playedFrames);
   const reusable=prior&&prior.seed===seed&&prior.career===career&&prior.tactic===tactic&&
    prior.plan===userPlan&&prior.detail===detail&&prior.actions.length===actions.length-1&&
@@ -314,7 +341,20 @@
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
    options={seed,weather,refereePolicy,eliteLeague,scoreOffset:offset,firstLeg,matchContext,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
-   const cached=reuse&&reusable&&prior.segments.get(minute);
+   if(progress&&onFrames&&captureFrames&&!reuse&&minute<second){
+    options.onOrderMinute=part=>{
+     const through=part.minute;
+     if(through!==first&&through!==second)return;
+     const shots=timeline.concat(part.timeline);
+     const goals=side=>shots.filter(e=>e.type==="goal"&&e.side===side).length;
+     const report={timeline:shots,decisions:decisions.concat(part.decisions),possessions:possessions.concat(part.possessions),
+      incidents:part.incidents.filter(e=>e.minute<=through).sort((a,b)=>a.minute-b.minute||(a.at??0)-(b.at??0)),
+      spatialMetrics:spatialMetrics.concat(part.teamMetrics),addedTime,changes};
+     const partial={minute,end:through,base,homeModel:hm,awayModel:am,homeTactic:homeState.tactic,awayTactic:awayState.tactic};
+     onFrames(frames.concat(part.frames),{through,trace:[...trace,partial],result:{homeGoals:goals("home"),awayGoals:goals("away"),report}});
+    };
+   }
+   const cached=reuse&&reusable&&prior.segments?.get(minute);
    const hit=cached&&cached.until===endMinute;
    const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
    if(endMinute<90&&segments.size<12&&replaySegments.has(frames)){
@@ -387,6 +427,8 @@
     }
     possessions[idx]=Math.round(posSum/span);trace.at(-1).endBase={...base};
    }
+   // Stoppage time must finish appending samples before transfer.
+   if(captureFrames&&!reuse&&onFrames)onFrames(frames);
   }
   const weight=i=>1+(i===44?(addedTime.first?.minutes||0):i===89?(addedTime.second?.minutes||0):0),pos=Math.round(possessions.reduce((s,v,i)=>s+v*weight(i),0)/(90+(addedTime.first?.minutes||0)+(addedTime.second?.minutes||0))),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((s,e)=>s+e.xg,0)),possession:side==="home"?pos:100-pos,penalties:t.filter(e=>e.restart==="penalty").length,varReviews:decisions.filter(e=>e.side===side&&e.type==="var").length,...root.FIFOSDiscipline.counts(incidents,side)};},goals=score();
   const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};if(spatial){report.addedTime=addedTime;report.spatialMetrics=spatialMetrics;for(const side of ["home","away"]){report[side].offsides=M.offsideCount(decisions,side);report[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;report[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])report[side][key]=spatialMetrics.reduce((sum,m)=>sum+(m[side]?.[key]||0),0);}// Keep the original matchday bench even after a tactical replay or substitution.

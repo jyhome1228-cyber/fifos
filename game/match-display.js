@@ -199,7 +199,7 @@
    releaseFlat();
   }
   flatVisible();
-  let nextPendingDraw=0,nextWaitingDraw=0;
+  let nextWaitingDraw=0;
   // A paused seek or forced refresh bypasses the renderer's normal
   // frame throttle. Retain just the latest sample until the fence clears.
   let redraw=null;
@@ -396,8 +396,6 @@
    // redraws and paused frames on the normal display path below.
    readyForFrame(s){
     if(disposed||parked||status!=="3d"||!view)return true;
-    if(s.orderPending&&!s.goalScene&&!s.medicalScene&&!s.ruling&&!s.penaltyScene&&
-       last?.s===s&&!last.held&&!last.model.penalty&&performance.now()<nextPendingDraw)return false;
     try{return !view.busy?.();}
     catch(error){fallback(error);return true;}
    },
@@ -414,17 +412,10 @@
       return;
      }
      if(!held&&!last.held){
-      if(s.orderPending&&!s.penaltyScene&&!last.model.penalty){
-       const now=performance.now();
-       if(last.progress===progress||now<nextPendingDraw)return;
-       // Under load avoid issuing another batch faster than the GPU
-       // can present it. The simulation keeps its own continuous clock.
-       // Busy polls must not consume the next available presentation slot.
-       if(!ready&&view?.busy?.())return;
-       const gap=view?.metrics?.()?.p95||0;
-       nextPendingDraw=now+Math.min(42,Math.max(16,gap*.5));
-      }
-      if(!ready&&(!s.orderPending||s.penaltyScene||last.model.penalty)&&progress>0&&progress<1&&view?.busy?.())return;
+      // A ready GPU owns this presentation slot. Suppress duplicate
+      // samples at a confirmed boundary, never throttle a moving ball.
+      if(s.orderPending&&!s.penaltyScene&&!last.model.penalty&&last.progress===progress)return;
+      if(!ready&&(s.orderPending||progress>0&&progress<1)&&view?.busy?.())return;
      }
     }
     const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);

@@ -4760,30 +4760,37 @@ function prepareReplacement(s,index,id,minute,automatic=false){
  if(automatic)draft.spatialProgress=1;
  const ticket={fixture:s.fixture,minute,index,id,automatic,progress:draft.spatialProgress};
  pendingReplacements.set(s,ticket);
- ticket.result=Promise.resolve().then(()=>live.substitute(draft,index,id,true))
+ // Store early motion on the ticket until this exact selection is confirmed.
+ const progress=!automatic&&!s.halftimeBreak&&minute!==45&&minute<89?
+  part=>{if(ticket.playback)ticket.playback.receive(part);else ticket.latest=part;}:undefined;
+ ticket.result=Promise.resolve().then(()=>live.substitute(draft,index,id,true,progress))
   .then(()=>draft,()=>null).finally(()=>{ticket.ready=true;});
 }
-function applyReplacement(s,index,id,automatic=false){
+function applyReplacement(s,index,id,automatic=false,playback=null){
  const ticket=pendingReplacements.get(s);
  pendingReplacements.delete(s);
- if(!ticket||ticket.fixture!==s.fixture||ticket.minute!==s.minute||ticket.index!==index||
-    ticket.id!==id||ticket.automatic!==automatic||ticket.progress!==s.spatialProgress)
-  return live.substitute(s,index,id,true);
- return ticket.result.then(draft=>{
-  if(s.fixture!==ticket.fixture||s.minute!==ticket.minute||s.finished)throw Error("경기 상태가 변경되었습니다.");
-  if(!draft){
-   // A failed prediction must not override a manager who has resumed play.
-   const retry={...s,windows:s.windows.slice(),paused:true,spatialProgress:ticket.progress};
-   return live.substitute(retry,index,id,true).then(()=>publish(retry));
-  }
-  return publish(draft);
- });
- function publish(draft){
-  if(s.fixture!==ticket.fixture||s.minute!==ticket.minute||s.finished)throw Error("경기 상태가 변경되었습니다.");
+ const matched=ticket&&ticket.fixture===s.fixture&&ticket.minute===s.minute&&ticket.index===index&&
+    ticket.id===id&&ticket.automatic===automatic&&ticket.progress===s.spatialProgress;
+ if(!matched&&!playback)return live.substitute(s,index,id,true);
+ const original={...s,windows:s.windows.slice(),paused:true};
+ const {fixture,minute}=original;
+ const valid=()=>playback?playback.current():s.fixture===fixture&&s.minute===minute&&!s.finished;
+ if(matched&&playback){
+  ticket.playback=playback;
+  if(ticket.latest)playback.receive(ticket.latest);
+ }
+ // Always calculate from the confirmed position, even if the manager
+ // immediately returns to the pitch or a preview has to be retried.
+ const compute=()=>live.substitute(original,index,id,true,playback?.receive);
+ return (matched?ticket.result:compute()).then(async draft=>{
+  if(!valid())throw Error("경기 상태가 변경되었습니다.");
+  if(!draft)draft=await compute();
+  if(!valid())throw Error("경기 상태가 변경되었습니다.");
+  playback?.verify(draft);
   for(const k of ["plan","fixture","next","actions","changes","trace","frames","subCount","windows"])s[k]=draft[k];
   s.selectedOut=s.selectedIn=null;
   return s;
- }
+ });
 }
 // Hold the committed boundary while the replacement is computed.
 function queueReplacement(s,index,id){
@@ -5378,17 +5385,21 @@ function spatialRefresh(s,controls=false){
  const v=spatialVisible(s),cache=s.spatialHTML??={},update=(id,html)=>{const n=el.querySelector("#"+id);if(n&&cache[id]!==html){n.innerHTML=html;cache[id]=html;}return n;};
  shownHighlights=v.events;
  window.ForzaTouchline?.update(el.querySelector("#touchline"),s,v);
- const reset=s.spatialHighlightFixture!==s.fixture;
- // Mobile mounts every panel once. Subsequent updates only touch the
- // selected tab. A tactical change still invalidates all cached content.
+ // Future replay packets replace the report, but not the clubs or the
+ // scoreboard. Invalidate each list separately, even on an inactive tab.
+ const initial=!s.spatialHighlightFixture,reset=s.spatialHighlightFixture!==s.fixture;
+ if(reset){
+  s.spatialHighlightFixture=s.fixture;s.spatialHighlightKey=null;
+  delete cache.feedKey;delete cache.matchupMinute;
+ }
  const panel=el.querySelector(".broadcast-layout")?.dataset?.livePanel;
- const score=el.querySelector("#broadcast-score"),stats=reset||!panel||panel==="stats"?el.querySelector("#broadcast-stats"):null;
+ const score=el.querySelector("#broadcast-score"),stats=!panel||panel==="stats"?el.querySelector("#broadcast-stats"):null;
  if(score){
   const key=broadcastScoreKey(s,v),phase=broadcastPhaseKey(s);
   let mounted=true;
-  if(reset||key!==cache.scoreKey){
+  if(key!==cache.scoreKey){
    const cardKey=key.split("|").slice(2).join("|");
-   const digits=!reset&&cache.cardKey===cardKey&&!s.fixture.leg&&score.querySelector(".broadcast-score-center > strong");
+   const digits=cache.cardKey===cardKey&&!s.fixture.leg&&score.querySelector(".broadcast-score-center > strong");
    const lists=digits&&score.querySelectorAll?.(".broadcast-goals > div");
    if(digits?.firstChild?.nodeType===3&&digits.lastChild.nodeType===3&&lists?.length===2){
     digits.firstChild.data=String(v.home.goals);digits.lastChild.data=String(v.away.goals);
@@ -5414,21 +5425,21 @@ function spatialRefresh(s,controls=false){
   cache.phase=phase;
  }
  if(stats){
-  const markup=broadcastStats(s,v,reset?null:stats);
+  const markup=broadcastStats(s,v,initial?null:stats);
   if(markup!==null)stats.innerHTML=markup;
  }
  // The displayed feed changes only when the visible event prefix or phase
  // changes. Commands can replace the fixture without changing event counts.
  const feedKey=[livePhase(s),v.events.length,v.incidents.length,v.decisions.length,(s.fixture.report.changes||[]).filter(c=>changeRevealed(s,c)).length].join("|");
  const highlightKey=v.events.length+"|"+s.fixture.report.timeline.length;
- const feed=reset||(!panel||panel==="feed")&&cache.feedKey!==feedKey;
- const clips=reset||(!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey;
- const matchup=(controls||el.querySelector("#broadcast-command .tl-detail")?.open)&&
+ const feed=(!panel||panel==="feed")&&cache.feedKey!==feedKey;
+ const clips=(!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey;
+ const matchup=el.querySelector("#broadcast-command .tl-detail")?.open&&
   (cache.matchupMinute!==s.minute||reset||controls);
  // Score, clock, alerts and controls are synchronous. The list of recent
  // highlights and the commentary can be painted after the pitch. Only
  // commit a revealed snapshot while its fixture and camera are current.
- const deferred=!reset&&!controls&&!s.paused&&!s.finished&&!s.ruling&&
+ const deferred=!s.paused&&!s.finished&&!s.ruling&&
   s.matchViewStatus==="3d"&&window.requestAnimationFrame;
  const fixture=s.fixture,minute=s.minute;
  const revision=cache.panelRevision=(cache.panelRevision||0)+1;
@@ -5450,8 +5461,7 @@ function spatialRefresh(s,controls=false){
   if(feed){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
  }
  if(deferred&&(feed||clips||matchup)){
-  // One DOM list per frame. Pausing, changing tactics and full time
-  // all refresh synchronously and invalidate any queued work.
+  // Paint one list per frame. A later command invalidates queued work.
   window.requestAnimationFrame(()=>{
    if(!current())return;
    paintFeed();
@@ -5900,7 +5910,7 @@ function spatialLoop(s){
  if(s.paused||s.finished||!window.requestAnimationFrame)return;
  // A new loop starts after a command, pause or resume. Within a minute
  // every frame shares the same ordered event lists, including stoppage time.
- const elapsed=presentationStep();
+ let elapsed=presentationStep(),waiting=false;
  let packet;
  const current=()=>{
   const report=s.fixture.report,minute=s.minute;
@@ -5918,7 +5928,8 @@ function spatialLoop(s){
   // reveal a score or play a whistle while the previous draw is pending.
   const ready=cinematic&&s.matchViewStatus==="3d"?pitchController?.readyForFrame?.(s):undefined;
   if(ready===false){
-   spatialLast??=ts;
+   if(s.orderPending&&s.spatialProgress===1)spatialLast=ts;
+   else spatialLast??=ts;
    spatialRAF=window.requestAnimationFrame(step);return;
   }
   const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
@@ -5926,16 +5937,6 @@ function spatialLoop(s){
   // after the celebration, ruling, penalty setup or treatment has ended.
   const held=s.goalScene||s.ruling||s.penaltyScene||s.medicalScene;
   let budget=held||!s.frames?.length?dt:elapsed(dt,cinematic,s.speed),refresh=false;
-  // Orders can play the verified prefix at normal speed. Keep substitutions
-  // and automatic changes on the original single-minute boundary.
-  if(s.orderPending&&!s.ruling&&!s.goalScene){
-   if(s.orderThrough){
-    // Only ease the last 900 ms of verified play on a slow device.
-    // Preserve a small tail even after a missed animation frame.
-    const left=(s.orderThrough-s.minute+1-s.spatialProgress)*SPATIAL_MINUTE_MS/s.speed;
-    if(left<900)budget=Math.min(budget*Math.pow(Math.max(0,left)/900,1.5),Math.max(0,left)*.5);
-   }else budget*=Math.min(1,Math.max(.02,(1-s.spatialProgress)*.45));
-  }
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
    if(s.medicalScene){
@@ -5975,15 +5976,21 @@ function spatialLoop(s){
     if(cinematic&&s.frames?.length&&budget>0)budget=elapsed(budget,true,s.speed);
     clearSpatialPopup(s);
    }else{
-    // Only the already committed minute may play while the new plan is
-    // calculated. Never reveal an event from the superseded next minute.
-    if(s.minute>=(s.orderThrough??s.minute)){
-     if(s.orderPending&&s.spatialProgress>=1)break;
+    // Play verified motion at the selected pace. A boundary wait must
+    // not be repaid as a burst of catch-up motion when the worker returns.
+    if(s.orderPending&&s.spatialProgress>=1){
+     s.orderPlayback?.extend();
+     if(s.minute>=(s.orderThrough??s.minute)){
+      if(!waiting){elapsed=presentationStep();waiting=true;}
+      break;
+     }
     }
+    waiting=false;
     // An injury, VAR or goal cut can interrupt the last sample of a
     // half. Deliver the period whistle before entering the next minute.
     // The same guard finishes 90+ when a cut resolves on the last tick.
     if(s.spatialProgress>=1){
+     if(current().incidents.some(e=>e.type==="injury")&&advanceMedical(s,0,cinematic))break;
      if(s.minute===45&&!s.halftimeShown){pitchController?.spatial?.(s,45,1);beginHalftime(s);return;}
      if(s.minute===90){s.finished=true;s.paused=true;refresh=true;break;}
     }
@@ -6702,18 +6709,79 @@ function runningOrder(s,tactic,d){
   (1-s.spatialProgress)*SPATIAL_MINUTE_MS/s.speed<1150&&
   !s.ruling&&!s.goalScene&&!s.medicalScene&&!s.penaltyScene&&!s.penaltyRun&&
   !fixture.report.incidents?.some(e=>e.type==="injury"&&e.minute===m);
- s.orderThrough=m+(buffer?1:0);
- if(!buffer)return live.setTactics(s,tactic,d,true);
- const draft={...s,minute:m+1,spatialProgress:0,paused:true};
- return Promise.resolve(live.setTactics(draft,tactic,d,true)).then(async()=>{
-  // A fast worker can return before the clock reaches the chosen minute.
-  // Keep the current plan authoritative until then, including for substitutions.
-  while(s===liveSession&&state.page==="live"&&s.fixture===fixture&&s.minute===m&&!s.paused&&!s.finished&&spatialRAF!==null){
-   await new Promise(resolve=>window.requestAnimationFrame(resolve));
+ const through=s.orderThrough=m+(buffer?1:0);
+ const playback=beginOrderPlayback(s,through);
+ const draft={...s,minute:through,spatialProgress:buffer?0:s.spatialProgress,paused:true};
+ return Promise.resolve(live.setTactics(draft,tactic,d,true,playback.receive)).then(async()=>{
+  // Allow an early result to wait for the announced minute. A hidden
+  // tab can suspend RAF, so release the wait on visibility changes too.
+  while(buffer&&playback.current()&&s.minute===m&&!s.paused&&spatialRAF!==null&&!globalThis.document?.hidden){
+   await new Promise(resolve=>{
+    function resume(){globalThis.document?.removeEventListener?.("visibilitychange",resume);resolve();}
+    globalThis.document?.addEventListener?.("visibilitychange",resume);
+    window.requestAnimationFrame(resume);
+   });
   }
-  if(s!==liveSession||s.fixture!==fixture||s.minute!==m+1||s.finished)throw Error("경기 상태가 변경되었습니다.");
+  if(!playback.current()||s.minute<through&&!globalThis.document?.hidden)throw Error("경기 상태가 변경되었습니다.");
+  playback.verify(draft);
   for(const key of ["tactic","detail","fixture","next","actions","changes","trace","frames"])s[key]=draft[key];
  });
+}
+// The worker sends the first completed minutes of the NEW replay while
+// it finishes the match. Keep the manager's plan, bench, substitution
+// windows and save data on their committed version until full validation.
+function beginOrderPlayback(s,from){
+ const original={fixture:s.fixture,frames:s.frames,trace:s.trace},start=s.minute;
+ const limit=from<45?44:89;
+ let active=s.fixture,latest=null;
+ const current=()=>s===liveSession&&state.page==="live"&&!s.finished&&s.fixture===active&&
+  s.orderPlayback===playback&&s.minute>=start&&s.minute<=s.orderThrough;
+ const playback={
+  current,
+  receive(part){
+   if(current()&&part.through>s.orderThrough&&part.through<=limit)latest=part;
+  },
+  extend(){
+   if(!latest||s.paused||s.minute<s.orderThrough||!current())return;
+   const {through,result,frames,trace}=latest;
+   if(!frames[through-1]?.length)return;
+   // Never skip a scheduled fatigue check, period or medical exit.
+   let end=through;
+   if(s.autoFatigue!==false&&s.subCount<live.MAX_SUBS){
+    end=Math.min(end,(Math.floor(s.minute/5)+1)*5);
+    if(s.minute%5===0&&s.autoChecked!==s.minute&&s.trace?.length){
+     const energy=live.fitnessAt(s);
+     if(s.plan.ids.some(id=>fitness.value(energy,id)<55))return;
+    }
+   }
+   for(const e of result.report.incidents||[])if(e.type==="injury"&&e.minute>=s.minute)end=Math.min(end,e.minute);
+   if(end<=s.minute)return;
+   if(active===original.fixture){
+    for(const key of ["minute","spatialProgress","spatialRevealed","spatialIncidents","spatialDecisions",
+                       "penaltyPending","penaltyUntil","penaltyScene","penaltyRun"])
+     original[key]=s[key];
+   }
+   active=s.fixture={...original.fixture,...result};
+   s.frames=frames;s.trace=trace;s.orderThrough=end;
+   if(end===through)latest=null;
+  },
+  verify(draft){
+   if(active!==original.fixture&&JSON.stringify(live.snapshot(active,s.minute))!==JSON.stringify(live.snapshot(draft.fixture,s.minute)))
+    throw Error("지난 경기 기록 변경 감지");
+  },
+  close(){
+   // Both the worker and its local retry failed. Never leave a partial
+   // report as the career's full-time result.
+   if(s.fixture===active&&active!==original.fixture){
+    clearGoalScene(s);clearSpatialPopup(s);
+    s.ruling=null;s.eventDockAt=null;
+    Object.assign(s,original);
+   }
+   delete s.orderThrough;delete s.orderPlayback;
+  }
+ };
+ s.orderThrough=from;s.orderPlayback=playback;
+ return playback;
 }
 async function handleLive(b){
  const s=liveSession;if(!s)return;
@@ -6787,7 +6855,7 @@ async function handleLive(b){
       if(!keepClock)spatialLoop(s);
      }
      await pending;
-    }finally{s.orderPending=false;delete s.orderThrough;}
+    }finally{s.orderPending=false;s.orderPlayback?.close();delete s.orderThrough;}
    }else live.setTactics(s,tactic,d);
    if(oldTactic!==s.tactic||JSON.stringify(oldDetail)!==JSON.stringify(s.detail)){
     s.priorOrder=restore?null:{tactic:oldTactic,detail:oldDetail};
@@ -6799,7 +6867,7 @@ async function handleLive(b){
   s.paused=!wasRunning;
   // Keep the running pitch and its frame clock. Refresh only the controls
   // and the revealed prefix, without forcing a second WebGL draw.
-  if(wasRunning&&spatialRAF!==null&&s.frames?.length&&!document.hidden){
+  if(s.frames?.length&&s.spatialHTML&&!document.hidden&&(wasRunning?spatialRAF!==null:!s.halftimeIntro)){
    spatialRefresh(s,true);refreshEventDock(s);
   }else renderLive();
   const selected=quickPlan||restore?'#touchline [data-live-plan][aria-pressed=true]':individualOrder?'[data-live-opp="'+CSS.escape(individualOrder)+'"][data-opp-key="'+b.dataset.oppKey+'"]':counter?'[data-action="live-counter"]':key?'[data-live-detail="'+key+'"].active':'.broadcast-quick-tactic .active';
@@ -6822,15 +6890,18 @@ async function handleLive(b){
    if(feedback)feedback.textContent="선수 교체를 적용하고 있습니다.";
    panel?.setAttribute?.("aria-busy","true");
    b.disabled=true;
-   try{await applyReplacement(s,s.selectedOut,s.selectedIn);}
+   const playback=s.applyingSub&&s.minute>0&&s.minute<89&&s.minute!==45&&!s.halftimeBreak?
+    beginOrderPlayback(s,s.minute):null;
+   try{await applyReplacement(s,s.selectedOut,s.selectedIn,false,playback);}
    finally{
     s.orderPending=false;
+    playback?.close();
     delete s.applyingSub;
     panel?.removeAttribute?.("aria-busy");
     b.disabled=false;
    }
    if(liveSession===s){
-    if(!s.paused){s.autoRefresh=true;return;}
+    if(!s.paused){s.autoRefresh=true;if(document.hidden)suspendMatchRendering();return;}
     return refreshSubSelection(s,"done");
    }
    return;
@@ -6846,7 +6917,14 @@ async function handleLive(b){
   });}break;
  case "live-toggle":if(!s.finished){
   if(s.paused&&pendingReplacements.get(s)?.automatic===false)pendingReplacements.delete(s);
-  if(s.halftimeBreak)return beginSecondKickoff(s);s.paused=!s.paused;if(!s.paused){s.halftimeBreak=false;s.halftimeDeadline=null;s.uiManagerOpen=false;}s.selectedOut=null;s.selectedIn=null;renderLive();if(!s.paused)returnToBroadcast(s);}break;
+  if(s.halftimeBreak)return beginSecondKickoff(s);
+  const resumeSub=s.paused&&s.uiManagerOpen&&s.spatialHTML&&s.frames?.length&&!document.hidden;
+  s.paused=!s.paused;if(!s.paused){s.halftimeBreak=false;s.halftimeDeadline=null;s.uiManagerOpen=false;}
+  s.selectedOut=null;s.selectedIn=null;
+  if(resumeSub){
+   spatialRefresh(s,true);refreshEventDock(s);spatialLoop(s);
+  }else renderLive();
+  if(!s.paused)returnToBroadcast(s);}break;
  case "live-save":if(s.finished)commitLive();break;
  case "live-reload":if(s.finished&&s.saveError){stopLiveTimer();stopLivePitch();liveSession=null;state.page="saves";readSaves();render();}break;
  }

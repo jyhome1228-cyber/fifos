@@ -1,26 +1,46 @@
 "use strict";
 // Load the same versions as the match that is already on screen.
 self.packedOrderReplay=true;
+// Keep the active replay and the latest preview local. Eviction is safe:
+// the deterministic simulation recomputes a missing prefix on demand.
+const replays=new Map();
+let nextKey=0;
 self.onmessage=({data})=>{
  if(data.versions){
   const modules=["player-trait-index","player-traits","referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","mindset","career-development"];
   importScripts(...modules.map(name=>name+".js"+(data.versions[name+".js"]||"")));
   return;
  }
- const result=FIFOSAI.simulateOrder(data);
- const frames=result.run.frames;
- const action=data.args[7].at(-1);
- const played=action.minute-(action.step?1:0);
- // Release ownership of each transferred chunk before serializing the next.
- for(let start=played;start<frames.length;start+=3){
-  const batch=frames.slice(start,start+3),buffers=new Set();
-  for(const minute of batch)for(const sample of minute){
-   buffers.add(sample.players.motion.buffer);
-   if(sample.goalContact?.players?.motion)buffers.add(sample.goalContact.players.motion.buffer);
-  }
-  self.postMessage({start,batch},[...buffers]);
-  frames.fill(null,start,start+batch.length);
+ const cached=replays.get(data.cacheKey);
+ if(cached&&cached.seed===data.seed){
+  data.segments=cached.segments;
+  // Multiple alternative previews may branch from the same live replay.
+  replays.delete(data.cacheKey);
+  replays.set(data.cacheKey,cached);
  }
- result.run.frames=null;
- self.postMessage({...result,streamed:true});
+ const action=data.args[7].at(-1);
+ let cursor=action.minute-(action.step?1:0);
+ function emit(frames,progress){
+  while(cursor<frames.length){
+   const start=cursor,buffers=new Set();
+   // Keep an extended 45th/90th minute separate from adjacent packets.
+   while(cursor<frames.length&&cursor-start<3&&cursor!==44&&cursor!==89)cursor++;
+   if(cursor===start)cursor++;
+   const batch=frames.slice(start,cursor);
+   for(const minute of batch)for(const sample of minute){
+    buffers.add(sample.players.motion.buffer);
+    if(sample.goalContact?.players?.motion)buffers.add(sample.goalContact.players.motion.buffer);
+   }
+   self.postMessage({start,batch},[...buffers]);
+   frames.fill(null,start,cursor);
+  }
+  if(progress)self.postMessage({progress});
+ }
+ const {run,seed,segments}=FIFOSAI.simulateOrder(data,emit);
+ emit(run.frames);
+ run.frames=null;
+ const cacheKey=++nextKey;
+ replays.set(cacheKey,{seed,segments});
+ if(replays.size>2)replays.delete(replays.keys().next().value);
+ self.postMessage({run,seed,cacheKey,streamed:true});
 };

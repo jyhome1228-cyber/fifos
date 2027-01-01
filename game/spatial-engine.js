@@ -6101,7 +6101,11 @@
    if(heat)w.metrics.heat=Object.fromEntries(["home","away"].map(side=>[side,heat[side].map(n=>root.FIFOSTactics.HEAT_ALPHABET[Math.min(63,n)]).join("")]));
    if(playerHeat)w.metrics.playerHeat=Object.fromEntries(["home","away"].map(side=>[side,Object.entries(playerHeat[side])]));
    if(w.metrics.network)for(const side of ["home","away"])w.metrics.network[side]=Object.values(w.metrics.network[side]);
-   possessions.push(liveTicks?Math.round(homeTicks/liveTicks*100):50);teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);yield minute;
+   possessions.push(liveTicks?Math.round(homeTicks/liveTicks*100):50);teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);
+   // A live order may release a complete minute to the broadcast before
+   // the remaining fixtures are calculated. The simulation keeps its inputs.
+   if(captureFrames&&opts.onOrderMinute)opts.onOrderMinute({minute,teamMetrics,timeline,decisions,incidents,possessions,frames});
+   yield minute;
   }
   return {timeline,possessions,teamMetrics,frames,world:w,incidents:incidents.sort((a,b)=>a.minute-b.minute||(a.at??0)-(b.at??0)),decisions};
  }
