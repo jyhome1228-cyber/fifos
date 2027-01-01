@@ -1,6 +1,6 @@
 // A broadcast cutaway. Sampled from elapsed presentation time, never match RNG.
 import {THREE as T,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
-import {poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9-flex10';
+import {poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9-flex10-drape11';
 import {contactPose,resetContact} from './contact-pose.mjs?v=flow18-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 const ease=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 // Integral of smoothstep velocity. Multiplying distance by ease overshoots

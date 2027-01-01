@@ -42,20 +42,20 @@ export function buildFor(p,identity=null){
 // Shared radii in mm, from the biceps down to the heel of the hand.
 // The two arms have different scan widths. Fit symmetric rings so a
 // change in camera angle cannot reveal an offset on just one side.
-const armRadii=[[46,43],[42.4,40.5],[38,37.5],[38.5,37],[39,37],
+const armRadii=[[45.8,42.15],[42.2,39.45],[37.9,35.9],[38.2,36.6],[39,37],
  [36.6,34],[33,30],[29.5,26],[27,23],[24.7,19.5]];
 // Seven rings in the scanned sleeve, from the deltoid to the cuff.
 // Millimetres: centre, height, lateral and depth radii, tilt (rad),
-// lateral shift with build. The cuff is normal to the upper arm, so
+// build shift, outer cap and anterior wrap. The cuff is normal to the arm, so
 // the inner and outer edges meet the skin at the same distance.
 const sleeveRows=[
- [146,1444,52,52,.28,60],
- [166,1423,59,61,.31,71],
- [185,1391,62,65,.34,62],
- [202,1351,61,60,.37,38],
- [218,1312,56,54,.39,14],
- [232,1281,52,49,.41, 3],
- [239.5,1265,49,46,.41,0]
+ [145,  1443,50,  50,  .255,60, 0,    0],
+ [166,  1424,59,  60,  .297,69, 2.4,  1.6],
+ [185,  1391,62,  64,  .339,60, 4.6,  2.9],
+ [202,  1351,60,  60,  .372,36, 2.1,  2],
+ [218,  1312,55,  54,  .398,13,-.9,  -.4],
+ [232,  1281,52.4,50,  .41,  3,-.45,  0],
+ [239.5,1265,50,  47.4,.41,  0, 0,    0]
 ];
 // UV cuts duplicate the first point of each 13-vertex half circle.
 // Bake a single table for both sides and reuse it for every build.
@@ -63,8 +63,17 @@ const circle=Array.from({length:26},(_,j)=>{
  const a=(j===0?0:j<=13?j-1:j-2)*Math.PI/12;
  return [Math.cos(a),-Math.sin(a)];
 });
-const sleeveForm=sleeveRows.flatMap(([x,y,r,d,tilt,shift])=>
- circle.map(([u,v])=>[x,y,shift,r*u*Math.cos(tilt),r*u*Math.sin(tilt),d*v]));
+// The shoulder rounds outward over the deltoid and draws back in
+// just above the biceps. Keep both the inner edge and the folded hem
+// independent of this contour. Positive v faces the chest's front.
+const sleeveForm=[-1,1].map(side=>sleeveRows.flatMap(([x,y,r,d,tilt,shift,lift,turn])=>
+ circle.map(([u,v])=>{
+  const outer=Math.max(0,side*u);
+  const cap=lift*outer*outer;
+  const wrap=turn*outer*v;
+  const dx=u*(r+cap+wrap);
+  return [x,y,shift,dx*Math.cos(tilt),dx*Math.sin(tilt),v*(d+.65*cap)];
+ })));
 export function sculpt(base,positions,shape,look){
  const {width,face,jaw,tilt}=shape,cut=look?.cut>=7?1:look?.cut??shape.cut;
  const [temples,cheeks,angle,chinPad,extension]=outlines[shape.outline??0];
@@ -237,7 +246,7 @@ export function sculpt(base,positions,shape,look){
   // A torso width mask stretches only the inner half of an arm.
   // Fit the complete sleeve as one volume around the upper-arm axis.
   if(base.count===6035&&((i>=2094&&i<2276)||(i>=2599&&i<2781))){
-   const [cx,cy,shift,dx,dy,dz]=sleeveForm[i-(side<0?2094:2599)];
+   const [cx,cy,shift,dx,dy,dz]=sleeveForm[side<0?0:1][i-(side<0?2094:2599)];
    const size=1+.48*bulk;
    positions.setXYZ(i,(side*(cx+shift*bulk)+dx*size)*.001,(cy+side*dy*size)*.001,(dz*size-6)*.001);
    continue;
@@ -254,6 +263,15 @@ export function sculpt(base,positions,shape,look){
    u=side*(axis+.0019*ridge)+dx*lateral*muscle*Math.cos(tilt);
    v=y+side*dx*lateral*muscle*Math.sin(tilt);
    w=dz*depth*muscle*(1+.048*ridge)-.006;
+   if(row<4*26){
+    // The upper arm changes from two muscle bellies to the flatter
+    // front of the elbow. Retain the rounded rear over the triceps
+    // tendon and the lateral ridges either side of the hinge.
+    const along=fade(1.17,1.249,y);
+    const fold=band(1.126,1.152,1.189,1.238,y);
+    const bulge=dz*dz;
+    w+=muscle*bulge*(along*(1.25*dz-1.8*side*dx)-fold*(dz<0?1.55:2.75));
+   }
   }
   if(y>.82&&y<.964&&ax>.25&&i>=5339&&(i-5339)%348>=40){
    const palm=band(.83,.88,.905,.964,y);

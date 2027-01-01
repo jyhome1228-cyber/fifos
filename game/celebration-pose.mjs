@@ -52,7 +52,7 @@ function pointAlong(direction,q){
 
 // Target the palm in chest space and bend the elbow away from the ribs.
 // The palm centre is about six centimetres beyond the wrist on Player 03.
-function arm(bones,i,side,weight,x,y,z,twist,salute=0,contact=0,clap=0){
+function arm(bones,i,side,weight,x,y,z,twist,salute=0,contact=0,clap=0,maxBend=2.29){
  const a=bones[i],b=bones[i+1],c=bones[i+2];
  if(!a||!b||!c||weight===0)return;
  const first=b.position.length(),second=c.position.length()+.052;
@@ -61,7 +61,7 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0,contact=0,clap=0){
  // extension makes the elbow snap as the palm leaves the reachable arc.
  // The quadratic joins have unit slope at the free end and zero at rest.
  const long=Math.sqrt(first*first+second*second+2*first*second*Math.cos(.395));
- const short=Math.sqrt(first*first+second*second+2*first*second*Math.cos(2.29));
+ const short=Math.sqrt(first*first+second*second+2*first*second*Math.cos(maxBend));
  const d=reach.length(),ease=.056;
  const distance=d>long-ease?long-Math.max(0,long+ease-d)**2/(4*ease)
   :d<short+ease?short+Math.max(0,d-short+ease)**2/(4*ease):d;
@@ -389,7 +389,9 @@ function victoryArms(bones,i,side,weight,style,t,release,pressure,spread){
    else arm(bones,i,side,weight,.12+.27*lift,-.36+.41*lift,.22,1.05);
    break;
   case "ear":
-   if(right)arm(bones,i,side,weight,.12-.18*lift,-.16+.40*lift,.32-.27*lift,1.43,lift);
+   // Leave room for the forearm beside the cuff on the way to the
+   // ear. Ease the limit by eight degrees as the palm comes up.
+   if(right)arm(bones,i,side,weight,.12-.18*lift,-.16+.40*lift,.32-.27*lift,1.43,lift,0,0,2.29-.14*lift);
    else arm(bones,i,side,weight,.11+.45*lift,-.32+.35*lift,.17,.48);
    break;
   case "sky":

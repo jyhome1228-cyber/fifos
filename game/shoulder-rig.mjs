@@ -39,19 +39,30 @@ export function prepareShoulders(skin){
  const {position:p,skinIndex:j,skinWeight:w}=skin.geometry.attributes;
  for(let i=0;i<p.count;i++){
   const y=p.getY(i),x=Math.abs(p.getX(i));
-  // The first exposed ring and the two cuff rows are rigid. Point the
-  // unused second palette slot at the elbow support so the material
-  // can measure the bend with the same two existing matrix fetches.
-  if(p.count===6035&&((i>=2224&&i<2302)||(i>=2729&&i<2807))){
-   if(w.getY(i)===0)j.setY(i,i<2302?19:20);
+  // Let the loose sleeve and the cuff read the elbow hinge in their
+  // unused second slot. The weight stays zero. This keeps the sleeve
+  // anchored to the upper arm while it responds to the biceps.
+  if(p.count===6035&&((i>=2172&&i<2302)||(i>=2677&&i<2807))){
+   const side=i<2302?-1:1,row=Math.floor((i-(side<0?2094:2599))/26);
+   if(w.getY(i)===0)j.setY(i,side<0?19:20);
+   if(row>=4){
+    // The scan projects the front and back separately. Sample matching
+    // distances from the common stripe so the two halves of the hem
+    // meet at the UV split, including on the small mobile atlas.
+    const uv=skin.geometry.attributes.uv,x=uv.getX(i)*1312;
+    const centre=x>656?983:327,dx=x-centre;
+    const d=163+Math.max(-9,Math.min(9,(Math.abs(dx)-155)*.25));
+    const band=[321,346,366,391][row-4];
+    uv.setXY(i,(centre+Math.sign(dx)*d)/1312,band/1199);
+   }
    continue;
   }
   if(y>1.10&&y<1.23){
    const upper=p.getX(i)<0?5:8,near=j.getX(i);
    if((near===upper&&j.getY(i)===upper+1)||(near===upper+1&&j.getY(i)===upper)){
-    // Ease the hinge across four sections, from the distal upper
-    // arm down into the belly of the forearm.
-    const t=near===upper?(y>1.20?.12:.61):(y>1.13?.74:.15);
+    // Share flexion across both sides of the crease. The medium mesh
+    // bridges the two outer rings directly, skipping the inner pair.
+    const t=near===upper?(y>1.20?.43:.61):(y>1.13?.74:.60);
     j.setY(i,upper===5?19:20);
     w.setXY(i,1-t,t);
    }
