@@ -75,16 +75,25 @@ try{
  assert.equal(await count(page,'#player-count'),0);
  await page.locator('.directory-empty [data-reset-directory]').click();
  assert.equal(await count(page,'#player-count'),expected.all);
+ assert.equal(await page.locator('#player-results tbody tr').count(),10);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
- assert.equal(await page.locator('#player-results .player-card').count(),10);
  const columns=await page.locator('#player-results .player-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
  assert.equal(columns,w>=1280?10:w>=1200?8:w>1150?6:w>850?5:w>620?4:2);
- const firstPageId=await page.locator('#player-results .player-card').first().getAttribute('data-player');
+ // Cards fill four rows at each responsive breakpoint. The table above still uses ten rows.
+ const checkCardPage=async()=>{
+  const cards=page.locator('#player-results .player-card');
+  assert.equal(await cards.count(),columns*4);
+  const ids=await cards.evaluateAll(items=>items.map(item=>item.dataset.player));
+  assert.equal(new Set(ids).size,columns*4);
+  assert.equal(await cards.evaluateAll(items=>new Set(items.map(item=>item.offsetTop)).size),4);
+  return ids;
+ };
+ const firstPage=await checkCardPage();
  await page.locator('#pagination [data-page="1"]').click();
- assert.equal(await page.locator('#player-results .player-card').count(),10);
- assert.notEqual(await page.locator('#player-results .player-card').first().getAttribute('data-player'),firstPageId);
+ const secondPage=await checkCardPage();
+ assert.ok(secondPage.every(id=>!firstPage.includes(id)));
  await page.locator('#pagination [data-page="-1"]').click();
- assert.equal(await page.locator('#player-results .player-card').first().getAttribute('data-player'),firstPageId);
+ assert.deepEqual(await checkCardPage(),firstPage);
  await geometry(page,w);
  if(w===1440||w===390) await page.screenshot({path:'directory-qa-'+w+'.png',fullPage:true});
  await page.goto(base+'/database/#rivals/ENG3');
