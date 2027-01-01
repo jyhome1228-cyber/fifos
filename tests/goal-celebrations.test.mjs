@@ -45,6 +45,27 @@ function sample(side=1,lane=1){
   x:.5+side*(.38-i*.027),y:.5+lane*(.05+.04*(i%3)),vx:0,vy:0}));
  return {players,ball:{x:.5+.5*side,y:.5}};
 }
+test('both arrivals track the same shoulder turn, release before the reply and clear both hands',()=>{
+ for(const side of [-1,1]){
+  const model=sample(side),event=goal(40);
+  event.end.x=.5+.5*side;
+  for(const elapsedMs of [2050,2220,2400,2530,2920,3260,3520]){
+   const snap=worldFrame(model),scorer=goalRun(snap,{event,style:'fists',elapsedMs});
+   assert.equal(scorer.huddle.length,2);
+   for(const reply of scorer.huddle){
+    const [pat]=snap.players.find(p=>p.id===reply.id).huddle;
+    assert.equal(pat.id,scorer.id);
+    assert.ok(pat.yaw*side>.5,'turn follows the flank on mirrored runs');
+    assert.equal(pat.yaw,.58*scorer.flank*scorer.join);
+    assert.equal(pat.weight*reply.weight,0,'no reciprocal reach through the same sleeve');
+    if(elapsedMs===2050)assert.ok(pat.weight>.9);
+    if(elapsedMs===2920)assert.ok(reply.weight>.9);
+    if(elapsedMs===3260)assert.ok(reply.weight>0&&reply.weight<.8);
+    if(elapsedMs===3520)assert.equal(pat.weight+reply.weight,0);
+   }
+  }
+ }
+});
 test('all outfield players follow the scorer to the attacking flag, with a separate arriving huddle',()=>{
  for(const side of [1,-1])for(const lane of [1,-1]){
   const event=goal(90);event.end.x=.5+side*.5;event.origin.x=.5+side*.38;

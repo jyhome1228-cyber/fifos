@@ -635,12 +635,13 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
  const fitted=position.array.slice();
  prepareShoulders(source);
  assert.deepEqual(position.array,fitted);
- assert.equal(source.skeleton.bones.length,21);
+ assert.equal(source.skeleton.bones.length,31);
  assert.ok(twoJointRig(w));
  for(let i=0;i<position.count;i++){
   assert.ok(Math.abs(w.getX(i)+w.getY(i)-1)<1e-6);
-  assert.ok(j.getX(i)<21&&j.getY(i)<21);
-  if(original[i*3+1]<1.30||original[i*3+1]>1.54)
+  assert.ok(j.getX(i)<31&&j.getY(i)<31);
+  const seam=(i>=2536&&i<2562)||(i>=3041&&i<3067);
+  if(!seam&&i<5339&&(original[i*3+1]<1.30||original[i*3+1]>1.54))
    for(let a=0;a<3;a++)assert.equal(position.array[i*3+a],original[i*3+a]);
  }
  const model=cloneSkeleton(template),root=new T.Group(),skin=skinOf(model);
@@ -680,7 +681,7 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
  assert.notEqual(cap,source.skeleton.bones[17]);
  poseShoulders(slot);
  const rest=cap.position.clone();
- const hinges=skin.skeleton.bones.slice(19);
+ const hinges=skin.skeleton.bones.slice(19,21);
  const neutral=hinges.map(b=>b.quaternion.clone());
  assert.deepEqual(hinges.map(b=>b.name),['elbowR','elbowL']);
  assert.notEqual(hinges[0],source.skeleton.bones[19]);
@@ -712,5 +713,50 @@ console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and u
   assert.equal(slot.celebrationContacts,0,'no shoulder tap behind the player');
   resetCelebration(slot);
  }
+ // Use the actual skinned pads, not only the rotation controls. The
+ // last ring on each digit is the fingertip in the Player 03 atlas.
+ const palmFrame=new T.Matrix4();
+ const digits=skin.skeleton.bones.slice(21);
+ const sample=(style,t=1.18,primary=true)=>{
+  celebratePose(slot,t,primary,{celebrationStyle:style,cheerVariant:1});
+  poseShoulders(slot);root.updateMatrixWorld(true);
+ };
+ const tips=hand=>{
+  palmFrame.copy(skin.skeleton.bones[hand].matrixWorld).invert();
+  const first=hand===7?5439:5787;
+  return [0,1,2,3].map(k=>{
+   const centre=new T.Vector3();
+   for(let v=0;v<12;v++)centre.add(at(first+k*48+36+v));
+   return centre.multiplyScalar(1/12).applyMatrix4(palmFrame).y;
+  });
+ };
+ for(const hand of [7,10]){
+  sample('fists');const fist=tips(hand);
+  assert.ok(fist.every(y=>y>.032&&y<.057),'fold the four pads into the palm');
+  sample('sky');const sky=tips(hand);
+  assert.ok(sky[3]>.12&&sky.slice(0,3).every(y=>y<.063),'only the index points up');
+  sample('clap',1+Math.PI/11.1);
+  assert.ok(tips(hand).every(y=>y>.12),'unfold fingers at the clap');
+  sample('fists');assert.deepEqual(tips(hand),fist,'rewind reaches the same hand pose');
+ }
+ for(const primary of [true,false]){
+  const t=primary?1+Math.PI/11.1:.39+3*Math.PI/10.8;
+  sample('clap',t,primary);
+  const chest=skin.skeleton.bones[3];
+  palmFrame.copy(chest.matrixWorld).invert();
+  for(const [start,side] of [[5339,-1],[5687,1]]){
+   let near=Infinity;
+   for(let k=0;k<348;k++){
+    const x=side*at(start+k).applyMatrix4(palmFrame).x;
+    assert.ok(x>-.001,'hands stay on their own sides during a clap');
+    if(k<100)near=Math.min(near,x);
+   }
+   assert.ok(near<.005,'palm reaches the clap plane');
+  }
+ }
+ resetCelebration(slot);
+ assert.ok(digits.every(b=>b.quaternion.equals(new T.Quaternion())),'no residual curl on resume');
+ assert.ok(source.skeleton.bones.slice(21).every(b=>b.quaternion.w===1),'independent hand rig per avatar');
+ console.log('PASS: actual finger pad positions, mirrored claps, replay and reset');
  console.log('PASS: ten celebrations, both sleeves, tapered forearms, elbow thickness and rear reach limit');
 }

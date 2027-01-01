@@ -1,6 +1,7 @@
 // Player 03 has separate shirt and sleeve surfaces. Give the outer chest
 // and sleeve cap a common moving support, without reparenting the IK arms.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+import {fitHands} from './hand-rig.mjs?v=hands3';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 const direction=new T.Vector3();
 
@@ -33,6 +34,7 @@ export function prepareShoulders(skin){
   joints.push(hinge);
   inverse.push(boneInverses[index].clone());
  }
+ fitHands(skin.geometry,joints,inverse);
  skin.skeleton=new T.Skeleton(joints,inverse);
  const {position:p,skinIndex:j,skinWeight:w}=skin.geometry.attributes;
  for(let i=0;i<p.count;i++){
@@ -71,7 +73,7 @@ export function prepareShoulders(skin){
 
 export function poseShoulders(slot){
  const b=slot.skin.skeleton.bones;
- if(b.length!==21||b[17].name!=='clavicleR'||b[19].name!=='elbowR')return;
+ if(b.length<21||b[17].name!=='clavicleR'||b[19].name!=='elbowR')return;
  for(let i=0;i<2;i++){
   const arm=b[i?8:5],cap=b[17+i],side=i?1:-1;
   const hinge=b[19+i],fore=b[i?9:6];

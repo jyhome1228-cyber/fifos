@@ -16,6 +16,7 @@ for(const [file,names] of [
  ['index.html',entry],
  ['match-display.js',['match-3d.mjs']],
  ['match-3d.mjs',['shoulder-rig.mjs','celebration-pose.mjs','player-shape.mjs','hair-models.mjs','keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
+ ['shoulder-rig.mjs',['hand-rig.mjs']],
  ['pitch-details.mjs',['grandstand.mjs']]
 ]){
  const source=readFileSync(new URL('../game/'+file,import.meta.url),'utf8');
@@ -155,13 +156,21 @@ try{
   if(match===1)await page.evaluate(async()=>{
    const {THREE:T}=await import(new URL('3d-test/vendor/three-runtime.mjs',location.href).href);
    const original=T.Skeleton.prototype.update;
-   const stats=window.__faceQa.arms={samples:0,maxFlex:0,maxWrist:0,invalid:0};
+   const stats=window.__faceQa.arms={samples:0,maxFlex:0,maxWrist:0,activeHands:0,maxCurl:0,invalid:0};
    const bend=q=>Math.acos(Math.max(-1,Math.min(1,1-2*(q.x*q.x+q.z*q.z))))*180/Math.PI;
    T.Skeleton.prototype.update=function(){
     const result=original.call(this);
     if(this.bones[19]?.name!=='elbowR'||this.bones[20]?.name!=='elbowL')return result;
     const goal=typeof liveSession!=='undefined'&&liveSession?.goalScene;
-    if(!goal||goal.elapsedMs<1400)return result;
+    if(!goal||goal.elapsedMs<250)return result;
+    for(const j of [21,26]){
+     const q=this.bones[j]?.quaternion;
+     if(!q||!Number.isFinite(q.w)){stats.invalid++;continue;}
+     const angle=2*Math.acos(Math.min(1,Math.abs(q.w)))*180/Math.PI;
+     if(angle>1)stats.activeHands++;
+     stats.maxCurl=Math.max(stats.maxCurl,angle);
+    }
+    if(goal.elapsedMs<1400)return result;
     for(const i of [6,9]){
      const elbow=bend(this.bones[i].quaternion),wrist=bend(this.bones[i+1].quaternion);
      if(!Number.isFinite(elbow+wrist)){stats.invalid++;continue;}
@@ -250,6 +259,7 @@ try{
  assert.ok(matches.some(m=>m.maxContactHands>0),'actual goal animation reaches towards a teammate shoulder');
  assert.ok(matches.some(m=>m.maxGazePlayers>0),'actual goal animation tracks a teammate with the head');
  assert.ok(monitor.arms.samples>0,'measured both elbows and wrists in a real goal scene');
+ assert.ok(monitor.arms.activeHands>0,'finger joints animated on the deployed goal scene');
  assert.equal(monitor.arms.invalid,0);
  assert.deepEqual(crashes,[]);
  assert.deepEqual(monitor.losses,[]);

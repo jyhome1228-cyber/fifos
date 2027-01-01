@@ -1,5 +1,6 @@
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 
+import {poseHands,relaxHands} from './hand-rig.mjs?v=hands3';
 const rigs=new WeakMap(), smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();
@@ -9,6 +10,7 @@ const wristPitch=Q(),wristAxis=new T.Vector3(1,0,0),wristRoll=new T.Vector3(0,1,
 const forearmRoll=.65;
 const armAxes=[-1,1].map(side=>({
  upper:Q().setFromAxisAngle(wristRoll,side*1.26),
+ hinge:new T.Vector3(.933,0,side*.361).normalize(),
  lower:Q().setFromAxisAngle(wristRoll,side*forearmRoll)
 }));
 const target=V(),local=V(),gaze=V(),shoulderPoint=V(),worldToChest=new T.Matrix4();
@@ -23,6 +25,7 @@ function bind(slot){
  const rig={bones,saved,active:false,height:0,restore(){
    if(!rig.active)return;
    bones.forEach((bone,i)=>{if(bone)bone.quaternion.copy(saved[i]);});
+   relaxHands(slot);
    slot.root.position.y=rig.height;
    rig.active=false;
  }};
@@ -49,7 +52,7 @@ function pointAlong(direction,q){
 
 // Target the palm in chest space and bend the elbow away from the ribs.
 // The palm centre is about six centimetres beyond the wrist on Player 03.
-function arm(bones,i,side,weight,x,y,z,twist,salute=0){
+function arm(bones,i,side,weight,x,y,z,twist,salute=0,contact=0,clap=0){
  const a=bones[i],b=bones[i+1],c=bones[i+2];
  if(!a||!b||!c||weight===0)return;
  const first=b.position.length(),second=c.position.length()+.052;
@@ -64,7 +67,9 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
   :d<short+ease?short+Math.max(0,d-short+ease)**2/(4*ease):d;
  reach.normalize();
  const along=(first*first-second*second+distance*distance)/(2*distance);
- outward.set(side*(.62+.53*salute),-.49+.10*salute,-.38+.62*salute);
+ // Keep both elbows below the palms for overhead and chest-level claps.
+ if(clap)outward.set(side*(clap===1?.03:-.086),-.9,clap===1?.45:.04);
+ else outward.set(side*(.62+.53*salute),-.49+.10*salute,-.38+.62*salute);
  outward.addScaledVector(reach,-outward.dot(reach));
  if(outward.lengthSq()<1e-6)outward.set(0,-1,0).addScaledVector(reach,reach.y);
  if(outward.lengthSq()<1e-6)outward.set(0,0,-1).addScaledVector(reach,reach.z);
@@ -79,13 +84,24 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  const axes=armAxes[side<0?0:1];
  shoulder.multiply(axes.upper);
  forearm.multiply(axes.lower);
+ // Share the turn with the forearm before pressing the hand to the
+ // crest or turning to a teammate. Never twist the wrist past the palm.
+ const turn=clamp(twist*.43,-.54,.54);
+ const pronation=contact*.26+(salute>0?Math.min(0,turn-.24)*.97:0);
+ if(pronation)forearm.multiply(wrist.setFromAxisAngle(wristRoll,side*pronation));
  a.quaternion.slerp(shoulder,weight);
  b.quaternion.slerp(shoulder.invert().multiply(forearm),weight);
- // The hand is a rigid mitten mesh (no individual finger bones).
- // Keep the palm aligned with the forearm, with only modest natural
- // flexion. Extreme pronation belongs in the forearm, not the wrist.
- wrist.setFromAxisAngle(wristRoll,side*(clamp(twist*.43,-.54,.54)-forearmRoll));
- wrist.multiply(wristPitch.setFromAxisAngle(wristAxis,-.07+.10*salute));
+ if(clap){
+  // Flatten the hands as the gap closes and let them recoil together.
+  wrist.setFromAxisAngle(wristRoll,side*(-.019-.294*twist));
+  wrist.multiply(wristPitch.setFromAxisAngle(axes.hinge,(clap===1?-.20:-.227)+.17*twist));
+ }else{
+  // Turn the palm on approach, keeping the wrist close to the
+  // extension of the forearm as the pads settle on the shoulder.
+  const roll=turn-forearmRoll-pronation;
+  wrist.setFromAxisAngle(wristRoll,side*(roll+1.06*contact));
+  wrist.multiply(wristPitch.setFromAxisAngle(wristAxis,-.07+.10*salute-.15*contact));
+ }
  c.quaternion.slerp(wrist,weight);
 }
 
@@ -246,18 +262,24 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   const dx=partner.x-ownX,dz=partner.z-ownZ,d=Math.hypot(dx,dz);
   if(d<.36||d>1.6||partner.weight<=0)continue;
   const scale=clamp(partner.height/179,.84,1.21)*cameraScale;
-  // Aim for the near upper arm / shoulder surface, not the spine or face.
-  // Stay on the outside of the shirt and avoid two hands reaching for
-  // the very same point. The torso's yaw is intentionally not assumed.
-  const radius=.215*clamp(partner.width??partner.height/179,.84,1.26)*cameraScale;
-  const lateral=primary?.035:(p.cheerSlot===2?.065:-.065);
-  target.set(partner.x-dx/d*radius+dz/d*lateral,1.413*scale+.012*Math.sin(9*t),
-   partner.z-dz/d*radius-dx/d*lateral);
+  // Arrivals reach for the exposed sleeve of the turning scorer.
+  // The scorer replies to a teammate facing inwards, so offset the
+  // target towards the front of that shoulder. Keep the fingers clear
+  // as the hand swings up and back down past the wider upper sleeve.
+  const width=clamp(partner.width??partner.height/179,.84,1.26)*cameraScale;
+  const ux=dx/d,uz=dz/d,pat=smooth(.63,.985,partner.weight);
+  const yaw=primary?slot.root.rotation.y:partner.yaw;
+  const cross=Number.isFinite(yaw)?ux*Math.cos(yaw)-uz*Math.sin(yaw):.58;
+  const flank=smooth(.05,.97,Math.abs(cross));
+  const radius=(primary?.173+.016*(1-pat):.243+.081*flank+.072*(1-pat))*scale+.05*(width-scale);
+  const lateral=(primary?-.115*clamp(4*cross,-1,1):(p.cheerSlot===2?.046:-.046)*flank)*scale;
+  target.set(partner.x-ux*radius+uz*lateral,(1.435-.018*pat)*scale,
+   partner.z-uz*radius-ux*lateral);
   local.copy(target).applyMatrix4(worldToChest);
   const side=primary?(local.x<0?-1:1):(p.cheerSlot===2?1:-1);
   const index=side<0?0:3,bit=side<0?1:2;
   if(used&bit||!bones[index])continue;
-  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(-.05,.31,-side*local.x);
+  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(.01,.34,-side*local.x);
   shoulderPoint.copy(bones[index].position).applyMatrix4(chest.matrixWorld);
   const corridor=contactLaneWeight(shoulderPoint.x,shoulderPoint.z,target.x,target.z,p.huddleObstacles,partner,cameraScale);
   const blend=w*partner.weight*alignment*corridor;
@@ -268,12 +290,17 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   // If a partner is behind this shoulder, relax that arm instead of
   // rotating it backwards to hit a point outside the player's reach.
   const facing=primary?smooth(-.245,-.035,local.z):smooth(-.18,.235,local.z);
-  const reachWeight=facing*(1-smooth(.465,.72,gap))*smooth(.13,.24,gap);
-  if(blend*reachWeight<.005)continue;
-  local.x=side*Math.max(-.075,side*local.x);
+  // A wrist-to-palm extension of 52 mm puts full reach at 0.59 m.
+  // Ease out just before extension and keep the inside elbow uncrossed.
+  const reachWeight=facing*(1-smooth(.56,.74,gap))*smooth(.13,.24,gap);
+  const amount=blend*reachWeight;
+  if(amount<.005)continue;
+  local.x=side*Math.max(primary?-.075:-.16,side*local.x);
   local.y=clamp(local.y,-.28,.25);
   local.z=Math.max(primary?-.08:.03,local.z);
-  arm(bones,index,side,blend*reachWeight,side*local.x,local.y,local.z,.54);
+  arm(bones,index,side,amount,side*local.x,local.y,local.z,.54,0,1);
+  if(side<0)slot.celebrationPatR=amount;
+  else slot.celebrationPatL=amount;
   used|=bit;count++;
  }
  return count;
@@ -358,7 +385,7 @@ function victoryArms(bones,i,side,weight,style,t){
    break;
   }
   case "badge":
-   if(right)arm(bones,i,side,weight,.12-.375*lift,-.35+.27*lift,.29-.13*lift*pulse,.72,.52*lift);
+   if(right)arm(bones,i,side,weight,.12-.375*lift,-.35+.27*lift,.265-.111*lift*pulse,.72-1.32*lift,.52*lift);
    else arm(bones,i,side,weight,.12+.27*lift,-.36+.41*lift,.22,1.05);
    break;
   case "ear":
@@ -375,9 +402,9 @@ function victoryArms(bones,i,side,weight,style,t){
    break;
   }
   case "clap":{
-   const gap=.055+.10*(1+Math.cos((t-1)*11.1));
+   const spread=.5+.5*Math.cos((t-1)*11.1),gap=.010+.155*spread;
    const shoulder=Math.abs(bones[i]?.position.x??.16);
-   arm(bones,i,side,weight,.16+(gap-shoulder-.16)*lift,-.18+.59*lift,.39-.12*lift,.84);
+   arm(bones,i,side,weight,.16+(gap-shoulder-.16)*lift,-.18+.59*lift,.39-.12*lift,spread,0,0,1);
    break;
   }
   case "punch":{
@@ -401,6 +428,7 @@ function victoryArms(bones,i,side,weight,style,t){
 export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  const rig=rigs.get(slot)||bind(slot);
  rig.restore();
+ slot.celebrationPatR=slot.celebrationPatL=0;
  slot.celebrationContacts=0;slot.celebrationGaze=false;
  if(!(seconds>0&&seconds<4))return rig.restore;
  const {bones,saved}=rig;
@@ -500,8 +528,8 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
    }else if(variant!==2)arm(bones,i,side,.52*w,.08+.08*lift,-.31+.08*lift-.05*wave,.24+.10*wave,.75);
   }else if(variant===1){
    // Repeated claps forward of the chest, not crossed forearms.
-   const gap=.072+.106*(1+Math.cos(10.8*t));
-   arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.035+.035*wave,.395,.92);
+   const spread=1-smooth(.16,.52,t)*(.5-.5*Math.cos(10.8*t)),gap=.009+.148*spread;
+   arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.01,.44,spread,0,0,2);
   }else if(side===turn||variant===2){
    const rise=lift*(.90+.08*Math.sin(t*8+side));
    arm(bones,i,side,free,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
@@ -524,6 +552,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   }
   slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
  }
+ poseHands(slot,style,t,w,variant,primary);
  slot.celebrationGaze=lookAtPartner(slot,bones,p,primary,t,w,cameraScale);
  if(primary&&!style&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);

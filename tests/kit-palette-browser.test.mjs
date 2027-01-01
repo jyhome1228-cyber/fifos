@@ -15,6 +15,7 @@ try{
   const {THREE:T,GLTFLoader,cloneSkeleton}=await import(base+'3d-test/vendor/three-runtime.mjs');
   const {kitPalette,twoJointRig,bindTwoJoints,fieldLayout}=await import(base+'match-3d.mjs');
   const {prepareShoulders,poseShoulders}=await import(base+'shoulder-rig.mjs');
+  const {poseHands,relaxHands}=await import(base+'hand-rig.mjs');
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1.6,1.6,1.45,-1.45,.1,20);
   camera.position.set(0,1,6); camera.lookAt(0,1,0);
   const renderer=new T.WebGLRenderer({antialias:false}),gl=renderer.getContext();
@@ -28,7 +29,7 @@ try{
    scene.add(actor);actor.position.x=.7*side;
    let mesh;actor.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
    const slim=twoJointRig(mesh.geometry.attributes.skinWeight),rig=mesh.skeleton;
-   if(!slim||rig.bones.length!==21)throw Error('unexpected shoulder rig');
+   if(!slim||rig.bones.length!==31)throw Error('unexpected shoulder rig');
    const Kit=side===1?T.MeshBasicMaterial:T.MeshLambertMaterial;
    const stock=new Kit({color:side===1?0x44aaff:0xff5522});
    if(slim)stock.onBeforeCompile=bindTwoJoints;
@@ -55,6 +56,7 @@ try{
     a.actor.getObjectByName('upper_armL').rotateZ(.21);
     a.actor.getObjectByName('forearmL').rotation.x=.39*i;
     poseShoulders({skin:a.mesh});
+    poseHands({skin:a.mesh},i%2?'fists':'sky',.3+i*.22,1,0,true);
    }
    const stock=render('stock'),before=uploads,fast=render('fast');
    fastUploads+=uploads-before;
@@ -71,7 +73,7 @@ try{
   const {levels}=await (await load('lod.json')).json(),bin=await (await load('lod.bin')).arrayBuffer();
   const {clips}=await (await load('actions.json')).json();
   const {mesh,actor,fast}=avatars[1],original=mesh.geometry;
-  avatars[0].actor.visible=false;
+  avatars[0].actor.visible=false;relaxHands({skin:mesh});
   actor.position.set(0,0,0);actor.rotation.set(0,0,0);
   model.traverse(o=>{if(o.isSkinnedMesh)fast.map=o.material.map;});
   fast.needsUpdate=true;
