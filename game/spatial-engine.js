@@ -5582,6 +5582,9 @@
      if(c.q.row<2||c.gain>-.5||c.gain< -11||c.len>26||
         c.space<2.5||c.clearance<1.85||Math.abs(c.point.y-34)>7.5||
         depth(c.point,d)<88.5||depth(c.q,d)>shotDist)return false;
+     // A fast runner can cover the last metre before a long square
+     // pass arrives. Let the normal cross decision lead that run.
+     if(c.q.vx*d>2&&c.len>11&&c.gain>=-1)return false;
      const gap=distance(c.point,goal(d));
      return Math.atan2(7.32*(chance.forward-c.gain),gap*gap-3.66**2)>opening+.14;
     });
