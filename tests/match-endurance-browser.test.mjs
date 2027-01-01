@@ -51,14 +51,20 @@ function compatible(name,actual){
  return actual===name||actual.startsWith(file+'?v=')&&actual.endsWith('-'+revision);
 }
 async function openBuild(){
- const target=new URL(url);
- for(let attempt=0;attempt<110;attempt++){
+ const checkout=process.env.ENDURANCE_CHECKOUT==='1';
+ for(let attempt=0;attempt<(checkout?17:110);attempt++){
+  if(checkout&&attempt===16){
+   url.href='http://127.0.0.1:8765/game/';
+   report.url=url.href;
+  }
+  const target=new URL(url);
   target.searchParams.set('endurance-qa',String(Date.now()));
   const res=await page.request.get(target.href,{timeout:20000, maxRetries:2});
   const html=res.ok()?await res.text():'';
   await res.dispose();
   const urls=Array.from(html.matchAll(/(?:src|href)="\.\/([^"]+\?v=[^"]+)"/g),m=>m[1]);
   if(entry.every(name=>urls.some(u=>compatible(name,u)))){
+   log('ORIGIN',{url:url.href,commit:process.env.GITHUB_SHA});
    await page.goto(target.href,{waitUntil:'domcontentloaded'});
    return;
   }
@@ -243,8 +249,9 @@ async function runMatch(match){
   return {...window.enduranceStop(),score:[f.homeGoals,f.awayGoals],teams:[f.home,f.away],round:f.round,released};
  });
  const late=stats(samples.filter(s=>s.minute>=85));
+ const lastWhistle=stats(samples.filter(s=>s.minute>=90));
  const summary={device,match,completed:true,elapsedSec:Math.round((Date.now()-start)/1000),
-  ...stats(samples),late,...metrics,buffers:[...new Set(samples.map(s=>s.buffer))],
+  ...stats(samples),late,lastWhistle,...metrics,buffers:[...new Set(samples.map(s=>s.buffer))],
   maxTriangles:Math.max(0,...samples.map(s=>s.triangles))};
  matches.push({...summary,windows:samples});save();log('MATCH',summary);
  assert.ok(metrics.score.every(Number.isFinite),'confirmed game result');

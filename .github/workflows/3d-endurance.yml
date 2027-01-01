@@ -8,6 +8,9 @@ on:
       - 'tests/match-endurance-browser.test.mjs'
 permissions:
   contents: read
+concurrency:
+  group: endurance-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 jobs:
   endurance:
     runs-on: ubuntu-24.04
@@ -27,12 +30,19 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install --with-deps chromium
-      - name: Play five consecutive full matches on production
+      - name: Play five consecutive full matches and stress the final fixture
         env:
           ENDURANCE_DEVICE: ${{ matrix.device }}
           ENDURANCE_MATCHES: '5'
           ENDURANCE_COMPANION: '1'
-        run: node tests/match-endurance-browser.test.mjs
+        run: |
+          # Pages can skip a push when two patches land together. On pushes
+          # keep the exact checkout available. Manual site checks stay live-only.
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/3d-qa.log 2>&1 &
+            export ENDURANCE_CHECKOUT=1
+          fi
+          node tests/match-endurance-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
