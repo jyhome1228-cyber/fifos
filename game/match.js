@@ -161,13 +161,15 @@
   const port=!root.scheduler?.yield&&root.MessageChannel?new root.MessageChannel():null;
   let result;
   try{
-  let deadline=performance.now()+8;
+  let deadline=performance.now()+8,slices=0;
   while(true){
    if(captureOwn?.cancelled?.()){steps.return();return null;}
    if((result=steps.next()).done)break;
    if(performance.now()<deadline)continue;
    if(root.scheduler?.yield)await root.scheduler.yield();
-   else if(port)await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
+   // Chained channel tasks can starve timers for an entire fixture.
+   // Periodically yield to the timer queue, except in throttled tabs.
+   else if(port&&(++slices%4||root.document?.hidden))await new Promise(resolve=>{port.port1.onmessage=resolve;port.port2.postMessage(0);});
    else await new Promise(resolve=>setTimeout(resolve,0));
    deadline=performance.now()+8;
   }

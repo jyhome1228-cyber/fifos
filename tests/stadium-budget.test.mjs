@@ -106,7 +106,7 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
 });
 
 test('review waits do not cause a post-VAR resolution drop, real slow frames still do',async()=>{
- const {restartRatio,renderBudget}=await import('../game/match-3d.mjs');
+ const {restartRatio,renderBudget,softwareReliefRatio}=await import('../game/match-3d.mjs');
  assert.equal(restartRatio(1193,1,true)*1193,864);
  assert.equal(restartRatio(352,1,true),1);
  const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
@@ -133,11 +133,19 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.equal(ctx.pendingRatio,0);
  for(let i=0;i<14;i++)step(105);
  assert.ok(ctx.pendingRatio>0&&ctx.pendingRatio<ctx.pixelRatio);
- // Late fences must still show up in telemetry on software renderers,
- // without forcing another expensive backing store resize mid-attack.
- Object.assign(ctx,{software:true,pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
+ // Software pressure must stay visible through a close-up. The existing
+ // one-shot relief may only run after that close-up, and never twice.
+ Object.assign(ctx,{software:true,softwareRelief:false,softwareReliefRatio,closeView:true,
+  pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
  for(let i=0;i<15;i++)step(225);
  assert.ok(ctx.metrics.fps<5);
+ assert.equal(ctx.pendingRatio,0);
+ ctx.closeView=false;
+ for(let i=0;i<8;i++)step(225);
+ assert.equal(ctx.softwareRelief,true);
+ assert.equal(ctx.pendingRatio,softwareReliefRatio(ctx.width,ctx.pixelRatio));
+ ctx.pixelRatio=ctx.pendingRatio;ctx.pendingRatio=0;
+ for(let i=0;i<8;i++)step(225);
  assert.equal(ctx.pendingRatio,0);
 });
 
@@ -279,4 +287,40 @@ test("automatic goal closeups stagger new teammate portraits, not only expressio
  assert.match(source,/if\(goalFallbackBudget<=0\)\{mate=false;mateDeferred=true;\}/);
  assert.match(source,/mateDeferred\?slot.shapes.medium/);
  assert.match(source,/groupShot&&auto&&\(software\|\|strained\)&&!mainFace\?pixels\*\.82:pixels/);
+});
+
+test('a late mobile tick drains two completed fences without losing another frame',()=>{
+ for(const [now,drain] of [[79,false],[29,true]]){
+  const freed=[],polled=[];
+  let n=0;
+  const gate=frameBudget({
+   TIMEOUT_EXPIRED:1,WAIT_FAILED:2,fenceSync:()=>++n,
+   clientWaitSync(id,flags,wait){assert.equal(wait,0);polled.push(id);return 3;},
+   deleteSync:id=>freed.push(id)
+  },750,()=>assert.fail('healthy renderer should stay mounted'),true);
+  gate.mark(0);gate.mark(16);
+  assert.equal(gate.busy(now,drain),false);
+  assert.deepEqual(polled,[1,2]);
+  assert.deepEqual(freed,[1,2]);
+  gate.release();assert.deepEqual(freed,[1,2]);
+ }
+});
+
+test('a queued driver failure is reported once and a recent frame still overlaps',async()=>{
+ let n=0,failures=0;
+ const polled=[];
+ const gate=frameBudget({
+  TIMEOUT_EXPIRED:1,WAIT_FAILED:2,fenceSync:()=>++n,deleteSync(){},
+  clientWaitSync(id,flags,wait){assert.equal(wait,0);polled.push(id);return id===3?2:3;}
+ },750,()=>failures++,true);
+ gate.mark(0);gate.mark(16);
+ assert.equal(gate.busy(32),false);
+ assert.deepEqual(polled,[1]);
+ gate.mark(32);
+ assert.equal(gate.busy(100),true);
+ assert.equal(gate.busy(101),true);
+ assert.deepEqual(polled,[1,2,3]);
+ await Promise.resolve();
+ assert.equal(failures,1);
+ gate.release();
 });

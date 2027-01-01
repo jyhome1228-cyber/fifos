@@ -861,7 +861,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
   fence=null;
  }
  return {
-  busy(now,drain=false){
+  busy:function poll(now,drain=false){
    if(failed)return true;
    if(!fence)return false;
    // A delayed callback does not mean the previous GPU frame finished.
@@ -887,9 +887,11 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
     fail();
     return true;
    }
-   // A completed first submission does not retire the second one.
-   // Never resize a drawing buffer or upload a replacement kit over it.
-   return !!fence&&(drain||now-submitted>40);
+   // A late callback can find both queued submissions complete. Check
+   // the second fence now only if it would block this tick. The queue was
+   // emptied above, so this adds at most one more zero-timeout poll.
+   if(!fence||!drain&&now-submitted<=40)return false;
+   return late||status===gl.WAIT_FAILED||poll(now,drain);
   },
   mark(now){
    if(failed)return;
@@ -3533,10 +3535,12 @@ function applyConstants(avatar,constants){
      // original sample so following through cannot drag it off course.
      const dx=cx-ray.x+(exitTurn?exitTurn.sweep*instepCue.exit.dx:0);
      const dz=cz-ray.z+(exitTurn?exitTurn.sweep*instepCue.exit.dy:0),gap=Math.hypot(dx,dz);
-     if(gap>radius+.06&&gap<1.15){
-      const reach=Math.min(.29,gap-radius-.06)/gap;
+     const loft=instepCue.surface==="instep";
+     const lift=loft?clamp(instepCue.height-.06,0,.38):0;
+     if((gap>radius+.06||lift>.06)&&gap<1.15){
+      const reach=clamp(gap-radius-.06,0,loft?.37:.29)/Math.max(.001,gap);
       handStart.setFromMatrixPosition(hip.matrixWorld);
-      handEnd.set(ray.x+dx*reach,Math.max(.075,ray.y-.04),ray.z+dz*reach);
+      handEnd.set(ray.x+dx*reach,Math.max(.075+lift,ray.y-.04),ray.z+dz*reach);
       hip.parent.getWorldQuaternion(parentRotation).invert();
       ray.sub(handStart).applyQuaternion(parentRotation).normalize();
       handEnd.sub(handStart).applyQuaternion(parentRotation).normalize();
@@ -3547,7 +3551,8 @@ function applyConstants(avatar,constants){
       toe.updateWorldMatrix(true,false);
       ray.set(0,.19,.035).applyMatrix4(toe.matrixWorld);
       const d=Math.hypot(ray.x-cx,ray.z-cz);
-      const fit=handoff*(1-smooth(0,.095,Math.abs(t)))*clamp(d-radius-.06,0,.22)/Math.max(.01,d);
+      // The airborne contact is fixed in world space. Fit the foot only.
+      const fit=loft?0:handoff*(1-smooth(0,.095,Math.abs(t)))*clamp(d-radius-.06,0,.22)/Math.max(.01,d);
       displayBall.x+=(ray.x-cx)*fit;displayBall.z+=(ray.z-cz)*fit;
      }
     }

@@ -94,14 +94,19 @@
   const m=Math.max(0,minute-(incomplete||(s.spatialProgress??1)<1||s.ruling?1:0));
   const orders=s.changes.filter(c=>c.type==="tactics"&&!c.ai),last=orders.at(-1);
   const locked=!!(s.orderPending||s.firstKickoffDeadline||s.secondKickoffDeadline||s.finished||minute>=90);
-  const key=[m,minute,orders.length,s.tactic,s.orderPending,locked,s.paused,s.uiManagerOpen,s.halftimeBreak,!!s.goalScene,!!s.ruling,!!s.penaltyScene,!!s.medicalScene,s.actionError,visible.home.goals,visible.away.goals,visible.incidents.length].join("|");
+  // Only the verified motion now on the pitch may override the saved plan.
+  // A failed or retired replay must restore the old selection in the same minute.
+  const playing=s.orderPending&&!s.actionError&&s.orderPlayback?.playingPlan;
+  const staged=playing?current(playing.tactic,playing.detail):null;
+  const key=[m,minute,orders.length,s.tactic,s.orderPending,!!playing,playing?.tactic,staged,locked,s.paused,s.uiManagerOpen,s.halftimeBreak,!!s.goalScene,!!s.ruling,!!s.penaltyScene,!!s.medicalScene,s.actionError,visible.home.goals,visible.away.goals,visible.incidents.length].join("|");
   if(node.dataset.render===key)return;
   node.dataset.render=key;
-  const active=current(s.tactic,s.detail),us=s.ownHome?"home":"away";
-  const label=name(s.tactic,s.detail),cue=signal(s,visible,m,active);
+  const plan=playing||s,active=staged??current(s.tactic,s.detail),us=s.ownHome?"home":"away";
+  const label=name(plan.tactic,plan.detail),cue=signal(s,visible,m,active);
   const since=last?m-last.minute:-1;
   let title="현재 전술",stamp=label,message=hint[active]||"빠른 전술을 선택하면 상대 선수별 지시는 유지됩니다.",mode="normal";
   if(s.actionError){title="감독 지시";message=s.actionError;mode="error";}
+  else if(playing){title=label;stamp="반영 중";message="선수들이 새 지시를 따르고 있습니다.";mode="playing";}
   else if(s.orderPending){title="감독 지시";stamp="";message="지시를 전달하고 있습니다.";}
   else if(s.finished){title="경기 종료";message="경기 결과에서 전술 변경 기록을 볼 수 있습니다.";}
   else if(cue){
