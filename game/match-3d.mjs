@@ -3,6 +3,7 @@ import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=carry9-skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
+import {sidePassHeading,sidePassPose,resetSidePass} from './side-pass-pose.mjs?v=side1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1-shirt5-grip7-nails8-pad9-flex10';
@@ -12,7 +13,7 @@ import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-grou
 import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
-import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8-pad9-flex10-drape11';
+import {medicalUnit} from './medical-scene.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-flow18-med55-form60b-assist62-care71-sync28-arms6-grip7b-nails8-pad9-flex10-drape11-sidechest1';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
@@ -32,7 +33,7 @@ import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.m
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9-flex10-drape11';
+import {prepareShoulders,poseShoulders} from './shoulder-rig.mjs?v=shoulder1-elbow2-hands3-collar4-shirt5-arms6-grip7b-nails8-pad9-flex10-drape11-sidechest1';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65-shoulder1-collar4-shirt5-drape11';
 const PLAYERS=22,BALL_RADIUS=.11;
 // The visibility radius is larger than the physical ball in wide shots.
@@ -456,7 +457,29 @@ export function crossContact(ball,instep,release,scale,radius){
  ball.z+=dz*shift;
 }
 const cornerDelivery=release=>release?.kind==="pass"&&release.restart==="corner";
+// Meet a lofted ball face-on. Only the instant of impact needs the
+// exact angle. Give the next stride back as the ball approaches the boot.
+export function chestHeading(heading,trap,next=null){
+ // On an immediate return, choose the outgoing turn once from the two
+ // recorded directions. A wrapped run heading can reverse the turn mid-drop.
+ if(next&&trap.age>=.065&&trap.age-next.age<trap.duration+.18)
+  return trap.yaw+angleDelta(trap.yaw,next.yaw)*smooth(.065,trap.duration,trap.age);
+ const weight=smooth(-.35,-.038,trap.age)*(1-smooth(.065,trap.duration,trap.age));
+ return heading+angleDelta(heading,trap.yaw)*weight;
+}
+
+// Apply the separation between the two *contact points*. Interpolating
+// toward the body from the moving ball would draw it in before impact
+// and hold it against the chest during the drop.
+export function fitChestContact(ball,target,cue){
+ const dx=target.x-(cue.x-.5)*105,dz=target.z-(cue.y-.5)*68,dy=target.y-cue.height;
+ const weight=smooth(-.135,0,cue.age)*(1-smooth(0,.205,cue.age));
+ const k=weight*Math.min(1,.32/Math.max(.001,Math.hypot(dx,dy,dz)));
+ ball.x+=k*dx;ball.y+=k*dy;ball.z+=k*dz;
+}
+
 export function strikeHeading(heading,release){
+ if(release.sidePass)return sidePassHeading(heading,release);
  if(release.kind==="shot"&&!release.header||cornerDelivery(release)){
   // Commit the hips through the follow-through. Blending back to a
   // stationary pre-shot heading makes the striker turn around on contact.
@@ -2468,7 +2491,7 @@ function applyConstants(avatar,constants){
     slot.canHold=false;
     // The instep correction is layered over the planted legs. Restore
     // it first so a paused redraw can't bake the turn into the gait.
-    resetPassCall(slot);resetStrikePlant(slot);resetKeeperSkills(slot);resetCatch(slot);resetSkillShot(slot);resetFieldSkill(slot);resetStrike(slot);resetSkillDribble(slot);
+    resetPassCall(slot);resetSidePass(slot);resetStrikePlant(slot);resetKeeperSkills(slot);resetCatch(slot);resetSkillShot(slot);resetFieldSkill(slot);resetStrike(slot);resetSkillDribble(slot);
     if(slot.trapHip){
      slot.trapHip.quaternion.copy(slot.trapBase);
      slot.trapHip=null;
@@ -2534,7 +2557,10 @@ function applyConstants(avatar,constants){
     const strikeCue=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const outlet=model.outlet?.id===p.id?model.outlet:null;
     const handPass=strikeCue?.keeperMethod==="throw"?strikeCue:null;
-    const release=handPass?null:strikeCue;
+    // A second pass can already be visible in the 600 ms preview.
+    // Don't replace the reception with a wind-up before the ball hits.
+    const settling=model.chest?.id===p.id&&model.chest.surface==="chest"&&strikeCue?.age<0;
+    const release=handPass||settling&&model.chest.age<.065?null:strikeCue;
     const miss=challenge?.kind==="missed-tackle"||challenge?.kind==="checked-reach";
     const defender=challenge&&challenge.id===p.id;
     const striking=defender&&challenge.violentConduct&&challenge.age<.62;
@@ -2607,9 +2633,9 @@ function applyConstants(avatar,constants){
     // Open the body towards an approaching pass without reversing the run.
     const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
     const checking=!scorer&&!keeper&&model.trail?.receiver===p.id&&!release;
-    const trap=model.chest?.id===p.id&&!scorer&&!keeper&&!release&&!bracing&&!tackling&&!falling&&!leaping?model.chest:null;
+    const trap=model.chest?.id===p.id&&!scorer&&!keeper&&(!release||settling)&&!bracing&&!tackling&&!falling&&!leaping?model.chest:null;
     const thighTrap=trap?.surface==="thigh";
-    const chestLean=trap&&!thighTrap?smooth(-.2,-.025,trap.age)*(1-smooth(.06,.38,trap.age)):0;
+    const chestLean=trap&&!thighTrap?smooth(-.29,-.042,trap.age)*(1-smooth(.09,trap.duration,trap.age)):0;
     const thighLift=thighTrap?smooth(-.2,-.02,trap.age)*(1-smooth(.02,.30,trap.age)):0;
     const receiving=checking&&model.incomingPace&&p.row&&!bracing&&!tackling&&!falling&&!leaping&&!official&&
      !model.restart&&!corner?readPass(p,snap.players,b,slot.heading,model.incomingPace,slot.open,fresh?null:slot.scanMarker,fresh?0:slot.watchYaw):null;
@@ -2640,6 +2666,7 @@ function applyConstants(avatar,constants){
      slot.lift=fresh?raised:slot.lift+clamp(raised-slot.lift,-physicsDt*3.6,physicsDt*4.5);
     }
     let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&(!keeper||distributing)?strikeHeading(slot.heading+slot.open,release):slot.heading+slot.open;
+    if(trap?.surface==="chest")poseHeading=chestHeading(poseHeading,trap,settling?strikeCue:null);
     // Face the cross over the last strides. Do not accumulate the
     // wind-up rotation when a paused frame is redrawn.
     if(keeper?.claim&&keeper.seconds<-.27)
@@ -2744,12 +2771,12 @@ function applyConstants(avatar,constants){
     }
     // Bank into the turn and bring the next touch closer to the planted foot.
     // Derive angular speed from match time so replay speed has no effect.
-    // A shot cue arrives 600ms before impact, while the last dribble
+    // A kick cue arrives 600ms before impact, while the last dribble
     // is still live. Fade it into the kick rather than dropping the stride.
-    const runIn=release?.kind==="shot"&&!release.restart&&!release.header&&!release.volley&&
+    const runIn=(release?.kind==="shot"||release?.sidePass)&&!release.restart&&!release.header&&!release.volley&&
      !release.chip&&!leaping&&!tackling&&!falling&&p.id===b.carrierId;
     const carryWeight=runIn?1-smooth(-.47,-.19,release.age):release?0:1;
-    const driving=p.id===b.carrierId&&carryWeight>0&&!keeper&&!scorer&&!model.restart;
+    const driving=p.id===b.carrierId&&carryWeight>0&&!keeper&&!scorer&&!model.restart&&!trap;
     const yawRate=!fresh&&!sameClock&&!keeper&&!model.restart&&!scorer&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
     const bank=clamp(yawRate*.065,-.105,.105)*smooth(1.1,4.2,p.speed);
     slot.bank=fresh?0:(slot.bank||0)+(bank-(slot.bank||0))*easePose;
@@ -2801,11 +2828,11 @@ function applyConstants(avatar,constants){
     else if(!keeper&&!fresh&&!sameClock&&!prior&&carrier&&!trap)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
-    const leftFoot=release?.keeperMethod==="punt"&&release.foot==="L"||isLeftCross(release)||!!((release?.kind==='shot'||release?.through||release?.passSkill==="outsidePass")&&release.foot==='L');
+    const leftFoot=release?.keeperMethod==="punt"&&release.foot==="L"||isLeftCross(release)||!!((release?.kind==='shot'||release?.through||release?.sidePass||release?.passSkill==="outsidePass")&&release.foot==='L');
     if(release&&(!keeper||distributing)&&!release.header&&!leaping){
      const quick=release.kind==="pass"&&release.quick&&!release.restart;
-     const age=quick?release.age*(release.age<0?2.05:1.65):release.placed&&!release.farDrive?release.age*(release.age<0?1.55:1.28):release.age;
-     if(age>=-.45&&age<.45)slot.action={kind:leftFoot?LEFT_CROSS:0,start:clock-(age+.45)/5,quick};
+     const age=release.sidePass?release.age*(release.age<0?1.56:1.32):quick?release.age*(release.age<0?2.05:1.65):release.placed&&!release.farDrive?release.age*(release.age<0?1.55:1.28):release.age;
+     if(age>=-.45&&age<.45)slot.action={kind:leftFoot?LEFT_CROSS:0,start:clock-(age+.45)/5,quick,weight:release.sidePass?.52:undefined};
     }
     // Standing tackles use the contact rig, never a full shooting backswing.
     if(inWall||scorer&&!finishing||throwing||handPass||leaping||sliding||falling||reaching)slot.action=null;
@@ -2919,7 +2946,7 @@ function applyConstants(avatar,constants){
      slot.avatar.rotation.y+=evade.turn;
     }
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
-    if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
+    if(strike&&!strike.sidePass&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
      const heel=passKick&&strike.passSkill==="heel",lateral=heel?-.07:.12;
      const reach=heel?-.25:crossingBoot?.526+.045+radius/scale:.56;
@@ -3123,10 +3150,13 @@ function applyConstants(avatar,constants){
      if(chestLean){
       // Present the chest, give on impact, then tip the chin down to
       // follow the ball. Widen both elbows without reaching for the ball.
-      joints[0][0].rotateX(-(.19+.13*smooth(-.02,.085,trap.age))*chestLean);
-      joints[1][0].rotateX((.12+.34*smooth(0,.24,trap.age))*chestLean);
-      joints[2][0].rotateZ(-.38*chestLean);
-      joints[4][0].rotateZ(.38*chestLean);
+      const load=smooth(6,23,trap.pace??14),give=smooth(-.025,.082,trap.age);
+      const drop=smooth(.054,trap.duration*.8,trap.age);
+      const brace=(.30+.13*load-.095*drop)*chestLean;
+      joints[0][0].rotateX((-.17-(.065+.12*load)*give+.28*drop)*chestLean);
+      joints[1][0].rotateX((.09+.35*drop+.08*give)*chestLean);
+      joints[2][0].rotateZ(-brace);
+      joints[4][0].rotateZ(brace);
      }else if(thighLift){
       // Lift just one thigh to cushion the ball, while the opposite
       // supporting leg keeps the player's weight over the grass.
@@ -3675,12 +3705,9 @@ function applyConstants(avatar,constants){
     slot.root.position.x+=slot.stepX||0;slot.root.position.z+=slot.stepZ||0;
     slot.root.position.y+=slot.stepY||0;
     if(chestLean){
-     const weight=smooth(-.135,0,trap.age)*(1-smooth(0,.21,trap.age));
      slot.markBones[0][0].getWorldPosition(ray);
      ray.add(handEnd.set(0,.09,.15+radius/scale).multiplyScalar(scale).applyQuaternion(slot.root.quaternion));
-     // Only close a small rig/trajectory gap; never pull a distant pass in.
-     const d=ray.distanceTo(displayBall);
-     displayBall.lerp(ray,weight*Math.min(1,.34/Math.max(.001,d)));
+     fitChestContact(displayBall,ray,trap);
     }
     // Meet a ground pass with the nearer boot. Hold that choice across
     // contact, rotate from the hip, and leave the supporting leg planted.
@@ -3756,7 +3783,7 @@ function applyConstants(avatar,constants){
      crossContact(displayBall,ray,strike,scale,radius);
     }
     const applySkill=!official&&!scorer&&!options.medical&&!falling&&!preparing;
-    if(applySkill&&p.row&&!model.restart&&!keeper&&!release?.flying&&!model.challenge?.bodyBlock&&(!release||release.passSkill||release.aerial||release.goalLine))
+    if(applySkill&&p.row&&!model.restart&&!keeper&&!release?.sidePass&&!release?.flying&&!model.challenge?.bodyBlock&&(!release||release.passSkill||release.aerial||release.goalLine))
      fieldSkillPose(slot,release,skillCue,leftFoot,sliding);
     if(applySkill&&passKick&&release.passSkill==="heel"&&slot.fieldSkill?.active&&!model.restart&&Math.abs(age)<.16){
      // The heel travels back through contact, opposite the player's heading.
@@ -3774,6 +3801,8 @@ function applyConstants(avatar,constants){
     if(applySkill&&!model.restart&&!skillStrike&&!tackling&&!leaping&&!inWall&&
        strike?.kind==="shot"&&(!strike.volley||strike.halfVolley)&&!sliding)
      strikePlant(slot,strike,scale,leftFoot,radius);
+    if(applySkill&&passKick&&release.sidePass&&!sliding&&!inWall&&!model.restart)
+     sidePassPose(slot,release,scale,radius);
     const strikingBoot=(leftFoot?slot.leftScoopBones:slot.volleyBones)?.[2][0];
     // Preserve incoming and outgoing velocity: shift by the residual
     // from the recorded strike point, never lerp a moving ball to the foot.

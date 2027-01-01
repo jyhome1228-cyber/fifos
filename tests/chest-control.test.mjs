@@ -1,107 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {worldFrame} from '../game/match-3d.mjs';
 
-test('a free outfielder receives a descending loft at his chest, then cushions it down to the boot',()=>{
- const require=createRequire(import.meta.url);
- for(const m of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])require('../game/'+m+'.js');
- const [home,away]=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
- const detail=FIFOSTactics.normalize();
- // Reproduce the final two ticks of the original minute-21 loft. Earlier
- // pressing decisions can change whether this pass is attempted at all.
- const options={seed:'chest-1',homeDetails:detail,awayDetails:detail,homeTactic:'balanced',awayTactic:'balanced'};
- const w=FIFOSSpatial.run(home,away,{...options,endMinute:0}).world;
- w.restart=null;
- for(const p of w.players)Object.assign(p,{x:10+6*p.index,y:p.side==='away'?7:61,vx:0,vy:0});
- const target=w.players.find(p=>p.side==='away'&&p.index===9);
- Object.assign(target,{x:40.246,y:39.815,vx:-.525,vy:-.07});
- Object.assign(w.ball,{x:40.909,y:37.056,z:2.281,vx:-5.178,vy:15.655,vz:-5.91,owner:null,side:'away',
-  flight:{kind:'pass',side:'away',dir:-1,loft:true,through:true,timedRun:true,
-   playerId:w.players.find(p=>p.side==='away'&&p.index===8).id,receiver:target.id,
-   origin:{x:48.93,y:12.803},point:{x:40.007,y:39.783},age:1.5,travelTime:1.674}});
- const {frames,timeline}=FIFOSSpatial.run(home,away,{...options,previous:w,endMinute:1,captureFrames:true});
- const s={frames,team:home,opponent:away,ownHome:true,fixture:{report:{timeline}}};
- const index=frames.findIndex(a=>a.some(f=>f.chest));
- assert.ok(index>=0,'the fixture includes a chest control');
- const samples=frames[index],frame=samples.find(f=>f.chest),cue=frame.chest;
- assert.equal(cue.id,target.id);
- for(const f of samples.filter(f=>f.chest?.time===cue.time&&f.chest.age<cue.duration)){
-  assert.equal(f.ball.carrierId,cue.id);
-  assert.ok(f.ball.height>0);
-  assert.equal(f.phase,'가슴 트래핑');
- }
- const before=JSON.stringify(samples.map(f=>[f.ball,f.chest]));
- const read=age=>FIFOSPitch.spatialFrame(s,index+1,(frame.step+10*(age-cue.age))/samples.at(-1).step,{});
- const incoming=read(-.05),impact=read(.00001);
- assert.equal(incoming.trail.receiver,cue.id);
- assert.ok(!incoming.trail.shot&&!incoming.trail.cross&&!incoming.ball.carrierId);
- assert.ok(incoming.ball.height>cue.height*4&&Math.abs(impact.ball.height/4-cue.height)<.001);
- assert.equal(impact.ball.carrierId,cue.id);
- const {players,ball}=worldFrame(impact),receiver=players.find(p=>p.id===cue.id);
- assert.ok(receiver.row>0&&Math.hypot(receiver.worldX-ball.worldX,receiver.worldZ-ball.worldZ)<.9);
- for(const hz of [24,60]){
-  let last=impact.ball;
-  for(let n=1;n<=Math.ceil(.46*hz);n++){
-   const frame=read(n/hz);
-   assert.ok(frame.ball.height>=0&&frame.ball.height<=last.height);
-   assert.ok(Math.hypot(105*(frame.ball.x-last.x),68*(frame.ball.y-last.y))*hz<11);
-   last=frame.ball;
-  }
-  assert.equal(last.height,0);
- }
- assert.equal(read(.5).chest,undefined);
- assert.equal(JSON.stringify(samples.map(f=>[f.ball,f.chest])),before);
+const require=createRequire(import.meta.url);
+for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics',
+ 'season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])
+ require('../game/'+name+'.js');
+
+test('only a reachable descending pass can be cushioned with the chest',()=>{
+ const player={id:'r',row:2,side:'home',heightCm:179,x:10,y:20,vx:0,vy:0};
+ const flight={kind:'pass',loft:true,receiver:'r',side:'home'};
+ const old={x:8.82,y:20,z:1.70},end={z:1.02,vz:-7.29};
+ const hit=(p={},f={},b={},dx=1.8,rivals=[])=>FIFOSSpatial.chestContact(
+  {...player,...p},{...flight,...f},old,{...end,...b},dx,0,rivals);
+ const cue=hit();
+ assert.ok(Math.abs(cue.u-.5)<1e-8);
+ assert.ok(Math.abs(cue.x*105-9.72)<1e-8);
+ assert.ok(Math.abs(cue.height-1.37225)<1e-8);
+ assert.equal(cue.pace,18);
+ assert.ok(cue.duration>.38&&cue.duration<.52);
+ assert.ok(hit({vx:1}).u<cue.u,'use the receiver position at impact');
+ assert.ok(hit({}, {}, {vz:-9}).duration<cue.duration);
+ for(const p of [{row:0},{y:20.5},{vx:5},{x:8.8},{x:12}])assert.equal(hit(p),undefined);
+ for(const f of [{side:'away'},{loft:false},{receiver:'other'},{kind:'shot'},
+  {cross:true},{restart:'throw'},{turf:{}},{deflected:true}])assert.equal(hit({},f),undefined);
+ for(const b of [{z:1.9},{z:1.6},{z:.3},{vz:-.8},{vz:-16}])assert.equal(hit({}, {},b),undefined);
+ assert.equal(hit({}, {}, {},2.6),undefined);
+ assert.equal(hit({}, {}, {},1.8,[{row:2,x:11,y:20}]),undefined);
 });
 
-test('a free possession player cushions a waist-high dropping pass with one thigh',()=>{
- const require=createRequire(import.meta.url);
- for(const m of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])require('../game/'+m+'.js');
- const [home,away]=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
- const detail=FIFOSTactics.normalize({approach:'possession'});
- // Reproduce the final two ticks of the original minute-21 loft. Earlier
- // pressing decisions can change whether this pass is attempted at all.
- const options={seed:'chest-1',homeDetails:detail,awayDetails:detail,homeTactic:'balanced',awayTactic:'balanced'};
- const w=FIFOSSpatial.run(home,away,{...options,endMinute:0}).world;
- w.restart=null;
- for(const p of w.players)Object.assign(p,{x:10+6*p.index,y:p.side==='away'?7:61,vx:0,vy:0});
- const target=w.players.find(p=>p.side==='away'&&p.index===9);
- Object.assign(target,{x:40.246,y:39.815,vx:-.525,vy:-.07});
- Object.assign(w.ball,{x:40.909,y:38.65,z:1.2,vx:-5.178,vy:15.655,vz:-5.91,owner:null,side:'away',
-  flight:{kind:'pass',side:'away',dir:-1,loft:true,through:true,timedRun:true,
-   playerId:w.players.find(p=>p.side==='away'&&p.index===8).id,receiver:target.id,
-   origin:{x:48.93,y:12.803},point:{x:40.007,y:39.783},age:1.5,travelTime:1.674}});
- const {frames,timeline}=FIFOSSpatial.run(home,away,{...options,previous:w,endMinute:1,captureFrames:true});
- const s={frames,team:home,opponent:away,ownHome:true,fixture:{report:{timeline}}};
- const index=frames.findIndex(a=>a.some(f=>f.chest));
- assert.ok(index>=0,'the fixture includes a chest control');
- const samples=frames[index],frame=samples.find(f=>f.chest),cue=frame.chest;
- assert.equal(cue.id,target.id);
- assert.equal(cue.surface,'thigh');assert.match(cue.leg,/^[LR]$/);assert.ok(cue.height>=.82&&cue.height<=1);
- for(const f of samples.filter(f=>f.chest?.time===cue.time&&f.chest.age<cue.duration)){
-  assert.equal(f.ball.carrierId,cue.id);
-  assert.ok(f.ball.height>0);
-  assert.equal(f.phase,'허벅지 트래핑');
+test('live switch hits the sternum, falls under gravity and settles on the receiving side',()=>{
+ const teams=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
+ const [home,away]=teams.slice(2,4),detail=FIFOSTactics.normalize();
+ const {frames,timeline}=FIFOSSpatial.run(home,away,{seed:'chest-1',endMinute:4,captureFrames:true,
+  homeTactic:'balanced',awayTactic:'balanced',homeDetails:detail,awayDetails:detail});
+ const session={frames,team:home,opponent:away,ownHome:true,fixture:{report:{timeline}}};
+ const sample=frames.flat().find(s=>s.chest?.surface==='chest');
+ assert.ok(sample,'at least one measured chest reception');
+ const cue=sample.chest,steps=FIFOSSpatial.STEPS;
+ const stamp=(sample.minute-1)*steps+sample.step-cue.age*10;
+ const at=age=>{
+  const step=stamp+age*10,minute=Math.floor(step/steps)+1;
+  return FIFOSPitch.spatialFrame(session,minute,step/steps-(minute-1),{});
+ };
+ const before=at(-.34),contact=at(0);
+ assert.equal(before.chest.id,cue.id);
+ assert.equal(before.incomingPace,cue.pace);
+ assert.equal(before.ball.carrierId,null);
+ assert.equal(before.trail.receiver,cue.id);
+ assert.ok(before.ball.height>contact.ball.height);
+ assert.ok(Math.abs(contact.ball.x-cue.x)<1e-7&&Math.abs(contact.ball.y-cue.y)<1e-7);
+ let height=Infinity;
+ for(let i=0;i<=24;i++){
+  const u=i/24,age=u*cue.duration,frame=at(age),ball=frame.ball;
+  assert.equal(ball.carrierId,cue.id);
+  assert.ok(ball.height>=0&&ball.height<height);
+  assert.ok(Math.abs(ball.height/4-(1-u)*(cue.height+4.9*cue.duration**2*u))<1e-6);
+  height=ball.height;
  }
- const before=JSON.stringify(samples.map(f=>[f.ball,f.chest]));
- const read=age=>FIFOSPitch.spatialFrame(s,index+1,(frame.step+10*(age-cue.age))/samples.at(-1).step,{});
- const incoming=read(-.05),impact=read(.00001);
- assert.equal(incoming.trail.receiver,cue.id);
- assert.ok(!incoming.trail.shot&&!incoming.trail.cross&&!incoming.ball.carrierId);
- assert.ok(incoming.ball.height>cue.height*4&&Math.abs(impact.ball.height/4-cue.height)<.001);
- assert.equal(impact.ball.carrierId,cue.id);
- const {players,ball}=worldFrame(impact),receiver=players.find(p=>p.id===cue.id);
- assert.ok(receiver.row>0&&Math.hypot(receiver.worldX-ball.worldX,receiver.worldZ-ball.worldZ)<.9);
- for(const hz of [24,60]){
-  let last=impact.ball;
-  for(let n=1;n<=Math.ceil(.36*hz);n++){
-   const frame=read(n/hz);
-   assert.ok(frame.ball.height>=0&&frame.ball.height<=last.height);
-   assert.ok(Math.hypot(105*(frame.ball.x-last.x),68*(frame.ball.y-last.y))*hz<11);
-   last=frame.ball;
-  }
-  assert.equal(last.height,0);
- }
- assert.equal(read(.5).chest,undefined);
- assert.equal(JSON.stringify(samples.map(f=>[f.ball,f.chest])),before);
+ const landing=at(cue.duration+.001),p=landing.players.find(p=>p.id===cue.id);
+ const x=(landing.ball.x-p.x)*105,y=(landing.ball.y-p.y)*68;
+ assert.equal(landing.ball.height,0);
+ assert.ok(x*Math.sin(cue.yaw)+y*Math.cos(cue.yaw)>.24);
+ assert.ok(Math.hypot(x,y)<.72);
+ assert.deepEqual(at(0).ball,contact.ball,'seeking does not change the contact');
 });

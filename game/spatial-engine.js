@@ -1398,6 +1398,32 @@
   }
   return exit;
  }
+ const sternumHeight=p=>clamp((p.heightCm||179)*.0076,1.26,1.53);
+ // Sweep against the moving receiver's chest, independently of the
+ // ordinary boot reach. The centre of the ball meets the shirt in front
+ // of the spine, while an overhit or off-line pass stays in flight.
+ function chestContact(p,f,old,b,dx,dy,opponents){
+  if(!p.row||!f.loft||f.receiver!==p.id||f.kind!=="pass"||f.side!==p.side||f.cross||f.deflected||f.turf||
+     f.restart==="throw"||old.z<b.z||b.z>1.7||old.z<1.1||Math.hypot(p.vx,p.vy)>4.6)return;
+  const step=Math.hypot(dx,dy),pace=step/DT;
+  if(pace<6||pace>23)return;
+  const nx=-dx/step,ny=-dy/step;
+  const rx=old.x-p.x+p.vx*DT,ry=old.y-p.y+p.vy*DT;
+  const closing=(p.vx*DT-dx)*nx+(p.vy*DT-dy)*ny;
+  if(closing<.35)return;
+  const u=(rx*nx+ry*ny-.28)/closing;
+  if(u<0||u>1)return;
+  const age=(1-u)*DT,x=old.x+u*dx,y=old.y+u*dy;
+  const across=(x-p.x+p.vx*age)*ny-(y-p.y+p.vy*age)*nx;
+  const height=lerp(old.z,b.z,u)+4.9*DT*DT*u*(1-u),down=-b.vz-9.8*age;
+  if(Math.abs(across)>.32||Math.abs(height-sternumHeight(p))>.15||
+     down<1.25||down>14||clearSpace(p,opponents)<2.65)return;
+  // Absorb most of the downward speed, then let gravity carry the
+  // remaining distance. A steeper pass reaches the boot sooner.
+  const sink=.32+.062*down;
+  const duration=(Math.sqrt(sink*sink+19.6*height)-sink)/9.8;
+  return {id:p.id,surface:"chest",x:x/W,y:y/H,height,yaw:Math.atan2(nx,ny),pace,down,duration,u};
+ }
  // Keep the live ball above the boot during the drop. No second kick
  // or ground tackle can complete while it is still on the way down.
  function chestDrop(w){
@@ -1490,6 +1516,13 @@
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
    b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*(t+DT)+(.28-b.z)/t;
+  }else if(extra.cushion){
+   // A switch over a blocked lane can be aimed at the upper body.
+   // Account for drag and let it cross the shirt just before the target.
+   const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
+   const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
+   const meet=t*(1-.28/d);
+   b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*meet+(extra.cushion-b.z)/meet;
   }else if(extra.cross){
    // Arrive at heading height on the descending part of the arc.
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
@@ -1878,7 +1911,23 @@
    release.foot=p.preferredFoot==="L"?"L":"R";
   }
  }
+ // These are display cues only. Record the approach while the passer
+ // is still running, before the next step steers into the support lane.
+ function markSidePass(p,release,flight,held){
+  if(!p.row||held<.4||!flight?.rolling||release.restart||release.quick||release.through||
+     release.cross||release.header||release.volley||release.loft||release.keeperBall||
+     (release.passSkill&&release.passSkill!=="short"&&release.passSkill!=="switchPlay"))return;
+  const speed=Math.hypot(p.vx,p.vy);
+  if(speed<1.8)return;
+  const runYaw=Math.atan2(p.vx,p.vy),turn=release.yaw-runYaw,along=Math.cos(turn);
+  // A straight push keeps the existing gait. A backward pass needs a
+  // full pivot. Use the inside of the opposite boot between the two.
+  if(along>.76||along<-.57)return;
+  release.sidePass={runYaw,speed};
+  release.foot=Math.sin(turn)>0?"R":"L";
+ }
  function executePass(w,p,choice,rng,phase=null,wall=false,style=null){
+  const held=p.hold;
   const dx=choice.point.x-p.x,dy=choice.point.y-p.y,len=Math.max(1,Math.hypot(dx,dy)),pressure=clearSpace(p,w.players.filter(q=>q.active&&q.side!==p.side));
   const runner=choice.q;
   if(!style&&w.overlap?.owner===p.id&&w.overlap.runner===runner.id&&w.time<w.overlap.until&&
@@ -1924,6 +1973,7 @@
   const styled=()=>{
    const key=technique||(Math.abs(dy)>=22?"switchPlay":len>=30?"long":len<=15?"short":null);
    if(key)recordPass(w,p,key);
+   markSidePass(p,w.lastStrike,w.ball.flight,held);
    if(style){styleEvent(w,p,style,{receiverId:runner.id});w.lastStrike.style=style;w.ball.flight.style=style;w.phase=phase||w.phase;if(style==="overlapPasses")w.overlap=null;}};
   // Leave the passing lane after release, keeping a triangle behind the ball.
   if(p.row>=2&&len<27&&!wall&&choice.gain>1&&!quick){
@@ -1956,7 +2006,16 @@
    if(timedRun)w.lastStrike.timedRun=true;
    w.phase="로빙 스루패스";styled();return;
   }
-  kick(w,p,point,"pass",rng,{wall,quick:quick||immediate||technique==="heel",receiver:choice.q.id,travelTime:len/clamp(10+len*.34,12,24),loft:choice.len>29&&choice.clearance<5});if(timedRun)w.lastStrike.timedRun=true;if(phase)w.phase=phase;styled();
+  const switchPlay=choice.len>29&&choice.clearance<5;
+  // Only a measured diagonal into space warrants a high switch. Leave
+  // straight outlets, one-touch returns and through runs on their line.
+  const cushion=switchPlay&&p.row&&runner.row&&!quick&&!wall&&!timedRun&&!immediate&&
+   len<46&&Math.abs(dy)>15&&pressure>1.7&&choice.space>4.2&&
+   Math.hypot(runner.vx,runner.vy)<4.6&&depth(point,p.dir)<86;
+  kick(w,p,point,"pass",rng,{wall,quick:quick||immediate||technique==="heel",receiver:runner.id,
+   travelTime:cushion?len/18.5:len/clamp(10+len*.34,12,24),loft:switchPlay,
+   ...(cushion?{cushion:sternumHeight(runner)}:{})});
+  if(timedRun)w.lastStrike.timedRun=true;if(phase)w.phase=phase;styled();
  }
  function clearUpfield(w,p,rng){
   // Lift a clearance beyond the first press into the near channel.
@@ -2791,6 +2850,10 @@
    return {x:fx(out,d),y:34+clamp((b.y-34)*clamp((out+1.5)/Math.max(5,bd),.11,.67),-4,4)};
   }
   if(owner===p){
+   // Plant through the cushion rather than accelerating through a ball
+   // that is still above the waist. Steering keeps the real braking limit.
+   if(w.chest?.id===p.id&&w.chest.surface==="chest"&&w.time-w.chest.time<.28)
+    return {x:p.x,y:p.y};
    const hit=w.challenge;
    if(hit?.evade&&hit.victim===p.id&&w.time-hit.time<.42)
     return {x:p.x+d*4.2,y:p.y+hit.escapeSide*2.85};
@@ -4868,7 +4931,7 @@
   }
   if(owner){
    owner.hold+=DT;owner.roll=carryRoll(owner,w);Object.assign(b,foot(owner));b.z=0;
-   if(w.chest?.id===owner.id&&w.time-w.chest.time<w.chest.duration){chestDrop(w);if(b.z>.42)return;}
+   if(w.chest?.id===owner.id&&w.time-w.chest.time<w.chest.duration){chestDrop(w);return;}
    const chasing=chasingTouch(owner);
    const opp=sides[other(owner.side)],mates=sides[owner.side],threat=nearest(opp,chasing||owner.roll&&distance(owner,b)>.82?b:owner),pressure=threat?distance(threat,owner):20,d=owner.dir,distToGoal=distance(owner,goal(d)),shotDist=depth(owner,d);
    // Keep a close flag down only for the first clear finish. A foul,
@@ -5297,7 +5360,7 @@
   // Segment/point intersection prevents tunnelling at high ball speed.
   const dx=b.x-old.x,dy=b.y-old.y,l2=dx*dx+dy*dy;
   const highBall=f?.cross||f?.loft&&(f.keeperBall||f.kind==="clearance");
-  let intercept=null,interceptT=2,edgeT=1,interceptDistance=Infinity;
+  let intercept=null,interceptT=2,edgeT=1,interceptDistance=Infinity,chest;
   if(b.x<0||b.x>W)edgeT=Math.min(edgeT,clamp(((b.x<0?0:W)-old.x)/(dx||1),0,1));
   if(b.y<0||b.y>H)edgeT=Math.min(edgeT,clamp(((b.y<0?0:H)-old.y)/(dy||1),0,1));
   // Close-range shots may reach the line within the first time step.
@@ -5307,6 +5370,13 @@
    if(p.slipUntil>w.time||w.shotLanding?.id===p.id&&w.time-w.shotLanding.at<.55)continue;
    const reclaim=f?.rebound&&p.id===f.playerId&&!p.row;
    if(f?.playerId===p.id&&!reclaim&&(f.keeperBall||f.age<(f.deflected?1.35:.65)))continue;
+   if(f?.loft&&f.receiver===p.id){
+    const hit=chestContact(p,f,old,b,dx,dy,sides[other(p.side)]);
+    if(hit&&hit.u<interceptT&&hit.u<=edgeT){
+     chest=hit;intercept=p;interceptT=hit.u;interceptDistance=.28;
+     continue;
+    }
+   }
    let u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1);
    // A deflection already at a player's feet can be played immediately.
    // Otherwise a runner behind the ball wins at u=0 even as the ball
@@ -5855,8 +5925,8 @@
    }
    const readPass=f?.kind==="pass"&&!f.deflected&&!f.restart&&f.side!==intercept.side&&
     intercept.row&&affinity(intercept,"read")>=.43&&interceptDistance>=1.15&&Math.hypot(intercept.vx,intercept.vy)>1.05;
-   // Reconstruct sternum contact on the last descending segment only after
-   // aerial contests, offside and failed controls have all been resolved.
+   // Commit the touch only after aerial contests, offside and failed
+   // controls have all been resolved.
    const descentM=old.z-b.z;
    if(!aerial)secondBallContact(w,intercept,f,chasers,bounce?.height??lerp(old.z,b.z,interceptT),false,bounce,interceptT);
    const cut=intercept.row&&f?.kind==="pass"&&f.rolling&&!f.deflected&&
@@ -5864,21 +5934,31 @@
    pickUp(w,intercept,cut?interceptBoot(w,intercept,dx,dy,interceptT):null);
    if(!intercept.row&&f?.kind==="shot"&&events.at(-1)?.type==="save")
     secureSave(w,intercept,events.at(-1),w.time-(1-interceptT)*DT);
+   if(!aerial&&chest?.id===intercept.id&&w.lastPass?.time===w.time){
+    const {u,...cue}=chest,age=(1-u)*DT;
+    w.chest={...cue,time:w.time-age};
+    // Drop on the receiving side. On a half-turn, take the ball around
+    // the planted leg instead of dragging it straight through the ankles.
+    const nx=Math.sin(cue.yaw),ny=Math.cos(cue.yaw);
+    intercept.firstTouch={start:cue.duration-age,duration:.30,dx:.48*nx,dy:.48*ny,
+     open:(ny>=0?.31:-.31)*Math.max(0,-nx*intercept.dir)};
+    Object.assign(b,foot(intercept));
+    chestDrop(w);return;
+   }
    if(!aerial&&f?.kind==="pass"&&f.loft&&!f.cross&&!f.deflected&&!f.turf&&f.restart!=="throw"&&
       intercept.row&&f.receiver===intercept.id&&f.side===intercept.side&&w.lastPass?.time===w.time&&
+      intercept.detail.approach==="possession"&&old.z<sternumHeight(intercept)-.13&&
       descentM>.22&&Math.hypot(intercept.vx,intercept.vy)<4.8&&clearSpace(intercept,sides[other(intercept.side)])>2.6){
-    const sternum=clamp((intercept.heightCm||179)*.0076,1.26,1.53);
     // The slower possession build-up can cushion a lower dropping pass
     // on the thigh instead of attempting a standing chest control.
-    const thigh=intercept.detail.approach==="possession"&&old.z<sternum-.13;
-    const contact=thigh?clamp((intercept.heightCm||179)*.0051,.82,1.00):sternum;
+    const contact=clamp((intercept.heightCm||179)*.0051,.82,1.00);
     const u=clamp((old.z-contact)/descentM,0,interceptT);
     const height=old.z-descentM*u;
     if(Math.abs(height-contact)<.105){
      const age=(1-u)*DT,x=old.x+dx*u,y=old.y+dy*u;
      const rx=x-intercept.x+intercept.vx*age,ry=y-intercept.y+intercept.vy*age;
      if(Math.hypot(rx,ry)<.76&&rx*dx+ry*dy<0){
-      w.chest={id:intercept.id,time:w.time-age,height,x:x/W,y:y/H,yaw:Math.atan2(-dx,-dy),duration:thigh?.35:.45,...(thigh?{surface:"thigh",leg:rx*(-dy)-ry*(-dx)>0?"R":"L"}:{})};
+      w.chest={id:intercept.id,time:w.time-age,height,x:x/W,y:y/H,yaw:Math.atan2(-dx,-dy),duration:.35,surface:"thigh",leg:rx*(-dy)-ry*(-dx)>0?"R":"L"};
       chestDrop(w);return;
      }
     }
@@ -6053,5 +6133,5 @@
   Object.defineProperty(sample,"players",{enumerable:true,configurable:true,get:()=>readPositions(packet)});
   if(sample.goalContact?.players?.motion)restoreSample(sample.goalContact);
  }
- root.FIFOSSpatial={restartTaker,foulEvidence,freshFoul,runLine,timedRunTarget,shieldReleaseLane,cushionCarry,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
+ root.FIFOSSpatial={restartTaker,foulEvidence,freshFoul,runLine,timedRunTarget,shieldReleaseLane,cushionCarry,chestContact,openForwardCorridor,openFinish,tackleSpillVelocity,restoreSample,run,runSteps,onFrame,passPressure,passLine,involvement,chanceFor,shouldShoot,flowFor,mentalProfile,mentalFor,lapseRisk,styleProfile,DT,STEPS,STRIDE,W,H};
 })(globalThis);
