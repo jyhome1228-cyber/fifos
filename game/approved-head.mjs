@@ -103,6 +103,16 @@ export function buildApprovedGeometry(T,base,source,data){
  const d=buildApprovedMeshData(data,source.attributes.position.array,base.attributes.position.array,base.index.array);
  return attachApprovedGeometry(T,base,d);
 }
+// Build a single transfer-ready index. The source body belongs to the
+// cached collar topology, so it must never be detached by postMessage.
+export function packApprovedMesh(d,n){
+ const Index=n+d.positions.length/3>=65535?Uint32Array:Uint16Array;
+ const bodyCount=d.body.length,indices=new Index(bodyCount+d.tri.length);
+ indices.set(d.body);
+ for(let i=0;i<d.tri.length;i++)indices[bodyCount+i]=n+d.tri[i];
+ const {positions,uv,normals,headSeed,seamCount}=d;
+ return {positions,uv,normals,headSeed,seamCount,bodyCount,indices};
+}
 // The worker has no renderer. Only the final BufferGeometry belongs to Three.
 export function attachApprovedGeometry(T,base,d){
  const n=base.attributes.position.count,extra=d.positions.length/3,g=new T.BufferGeometry();
@@ -119,13 +129,11 @@ export function attachApprovedGeometry(T,base,d){
   }
   g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
  }
- const Index=n+extra>=65535?Uint32Array:Uint16Array;
- const indices=new Index(d.body.length+d.tri.length);
- indices.set(d.body);
- for(let i=0;i<d.tri.length;i++)indices[d.body.length+i]=n+d.tri[i];
+ const {indices,bodyCount}=d.indices?d:packApprovedMesh(d,n);
+ const headCount=indices.length-bodyCount;
  g.setIndex(new T.BufferAttribute(indices,1));
- g.addGroup(0,d.body.length,0);g.addGroup(d.body.length,d.tri.length,1);
+ g.addGroup(0,bodyCount,0);g.addGroup(bodyCount,headCount,1);
  g.boundingSphere=base.boundingSphere?.clone()||null;
- g.userData.approvedHead={vertices:extra,triangles:d.tri.length/3,collarPoints:d.seamCount};
+ g.userData.approvedHead={vertices:extra,triangles:headCount/3,collarPoints:d.seamCount};
  return g;
 }

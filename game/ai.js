@@ -118,7 +118,7 @@
   }
   if(!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-orders4",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16-quick16-orders5-contact",source));
    workerEpoch++;
    worker.onerror=retire;
    const versions={};
@@ -134,6 +134,26 @@
   if(busy)return false;
   warmOrders();
   return !!worker;
+ }
+ // Worker packets arrive much faster than live playback can consume
+ // them. Validate the packed frames immediately, but install the player
+ // accessors only for the minutes that the camera or replay actually reads.
+ // A subsequent order can replace the rest without expanding it at all.
+ function stageOrderMinute(frames,index,minute){
+  if(!Array.isArray(minute)||!minute.length)throw Error("Empty replay minute");
+  for(const sample of minute){
+   if(!sample?.players?.motion)throw Error("Missing replay positions");
+  }
+  const store=value=>Object.defineProperty(frames,index,{configurable:true,enumerable:true,writable:true,value});
+  Object.defineProperty(frames,index,{
+   configurable:true,enumerable:true,
+   get(){
+    for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
+    store(minute);
+    return minute;
+   },
+   set:store
+  });
  }
  function background(args){
   const [home,away,career,fixture,plan,tactic,detail,actions,,previous,onProgress]=args;
@@ -175,10 +195,7 @@
     try{
      if(data.batch){
       if(data.start!==cursor||!data.batch.length||cursor+data.batch.length>previous.length)return fail();
-      for(const minute of data.batch){
-       for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
-       restored[cursor++]=minute;
-      }
+      for(const minute of data.batch)stageOrderMinute(restored,cursor++,minute);
       // The next checkpoint can still be computing after an early batch.
       clearTimeout(timer);timer=setTimeout(fail,12000);
       return;

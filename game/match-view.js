@@ -687,6 +687,26 @@
     closing:block?.speed??21,reach:block?.reach,foul:false};
   }
  }
+ // A live report is immutable until an order replaces it. Share one
+ // bounded event window between crossings, saves, blocks and VAR, and
+ // keep last minute's parries only on the same side of halftime.
+ const liveWindows=new WeakMap();
+ function eventsAt(report,minute){
+  const {timeline,decisions}=report;
+  let hit=liveWindows.get(report);
+  if(hit&&hit.minute===minute&&hit.timeline===timeline&&hit.shotCount===timeline.length&&
+     hit.decisions===decisions&&hit.decisionCount===decisions?.length)return hit;
+  const shots=[],parries=[];
+  for(const e of timeline){
+   if(e.minute===minute)shots.push(e);
+   if(e.type==="save"&&e.contact?.parry&&
+      (e.minute===minute||minute!==46&&e.minute===minute-1))parries.push(e);
+  }
+  hit={timeline,shotCount:timeline.length,decisions,decisionCount:decisions?.length,
+       minute,shots,parries,reviews:decisions?.filter(e=>e.minute===minute)};
+  liveWindows.set(report,hit);
+  return hit;
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
@@ -724,8 +744,9 @@
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
   const inSegment=e=>e.minute===minute&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6;
-  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
-   s.fixture.report.decisions?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
+  const windowEvents=eventsAt(s.fixture.report,minute);
+  const crossing=windowEvents.shots.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
+   windowEvents.reviews?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
   // The next engine sample may already contain a raised flag and a restart.
   // Keep both outcomes visually identical until the referee announces the call.
   const flagPending=crossing?.type==="var"&&q<=crossing.at+1e-7&&s.ruling?.stage!=="result";
@@ -841,7 +862,7 @@
   }
   // Split at glove or boot impact so a rebound cannot cut the corner
   // between samples. Only a keeper contact can credit a save.
-  const deflection=!crossing&&s.fixture.report.timeline.find(e=>(e.type==="save"&&e.contact||e.bootBlock||e.blocked&&e.end?.height!=null)&&inSegment(e));
+  const deflection=!crossing&&windowEvents.shots.find(e=>(e.type==="save"&&e.contact||e.bootBlock||e.blocked&&e.end?.height!=null)&&inSegment(e));
   if(deflection){
    const contact=deflection.bootBlock||deflection.contact||{height:deflection.end.height/4};
    const impact=deflection.at*steps,beforeHit=at<=impact+1e-6;
@@ -1077,7 +1098,7 @@
    }
   }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
-  const e=s.goalScene?.review?s.goalScene.event:s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
+  const e=s.goalScene?.review?s.goalScene.event:s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&windowEvents.shots.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const ref=a.official,nextRef=b.official;
   const official=ref&&nextRef?{
    x:lerp(ref.x,nextRef.x,t),y:lerp(ref.y,nextRef.y,t),
@@ -1146,7 +1167,7 @@
    }
   }
   if(!restart&&!e&&(!challenge||!challenge.foul&&!challenge.bodyBlock&&!challenge.bootBlock)){
-   const hit=shotBlock(s.fixture?.report?.timeline,minute,q,steps,players,samples,stride);
+   const hit=shotBlock(windowEvents.shots,minute,q,steps,players,samples,stride);
    if(hit&&hit.id!==ball.carrierId&&(!challenge||challenge.id===hit.id&&challenge.kind==='tackle'))challenge=hit;
   }
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.delivery==="lobThrough"?"로빙 스루패스 · 헤더 슈팅":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
@@ -1232,7 +1253,7 @@
   // the next shot. Only use past contacts, never the eventual receiver.
   if(!restart&&!ball.claim&&!s.goalScene){
    let nearest=2.85;
-   for(const shot of s.fixture.report.timeline){
+   for(const shot of windowEvents.parries){
     if(shot.type!=="save"||!shot.contact?.parry||shot.minute>minute||
        minute-shot.minute>1||(minute>45)!==(shot.minute>45))continue;
     const age=(at+(shot.minute===minute?-shot.at*steps:

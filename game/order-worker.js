@@ -27,10 +27,12 @@ self.onmessage=({data})=>{
    while(cursor<frames.length&&cursor-start<3&&cursor!==44&&cursor!==89)cursor++;
    if(cursor===start)cursor++;
    const batch=frames.slice(start,cursor);
-   for(const minute of batch)for(const sample of minute){
-    buffers.add(sample.players.motion.buffer);
-    if(sample.goalContact?.players?.motion)buffers.add(sample.goalContact.players.motion.buffer);
-   }
+   // Only a minute's own position buffer is private to this batch.
+   // A goal or overturned shot carries its contact pose through the
+   // restart, possibly across two messages and a world checkpoint.
+   // Structured-clone that small shared pose: transferring it here
+   // detaches it from the next batch and aborts the entire order.
+   for(const minute of batch)for(const sample of minute)buffers.add(sample.players.motion.buffer);
    self.postMessage({start,batch},[...buffers]);
    frames.fill(null,start,cursor);
   }

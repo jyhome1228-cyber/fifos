@@ -5,7 +5,7 @@ import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=detail14-duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit2-approved-head1';
+import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?v=motion10-fit3-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
@@ -664,8 +664,15 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
 }
 // Sample the sole at the laces and at the two front studs. The ankle
 // itself rises before toe-off, particularly in the sprint clip.
-function sole(foot,out,scale){
- foot.updateWorldMatrix(true,false);
+export function sole(foot,out,scale,updatedPelvis=null){
+ // The first boot updates the shared parent chain. The opposite boot and
+ // the knee-flex correction follow before the pelvis or root move again.
+ // A different hierarchy must take the full path.
+ if(updatedPelvis&&foot.parent.parent.parent===updatedPelvis){
+  foot.parent.parent.updateWorldMatrix(false,false);
+  foot.parent.updateWorldMatrix(false,false);
+  foot.updateWorldMatrix(false,false);
+ }else foot.updateWorldMatrix(true,false);
  const m=foot.matrixWorld.elements;
  out.set(0,.19,.035).applyMatrix4(foot.matrixWorld);
  out.y=Math.min(out.y-.01*scale,m[13]+.068*m[5]+.139*m[9]-.005*scale,
@@ -842,7 +849,7 @@ export class PitchRig extends T.Group{
 export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
- let nextPoll=0;
+ let nextPoll=0,lastPoll=null,confirmUntil=0;
  // A lost context or exhausted driver can return a null sync object
  // without throwing. Do not silently turn off backpressure in that case.
  function fail(){
@@ -851,7 +858,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
   queueMicrotask(onFailure);
  }
  function release(){
-  nextPoll=0;
+  nextPoll=0;lastPoll=null;confirmUntil=0;
   if(queued)gl.deleteSync(queued);
   queued=null;
   if(fence)gl.deleteSync(fence);
@@ -873,11 +880,21 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    // Keep polling at display cadence during a long stall. A 30 ms
    // backoff can otherwise miss a completed frame for another refresh.
    nextPoll=late&&(serial||drain)&&age>=100?now+8:0;
-   if(late&&now-submitted<timeout)return drain||!pipeline||!!queued||now-submitted>40;
+   const absent=now-(lastPoll??submitted);
+   lastPoll=now;
+   // A stalled browser may not have polled at all for several seconds.
+   // Give the GPU process a bounded chance to publish the result on the
+   // next ticks. Never discard this fence or enqueue more work meanwhile.
+   // A real WAIT_FAILED still follows the immediate failure path below.
+   if(late&&age>=(serial||drain?timeout*3:timeout)){
+    if(!confirmUntil&&absent>Math.min(timeout,180))confirmUntil=now+Math.min(timeout,120);
+    if(now<confirmUntil)return true;
+   }
+   if(late&&age<timeout)return drain||!pipeline||!!queued||age>40;
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
    if((serial||drain)&&late&&now-submitted<timeout*3)return true;
-   nextPoll=0;
+   nextPoll=0;lastPoll=null;confirmUntil=0;
    misses=late?(serial||drain?3:misses+1):0;
    gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
    // Do not keep enqueuing frames on a wedged driver. A single long
@@ -1115,6 +1132,13 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  function stopFitter(){
   clearTimeout(fitTimer);fitter?.terminate();fitter=null;
  }
+ // Start the module and copy the common rig during stadium loading.
+ // No player portraits are fetched or uploaded by this step.
+ function startFitter(base){
+  fitter=new Worker(new URL('./head-fit-worker.mjs?v=motion10-fit3',import.meta.url),{type:'module'});
+  fitter.onerror=e=>{e.preventDefault();fitDisabled=true;stopFitter();};
+  fitter.postMessage({raw:sourceMesh.geometry.attributes.position.array,index:base.index.array});
+ }
  function scheduleFit(){
   if(disposed||scheduled||fitBusy||!fitQueue.length)return;
   scheduled=true;
@@ -1149,10 +1173,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
     scheduleFit();
    };
    try{
-    if(!fitter){
-     fitter=new Worker(new URL('./head-fit-worker.mjs?v=motion10',import.meta.url),{type:'module'});
-     fitter.postMessage({raw:sourceMesh.geometry.attributes.position.array,index:base.index.array});
-    }
+    if(!fitter)startFitter(base);
     fitter.onmessage=({data})=>{
      clearTimeout(fitTimer);
      if(!data)return retry();
@@ -1799,6 +1820,9 @@ function applyConstants(avatar,constants){
   // Restore scene state before yielding, including on a cancelled mount.
   const warmRoots=scene.children.filter(o=>o.visible&&!o.isLight&&!o.isTarget);
   const batchWidth=guarded||software||mobile?3:6;
+  if(typeof Worker!=='undefined'&&!stopped()&&!fitter&&!fitDisabled){
+   try{startFitter(players[0].shapes.high);}catch{stopFitter();fitDisabled=true;}
+  }
   // Approved heads are double-sided and use the skeleton texture even
   // when the ordinary shirt uses a uniform palette. Keep one program
   // reference alive so the first goal does not compile it in live play.
@@ -2698,17 +2722,19 @@ function applyConstants(avatar,constants){
     const fastCarry=freeRun&&driving&&!bracing&&!feint&&!shield?
      smooth(3.15,6.35,slot.runSpeed)*(1-slot.cutLoad)*(1-.66*chaseTouch):0;
     const shift=(freeRun||runIn&&driving)?slot.drive*smooth(.12,1,slot.runSpeed)*carryWeight:0;
-    slot.avatar.rotation.x=.089*shift+.048*fastCarry+Math.max(.095*rush,.128*chaseTouch)+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
-    slot.avatar.rotation.y=strike?kickSide*(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
+    // Each Euler component assignment recomputes the avatar quaternion.
+    // Finish the carry, marking and strike offsets before committing the pose.
+    let torsoPitch=.089*shift+.048*fastCarry+Math.max(.095*rush,.128*chaseTouch)+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
+    let torsoYaw=strike?kickSide*(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     if(chaseTouch||fastCarry){
      const angle=(slot.phase+.055)*Math.PI*2;
      const swing=Math.sin(angle);
-     slot.avatar.rotation.y+=(.074*chaseTouch+.032*fastCarry)*swing;
+     torsoYaw+=(.074*chaseTouch+.032*fastCarry)*swing;
      // The carrying shoulder dips on each support step, then rises as
      // the trailing foot releases. Use travelled phase, never wall time.
-     slot.avatar.rotation.x+=(.018*chaseTouch+.011*fastCarry)*Math.sin(2*angle);
+     torsoPitch+=(.018*chaseTouch+.011*fastCarry)*Math.sin(2*angle);
     }
     const tracking=freeRun&&!bracing&&!carrier&&!official&&p.position!=="GK";
     // Read the shoulders first, then open the hips towards the real exit.
@@ -2727,8 +2753,8 @@ function applyConstants(avatar,constants){
     const response=read*clamp(angleDelta(poseHeading,markFace),-.88,.88);
     slot.markYaw=fresh||!tracking?0:(slot.markYaw||0)+(response-(slot.markYaw||0))*lag;
     slot.markSet=fresh||!tracking?0:(slot.markSet||0)+(read-(slot.markSet||0))*lag;
-    slot.avatar.rotation.y+=.38*slot.markYaw;
-    slot.avatar.rotation.x+=.077*slot.markSet*(1-jockey)+.065*jockey+
+    torsoYaw+=.38*slot.markYaw;
+    torsoPitch+=.077*slot.markSet*(1-jockey)+.065*jockey+
      .085*pursuit*clamp(.36+slot.drive,0,1);
     const chase=tracking?(p.spill||0):0;
     const blendSpill=1-Math.exp(-physicsDt*14);
@@ -2736,11 +2762,11 @@ function applyConstants(avatar,constants){
     if(slot.spill>.001){
      if(slot.spill>.32&&!host.dataset.spillChase)host.dataset.spillChase="1";
      const aim=clamp(angleDelta(poseHeading,p.spillYaw??poseHeading),-.82,.82);
-     slot.avatar.rotation.y+=.29*aim*slot.spill;
-     slot.avatar.rotation.x+=.064*slot.spill;
+     torsoYaw+=.29*aim*slot.spill;
+     torsoPitch+=.064*slot.spill;
     }
     if(volleyTurn){
-     slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
+     torsoYaw+=volleyTurn*(.18*coil-.13*through);
     }
     const regain=missed?Math.sin(clamp(challenge.age/.54,0,1)*Math.PI*2)*.10:0;
     // Stay over the far foot, clear the converging leg, then plant
@@ -2748,11 +2774,12 @@ function applyConstants(avatar,constants){
     const evade=challenge?.victim===p.id&&!keeper&&!scorer&&!model.restart&&
      !leaping&&!bracing&&!p.knees&&!falling&&!options.medical&&(p.id===b.carrierId||strike)?
      escapeStep(challenge,strike?1-smooth(-.21,-.04,age):1,p.dir):null;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-kickSide*(.085*plant+.042*loadLeg)+.09*arc*(duel?.exit||0)+(drop?-.065:.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+kickSide*(.052*swingLeg-.22*highBoot)+regain+.115*wrap);
+    let torsoRoll=keeper?.roll??(slot.lean-.081*slot.markYaw-kickSide*(.085*plant+.042*loadLeg)+.09*arc*(duel?.exit||0)+(drop?-.065:.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+kickSide*(.052*swingLeg-.22*highBoot)+regain+.115*wrap);
     if(evade){
-     slot.avatar.rotation.z-=evade.lean;
-     slot.avatar.rotation.y+=evade.turn;
+     torsoRoll-=evade.lean;
+     torsoYaw+=evade.turn;
     }
+    slot.avatar.rotation.set(torsoPitch,torsoYaw,torsoRoll);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -3474,7 +3501,9 @@ function applyConstants(avatar,constants){
     if(!support){slot.anchor=null;slot.stepX=slot.stepZ=slot.stepY=0;}
     else{
      const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
-     const left=sole(feet[0],ray,scale),right=sole(feet[1],handEnd,scale);
+     const left=sole(feet[0],ray,scale);
+     const pelvis=feet[0].parent.parent.parent;
+     const right=sole(feet[1],handEnd,scale,pelvis);
      const anchor=slot.anchor;
      const side=left.y-right.y<(anchor?.side===0?.009:anchor?-.009:0)*scale?0:1;
      const point=side===0?left:right;
@@ -3490,7 +3519,7 @@ function applyConstants(avatar,constants){
       const flex=load*(.018+.076*turn+.024*Math.max(0,-slot.drive));
       hip.rotateX(-flex);knee.rotateX(2*flex);
       ankle.rotateX(-flex+load*clamp(ankle.matrixWorld.elements[5]/scale,-.10,.10)*.42);
-      sole(ankle,point,scale);
+      sole(ankle,point,scale,pelvis);
      }
      if(!sameClock){
       const lock=load>.12&&anchor?.side===side&&clock-anchor.clock<.055;

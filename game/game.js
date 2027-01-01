@@ -4894,13 +4894,45 @@ function broadcastStats(s,visible=null,panel=null){
  }
  return '<section class="broadcast-stats"><div class="broadcast-panel-head"><h2>경기 통계</h2><span>'+heading+'</span></div><div class="broadcast-stat-sides">'+["home","away"].map(side=>'<span class="'+side+'"><i></i><span><b>'+matchSideName(f,side,s.previous.clubId)+'</b><small>'+esc(byClub(f[side])?.nameKo||f[side])+'</small></span></span>').join("")+'</div><div class="match-stats">'+stats+'</div><div class="live-fitness"><span>우리 팀 평균 체력</span><strong>'+avgFitness+' / 100</strong><div><i style="width:'+avgFitness+'%"></i></div></div><div class="live-formations"><span>'+esc(homeFormation)+'</span><span>'+esc(awayFormation)+'</span></div></section>';
 }
+function isKeyEvent(kind){
+ return kind==="goal"||kind==="red"||kind==="injury"||kind==="var"||kind==="penalty"||kind==="offside";
+}
 function importantEvent(items){
- const latest=items.find(e=>["goal","red","injury","var","penalty","offside"].includes(e.kind));
+ const latest=items.find(e=>isKeyEvent(e.kind));
  if(!latest)return "";
  return '<div class="live-key-event" role="status"><b>최근 주요 상황 · '+eventMinute(latest)+' · '+latest.comment.team+'</b><span>'+latest.comment.message+'</span></div>';
 }
 function broadcastTimeline(s,visible=null){
- const f=s.fixture,v=visible||live.snapshot(f,s.minute),events=v.events.map(e=>{const comment=liveEventText(e,f);return {minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side:comment.side,kind:e.type,comment}}),incidents=v.incidents.map(e=>({minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side:e.side,kind:e.type,comment:{team:esc(byClub(e.side==="home"?f.home:f.away)?.nameKo||""),message:esc(e.playerName||"선수")+" · "+({yellow:"경고",red:"퇴장",injury:"부상",foul:"파울"}[e.type]||"경기 상황")}})),changes=(f.report.changes||[]).filter(c=>changeRevealed(s,c)).map(c=>({minute:c.minute,stoppageMinute:c.stoppageMinute,at:c.at,side:c.side,kind:c.type,comment:{team:esc(byClub(c.side==="home"?f.home:f.away)?.nameKo||""),message:c.type==="sub"?esc(c.outName)+" → "+esc(c.inName):"전술 변경 · "+esc((!c.ai&&window.ForzaTouchline?.name(c.tactic,c.detail))||match.TACTICS[c.tactic]?.name||"팀 전술")}})),decisions=(v.decisions||[]).map(e=>{const actor=eventActor(f,e);return {minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side:actor.side,kind:e.type,comment:{team:esc(actor.t?.nameKo||""),message:esc(refereeDecisionText(e))}}}),all=[...events,...decisions.slice().reverse(),...incidents,...changes].sort((a,b)=>b.minute-a.minute||(b.at??1)-(a.at??1)),labels={goal:"골",save:"선방","on-target":"유효 슈팅",miss:"슈팅",yellow:"경고",red:"퇴장",injury:"부상",foul:"파울",var:"VAR",offside:"OFF",penalty:"PK",freekick:"FK",corner:"CK",sub:"교체",tactics:"전술"};
+ const f=s.fixture,v=visible||live.snapshot(f,s.minute);
+ // Keep source priority at identical timestamps, including reversed referee
+ // decisions. Resolve names and escape text only for the 12 displayed rows
+ // and, if older, the one key event pinned above the list.
+ const items=[];
+ for(const e of v.events)items.push({e,source:"shot"});
+ for(let i=(v.decisions?.length||0)-1;i>=0;i--)items.push({e:v.decisions[i],source:"decision"});
+ for(const e of v.incidents)items.push({e,source:"incident"});
+ for(const e of f.report.changes||[])if(changeRevealed(s,e))items.push({e,source:"change"});
+ items.sort((a,b)=>b.e.minute-a.e.minute||(b.e.at??1)-(a.e.at??1));
+ const pinned=items.findIndex(({e})=>isKeyEvent(e.type));
+ const format=({e,source})=>{
+  let side=e.side,comment;
+  if(source==="shot"){
+   comment=liveEventText(e,f);side=comment.side;
+  }else if(source==="decision"){
+   const actor=eventActor(f,e);side=actor.side;
+   comment={team:esc(actor.t?.nameKo||""),message:esc(refereeDecisionText(e))};
+  }else{
+   const team=esc(byClub(side==="home"?f.home:f.away)?.nameKo||"");
+   const message=source==="incident"?
+    esc(e.playerName||"선수")+" · "+({yellow:"경고",red:"퇴장",injury:"부상",foul:"파울"}[e.type]||"경기 상황"):
+    e.type==="sub"?esc(e.outName)+" → "+esc(e.inName):"전술 변경 · "+esc((!e.ai&&window.ForzaTouchline?.name(e.tactic,e.detail))||match.TACTICS[e.tactic]?.name||"팀 전술");
+   comment={team,message};
+  }
+  return {minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side,kind:e.type,comment};
+ };
+ const all=items.slice(0,12).map(format);
+ if(pinned>=12)all.push(format(items[pinned]));
+ const labels={goal:"골",save:"선방","on-target":"유효 슈팅",miss:"슈팅",yellow:"경고",red:"퇴장",injury:"부상",foul:"파울",var:"VAR",offside:"OFF",penalty:"PK",freekick:"FK",corner:"CK",sub:"교체",tactics:"전술"};
  return '<section class="broadcast-feed"><div class="broadcast-panel-head"><h2>문자 중계</h2><span>'+esc(livePhase(s))+'</span></div>'+importantEvent(all)+'<div class="broadcast-event-list">'+(all.length?all.slice(0,12).map(e=>'<div class="broadcast-event '+(e.kind==="goal"?"goal-event ":"")+(e.kind==="red"?"red-event ":"")+(f[e.side]===s.previous.clubId?"own-event":"rival-event")+'" data-side="'+esc(e.side)+'"><b>'+eventMinute(e)+'</b><span class="broadcast-event-kind '+(e.side==="away"?"away":"home")+'">'+esc(labels[e.kind]||"경기")+'</span><div><strong>'+e.comment.message+'</strong><small>'+matchSideBadge(f,e.side,s.previous.clubId)+' '+e.comment.team+'</small></div></div>').join(""):'<p class="comp-note">0′ · 킥오프</p>')+'</div></section>';
 }
 function broadcastControls(s){return (window.ForzaStadium?.button()||"")+matchActions(s)}
@@ -5040,15 +5072,23 @@ function clearBroadcastIncidents(){broadcastIncidentTimers.forEach(clearTimeout)
 function stopLivePitch(){clearMatchLoading();stagedPitch?.controller.destroy();stagedPitch=null;clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();pitchController?.destroy?.();pitchController=null;}
 // Reveal the engine's real events only as the animated shot reaches its outcome.
 function broadcastVisible(s,events,revealed,decisionCount=Infinity,incidentCount=Infinity){
- const full=live.snapshot(s.fixture,s.minute);
- if(revealed>=events.length&&decisionCount===Infinity&&incidentCount===Infinity)return full;
+ if(revealed>=events.length&&decisionCount===Infinity&&incidentCount===Infinity)return live.snapshot(s.fixture,s.minute);
+ // The completed prefix has already counted previous incidents, passes
+ // and decisions. Add only what has actually been revealed this minute.
  const v=live.snapshot(s.fixture,Math.max(0,s.minute-1));
+ if(s.minute===90)live.snapshot(s.fixture,90); // Preserve full-time validation.
+ const reveal=(list,out,count)=>{
+  if(count>0)for(const e of list||[])if(e.minute===s.minute){
+   out.push(e);if(--count<=0)break;
+  }
+  return out;
+ };
  for(const e of events.slice(0,revealed)){const t=v[e.side];t.shots++;t.goals+=e.type==="goal"?1:0;t.onTarget+=e.type==="miss"?0:1;t.xg+=e.xg;v.events.push(e);}
  for(const side of ["home","away"])v[side].xg=Math.round(v.events.filter(e=>e.side===side).reduce((sum,e)=>sum+e.xg,0)*100)/100;
- const incidents=[...full.incidents.filter(e=>e.minute<s.minute),...full.incidents.filter(e=>e.minute===s.minute).slice(0,incidentCount)];
- if(Number.isInteger(full.home.fouls))for(const side of ["home","away"])Object.assign(v[side],discipline.counts(incidents,side));
- const decisions=[...full.decisions.filter(e=>e.minute<s.minute),...full.decisions.filter(e=>e.minute===s.minute).slice(0,decisionCount)];
- if(Array.isArray(s.fixture.report.decisions))for(const side of ["home","away"]){v[side].penalties=v.events.filter(e=>e.side===side&&e.restart==="penalty").length;v[side].varReviews=decisions.filter(e=>e.side===side&&e.type==="var").length;if(Number.isInteger(full[side].offsides))v[side].offsides=match.offsideCount(decisions,side);if(Number.isInteger(full[side].freeKicks))v[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;if(Number.isInteger(full[side].corners))v[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}
+ const incidents=reveal(s.fixture.report.incidents,v.incidents,incidentCount);
+ if(Number.isInteger(v.home.fouls))for(const side of ["home","away"])Object.assign(v[side],discipline.counts(incidents,side));
+ const decisions=reveal(s.fixture.report.decisions,v.decisions,decisionCount);
+ if(Array.isArray(s.fixture.report.decisions))for(const side of ["home","away"]){v[side].penalties=v.events.filter(e=>e.side===side&&e.restart==="penalty").length;v[side].varReviews=decisions.filter(e=>e.side===side&&e.type==="var").length;if(Number.isInteger(v[side].offsides))v[side].offsides=match.offsideCount(decisions,side);if(Number.isInteger(v[side].freeKicks))v[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;if(Number.isInteger(v[side].corners))v[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}
  const metrics=addedInfo(s)?.metricSamples;
  if(metrics)for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])v[side][key]=(v[side][key]||0)+metrics.slice(0,completedPacketMinutes(s)).reduce((sum,m)=>sum+(m[side]?.[key]||0),0);
  return {...v,minute:s.minute,incidents,decisions};
