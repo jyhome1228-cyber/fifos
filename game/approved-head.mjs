@@ -121,7 +121,10 @@ export function buildApprovedMeshData(data,raw,fit,indices){
   const o=offsets[i],length=Math.hypot(sum[o],sum[o+1],sum[o+2])||1;
   normals[3*i]=sum[o]/length;normals[3*i+1]=sum[o+1]/length;normals[3*i+2]=sum[o+2]/length;
  }
- return {body,positions:Float32Array.from(ps),uv:Float32Array.from(uv),normals,tri,headSeed:seam[0].i,seamStart,seamCount:seam.length+1,seamIndices:seam.map(s=>s.i)};
+ // Only the 48-segment match library was reprofiled above. The original
+ // 72-segment pilot keeps its own exported collar normals on both paths.
+ const seamIndices=data.segments===48?seam.map(s=>s.i):null;
+ return {body,positions:Float32Array.from(ps),uv:Float32Array.from(uv),normals,tri,headSeed:seam[0].i,seamStart,seamCount:seam.length+1,seamIndices};
 }
 export function buildApprovedGeometry(T,base,source,data){
  const d=buildApprovedMeshData(data,source.attributes.position.array,base.attributes.position.array,base.index.array);
