@@ -496,3 +496,36 @@ dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
  #game-app .pm-actions[data-step="0"]>.match-view-picker{flex:0 0 100%;justify-content:center}
  #game-app .pm-actions .pm-direct{flex:1}
 }
+
+/* The opening teamsheet uses the same XI as the pitch, including direct kickoff. */
+#match-loading .fe-xi{position:absolute;inset:0;background:#04142cea;display:grid;align-content:center;justify-items:center;padding:68px 0 34px}
+#match-loading #match-loading-title{position:absolute;top:max(4vh,env(safe-area-inset-top));left:5%;font-size:17px;font-weight:650;line-height:44px}
+#match-loading .md-pair{width:min(92vw,930px);gap:clamp(8px,3vw,40px);grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;font-size:clamp(12px,1.65vmin,16px)}
+#match-loading .md-pair i{display:none}
+#match-loading .md-pair header{display:flex;gap:10px;align-items:center;padding:0 5px 10px;border-bottom:1px solid #ffffff65}
+#match-loading .fe-xi-logo{width:clamp(24px,5vmin,46px);height:clamp(24px,5vmin,46px);object-fit:contain}
+#match-loading .md-pair strong{display:block;font-size:1.15em;margin-top:3px}
+#match-loading .md-pair small{font-size:.86em;color:#b4c9e4;letter-spacing:0}
+#match-loading .md-pair ol{padding:0;margin:0;list-style:none}
+#match-loading .md-pair li{display:grid;grid-template-columns:2.3em 1fr 2.4em;align-items:center;height:clamp(19px,calc((100dvh - 190px)/11),46px);border-bottom:1px solid #ffffff24}
+#match-loading .md-pair li b{color:#b4c9e4;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+#match-loading .md-pair li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#match-loading .md-pair li small{text-align:right;padding-right:4px}
+#game-app #match-loading .md-wait{bottom:9px;width:100%;font-size:12px}
+@media(max-width:600px){
+ #match-loading .md-pair{width:96vw;gap:10px}
+ #match-loading .md-pair header{gap:5px;padding-inline:1px;min-height:62px}
+ #match-loading .md-pair li{grid-template-columns:1.9em 1fr 2.3em}
+ #match-loading .md-pair li span{white-space:normal;overflow-wrap:anywhere;line-height:1.2;max-height:2.4em}
+}
+@media(max-height:500px){
+ #match-loading .fe-xi{padding:40px 0 22px;overflow:auto;align-content:safe center}
+ #match-loading #match-loading-title,#match-loading button{top:3px;line-height:30px;min-height:32px;font-size:12px}
+ #match-loading .md-pair header{min-height:26px;padding-bottom:2px}
+ #match-loading .md-pair strong{display:inline;margin-left:8px;font-size:1em}
+ #match-loading .md-pair li{height:calc((100dvh - 96px)/11);min-height:17px}
+}
+#game-app .fe-season-log{font-size:13px;color:#18344f;border-bottom:1px solid #dae3ed}
+#game-app .fe-season-log summary{padding:14px 0;font-weight:650;cursor:pointer}
+#game-app .fe-season-log>div{display:grid;grid-template-columns:minmax(0,1fr) 3em 4em 2em 2.6em;align-items:center;text-align:center;padding:9px 0;border-top:1px solid #e3eaf1;font-variant-numeric:tabular-nums}
+#game-app .fe-season-log>div span:first-child{text-align:left;overflow-wrap:anywhere}
