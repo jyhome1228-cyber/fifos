@@ -52,7 +52,7 @@
     report[side+"XI"]=xi.ids.map((id,i)=>({id,position:slots[i].position}));
    }
    const fixture={...(root.FIFOSReferees?.attach(previous,f)||f),report};
-   const s={previous,league,weather,team,opponent,ownHome,fixture,plan,tactic,detail,initialPlan:plan,initialTactic:tactic,initialDetail:detail,minute:0,paused:true,
+   const s={previous,league,weather,team,opponent,opponentBench:other.bench,ownHome,fixture,plan,tactic,detail,initialPlan:plan,initialTactic:tactic,initialDetail:detail,minute:0,paused:true,
     frames:[],opening:true,next:null};
    const capture=run=>{captured=run;};
    // If kickoff is deferred, finish the other fixtures before allocating

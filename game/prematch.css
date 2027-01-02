@@ -500,32 +500,83 @@ dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
 /* The opening teamsheet uses the same XI as the pitch, including direct kickoff. */
 #match-loading .fe-xi{position:absolute;inset:0;background:#04142cea;display:grid;align-content:center;justify-items:center;padding:68px 0 34px}
 #match-loading #match-loading-title{position:absolute;top:max(4vh,env(safe-area-inset-top));left:5%;font-size:17px;font-weight:650;line-height:44px}
-#match-loading .md-pair{width:min(92vw,930px);gap:clamp(8px,3vw,40px);grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;font-size:clamp(12px,1.65vmin,16px)}
-#match-loading .md-pair i{display:none}
-#match-loading .md-pair header{display:flex;gap:10px;align-items:center;padding:0 5px 10px;border-bottom:1px solid #ffffff65}
-#match-loading .fe-xi-logo{width:clamp(24px,5vmin,46px);height:clamp(24px,5vmin,46px);object-fit:contain}
-#match-loading .md-pair strong{display:block;font-size:1.15em;margin-top:3px}
-#match-loading .md-pair small{font-size:.86em;color:#b4c9e4;letter-spacing:0}
-#match-loading .md-pair ol{padding:0;margin:0;list-style:none}
-#match-loading .md-pair li{display:grid;grid-template-columns:2.3em 1fr 2.4em;align-items:center;height:clamp(19px,calc((100dvh - 190px)/11),46px);border-bottom:1px solid #ffffff24}
-#match-loading .md-pair li b{color:#b4c9e4;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
-#match-loading .md-pair li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#match-loading .md-pair li small{text-align:right;padding-right:4px}
-#game-app #match-loading .md-wait{bottom:9px;width:100%;font-size:12px}
-@media(max-width:600px){
- #match-loading .md-pair{width:96vw;gap:10px}
- #match-loading .md-pair header{gap:5px;padding-inline:1px;min-height:62px}
- #match-loading .md-pair li{grid-template-columns:1.9em 1fr 2.3em}
- #match-loading .md-pair li span{white-space:normal;overflow-wrap:anywhere;line-height:1.2;max-height:2.4em}
-}
-@media(max-height:500px){
- #match-loading .fe-xi{padding:40px 0 22px;overflow:auto;align-content:safe center}
- #match-loading #match-loading-title,#match-loading button{top:3px;line-height:30px;min-height:32px;font-size:12px}
- #match-loading .md-pair header{min-height:26px;padding-bottom:2px}
- #match-loading .md-pair strong{display:inline;margin-left:8px;font-size:1em}
- #match-loading .md-pair li{height:calc((100dvh - 96px)/11);min-height:17px}
-}
 #game-app .fe-season-log{font-size:13px;color:#18344f;border-bottom:1px solid #dae3ed}
 #game-app .fe-season-log summary{padding:14px 0;font-weight:650;cursor:pointer}
 #game-app .fe-season-log>div{display:grid;grid-template-columns:minmax(0,1fr) 3em 4em 2em 2.6em;align-items:center;text-align:center;padding:9px 0;border-top:1px solid #e3eaf1;font-variant-numeric:tabular-nums}
 #game-app .fe-season-log>div span:first-child{text-align:left;overflow-wrap:anywhere}
+.tv-sheet{width:min(100%,1180px);margin:auto;color:#112449;letter-spacing:-.03em;min-width:0}
+.tv-select{display:flex;justify-content:center;gap:1px;background:#c8d1dd}
+.tv-select label{position:relative;flex:1;min-width:0;cursor:pointer}
+.tv-select input{position:absolute;opacity:0}
+.tv-select span{display:block;text-align:center;background:white;color:#263756;padding:12px 3px;font-size:13px;font-weight:600}
+.tv-select input:checked+span{background:#203963;color:white}
+.tv-select input:focus-visible+span{outline:2px solid #75baff;outline-offset:-3px}
+.tv-team{display:none;grid-template-columns:70% 30%;background:#e7ecf1}
+.tv-sheet:has(input[value=home]:checked) [data-lineup-side=home],.tv-sheet:has(input[value=away]:checked) [data-lineup-side=away]{display:grid}
+.tv-grass{position:relative;display:grid;grid-template-rows:repeat(var(--lines),1fr);height:clamp(480px,70dvh,760px);padding:12px 0;background:linear-gradient(165deg,#f7f9fb,#d6dee6);container-type:size}
+.tv-grass:before,.tv-grass:after{content:"";position:absolute;inset:2% 4%;border:2px solid #fff9;background:linear-gradient(#fff9,#fff9) center/100% 2px no-repeat;transform:perspective(900px) rotateX(8deg)}
+.tv-grass:after{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;background:none}
+.tv-line{display:flex;align-items:center;justify-content:space-evenly;z-index:1;min-height:0}
+.tv-player{width:min(17cqw,calc(77cqh / var(--lines)));height:94%;position:relative;display:grid;justify-items:center;align-items:end}
+#game-app .tv-player .fe-card{position:absolute;inset:0 0 16%;width:84%;height:84%;margin:auto;background:linear-gradient(135deg,#233e70,#0d2048);border:0;border-radius:7px 7px 0 0;box-shadow:none;overflow:hidden;transform:none}
+#game-app .tv-player .fe-card>:not(.card-portrait),#game-app .tv-player .fe-card:before,#game-app .tv-player .fe-card:after{display:none!important}
+#game-app .tv-player .fe-card .card-portrait{position:absolute;inset:0;width:100%;height:100%;mask:none;transform:none}
+.tv-pos,.tv-name{z-index:2;position:absolute;color:white;background:#10234c;font-weight:600;font-size:clamp(10px,1.35cqh,13px);line-height:1.3}
+.tv-name{bottom:0;width:116%;padding:3px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.tv-pos{top:47%;left:-3%;background:#fff;color:#122443;font-size:10px;padding:1px 3px}
+.tv-subs{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(150deg,#152e60,#081735);color:white;text-align:left;padding:8%;min-width:0}
+.tv-subs header{display:flex;align-items:center;gap:14px}
+.tv-subs header strong,.tv-subs header b{display:block;font-size:17px;margin-top:4px}
+.tv-subs header b{font-size:14px;font-weight:500}
+.tv-subs small{color:#bbcae0;font-size:12px}
+.tv-subs .tv-crest{width:22%;height:auto;max-height:70px;object-fit:contain}
+#game-app .tv-subs h3{color:white;margin:28px 0 8px;font-size:15px}
+.tv-subs ol{margin:0;padding:0}
+.tv-subs li{display:grid;grid-template-columns:2em 1fr 2.4em;align-items:center;min-height:clamp(30px,4.4dvh,44px);border-top:1px solid #ffffff26;font-size:14px}
+.tv-subs li small{text-align:right}
+#match-loading .fe-xi{display:flex;padding:72px 3vw 30px;overflow:auto}
+#match-loading .tv-grass{height:min(76dvh,calc(100dvh - 150px))}
+#match-loading #match-loading-title{top:12px}
+#match-loading button{top:12px}
+#game-app #match-loading .md-wait{bottom:8px;font-size:12px;width:100%}
+@media(max-width:720px) and (orientation:portrait){
+ .tv-team{grid-template-columns:100%}
+ .tv-grass,#match-loading .tv-grass{height:clamp(330px,53dvh,550px)}
+ .tv-subs{padding:10px 12px;display:grid;grid-template-columns:1fr auto}
+ .tv-subs .tv-crest,.tv-subs header small{display:none}
+ .tv-subs header b,.tv-subs header strong{display:inline;font-size:13px;margin:0 8px 0 0}
+ #game-app .tv-subs h3{font-size:12px;margin:0}
+ .tv-subs ol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:6px}
+ .tv-subs li{font-size:11px;min-height:25px;grid-template-columns:1.7em 1fr 2em}
+ .tv-subs small{font-size:10px}
+ .tv-name{font-size:10px;white-space:normal;line-height:1.1;word-break:keep-all;overflow-wrap:anywhere;padding:2px 0}
+ .tv-pos{top:30%;font-size:9px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #match-loading .fe-xi{padding:4px 0 15px}
+ #match-loading #match-loading-title{display:none}
+ #match-loading button{top:3px;right:3px;line-height:30px;min-height:32px}
+ #match-loading .tv-select{padding-right:96px;background:#132754}
+ .tv-select span{padding:8px 2px}
+ #match-loading .tv-grass{height:calc(100dvh - 58px);padding:3px 0}
+ .tv-subs{padding:4%}
+ .tv-subs li{min-height:21px;font-size:12px}
+ .tv-subs header strong,.tv-subs header b{font-size:12px;margin:0}
+ #game-app .tv-subs h3{margin:6px 0;font-size:12px}
+ .tv-name{width:165%;padding:0}
+ .tv-pos{top:15%;font-size:8px}
+}
+.tv-subs .pm-crest-frame{width:22%;background:transparent;border:none}
+.tv-subs .tv-crest{width:100%}
+@media(max-width:720px) and (orientation:portrait){
+ .tv-subs .pm-crest-frame{display:none}
+ #game-app .tv-player .fe-card{height:min(84%,21cqw);top:auto}
+ .tv-pos{top:auto;bottom:48%}
+}
+@media(max-width:720px) and (max-height:740px) and (orientation:portrait){
+ #match-loading .fe-xi{padding:52px 2vw 20px}
+ #match-loading button,#match-loading #match-loading-title{top:6px;line-height:34px;min-height:34px}
+ #match-loading .tv-grass{height:calc(100dvh - 264px);padding:4px 0}
+ .tv-subs li{min-height:21px;font-size:10px}
+ .tv-select span{padding:8px 0;font-size:12px}
+}

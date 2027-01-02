@@ -30,8 +30,9 @@ const loadMatch=async()=>{
  click("prematch-kickoff");
  assert.equal(ctx.__pm.state().page,"match-loading");
  assert.match(node.innerHTML,/id="match-loading".*--length:3600ms/);
- assert.match(node.innerHTML,/class="md-pair".*HOME.*<i>VS<\/i>.*AWAY/);
- assert.equal((node.innerHTML.match(/<li><b>/g)||[]).length,22);
+ assert.equal((node.innerHTML.match(/data-player-id=/g)||[]).length,22);
+ assert.equal((node.innerHTML.match(/class="tv-subs"/g)||[]).length,2);
+ assert.ok(node.innerHTML.includes('value="'+(ctx.__pm.session().ownHome?"home":"away")+'" checked'));
  await ctx.__pm.session().roundReady;
  clock+=3599;timers.get(timerCount)();
  assert.equal(ctx.__pm.state().page,"match-loading");

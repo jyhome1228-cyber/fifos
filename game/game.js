@@ -6684,19 +6684,23 @@ function prematchPreview(s){
  return derbyBanner(s.previous,s.fixture)+'<div class="pm-fixture-hero" data-scene="preview" '+prematchColors(s)+'>'+prematchScenePhoto(s,"preview")+'<div class="pm-hero-shade"></div><div class="pm-fixture-label"><em class="matchday-label">MATCHDAY</em>'+fixtureLogo(s.fixture,s.league.id,"pm-league-logo night-mark")+'<span>'+esc(s.league.nameKo||s.league.name)+' · '+esc(s.previous.season)+' 시즌</span><b>'+(s.fixture.cup?s.fixture.cup:'정규 리그 · '+cupLabel(s.fixture))+'</b></div><div class="pm-versus">'+prematchTeamHero(s,"home")+'<div class="pm-vs">VS</div>'+prematchTeamHero(s,"away")+'</div>'+aggregateScoreMarkup(s.fixture)+'<div class="pm-hero-venue">'+esc(prematchTeam(s,"home").stadium?.nameKo||prematchTeam(s,"home").stadium?.name||"홈 경기장")+'</div></div>'+prematchComparison(s)+oppositionAnalysis(s.previous,s.team,s.opponent,s.initialPlan||s.plan,s.initialTactic||s.tactic,s.initialDetail||s.detail||s.previous.detailTactics)+selectionReport(s.cupBase||s.previous,s.team,s.initialPlan||s.plan,"prematch")+'<div class="pm-recent-grid">'+prematchFormPanel(s,"home")+prematchFormPanel(s,"away")+'</div>'+prematchHeadToHead(s);
 }
 function prematchLineupTeam(s,side){
- const t=prematchTeam(s,side),r=s.fixture.report,formation=r[side+"Formation"],xi=r[side+"XI"]||[],shape=lineup.F[formation];
+ const t=prematchTeam(s,side),r=s.fixture.report,formation=r[side+"Formation"],xi=r[side+"XI"],own=t.id===s.team.id;
+ const shape=lineup.F[formation],players=new Map(t.players.map(p=>[p.id,p]));
+ const bench=(own?s.plan.bench:s.opponentBench)||lineup.fillBench(t,xi.map(x=>x.id));
  let index=0;
- const rows=(shape||[xi.map(x=>x.position)]).map(row=>row.map(()=>{
-  const x=xi[index++],p=t.players.find(p=>p.id===x?.id);
-  if(!p)return '<div class="pm-player-slot pm-player-missing">선수 정보 없음</div>';
-  // Reuse the established card artwork but show the actual kickoff position, not the natural position.
-  return '<div class="pm-player-slot" data-player-id="'+esc(p.id)+'" data-position="'+esc(x.position)+'">'+framedPlayer({...p,position:x.position},t)+
-   '<span class="pm-shirt-number"><strong class="pm-list-name">'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.shirtNumber??"—")+' · '+esc(x.position)+'</span><b class="pm-list-ovr">OVR '+esc(p.overall??"—")+'</b></span></div>';
- }).join("")).reverse();
- return '<section class="pm-lineup-team '+side+'" data-lineup-side="'+side+'" '+clubTint(t)+'><header class="pm-lineup-header"><div>'+prematchCrest(t,"pm-lineup-crest")+'<div><span class="pm-side-label">'+(side==="home"?"홈":"원정")+(t.id===s.previous.clubId?" · 내 구단":" · 상대 구단")+'</span><h3>'+esc(t.nameKo||t.name)+'</h3></div></div><div class="pm-formation"><b>'+esc(formation)+'</b><span>'+esc(match.TACTICS[r[side+"Tactic"]]?.name||"균형")+'</span></div></header><div class="pm-lineup-pitch" style="--pm-row-scale:'+(Math.max(...["home","away"].map(k=>lineup.F[r[k+"Formation"]]?.length||4))*1.82)+'" aria-label="'+esc(t.nameKo||t.name)+' 선발 '+xi.length+'명"><div class="pm-pitch-details" aria-hidden="true"><i></i><i></i><i></i></div>'+rows.map((row,i)=>'<div class="pm-lineup-row" style="--pm-row:'+i+'">'+row+'</div>').join("")+'</div></section>';
+ const rows=shape.map(row=>'<div class="tv-line">'+row.map(()=>{
+  const x=xi[index++],p=players.get(x.id);
+  if(!p)return '<div>—</div>';
+  const name=esc(p.nameKo||p.name);
+  return `<div class="tv-player" data-player-id="${esc(p.id)}" title="${name}">${framedPlayer({...p,position:x.position},t)}<span class="tv-pos">${esc(x.position)}</span><span class="tv-name">${name}</span></div>`;
+ }).join("")+'</div>').join("");
+ const subs=bench.map(id=>players.get(id)).filter(Boolean).map(p=>`<li><b>${esc(p.shirtNumber??"—")}</b><span>${esc(p.nameKo||p.name)}</span><small>${esc(p.position)}</small></li>`).join("");
+ return `<section class="tv-team" data-lineup-side="${side}"><div class="tv-grass" style="--lines:${shape.length}">${rows}</div>
+ <aside class="tv-subs"><header>${prematchCrest(t,"tv-crest")}<div><small>${side==="home"?"홈":"원정"} · ${own?"내 구단":"상대 구단"}</small><strong>${esc(t.nameKo||t.name)}</strong><b>${esc(formation)}</b></div></header><h3>교체 명단</h3><ol>${subs||"<li>후보 없음</li>"}</ol></aside></section>`;
 }
 function prematchLineups(s){
- return '<div class="pm-lineups" role="group" aria-label="홈·원정 선발 라인업">'+prematchLineupTeam(s,"home")+prematchLineupTeam(s,"away")+'</div>';
+ const pick=side=>`<label><input type="radio" name="tv-side" value="${side}" ${(side==="home")===s.ownHome?"checked":""}><span>${side==="home"?"홈":"원정"} · ${esc(prematchTeam(s,side).nameKo||prematchTeam(s,side).name)}</span></label>`;
+ return `<div class="tv-sheet" role="group" aria-label="홈·원정 선발 라인업"><div class="tv-select">${pick("home")}${pick("away")}</div>${prematchLineupTeam(s,"home")}${prematchLineupTeam(s,"away")}</div>`;
 }
 function kickoffWeather(c,f,cup=false,special=false){
  if(!f||!window.ForzaWeather)return null;
@@ -6734,20 +6738,11 @@ function renderMatchLoading(){
  const home=prematchTeam(s,"home"),away=prematchTeam(s,"away");
  const elapsed=Math.max(0,Math.min(s.matchDuration,matchLoadingNow()-s.matchLoadingStarted));
  const own=s.team;
- const name=t=>esc(t.nameKo||t.name||"");
- const entry=(t,label)=>{
-  const side=label.toLowerCase(),report=s.fixture.report;
-  const rows=report[side+"XI"].map(x=>{
-   const p=t.players.find(player=>player.id===x.id);
-   return `<li><b>${esc(p?.shirtNumber??"—")}</b><span>${esc(p?.nameKo||p?.name||"—")}</span><small>${esc(x.position)}</small></li>`;
-  }).join("");
-  return `<section><header>${logo(t,"fe-xi-logo",true)}<div><small>${label} · ${esc(report[side+"Formation"]||"")}</small><strong>${name(t)}</strong></div></header><ol>${rows}</ol></section>`;
- };
  const compact=window.navigator?.hardwareConcurrency<=4||window.navigator?.deviceMemory<=4;
  el.innerHTML=`<dialog id="match-loading" class="md-air" data-compact="${!!compact}" aria-labelledby="match-loading-title" style="--club:${clubColor(own)};--home:${clubColor(home)};--away:${clubColor(away)};--offset:-${elapsed}ms;--length:${s.matchDuration}ms">
  ${stadiumPhoto(home,"md-bg",true).replace('loading="lazy"','loading="eager"')}<div class="md-light"></div>
  <div class="fe-xi"><div id="match-loading-title">선발 라인업</div>
- <div class="md-pair">${entry(home,"HOME")}<i>VS</i>${entry(away,"AWAY")}</div></div>
+ ${prematchLineups(s)}</div>
  <button type="button">건너뛰기</button><p class="md-wait" role="status" hidden>경기 데이터를 준비하고 있습니다.</p><div class="md-track"></div></dialog>`;
  const dialog=el.querySelector("#match-loading");
  const skip=()=>{if(liveSession===s&&state.page==="match-loading")s.skipIntro?.();};

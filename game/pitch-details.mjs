@@ -93,6 +93,64 @@ export function apronGeometry(){
  g.setIndex(indices);
  return g;
 }
+// Append static sideline props to the existing vertex-colour batch. Keep them
+// separate from the goal poles used for gameplay and dynamic net shadows.
+function addPitchCrew(triangle,s){
+ const ink=new T.Color('#151921'),pants=new T.Color('#283549'),metal=new T.Color('#515967'),cream=new T.Color('#e4e2d7'),shadow=new T.Color('#29422c');
+ const glass=new T.Color('#244661'),stripe=new T.Color('#ed532d'),blue=new T.Color('#1087da');
+ function rig(x,z,yaw){
+  const sin=Math.sin(yaw),cos=Math.cos(yaw);
+  const point=([u,h,v])=>vec(x+u*cos+v*sin,h,z-u*sin+v*cos);
+  return (a,b,r,c,r2=r,n=6)=>{
+   const A=point(a),B=point(b),axis=B.clone().sub(A).normalize();
+   const U=vec().crossVectors(axis,Math.abs(axis.y)>.95?vec(0,0,1):vec(0,1,0)).normalize(),V=vec().crossVectors(axis,U);
+   let p,q;
+   for(let i=0;i<=n;i++){
+    const t=i*Math.PI*2/n,d=U.clone().multiplyScalar(Math.cos(t)).addScaledVector(V,Math.sin(t));
+    const u=A.clone().addScaledVector(d,r),v=B.clone().addScaledVector(d,r2);
+    if(i){triangle(p,u,v,c);triangle(p,v,q,c);triangle(A,u,p,c);triangle(B,q,v,c);}
+    p=u;q=v;
+   }
+  };
+ }
+ {
+  const bottle=rig(53.65*s,4.04*s,0);
+  bottle([0,.009,0],[0,.013,0],.095,shadow);
+  bottle([0,.014,0],[0,.188,0],.052,blue,.048,10);
+  bottle([0,.09,0],[0,.148,0],.053,cream,.051,10);
+  bottle([0,.188,0],[0,.226,0],.048,blue,.029,10);
+  bottle([0,.226,0],[0,.25,0],.036,stripe);
+  bottle([0,.25,0],[0,.272,0],.016,cream);
+ }
+ const spots=[[55.52,-10],[55.46,7],[55.56,9.2],[55.52,-23],[52.35,36.1],[54.95,28.2]];
+ for(const [i,[X,Z]] of spots.entries()){
+  const x=s*X,z=s*Z,part=rig(x,z,Math.atan2(32*Math.sign(x)-x,-z));
+  const skin=new T.Color(['#b77956','#6a4536','#d6a07b'][i%3]),vest=new T.Color(i%3?'#359698':'#bf7032');
+  const h=i%2?1.13:1.04;
+  part([0,.009,.1],[0,.018,.1],.38,shadow,.38,10);
+  part([0,.025,-.05],[0,.415,-.05],.16,metal);
+  for(const k of [-1,1]){
+   const knee=[k*.21,.45,.36],foot=[k*.24,.11,.29];
+   part([k*.11,.46,0],knee,.108,pants,.091);
+   part(knee,foot,.09,pants,.065);
+   part([k*.24,.075,.25],[k*.24,.073,.48],.067,ink);
+   const elbow=[k*.266,h-.32,.19],hand=[k*.085,h-.066,k>0?.31:.55];
+   part([k*.17,h-.19,.055],elbow,.074,ink,.059);
+   part(elbow,hand,.059,ink,.039);
+   part(hand,[k*.07,h,.015+hand[2]],.045,skin);
+  }
+  part([0,.45,0],[0,h-.13,.095],.166,vest,.222,8);
+  part([0,h-.24,.074],[0,h-.211,.08],.22,cream,.22,8);
+  part([0,h-.11,.14],[0,h+.09,.14],.095,skin,.111,8);
+  part([0,h+.04,.125],[0,h+.132,.125],.117,ink,.088,8);
+  part([0,h-.052,.307],[0,h+.062,.307],.106,ink,.102,8);
+  part([0,h,.36],[0,h,.79],.076,cream,.094,8);
+  for(const v of [.436,.62,.762])part([0,h,v],[0,h,v+.029],.096,ink,.096,8);
+  part([0,h,.79],[0,h,.906],.102,ink,.108,8);
+  part([0,h,.906],[0,h,.91],.083,glass,.083,8);
+  part([0,.02,.57],[0,h-.07,.57],.014,metal);
+ }
+}
 export function buildGround(scene,renderer,colors,compact=false,surfaces){
  scene.background=new T.Color(0x394b53);
  scene.add(new T.HemisphereLight(0xfffefa,0x959775,2.08));
@@ -133,6 +191,8 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
   }
   bar(vec(x,2.44,-3.66),vec(x,2.44,3.66));bar(vec(side*53.56,2.44,-3.66),vec(side*53.56,2.44,3.66),.03);
   bar(vec(side*54.75,.04,-3.66),vec(side*54.75,.04,3.66),.018);
+  // Preserve the two equal, independently culled end ranges.
+  addPitchCrew(triangle,side);
  }
  const posts=new T.BufferGeometry();
  for(const [name,array] of [['position',positions],['normal',normals],['color',colorsArray]])posts.setAttribute(name,new T.Float32BufferAttribute(array,3));
